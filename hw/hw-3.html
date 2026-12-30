@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -35,6 +70,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
+<link href="../hw/hw-4.html" rel="next">
+<link href="../hw/hw-2.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
@@ -46,9 +83,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-eaeb381c6b7494c50009502241a4985c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-7cb6cfb36dce185e8b52f514f15eafea.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-b4932a251f80ebdde958473d0d39bbf9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-7cb6cfb36dce185e8b52f514f15eafea.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-e8aa412904464b2b57859f9708c88279.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-833e23285226cde0783173803af7bb80.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-e8aa412904464b2b57859f9708c88279.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -77,12 +114,41 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <meta property="og:title" content="Computational Statistics - HW 3 – MATH 4750 (MSSC 5750)">
-<meta property="og:description" content="Homepage for ‘Computational Statistics’ at Marquette University, Spring 2027.">
+<meta property="og:description" content="Due Friday, March 5, 11:50 pm on D2L">
 <meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
 <meta name="twitter:title" content="Computational Statistics - HW 3 – MATH 4750 (MSSC 5750)">
-<meta name="twitter:description" content="Homepage for ‘Computational Statistics’ at Marquette University, Spring 2027.">
+<meta name="twitter:description" content="Due Friday, March 5, 11:50 pm on D2L">
 <meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/hw/images/twitter-card.png">
 <meta name="twitter:creator" content="@mmadoliat">
 <meta name="twitter:card" content="summary_large_image">
@@ -259,7 +325,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Computational Statistics - HW 3</li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../prep.html">Coursework</a></li><li class="breadcrumb-item"><a href="../hw/hw-3.html">HW 3</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -355,20 +421,20 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/03-regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3. Linear Regression</span></a>
+  <a href="../slides/03-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. MOM, MLE and Bayes</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/04-ridge-lasso.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">4. Ridge and Lasso</span></a>
+  <a href="../slides/04-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Linear Regression</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/05-estimation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5. MOM, MLE and Bayes</span></a>
+  <a href="../slides/05-ridge-lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Ridge and Lasso</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -379,92 +445,140 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/07-clustering.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">7. Clustering</span></a>
+  <a href="../slides/07-rv-mixtures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Mixtures and MVN</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/08-visualization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">8. Visualization</span></a>
+  <a href="../slides/08-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. K-means Clustering</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/09-mc-integration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9. Monte Carlo Integration</span></a>
+  <a href="../slides/09-hclust.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Hierarchical Clustering</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/10-shiny.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Shiny</span></a>
+  <a href="../slides/10-visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Visualization</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/11-oop.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. OOP in R</span></a>
+  <a href="../slides/11-mc-integration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Monte Carlo Integration</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/12-rpkg.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. R Packages</span></a>
+  <a href="../slides/12-variance-reduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Variance Reduction</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/13-mc-inference.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13. MC Methods in Inference</span></a>
+  <a href="../slides/13-importance-sampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Importance Sampling</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/14-bootstrap.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Bootstrap</span></a>
+  <a href="../slides/14-mc-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. MC Methods in Inference</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/15-jackknife.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Jackknife &amp; JaB</span></a>
+  <a href="../slides/15-mc-tests.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. MC Tests and Power</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/16-density.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Density Estimation</span></a>
+  <a href="../slides/16-bootstrap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Bootstrap</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/17-numerical.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">17. Numerical Methods</span></a>
+  <a href="../slides/17-shiny.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17. Shiny</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/18-optimization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">18. Optimization</span></a>
+  <a href="../slides/18-oop.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">18. OOP in R</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/19-em.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">19. EM Algorithm</span></a>
+  <a href="../slides/19-rpkg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">19. R Packages</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/20-programming.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">20. Programming Topics</span></a>
+  <a href="../slides/20-jackknife.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">20. Jackknife and JaB</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/21-dlir.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">21. Deep Learning in R</span></a>
+  <a href="../slides/21-density.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">21. Density Estimation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/22-numerical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">22. Computer Arithmetic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/23-root-integration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">23. Roots and Integrals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/24-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">24. Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/25-em.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">25. EM Algorithm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/26-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">26. Programming Topics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/27-nn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">27. Neural Networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/28-fcn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">28. FCN</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/29-cnn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">29. CNN</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -477,17 +591,71 @@ ul.task-list li input[type="checkbox"] {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
- <span class="menu-text">HW</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Coursework</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prep.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Weekly prep</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../project-description.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Project</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../hw/hw-1.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">HW 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-3.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">HW 3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-5.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 5</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-6.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 6</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-7.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 7</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-8.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 8</span></a>
   </div>
 </li>
       </ul>
@@ -501,6 +669,18 @@ ul.task-list li input[type="checkbox"] {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../compstat-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">CompStat package</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../python-supplement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Python supplement</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../computing/computing-cheatsheets.html" class="sidebar-item-text sidebar-link">
@@ -519,17 +699,23 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#from-textbook" id="toc-from-textbook" class="nav-link active" data-scroll-target="#from-textbook">From Textbook</a></li>
+  <li><a href="#from-the-textbook" id="toc-from-the-textbook" class="nav-link active" data-scroll-target="#from-the-textbook">From the Textbook</a></li>
+  <li><a href="#our-own-problems" id="toc-our-own-problems" class="nav-link" data-scroll-target="#our-own-problems">Our Own Problems</a>
+  <ul class="collapse">
+  <li><a href="#problem-1.-six-types-of-cars-30-points" id="toc-problem-1.-six-types-of-cars-30-points" class="nav-link" data-scroll-target="#problem-1.-six-types-of-cars-30-points">Problem 1. Six Types of Cars? (30 points)</a></li>
+  <li><a href="#problem-2.-the-price-of-reinsurance-30-points" id="toc-problem-2.-the-price-of-reinsurance-30-points" class="nav-link" data-scroll-target="#problem-2.-the-price-of-reinsurance-30-points">Problem 2. The Price of Reinsurance (30 points)</a></li>
+  </ul></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/mmadoliat/compstat-s27/edit/main/hw/hw-3.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mmadoliat/compstat-s27/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="hw-3.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.com/mmadoliat/compstat-s27/edit/main/hw/hw-3.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mmadoliat/compstat-s27/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 
-<header id="title-block-header" class="quarto-title-block default">
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../prep.html">Coursework</a></li><li class="breadcrumb-item"><a href="../hw/hw-3.html">HW 3</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Computational Statistics - HW 3</h1>
+<p class="subtitle lead">Due Friday, March 5, 11:50 pm on D2L</p>
 </div>
 
 
@@ -546,15 +732,99 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="from-textbook" class="level2">
-<h2 class="anchored" data-anchor-id="from-textbook">From Textbook</h2>
-<p>Questions 5.1, 5.2, 5.3, 5.4, 5.5, 5.6 from the Textbook.</p>
+<p><strong>Covers</strong> Lectures 9 to 12 (hierarchical clustering, visualization, Monte Carlo integration, variance reduction). <strong>Total:</strong> 100 points. <strong>Time:</strong> 3 to 4 hours for MATH 4750, about one hour more for MSSC 5750.</p>
+<p><strong>Submit on D2L:</strong> one rendered Quarto document (HTML with <code>embed-resources: true</code>, or PDF) with your answers, code, and figures. Set a seed, and label every axis.</p>
+<p><strong>Rules:</strong> Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the <a href="../course-syllabus.html#academic-honesty">syllabus</a>. You may use our package <a href="../compstat-package.html">CompStat</a> (version 0.0.12 or later) to <strong>check</strong> your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 38%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">MATH 4750</th>
+<th style="text-align: left;">MSSC 5750</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">From the textbook</td>
+<td style="text-align: left;">4 of 6 exercises, 10 points each: <strong>40</strong></td>
+<td style="text-align: left;">all 6, 5 points each: <strong>30</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Our own problems</td>
+<td style="text-align: left;"><strong>60</strong></td>
+<td style="text-align: left;"><strong>60</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MSSC 5750 only</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><strong>10</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>100</strong></td>
+<td style="text-align: left;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+<section id="from-the-textbook" class="level2">
+<h2 class="anchored" data-anchor-id="from-the-textbook">From the Textbook</h2>
+<p>Exercises <strong>5.2</strong> (smooth curves in a scatterplot matrix), <strong>5.3 and 5.5</strong> (contour and surface plot of a bivariate mixture, the two count as one question), <strong>6.2</strong> (normal cdf from uniform numbers), <strong>6.3</strong> (two estimators, two variances), <strong>6.6 and 6.7</strong> (antithetic variables, the two count as one question), and <strong>6.9</strong> (Rayleigh distribution with antithetic variables).</p>
 <ul>
-<li><p>5 out of 6 Questions (for Undergraduate students)</p></li>
-<li><p>All Questions (for Graduate students)</p></li>
+<li>4 out of 6 questions for MATH 4750</li>
+<li>All questions for MSSC 5750</li>
 </ul>
+<p><em>Hint for 5.3 and 5.5:</em> use <span class="math inline">\(p_1=0.75\)</span>. <code>MASS::kde2d(x, y)</code> estimates a density on a grid, and <code>contour()</code> and <code>persp()</code> accept its result. For more practice (not graded): 5.4, 5.6, 6.1.</p>
+</section>
+<section id="our-own-problems" class="level2">
+<h2 class="anchored" data-anchor-id="our-own-problems">Our Own Problems</h2>
+<section id="problem-1.-six-types-of-cars-30-points" class="level3">
+<h3 class="anchored" data-anchor-id="problem-1.-six-types-of-cars-30-points">Problem 1. Six Types of Cars? (30 points)</h3>
+<p><code>Cars93</code> in the package <code>MASS</code> describes 93 cars that were sold in the United States in 1993. The variable <code>Type</code> has six values, from Small to Van. Forget the type for a moment and use only these ten measurements, <strong>standardized</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MASS)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"MPG.city"</span>, <span class="st">"EngineSize"</span>, <span class="st">"Horsepower"</span>, <span class="st">"RPM"</span>, <span class="st">"Length"</span>, <span class="st">"Wheelbase"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>       <span class="st">"Width"</span>, <span class="st">"Weight"</span>, <span class="st">"Turn.circle"</span>, <span class="st">"Fuel.tank.capacity"</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>Z <span class="ot">&lt;-</span> <span class="fu">scale</span>(Cars93[, v])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="a">
+<li><p>(8 points) Compute the trees of <code>dist(Z)</code> for single, complete, and average linkage and cut each of them into four clusters. Report the cluster sizes. One linkage is useless here. Which one, and what is this behavior called?</p></li>
+<li><p>(6 points) Compare the four clusters of <strong>complete</strong> linkage with <code>Type</code> in a table. Which types are mixed, and why can the ten measurements not separate them? Which cars are in the smallest cluster?</p></li>
+<li><p>(6 points) Compute the CH index for <span class="math inline">\(K=2,\dots,8\)</span> clusters with complete and with average linkage. Which <span class="math inline">\(K\)</span> does it choose? Does it support six types?</p></li>
+<li><p>(10 points) Compute the principal components of <code>Z</code>. Plot the first two, with colors for the clusters of (b) and symbols for <code>Type</code>. Give each of the two components a name, based on its loadings. Then comment on the headline “Computer finds four types of cars”: is it wrong, and what would you write? Three to five sentences.</p></li>
+</ol>
+</section>
+<section id="problem-2.-the-price-of-reinsurance-30-points" class="level3">
+<h3 class="anchored" data-anchor-id="problem-2.-the-price-of-reinsurance-30-points">Problem 2. The Price of Reinsurance (30 points)</h3>
+<p>An insurance company gets <span class="math inline">\(N\sim\text{Poisson}(10)\)</span> claims in a year. The sizes of the claims are independent of <span class="math inline">\(N\)</span> and of each other, exponential with mean 5 (thousand dollars). <span class="math inline">\(S\)</span> is the total of the year. The company buys protection: a reinsurance company pays the part of <span class="math inline">\(S\)</span> above a limit <span class="math inline">\(d\)</span>, so it pays</p>
+<p><span class="math display">\[Y_d=\max(S-d,\,0),\qquad\text{and the fair price is}\qquad \theta_d=E[Y_d].\]</span></p>
+<ol type="a">
+<li><p>(8 points) Write a function that simulates <span class="math inline">\(m\)</span> years. Estimate <span class="math inline">\(\theta_{75}\)</span> from <span class="math inline">\(m=10{,}000\)</span> years, with a standard error and a 95% confidence interval. Compute <span class="math inline">\(E[S]\)</span> and <span class="math inline">\(Var(S)\)</span> with equations (2.1) and (2.2), and use them to check your simulation.</p></li>
+<li><p>(9 points) You know <span class="math inline">\(E[S]\)</span> exactly, so <span class="math inline">\(S\)</span> can be a <strong>control variate</strong>. Estimate the best constant <span class="math inline">\(c^*\)</span>. Then report the corrected estimate of <span class="math inline">\(\theta_{75}\)</span>, its standard error, and the percent reduction in variance.</p></li>
+<li><p>(8 points) Use the same simulated years for the limits <span class="math inline">\(d=0,25,50,75,100,125\)</span>. Plot the percent reduction against <span class="math inline">\(d\)</span>. Why is it exactly 100% for <span class="math inline">\(d=0\)</span>, and why is the control variate nearly useless for large <span class="math inline">\(d\)</span>?</p></li>
+<li><p>(5 points) For which limit is your estimate the least precise <strong>compared with its size</strong>? The reinsurance company wants the price for this limit. What do you tell them about your number, and what kind of method would you look for?</p></li>
+</ol>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>MSSC 5750 only (10 points): a second control variate
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="i">
+<li>(6 points) You also know <span class="math inline">\(E[S^2]\)</span> from part (a). Use <span class="math inline">\(S\)</span> <strong>and</strong> <span class="math inline">\(S^2\)</span> as control variates (Example 6.10 shows how to do this with <code>lm()</code>), and compare the percent reduction with part (c) for all six limits.</li>
+<li>(4 points) <span class="math inline">\(E[N]\)</span> is known, too. Does <span class="math inline">\(N\)</span> help as much as <span class="math inline">\(S^2\)</span>? Check it, and explain the difference with the shape of <span class="math inline">\(\max(s-d,0)\)</span> as a function of <span class="math inline">\(s\)</span>.</li>
+</ol>
+</div>
+</div>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -971,6 +1241,18 @@ ul.task-list li input[type="checkbox"] {
     }
   });
   </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../hw/hw-2.html" class="pagination-link" aria-label="HW 2">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">HW 2</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../hw/hw-4.html" class="pagination-link" aria-label="HW 4">
+        <span class="nav-page-text">HW 4</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">

@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Weekly preparation – MATH 4750 (MSSC 5750)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./project-description.html" rel="next">
+<link href="./slides/99-fdair.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-eaeb381c6b7494c50009502241a4985c.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-eaeb381c6b7494c50009502241a4985c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-eaeb381c6b7494c50009502241a4985c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-e8aa412904464b2b57859f9708c88279.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-833e23285226cde0783173803af7bb80.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-e8aa412904464b2b57859f9708c88279.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Weekly preparation – MATH 4750 (MSSC 5750)">
+<meta property="og:description" content="Homepage for ‘Computational Statistics’ at Marquette University, Spring 2027.">
+<meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
+<meta name="twitter:title" content="Weekly preparation – MATH 4750 (MSSC 5750)">
+<meta name="twitter:description" content="Homepage for ‘Computational Statistics’ at Marquette University, Spring 2027.">
+<meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:image-height" content="1080">
+<meta name="twitter:image-width" content="1920">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./prep.html">Coursework</a></li><li class="breadcrumb-item"><a href="./prep.html">Weekly prep</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-center sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/mmadoliat/compstat-s27/" title="GitHub organization" class="quarto-navigation-tool px-1" aria-label="GitHub organization"><i class="bi bi-github"></i></a>
+    <a href="https://mmadoliat.github.io/compstat-s27/" title="Course site" class="quarto-navigation-tool px-1" aria-label="Course site"><i class="bi bi-code-square"></i></a>
+    <a href="https://d2l.mu.edu/" title="D2L" class="quarto-navigation-tool px-1" aria-label="D2L"><i class="bi bi-person-fill"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">Course information</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./course-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./course-syllabus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Syllabus</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schedule</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./course-links.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Useful links</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/00-review.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">0. Probability Review</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/01-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Intro. to Stat. Comp.</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/02-prob-stat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Prob. and Stat. Review</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/03-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. MOM, MLE and Bayes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/04-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Linear Regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/05-ridge-lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Ridge and Lasso</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/06-rv-gen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Generating RVs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/07-rv-mixtures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Mixtures and MVN</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/08-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. K-means Clustering</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/09-hclust.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Hierarchical Clustering</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/10-visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Visualization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/11-mc-integration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Monte Carlo Integration</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/12-variance-reduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Variance Reduction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/13-importance-sampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Importance Sampling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/14-mc-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. MC Methods in Inference</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/15-mc-tests.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. MC Tests and Power</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/16-bootstrap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Bootstrap</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/17-shiny.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17. Shiny</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/18-oop.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">18. OOP in R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/19-rpkg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">19. R Packages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/20-jackknife.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">20. Jackknife and JaB</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/21-density.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">21. Density Estimation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/22-numerical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">22. Computer Arithmetic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/23-root-integration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">23. Roots and Integrals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/24-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">24. Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/25-em.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">25. EM Algorithm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/26-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">26. Programming Topics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/27-nn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">27. Neural Networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/28-fcn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">28. FCN</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/29-cnn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">29. CNN</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./slides/99-fdair.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Supp. Functional Data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Coursework</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prep.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Weekly prep</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./project-description.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Project</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hw/hw-1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hw/hw-2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hw/hw-3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hw/hw-4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hw/hw-5.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 5</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hw/hw-6.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 6</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hw/hw-7.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 7</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hw/hw-8.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 8</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Computing</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./compstat-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">CompStat package</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./python-supplement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Python supplement</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./computing/computing-cheatsheets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cheatsheets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#week-1-january-19-and-21" id="toc-week-1-january-19-and-21" class="nav-link active" data-scroll-target="#week-1-january-19-and-21">Week 1: January 19 and 21</a></li>
+  <li><a href="#week-2-january-26-and-28" id="toc-week-2-january-26-and-28" class="nav-link" data-scroll-target="#week-2-january-26-and-28">Week 2: January 26 and 28</a></li>
+  <li><a href="#week-3-february-2-and-4" id="toc-week-3-february-2-and-4" class="nav-link" data-scroll-target="#week-3-february-2-and-4">Week 3: February 2 and 4</a></li>
+  <li><a href="#week-4-february-9-and-11" id="toc-week-4-february-9-and-11" class="nav-link" data-scroll-target="#week-4-february-9-and-11">Week 4: February 9 and 11</a></li>
+  <li><a href="#week-5-february-16-and-18" id="toc-week-5-february-16-and-18" class="nav-link" data-scroll-target="#week-5-february-16-and-18">Week 5: February 16 and 18</a></li>
+  <li><a href="#week-6-february-23-and-25" id="toc-week-6-february-23-and-25" class="nav-link" data-scroll-target="#week-6-february-23-and-25">Week 6: February 23 and 25</a></li>
+  <li><a href="#week-7-march-2-and-4" id="toc-week-7-march-2-and-4" class="nav-link" data-scroll-target="#week-7-march-2-and-4">Week 7: March 2 and 4</a></li>
+  <li><a href="#week-8-march-9-and-11" id="toc-week-8-march-9-and-11" class="nav-link" data-scroll-target="#week-8-march-9-and-11">Week 8: March 9 and 11</a></li>
+  <li><a href="#week-9-march-16" id="toc-week-9-march-16" class="nav-link" data-scroll-target="#week-9-march-16">Week 9: March 16</a></li>
+  <li><a href="#week-10-march-30-and-april-1" id="toc-week-10-march-30-and-april-1" class="nav-link" data-scroll-target="#week-10-march-30-and-april-1">Week 10: March 30 and April 1</a></li>
+  <li><a href="#week-11-april-6-and-8" id="toc-week-11-april-6-and-8" class="nav-link" data-scroll-target="#week-11-april-6-and-8">Week 11: April 6 and 8</a></li>
+  <li><a href="#week-12-april-13-and-15" id="toc-week-12-april-13-and-15" class="nav-link" data-scroll-target="#week-12-april-13-and-15">Week 12: April 13 and 15</a></li>
+  <li><a href="#week-13-april-20-and-22" id="toc-week-13-april-20-and-22" class="nav-link" data-scroll-target="#week-13-april-20-and-22">Week 13: April 20 and 22</a></li>
+  <li><a href="#week-14-april-27-and-29" id="toc-week-14-april-27-and-29" class="nav-link" data-scroll-target="#week-14-april-27-and-29">Week 14: April 27 and 29</a></li>
+  <li><a href="#week-15-may-4-and-6" id="toc-week-15-may-4-and-6" class="nav-link" data-scroll-target="#week-15-may-4-and-6">Week 15: May 4 and 6</a></li>
+  <li><a href="#final-session-friday-may-14-330---530-pm" id="toc-final-session-friday-may-14-330---530-pm" class="nav-link" data-scroll-target="#final-session-friday-may-14-330---530-pm">Final session: Friday, May 14, 3:30 - 5:30 pm</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/mmadoliat/compstat-s27/edit/main/prep.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mmadoliat/compstat-s27/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./prep.html">Coursework</a></li><li class="breadcrumb-item"><a href="./prep.html">Weekly prep</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Weekly preparation</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Prepare each lecture <strong>before</strong> class: read what is listed (about 30 to 60 minutes per week in total) and answer the questions in your own words, on paper. The first two questions are the ones on the last slide of the previous lecture. You do not have to understand everything in the reading. If a question stays open, bring it to class.</p>
+<p><strong>Quizzes.</strong> Class starts on Tuesdays with a <strong>10-minute quiz</strong> on paper. It asks about the lectures of the previous week and about the preparation for the day. The questions on this page are the best practice for it: a quiz uses the same ideas, usually with other numbers. There are 12 quizzes, and the two lowest are dropped (see the <a href="./course-syllabus.html">syllabus</a>). There is <strong>no quiz</strong> on the first day, on March 16, and on March 30. There is never a quiz on a Thursday, but the Thursday lecture counts for the next quiz.</p>
+<p><strong>Readings.</strong> “Rizzo” is our textbook, <em>Statistical Computing with R</em>, second edition; the page numbers are those printed in the book. “ISLR” is <em>An Introduction to Statistical Learning</em>, second edition, a free PDF at <a href="https://www.statlearning.com/">statlearning.com</a>. All other readings are free online. The times are estimates for a first, attentive reading. When you meet R code in the book, read it slowly, but do not type everything. The <a href="https://github.com/mmadoliat/CompStat/tree/master/R">R scripts of the book</a> are online.</p>
+<section id="week-1-january-19-and-21" class="level2">
+<h2 class="anchored" data-anchor-id="week-1-january-19-and-21">Week 1: January 19 and 21</h2>
+<p><em>Reading time: about 30 minutes.</em></p>
+<section id="lecture-1-tuesday-introduction-to-statistical-computing" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-1-tuesday-introduction-to-statistical-computing">Lecture 1 (Tuesday): <a href="./slides/01-intro.html">Introduction to Statistical Computing</a></h3>
+<p>No preparation for the first class. Bring a laptop, paper, and a pen. If you want to start early:</p>
+<ul>
+<li>Install R and RStudio.</li>
+<li>Rizzo, Sections 1.1 and 1.4 (pages 1-3 and 7-9, 15 min).</li>
+</ul>
+<p><strong>Check yourself:</strong></p>
+<ol type="1">
+<li>Which of these is a numerical task inside the software, and which is a statistical method that needs a computer: finding the maximum of a function; estimating the standard error of a median by simulation?</li>
+<li>What does <code>x &lt;- seq(0, 3, 0.5)</code> store, and why does R print nothing?</li>
+<li>What is the difference between <code>x * y</code> and <code>x %*% y</code> for two matrices?</li>
+</ol>
+</section>
+<section id="lecture-2-thursday-probability-and-statistics-review" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-2-thursday-probability-and-statistics-review">Lecture 2 (Thursday): <a href="./slides/02-prob-stat.html">Probability and Statistics Review</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 2.1 (pages 37-41, 20 min), in particular equations (2.1) and (2.2).</li>
+<li>If probability is far away: our <a href="./slides/00-review.html">review slides</a>, the sections “Random Variables” and “Expectation” (10 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>In a class, 10 students of section A have average 80 and 30 students of section B have average 90. What is the overall average, and which formula of Section 2.1 did you use?</li>
+<li>If <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are uncorrelated, are they independent?</li>
+<li><span class="math inline">\(X_1,\dots,X_{25}\)</span> are independent with variance 100. What is the variance of their mean?</li>
+</ol>
+</section>
+</section>
+<section id="week-2-january-26-and-28" class="level2">
+<h2 class="anchored" data-anchor-id="week-2-january-26-and-28">Week 2: January 26 and 28</h2>
+<p><em>Reading time: about 55 minutes.</em></p>
+<section id="lecture-3-tuesday-methods-of-estimation" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-3-tuesday-methods-of-estimation">Lecture 3 (Tuesday): <a href="./slides/03-estimation.html">Methods of Estimation</a></h3>
+<p><strong>Quiz 1</strong> covers Lectures 1 and 2 and the preparation for Lecture 3.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 2.6, from “Bias and Mean Squared Error” to Example 2.5 (pages 52-55, 20 min).</li>
+<li>Rizzo, Section 2.7, the part “Bayesian Statistics” (pages 56-57, 10 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>The density <span class="math inline">\(f(x\mid\theta)\)</span> and the likelihood <span class="math inline">\(L(\theta)\)</span> have the same formula. What is the difference?</li>
+<li>The data are 2, 4, 6 from an exponential distribution with mean <span class="math inline">\(1/\lambda\)</span>. What is the method of moments estimate of <span class="math inline">\(\lambda\)</span>?</li>
+<li>In “posterior is proportional to prior times likelihood”, which of the three do you know before you see the data?</li>
+</ol>
+</section>
+<section id="lecture-4-thursday-linear-regression" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-4-thursday-linear-regression">Lecture 4 (Thursday): <a href="./slides/04-regression.html">Linear Regression</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>ISLR, Section 3.1 “Simple Linear Regression” (25 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>Which sum does the least squares line make as small as possible? Write it with <span class="math inline">\(y_i\)</span>, <span class="math inline">\(\beta_0\)</span>, <span class="math inline">\(\beta_1\)</span>, <span class="math inline">\(x_i\)</span>.</li>
+<li>What does the standard error of the slope <span class="math inline">\(\hat\beta_1\)</span> tell us? Name one thing that makes it smaller.</li>
+<li>The model for sales uses the TV budget in thousands of dollars. What happens to the slope if we measure the budget in dollars?</li>
+</ol>
+</section>
+</section>
+<section id="week-3-february-2-and-4" class="level2">
+<h2 class="anchored" data-anchor-id="week-3-february-2-and-4">Week 3: February 2 and 4</h2>
+<p><em>Reading time: about 40 minutes.</em></p>
+<section id="lecture-5-tuesday-ridge-regression-and-the-lasso" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-5-tuesday-ridge-regression-and-the-lasso">Lecture 5 (Tuesday): <a href="./slides/05-ridge-lasso.html">Ridge Regression and the Lasso</a></h3>
+<p><strong>Quiz 2</strong> covers Lectures 3 and 4 and the preparation for Lecture 5.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>ISLR, Sections 6.2.1 “Ridge Regression” and 6.2.2 “The Lasso”, without the part on the Bayesian interpretation (20 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>What happens to the ridge coefficients when <span class="math inline">\(\lambda\to0\)</span>, and when <span class="math inline">\(\lambda\to\infty\)</span>?</li>
+<li>Why do we put the predictors on the same scale before we use ridge regression?</li>
+<li>Name one thing that the lasso can do and ridge regression cannot.</li>
+</ol>
+</section>
+<section id="lecture-6-thursday-generating-random-variables" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-6-thursday-generating-random-variables">Lecture 6 (Thursday): <a href="./slides/06-rv-gen.html">Generating Random Variables</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 3.1 and Section 3.2 up to Example 3.3 (pages 61-65, 20 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>How do you toss a coin ten times with <code>sample()</code>? Why is <code>replace = TRUE</code> needed?</li>
+<li><span class="math inline">\(U\sim\)</span> Uniform<span class="math inline">\((0,1)\)</span> and <span class="math inline">\(F(x)=x^2\)</span> for <span class="math inline">\(0&lt;x&lt;1\)</span>. Which formula turns <span class="math inline">\(U\)</span> into a value with cdf <span class="math inline">\(F\)</span>?</li>
+<li>R has four functions for the exponential distribution: <code>dexp</code>, <code>pexp</code>, <code>qexp</code>, <code>rexp</code>. Which one is <span class="math inline">\(F^{-1}\)</span>?</li>
+</ol>
+</section>
+</section>
+<section id="week-4-february-9-and-11" class="level2">
+<h2 class="anchored" data-anchor-id="week-4-february-9-and-11">Week 4: February 9 and 11</h2>
+<p><em>Reading time: about 45 minutes.</em></p>
+<section id="lecture-7-tuesday-transformations-mixtures-and-multivariate-generators" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-7-tuesday-transformations-mixtures-and-multivariate-generators">Lecture 7 (Tuesday): <a href="./slides/07-rv-mixtures.html">Transformations, Mixtures and Multivariate Generators</a></h3>
+<p><strong>Quiz 3</strong> covers Lectures 5 and 6 and the preparation for Lecture 7.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 3.4, the list of transformations and Example 3.8 (pages 71-73, 10 min).</li>
+<li>Rizzo, Section 3.5 up to Example 3.11 (pages 75-78, 15 min).</li>
+<li>Rizzo, Section 3.6.1, only the steps “to generate a random sample” (page 84, 5 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li><span class="math inline">\(X_1\sim N(0,1)\)</span> and <span class="math inline">\(X_2\sim N(3,1)\)</span> are independent. What is the distribution of <span class="math inline">\(X_1+X_2\)</span>? Is the 50% <strong>mixture</strong> of the two also normal?</li>
+<li>You can generate only <span class="math inline">\(N(0,1)\)</span> values. How do you get one value from a <span class="math inline">\(\chi^2\)</span> distribution with 2 degrees of freedom?</li>
+<li><span class="math inline">\(\mathbf Z\)</span> is a matrix of independent <span class="math inline">\(N(0,1)\)</span> numbers. What do we multiply it with to get the covariance matrix <span class="math inline">\(\Sigma\)</span>?</li>
+</ol>
+</section>
+<section id="lecture-8-thursday-k-means-clustering" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-8-thursday-k-means-clustering">Lecture 8 (Thursday): <a href="./slides/08-kmeans.html">K-means Clustering</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>ISLR, Section 12.4.1 “K-Means Clustering” (15 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>A cluster contains the numbers 1, 2 and 6. What is its center, and what is the sum of the squared distances to the center?</li>
+<li>Why do we run K-means several times, with different random starts?</li>
+<li>What is the difference between clustering and classification?</li>
+</ol>
+</section>
+</section>
+<section id="week-5-february-16-and-18" class="level2">
+<h2 class="anchored" data-anchor-id="week-5-february-16-and-18">Week 5: February 16 and 18</h2>
+<p><em>Reading time: about 45 minutes.</em></p>
+<section id="lecture-9-tuesday-hierarchical-clustering" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-9-tuesday-hierarchical-clustering">Lecture 9 (Tuesday): <a href="./slides/09-hclust.html">Hierarchical Clustering</a></h3>
+<p><strong>Quiz 4</strong> covers Lectures 7 and 8 and the preparation for Lecture 9.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>ISLR, Section 12.4.2 “Hierarchical Clustering” (20 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>What does the <strong>height</strong> at which two branches of a dendrogram join tell you?</li>
+<li>How do <strong>single</strong> and <strong>complete</strong> linkage measure the dissimilarity between two groups?</li>
+<li>How do you get exactly three clusters from a dendrogram?</li>
+</ol>
+</section>
+<section id="lecture-10-thursday-visualization-of-multivariate-data" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-10-thursday-visualization-of-multivariate-data">Lecture 10 (Thursday): <a href="./slides/10-visualization.html">Visualization of Multivariate Data</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Sections 5.1 and 5.2 with Example 5.1 (pages 115-117, 10 min).</li>
+<li>Rizzo, Section 5.7 up to the table in Example 5.13 (pages 135-138, 15 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>A data set has 5 variables. How many different scatterplots does <code>pairs()</code> show, and which kind of structure can it miss?</li>
+<li>What does the first <strong>principal component</strong> maximize?</li>
+<li>When must you standardize the variables before a principal components analysis?</li>
+</ol>
+</section>
+</section>
+<section id="week-6-february-23-and-25" class="level2">
+<h2 class="anchored" data-anchor-id="week-6-february-23-and-25">Week 6: February 23 and 25</h2>
+<p><em>Reading time: about 55 minutes.</em></p>
+<section id="lecture-11-tuesday-monte-carlo-integration" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-11-tuesday-monte-carlo-integration">Lecture 11 (Tuesday): <a href="./slides/11-mc-integration.html">Monte Carlo Integration</a></h3>
+<p><strong>Quiz 5</strong> covers Lectures 9 and 10 and the preparation for Lecture 11.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 6.1 and Section 6.2.1 up to Example 6.4 (pages 147-151, 25 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>The <span class="math inline">\(X_i\)</span> are Uniform(0,1). Why does the average of <span class="math inline">\(e^{-X_1},\dots,e^{-X_m}\)</span> estimate the area under <span class="math inline">\(e^{-x}\)</span> between 0 and 1?</li>
+<li>In Example 6.2 the average is multiplied by 2. Where does the 2 come from?</li>
+<li>The normal cdf <span class="math inline">\(\Phi(x)\)</span> is an integral that starts at <span class="math inline">\(-\infty\)</span>, so there is no uniform distribution on its interval. How does Example 6.3 avoid the problem, and how does Example 6.4 do it in a completely different way?</li>
+</ol>
+</section>
+<section id="lecture-12-thursday-variance-reduction" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-12-thursday-variance-reduction">Lecture 12 (Thursday): <a href="./slides/12-variance-reduction.html">Variance Reduction</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Sections 6.3 and 6.4 (pages 154-158, 15 min). You may skip the proof of Proposition 6.1.</li>
+<li>Rizzo, Section 6.5 up to Example 6.7 (pages 159-161, 15 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li><span class="math inline">\(U_1\)</span> and <span class="math inline">\(U_2\)</span> have the same variance. When is <span class="math inline">\(\text{Var}\big(\frac{U_1+U_2}2\big)\)</span> <strong>smaller</strong> than for independent variables?</li>
+<li>What do we have to <strong>know</strong> about <span class="math inline">\(f(X)\)</span> before we can use it as a control variate?</li>
+<li>Your 100 uniform numbers have mean 0.53. Should the estimate of <span class="math inline">\(E[e^U]\)</span> be corrected up or down, and why?</li>
+</ol>
+</section>
+</section>
+<section id="week-7-march-2-and-4" class="level2">
+<h2 class="anchored" data-anchor-id="week-7-march-2-and-4">Week 7: March 2 and 4</h2>
+<p><em>Reading time: about 60 minutes.</em></p>
+<section id="lecture-13-tuesday-importance-and-stratified-sampling" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-13-tuesday-importance-and-stratified-sampling">Lecture 13 (Tuesday): <a href="./slides/13-importance-sampling.html">Importance and Stratified Sampling</a></h3>
+<p><strong>Quiz 6</strong> covers Lectures 11 and 12 and the preparation for Lecture 13.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 6.6 with Example 6.11 (pages 168-172, 20 min).</li>
+<li>Rizzo, Section 6.7 up to Example 6.12 (pages 173-175, 10 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>Importance sampling averages the values <span class="math inline">\(g(X_i)/f(X_i)\)</span>. From which distribution do the <span class="math inline">\(X_i\)</span> come?</li>
+<li>What should the <strong>ratio</strong> <span class="math inline">\(g(x)/f(x)\)</span> look like so that the variance is small?</li>
+<li>Two of the five importance functions in Example 6.11 waste many draws. Which ones, and what happens to those draws?</li>
+</ol>
+</section>
+<section id="lecture-14-thursday-monte-carlo-methods-in-inference" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-14-thursday-monte-carlo-methods-in-inference">Lecture 14 (Thursday): <a href="./slides/14-mc-inference.html">Monte Carlo Methods in Inference</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 7.1 and Section 7.2 up to Example 7.2 (pages 183-187, 20 min).</li>
+<li>Rizzo, Example 7.4, the confidence interval for a variance (pages 189-190, 10 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>In Example 7.1, what is <strong>one replicate</strong>, and how many replicates does the book use?</li>
+<li>What is the <strong>mean squared error</strong> of an estimator, and which value must we know to estimate it by simulation?</li>
+<li>Which assumption about the data does the confidence interval for a variance in Example 7.4 need?</li>
+</ol>
+</section>
+</section>
+<section id="week-8-march-9-and-11" class="level2">
+<h2 class="anchored" data-anchor-id="week-8-march-9-and-11">Week 8: March 9 and 11</h2>
+<p><em>Reading time: about 45 minutes.</em></p>
+<section id="lecture-15-tuesday-monte-carlo-methods-for-hypothesis-tests" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-15-tuesday-monte-carlo-methods-for-hypothesis-tests">Lecture 15 (Tuesday): <a href="./slides/15-mc-tests.html">Monte Carlo Methods for Hypothesis Tests</a></h3>
+<p><strong>Quiz 7</strong> covers Lectures 13 and 14 and the preparation for Lecture 15.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 7.3 up to Example 7.7 (pages 192-194, 12 min).</li>
+<li>Rizzo, Section 7.3.2 “Power of a Test”, only the first page (page 197, 8 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>What is a <strong>Type I error</strong>, and from which distribution do we simulate to estimate its rate?</li>
+<li>What is the <strong>power</strong> of a test, and from which distribution do we simulate to estimate it?</li>
+<li>In the simulation of Example 7.7, what is stored in <code>p[j]</code>, and how do we get the Type I error rate from the vector <code>p</code>?</li>
+</ol>
+</section>
+<section id="lecture-16-thursday-the-bootstrap" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-16-thursday-the-bootstrap">Lecture 16 (Thursday): <a href="./slides/16-bootstrap.html">The Bootstrap</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 8.1, bootstrap standard error and bias (pages 212-219, 20 min).</li>
+<li>Rizzo, Section 8.3, only the first page (page 223, 5 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>In a bootstrap sample of size <span class="math inline">\(n\)</span>, can one observation appear twice? Can it be missing?</li>
+<li>You have 200 bootstrap replicates of a statistic. How do you get the estimated standard error from them?</li>
+<li>Why do we resample from the data and not from a normal distribution with the same mean and variance?</li>
+</ol>
+</section>
+</section>
+<section id="week-9-march-16" class="level2">
+<h2 class="anchored" data-anchor-id="week-9-march-16">Week 9: March 16</h2>
+<p><em>Preparation time: about 25 minutes.</em></p>
+<section id="lecture-17-tuesday-interactive-apps-with-shiny" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-17-tuesday-interactive-apps-with-shiny">Lecture 17 (Tuesday): <a href="./slides/17-shiny.html">Interactive Apps with Shiny</a></h3>
+<p><strong>No quiz.</strong> Bring a charged laptop: we build an app together.</p>
+<p><strong>Do and read:</strong></p>
+<ul>
+<li>Run <code>install.packages("shiny")</code> and then <code>shiny::runExample("01_hello")</code> (5 min).</li>
+<li><a href="https://mastering-shiny.org/"><em>Mastering Shiny</em></a>, Chapter 1 “Your first Shiny app” (20 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>Which part of an app describes what the user <strong>sees</strong>, and which part <strong>computes</strong>?</li>
+<li>What happens in the “hello” app when you move the slider? Which code runs again?</li>
+<li>In the user interface you write <code>plotOutput("p")</code>. What must be in the server so that a figure appears?</li>
+</ol>
+<p><em>March 18 to 29: Spring Break and Easter Break, no classes.</em></p>
+</section>
+</section>
+<section id="week-10-march-30-and-april-1" class="level2">
+<h2 class="anchored" data-anchor-id="week-10-march-30-and-april-1">Week 10: March 30 and April 1</h2>
+<p><em>Preparation time: about 55 minutes.</em></p>
+<section id="lecture-18-tuesday-object-oriented-programming-in-r" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-18-tuesday-object-oriented-programming-in-r">Lecture 18 (Tuesday): <a href="./slides/18-oop.html">Object-Oriented Programming in R</a></h3>
+<p><strong>No quiz.</strong> Bring a charged laptop.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li><a href="https://adv-r.hadley.nz/s3.html"><em>Advanced R</em>, Chapter 13 “S3”</a>, Section 13.2 “Basics” and Section 13.3 “Classes” (25 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>What turns an ordinary list into an S3 object?</li>
+<li>You type <code>print(fit)</code>. How does R decide which function does the work?</li>
+<li>What is the job of a validator, and why is it separate from the constructor?</li>
+</ol>
+</section>
+<section id="lecture-19-thursday-developing-an-r-package" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-19-thursday-developing-an-r-package">Lecture 19 (Thursday): <a href="./slides/19-rpkg.html">Developing an R Package</a></h3>
+<p><strong>Do and read:</strong></p>
+<ul>
+<li>Run <code>install.packages(c("devtools", "testthat"))</code> (5 min).</li>
+<li><a href="https://r-pkgs.org/"><em>R Packages</em></a>, Chapter 1 “The Whole Game” (25 min). You may skip the parts about Git and GitHub.</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>What does <code>devtools::document()</code> read, and which files does it write?</li>
+<li>What is the difference between <code>load_all()</code> and <code>library()</code>?</li>
+<li>Which three items does every package need?</li>
+</ol>
+</section>
+</section>
+<section id="week-11-april-6-and-8" class="level2">
+<h2 class="anchored" data-anchor-id="week-11-april-6-and-8">Week 11: April 6 and 8</h2>
+<p><em>Reading time: about 55 minutes.</em></p>
+<section id="lecture-20-tuesday-the-jackknife-and-resampling-applications" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-20-tuesday-the-jackknife-and-resampling-applications">Lecture 20 (Tuesday): <a href="./slides/20-jackknife.html">The Jackknife and Resampling Applications</a></h3>
+<p><strong>Quiz 8</strong> covers Lectures 15 to 19, mainly 17 to 19, and the preparation for Lecture 20.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Our <a href="./slides/16-bootstrap.html">Lecture 16</a>, from the beginning to “Bootstrap Estimate of Bias” (10 min).</li>
+<li>Rizzo, Section 8.2 “The Jackknife” (pages 219-223, 20 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>A sample has <span class="math inline">\(n\)</span> observations. How many <strong>jackknife samples</strong> are there, and how many observations does each of them contain?</li>
+<li>Which factor do the jackknife formulas for bias and standard error contain that the bootstrap formulas do not have?</li>
+<li>For which kind of statistic does the jackknife fail? Give one example.</li>
+</ol>
+</section>
+<section id="lecture-21-thursday-density-estimation" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-21-thursday-density-estimation">Lecture 21 (Thursday): <a href="./slides/21-density.html">Density Estimation</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 12.1.1 up to Example 12.3 (pages 338-344, 12 min). Read the rules for the bin width; skip the code.</li>
+<li>Rizzo, Section 12.2, up to Figure 12.6 (pages 351-354, 13 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>A histogram and a kernel density estimate both have one number that controls the smoothness. What is it called in each case, and what does the estimate look like if this number is too small?</li>
+<li>A kernel density estimate puts one bump on every observation. Where is the bump of <span class="math inline">\(x_i\)</span> centered, and what is the area under one bump?</li>
+<li>A bin of width <span class="math inline">\(h\)</span> contains <span class="math inline">\(\nu_k\)</span> of the <span class="math inline">\(n\)</span> observations. How high is the histogram <strong>density</strong> estimate in this bin?</li>
+</ol>
+</section>
+</section>
+<section id="week-12-april-13-and-15" class="level2">
+<h2 class="anchored" data-anchor-id="week-12-april-13-and-15">Week 12: April 13 and 15</h2>
+<p><em>Reading time: about 45 minutes.</em></p>
+<section id="lecture-22-tuesday-computer-arithmetic" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-22-tuesday-computer-arithmetic">Lecture 22 (Tuesday): <a href="./slides/22-numerical.html">Computer Arithmetic</a></h3>
+<p><strong>Quiz 9</strong> covers Lectures 20 and 21 and the preparation for Lecture 22.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 13.1 up to Example 13.2 (pages 375-379, 20 min). Skip the paragraph on power series and the zeta function.</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>Why is <code>.3 - .1 == .2</code> FALSE in R, and what should you write instead?</li>
+<li><span class="math inline">\(\Gamma(199.5)/\Gamma(199)\)</span> is about 14. Why does <code>gamma(199.5) / gamma(199)</code> give <code>NaN</code>, and how do you compute the ratio?</li>
+<li>What is the difference between overflow and underflow? Which of the two is easier to overlook?</li>
+</ol>
+</section>
+<section id="lecture-23-thursday-roots-integrals-and-mle" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-23-thursday-roots-integrals-and-mle">Lecture 23 (Thursday): <a href="./slides/23-root-integration.html">Roots, Integrals and MLE</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 13.2 with Examples 13.6 and 13.7 (pages 383-386, 15 min). The exact solution that is printed in Example 13.6 has a misprint: under the root it must be <span class="math inline">\(-a^2\)</span>, not <span class="math inline">\(+a^2\)</span>.</li>
+<li>Rizzo, Section 13.3 up to the paragraph on adaptive methods (pages 386-387, 10 min). Skip the Gaussian quadrature theorem.</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>What must be true for <span class="math inline">\(f(a)\)</span> and <span class="math inline">\(f(b)\)</span> before you can start the bisection method on <span class="math inline">\([a,b]\)</span>? Why does it then never fail?</li>
+<li>The trapezoidal rule replaces the function on each small interval by something simpler. By what?</li>
+<li>What does Brent’s method add to bisection?</li>
+</ol>
+</section>
+</section>
+<section id="week-13-april-20-and-22" class="level2">
+<h2 class="anchored" data-anchor-id="week-13-april-20-and-22">Week 13: April 20 and 22</h2>
+<p><em>Reading time: about 45 minutes.</em></p>
+<section id="lecture-24-tuesday-optimization-in-r" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-24-tuesday-optimization-in-r">Lecture 24 (Tuesday): <a href="./slides/24-optimization.html">Optimization in R</a></h3>
+<p><strong>Quiz 10</strong> covers Lectures 22 and 23 and the preparation for Lecture 24.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Sections 14.1 and 14.2 (pages 401-403, 8 min).</li>
+<li>Rizzo, Section 14.3 up to equation (14.4) (pages 403-404, 8 min).</li>
+<li>Rizzo, Section 14.4 up to the first <code>optim()</code> output in Example 14.3 (pages 405-407, 7 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li><code>optimize()</code> and <code>optim()</code> both search for an optimum. Which one is for a single parameter, and does each of them minimize or maximize by default?</li>
+<li>You want the maximum likelihood estimate of a parameter with <code>optim()</code>. Which function do you pass to it, and what else must you provide?</li>
+<li>How does Example 14.2 turn a problem with two unknown parameters into an equation with one unknown?</li>
+</ol>
+</section>
+<section id="lecture-25-thursday-the-em-algorithm" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-25-thursday-the-em-algorithm">Lecture 25 (Thursday): <a href="./slides/25-em.html">The EM Algorithm</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Rizzo, Section 14.5, without the code (pages 409-411, 8 min).</li>
+<li>Our <a href="./slides/25-em.html">Lecture 25</a>, from “One Empty Cell” to “The EM Algorithm” (15 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>A two-way table has one empty cell. Which number would you write there, and how do the row and column means help you?</li>
+<li>Which quantity does the EM algorithm compute in the E step, and what does it do in the M step?</li>
+<li>In a mixture of two groups nothing was lost. What do we treat as “missing”?</li>
+</ol>
+</section>
+</section>
+<section id="week-14-april-27-and-29" class="level2">
+<h2 class="anchored" data-anchor-id="week-14-april-27-and-29">Week 14: April 27 and 29</h2>
+<p><em>Preparation time: about 55 minutes.</em></p>
+<section id="lecture-26-tuesday-programming-topics" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-26-tuesday-programming-topics">Lecture 26 (Tuesday): <a href="./slides/26-programming.html">Programming Topics</a></h3>
+<p><strong>Quiz 11</strong> covers Lectures 24 and 25 and the preparation for Lecture 26.</p>
+<p><strong>Do and read:</strong></p>
+<ul>
+<li>Run <code>install.packages(c("microbenchmark", "Rcpp"))</code>. On Windows also install <a href="https://cran.r-project.org/bin/windows/Rtools/">Rtools</a>; on a Mac run <code>xcode-select --install</code> in the terminal (10 min, mostly waiting).</li>
+<li>Rizzo, Section 15.1 and Section 15.2 up to the end of Example 15.1 (pages 419-422, 12 min).</li>
+<li>Rizzo, Section 15.3 “Profiling” (pages 425-427, 6 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>Why does a benchmark run the same expression 100 times and not once?</li>
+<li>What does a profiler (<code>Rprof</code>) tell you that <code>system.time()</code> does not?</li>
+<li>In Example 15.1, which of the three ways to make the sequence 1, …, 1000 is the fastest, and how is its result stored?</li>
+</ol>
+</section>
+<section id="lecture-27-thursday-neural-network-fundamentals" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-27-thursday-neural-network-fundamentals">Lecture 27 (Thursday): <a href="./slides/27-nn.html">Neural Network Fundamentals</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li>Michael Nielsen, <a href="http://neuralnetworksanddeeplearning.com/"><em>Neural Networks and Deep Learning</em></a>, Chapter 1, the sections “Perceptrons”, “Sigmoid neurons” and “The architecture of neural networks” (25 min).</li>
+<li>Look again at gradient descent in <a href="./slides/24-optimization.html">Lecture 24</a> (2 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>What does a sigmoid neuron compute from its inputs? Which part is linear, and which part is not?</li>
+<li>A network reads a gray image of <span class="math inline">\(28\times28\)</span> pixels and decides which of the 10 digits it shows. How many units do the input layer and the output layer have?</li>
+<li>Why is a smooth activation function more convenient for learning than a step function?</li>
+</ol>
+</section>
+</section>
+<section id="week-15-may-4-and-6" class="level2">
+<h2 class="anchored" data-anchor-id="week-15-may-4-and-6">Week 15: May 4 and 6</h2>
+<p><em>Reading time: about 50 minutes.</em></p>
+<section id="lecture-28-tuesday-fully-connected-networks" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-28-tuesday-fully-connected-networks">Lecture 28 (Tuesday): <a href="./slides/28-fcn.html">Fully Connected Networks</a></h3>
+<p><strong>Quiz 12</strong> covers Lectures 26 and 27 and the preparation for Lecture 28. It is the last quiz.</p>
+<p><strong>Read:</strong></p>
+<ul>
+<li><a href="https://keras3.posit.co/">keras3.posit.co</a>, the article “Getting Started”, the MNIST example: data, model, compile, fit, evaluate (20 min). You do not need to install anything; read the code only.</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>Which four steps lead from the data to a trained model? Name the R function for steps 3 and 4.</li>
+<li>The label of an image is the digit 3. How does it look after <code>to_categorical(y, 10)</code>?</li>
+<li>Why are the pixel values divided by 255 before training?</li>
+</ol>
+</section>
+<section id="lecture-29-thursday-convolutional-networks" class="level3">
+<h3 class="anchored" data-anchor-id="lecture-29-thursday-convolutional-networks">Lecture 29 (Thursday): <a href="./slides/29-cnn.html">Convolutional Networks</a></h3>
+<p><strong>Read:</strong></p>
+<ul>
+<li><a href="https://cs231n.github.io/convolutional-networks/">CS231n notes on convolutional networks</a>: the architecture overview, the convolutional layer (up to the example with stride and zero padding), and the pooling layer (30 min).</li>
+</ul>
+<p><strong>Be ready to answer:</strong></p>
+<ol type="1">
+<li>An image is <span class="math inline">\(7\times7\)</span> and a filter is <span class="math inline">\(3\times3\)</span>. How many positions does the filter have (stride 1, no padding)?</li>
+<li>What does a max-pooling layer do, and how many parameters does it have?</li>
+<li>What does “parameter sharing” mean, and why does it make sense for images?</li>
+</ol>
+</section>
+</section>
+<section id="final-session-friday-may-14-330---530-pm" class="level2">
+<h2 class="anchored" data-anchor-id="final-session-friday-may-14-330---530-pm">Final session: Friday, May 14, 3:30 - 5:30 pm</h2>
+<p>Project presentations in Cudahy Hall 118. There is no reading. See the <a href="./project-description.html">project guidelines</a>. Before that day:</p>
+<ol type="1">
+<li>Run your code once from an <strong>empty</strong> R session. Does it rebuild every number and figure?</li>
+<li>Practice the talk <strong>with a clock</strong>, all members together. Can you explain your check in two sentences?</li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/compstat-s27\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./slides/99-fdair.html" class="pagination-link" aria-label="Supp. Functional Data">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Supp. Functional Data</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./project-description.html" class="pagination-link" aria-label="Project">
+        <span class="nav-page-text">Project</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© Copyright 2027, Mehdi Maadooliat</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mmadoliat/compstat-s27/edit/main/prep.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mmadoliat/compstat-s27/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>This page is built with <a href="https://quarto.org/">Quarto</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MATH 4750 (MSSC 5750) – Convolutional Networks 🖼️</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-609a10311f1219271d90ddab1fb0ca1c.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Convolutional Networks 🖼️ – MATH 4750 (MSSC 5750)">
+<meta property="og:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
+<meta name="twitter:title" content="Convolutional Networks 🖼️ – MATH 4750 (MSSC 5750)">
+<meta name="twitter:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Convolutional Networks 🖼️</h1>
+  <p class="subtitle">MATH 4750 / MSSC 5750 Computational Statistics</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MATH 4750 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-29-convolutional-networks" class="title-slide slide level1 center"><h1>Lecture 29: Convolutional Networks</h1>
+<h2>
+Why a dense network is blind to neighbors
+</h2>
+<h2>
+Convolution, stride, padding, pooling
+</h2>
+<h2>
+A convolutional network for MNIST, and a look inside
+</h2>
+<h2>
+The whole course on one page, and your presentations
+</h2>
+<aside class="notes"><ul>
+<li>Source: our own lecture “Deep Learning in R” (part 3 of 3). Further reading: Chollet, Kalinowski and Allaire, “Deep Learning with R”, 2nd edition, Chapter 8, and the CS231n notes.</li>
+<li>Pacing (75 min, Thursday, no quiz, last lecture): opening and “why not dense” ~8 | convolution in 1-D and 2-D, animation, code ~13 | filters, stride, padding, pooling ~11 | group activity and check ~15 | architecture, Keras code, results ~9 | look inside, shuffled pixels ~8 | course on one page, project ~8 | wrap-up ~3.</li>
+<li>“Beyond Images” and “Autoencoders” are for reading at home. If time is short, skip also “No Magic”.</li>
+<li>“Quiz Practice” is not in the plan. There is no quiz after today, but it is good practice.</li>
+<li>All Keras results are real. They come from the script slides/R/keras-mnist-cnn.R, which was run once.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="shuffle-the-pixels" class="slide level2"><h2>Shuffle the Pixels</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;k <- c(3, 8, 5, 11, 16, 20, 14, 18); par(mfrow = c(2, 8), mar = c(.4, .4, .4, .4))&quot;,&quot;for (j in k) { show_map(fcn$sample_digits[j, , ]); box(col = &quot;grey70&quot;) }&quot;,&quot;for (j in k) { v <- c(t(fcn$sample_digits[j, , ])); show_map(matrix(v[cnn$shuffled$order_pixels], 28, byrow = TRUE)); box(col = &quot;grey70&quot;) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/shuffled-digits-1.png" class="quarto-figure quarto-figure-center" style="width:92.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>We shuffle the 784 pixels of <strong>all</strong> images, always in the same way, and train the fully connected network of Lecture 28 again. With the original images its test accuracy was 97.9%.</p>
+<div class="question">
+<p>What is the test accuracy with the <strong>shuffled</strong> images? &nbsp; <strong>A</strong> 10% &nbsp;&nbsp; <strong>B</strong> 50% &nbsp;&nbsp; <strong>C</strong> 90% &nbsp;&nbsp; <strong>D</strong> 98%</p>
+</div>
+<aside class="notes"><ul>
+<li>Upper row: training images. Lower row: the same images after the shuffle. The shuffle is the same permutation for every image, in training and in test.</li>
+<li>Collect the votes and do not comment. Most students choose A or B. The answer, 97.8%, is on the slide “Why Not Fully Connected?”.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>explain why a fully connected network is a poor choice for images;</li>
+<li>compute a <strong>convolution</strong> and a <strong>max-pooling</strong> step by hand;</li>
+<li>compute <strong>output sizes</strong> and the <strong>number of parameters</strong> of a convolutional layer;</li>
+<li>read the architecture of a convolutional network;</li>
+<li>say what the learned filters do.</li>
+</ol>
+<div class="alert">
+<p>A convolution is a small matrix of weights that slides over the image. Everything else today is counting.</p>
+</div>
+</section><section id="why-not-fully-connected" class="slide level2"><h2>Why Not Fully Connected?</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><strong>1. It does not know what a neighbor is.</strong></p>
+<ul>
+<li>Test accuracy with shuffled pixels: <strong>97.8%</strong>, almost the same as before.</li>
+<li>For a dense layer the pixels are 784 columns of a table. A permutation of the columns changes nothing.</li>
+<li>
+<em>We</em> cannot read the shuffled digits. The network never used the information that makes them readable for us.</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<p><strong>2. It has too many weights.</strong></p>
+<p>A color photo with <span class="math inline">\(100\times140\)</span> pixels and a first layer with 100 units:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;inputs <- 100 * 140 * 3&quot;,&quot;c(inputs = inputs,&quot;,&quot;  weights = inputs * 100)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">inputs</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fl">140</span> <span class="op">*</span> <span class="fl">3</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>inputs <span class="op">=</span> <span class="va">inputs</span>,</span>
+<span>  weights <span class="op">=</span> <span class="va">inputs</span> <span class="op">*</span> <span class="fl">100</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> inputs weights 
+  42000 4200000 </code></pre>
+</div>
+</div>
+<ul>
+<li>More weights need more data, more time and more care against overfitting.</li>
+</ul>
+</div></div>
+<div class="question">
+<p>You look for a cat in a photo. Should a “cat ear detector” have different weights for the upper left corner and for the center of the photo?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: no. The same small detector should work everywhere. That is the idea of a convolution: local, and with shared weights.</li>
+<li>For linear regression: permuting the columns of X only permutes the coefficients. The fitted values do not change. The same holds for a dense network with a random start.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="convolution" class="title-slide slide level1 center"><h1>Convolution</h1>
+
+</section><section id="convolution-in-1-d" class="slide level2"><h2>Convolution in 1-D</h2>
+<p>The filter <span class="math inline">\(w\)</span> slides along <span class="math inline">\(x\)</span>. At every position: multiply and add.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x <- c(0, 1, 2, 3, 3); w <- c(2, -1, 1)&quot;,&quot;blank(c(0, 16), c(-.2, 3))&quot;,&quot;for (p in 1:3) { x0 <- (p - 1) * 5.4 + .1; y <- sum(x[p:(p + 2)] * w)&quot;,&quot;  grid_mat(t(x), x0, 2.9, .85, bg = ifelse(seq_along(x) %in% p:(p + 2), sky, &quot;white&quot;), cex = 2); grid_mat(t(w), x0 + (p - 1) * .85, 1.95, .85, bg = gold, cex = 2)&quot;,&quot;  text(x0, .5, paste0(paste0(x[p:(p + 2)], &quot;\u00B7&quot;, ifelse(w < 0, paste0(&quot;(&quot;, w, &quot;)&quot;), w), collapse = &quot; + &quot;), &quot; = &quot;, y), cex = 2, adj = 0, font = 2, col = orange) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/conv1d-fig-1.png" class="quarto-figure quarto-figure-center" style="width:92.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x <- c(0, 1, 2, 3, 3); w <- c(2, -1, 1)&quot;,&quot;sapply(1:3, function(i) sum(x[i:(i + 2)] * w))&quot;,&quot;round(convolve(x, w, type = &quot;open&quot;))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>; <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="va">i</span><span class="op">:</span><span class="op">(</span><span class="va">i</span> <span class="op">+</span> <span class="fl">2</span><span class="op">)</span><span class="op">]</span> <span class="op">*</span> <span class="va">w</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1 3 4</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/convolve.html">convolve</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">w</span>, type <span class="op">=</span> <span class="st">"open"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0 1 1 3 4 3 6</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:42%;">
+<ul>
+<li>
+<code>type = "open"</code> also uses the positions where the filter sticks out.</li>
+<li>In mathematics the filter is <strong>flipped</strong> first. Without the flip the exact name is <strong>cross-correlation</strong>. Neural networks learn the weights, so the flip does not matter.</li>
+</ul>
+</div></div>
+<div class="question">
+<p>A moving average of three values is a convolution. What is its filter?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: (1/3, 1/3, 1/3).</li>
+<li>The mathematical convolution is (x * h)<em>i = sum over k of x</em>(i-k) h_k. With h = (1, -1, 2), the flipped filter, it gives the same numbers.</li>
+<li>The last line of code gives the result for all positions, also those where the filter sticks out: 0, 1, 1, 3, 4, 3, 6. Compute the first one by hand on the board: only the last weight touches the first value, 1 times 0 = 0. The three values in the middle are the positions where the filter fits completely.</li>
+<li>Every deep learning library computes the cross-correlation and calls it convolution. R’s convolve() does not flip either: the convolution of mathematics is convolve(x, rev(h), type = “open”).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="convolution-in-2-d" class="slide level2"><h2>Convolution in 2-D</h2>
+<p>Image <span class="math inline">\(\mathbf{X}\)</span>, filter <span class="math inline">\(\mathbf K\)</span> (<span class="math inline">\(f\times f\)</span>), output = <strong>feature map</strong>: <span class="math inline">\(\;\;a_{ij}=\sum_{r=1}^{f}\sum_{s=1}^{f}X_{i+r-1,\;j+s-1}\,K_{rs}\)</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;seven <- rbind(0, c(0, 1, 1, 1, 1, 0), c(0, 0, 0, 0, 1, 0), c(0, 0, 0, 1, 0, 0), c(0, 0, 1, 0, 0, 0), c(0, 0, 1, 0, 0, 0))&quot;,&quot;K <- rbind(-1, c(2, 2, 2), -1); A <- matrix(NA, 4, 4); val <- function(v) ifelse(is.na(v), &quot;grey93&quot;, ifelse(v > 0, colorRampPalette(c(&quot;#ffe9dc&quot;, orange))(8)[pmin(pmax(v, 1), 8)], ifelse(v < 0, sky, &quot;white&quot;)))&quot;,&quot;for (p in 0:16) {&quot;,&quot;  blank(c(0, 20.5), c(-.9, 6.4), mar = c(0, 0, 3, 0), asp = 1)&quot;,&quot;  grid_mat(seven, 0, 6, 1, bg = ifelse(seven == 1, &quot;grey55&quot;, &quot;white&quot;), col = ifelse(seven == 1, &quot;white&quot;, &quot;grey40&quot;), cex = 1.7)&quot;,&quot;  text(c(3, 8.5, 13, 18.2), -.5, c(&quot;image&quot;, &quot;filter&quot;, &quot;products&quot;, &quot;feature map&quot;), cex = 1.7, font = 2, col = navy)&quot;,&quot;  grid_mat(K, 7, 4.5, 1, bg = gold, cex = 1.8)&quot;,&quot;  if (p > 0) { i <- (p - 1) %/% 4 + 1; j <- (p - 1) %% 4 + 1; W <- seven[i:(i + 2), j:(j + 2)] * K; A[i, j] <- sum(W)&quot;,&quot;    frame_cells(i, j, 3, 0, 6); text(6.5, 3, &quot;x&quot;, cex = 2.2); text(10.75, 3, &quot;=&quot;, cex = 2.2); text(15.3, 3, &quot;sum&quot;, cex = 1.5)&quot;,&quot;    grid_mat(W, 11.5, 4.5, 1, bg = val(W), cex = 1.8) }&quot;,&quot;  grid_mat(A, 16.2, 5, 1, bg = val(c(A)), cex = 1.8); if (p > 0) frame_cells(i, j, 1, 16.2, 5)&quot;,&quot;  title(if (p == 0) &quot;This filter looks for horizontal lines&quot; else sprintf(&quot;Position %d of 16: the nine products add up to %g%s&quot;, p, A[i, j], if (A[i, j] >= 4) &quot;. A horizontal line!&quot; else &quot;&quot;), cex.main = 1.9)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1100" style="width:98%">
+<div class="stepper-frames">
+<img src="./images/29-cnn/conv-anim-1.png" class="stepper-frame active" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 1 of 17)"><img src="./images/29-cnn/conv-anim-2.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 2 of 17)"><img src="./images/29-cnn/conv-anim-3.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 3 of 17)"><img src="./images/29-cnn/conv-anim-4.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 4 of 17)"><img src="./images/29-cnn/conv-anim-5.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 5 of 17)"><img src="./images/29-cnn/conv-anim-6.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 6 of 17)"><img src="./images/29-cnn/conv-anim-7.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 7 of 17)"><img src="./images/29-cnn/conv-anim-8.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 8 of 17)"><img src="./images/29-cnn/conv-anim-9.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 9 of 17)"><img src="./images/29-cnn/conv-anim-10.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 10 of 17)"><img src="./images/29-cnn/conv-anim-11.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 11 of 17)"><img src="./images/29-cnn/conv-anim-12.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 12 of 17)"><img src="./images/29-cnn/conv-anim-13.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 13 of 17)"><img src="./images/29-cnn/conv-anim-14.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 14 of 17)"><img src="./images/29-cnn/conv-anim-15.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 15 of 17)"><img src="./images/29-cnn/conv-anim-16.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 16 of 17)"><img src="./images/29-cnn/conv-anim-17.png" class="stepper-frame" alt="A 3 by 3 filter slides over a 6 by 6 image of a seven. At each of the 16 positions the nine products are added and written into the feature map (step 17 of 17)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="17" value="1" aria-label="Step"><span class="stepper-count">1 / 17</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Large values: the pattern of the filter <strong>is</strong> there. The same nine weights are used at every position.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Step through the first four positions by hand and let the class compute the sum before you press the button.</li>
+<li>The top bar of the seven lights up in the first row of the feature map. The diagonal gives small or negative values.</li>
+<li>Ask: how many positions are there? 6 - 3 + 1 = 4 in each direction, 16 in total.</li>
+<li>The CS231n notes (the reading for today) have a similar animation with three channels and two filters.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="conv2d-from-scratch" class="slide level2"><h2>
+<code>conv2d()</code> From Scratch</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;conv_size <- function(n, f, padding = 0, stride = 1)&quot;,&quot;  floor((n - f + 2 * padding) / stride) + 1&quot;,&quot;&quot;,&quot;conv2d <- function(X, K, padding = 0, stride = 1) {&quot;,&quot;  f <- nrow(K); p <- padding; n <- nrow(X); m <- ncol(X)&quot;,&quot;  P <- matrix(0, n + 2 * p, m + 2 * p); P[p + 1:n, p + 1:m] <- X      # zero padding&quot;,&quot;  A <- matrix(0, conv_size(n, f, p, stride), conv_size(m, f, p, stride))&quot;,&quot;  for (i in 1:nrow(A)) for (j in 1:ncol(A))&quot;,&quot;    A[i, j] <- sum(P[(i - 1) * stride + 1:f, (j - 1) * stride + 1:f] * K)&quot;,&quot;  A&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">conv_size</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">f</span>, <span class="va">padding</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">stride</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html">floor</a></span><span class="op">(</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="va">f</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">padding</span><span class="op">)</span> <span class="op">/</span> <span class="va">stride</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span></span>
+<span></span>
+<span><span class="va">conv2d</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span>, <span class="va">K</span>, <span class="va">padding</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">stride</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">K</span><span class="op">)</span>; <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">padding</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>; <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span></span>
+<span>  <span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">n</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">p</span>, <span class="va">m</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">p</span><span class="op">)</span>; <span class="va">P</span><span class="op">[</span><span class="va">p</span> <span class="op">+</span> <span class="fl">1</span><span class="op">:</span><span class="va">n</span>, <span class="va">p</span> <span class="op">+</span> <span class="fl">1</span><span class="op">:</span><span class="va">m</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">X</span>      <span class="co"># zero padding</span></span>
+<span>  <span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu">conv_size</span><span class="op">(</span><span class="va">n</span>, <span class="va">f</span>, <span class="va">p</span>, <span class="va">stride</span><span class="op">)</span>, <span class="fu">conv_size</span><span class="op">(</span><span class="va">m</span>, <span class="va">f</span>, <span class="va">p</span>, <span class="va">stride</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span><span class="op">)</span> <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">A</span><span class="op">[</span><span class="va">i</span>, <span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">P</span><span class="op">[</span><span class="op">(</span><span class="va">i</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="va">stride</span> <span class="op">+</span> <span class="fl">1</span><span class="op">:</span><span class="va">f</span>, <span class="op">(</span><span class="va">j</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="va">stride</span> <span class="op">+</span> <span class="fl">1</span><span class="op">:</span><span class="va">f</span><span class="op">]</span> <span class="op">*</span> <span class="va">K</span><span class="op">)</span></span>
+<span>  <span class="va">A</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="conv2d(seven, K)">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">conv2d</span><span class="op">(</span><span class="va">seven</span>, <span class="va">K</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3] [,4]
+[1,]    4    6    5    3
+[2,]   -2   -4   -2   -1
+[3,]   -1    1    0    1
+[4,]    1    0    0   -1</code></pre>
+</div>
+</div>
+<ul>
+<li>Two loops, one line of arithmetic. Compare with the last frame of the animation.</li>
+</ul>
+<aside class="notes"><ul>
+<li>“seven” and “K” are the image and the filter of the animation.</li>
+<li>
+<code>(i - 1) * stride + 1:f</code> works because the colon binds tighter than the plus.</li>
+<li>The loops are slow in R. For large images one would use Rcpp (Lecture 26) or Keras.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-filter-extracts-a-feature" class="slide level2"><h2>A Filter Extracts a Feature</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;five <- fcn$first_digits[1, , ] / 255&quot;,&quot;F <- list(&quot;average (blur)&quot; = matrix(1, 3, 3) / 9, &quot;vertical edges&quot; = cbind(-1, c(0, 0, 0), 1), &quot;horizontal edges&quot; = rbind(-1, c(0, 0, 0), 1), &quot;outline&quot; = matrix(-1, 3, 3) + diag(c(0, 9, 0)))&quot;,&quot;layout(matrix(1:10, 2), heights = c(1, 1.9)); blank(c(0, 1), c(0, 1)); text(.5, .5, &quot;input&quot;, cex = 2.6, font = 2, col = navy); par(mar = c(.5, .5, .5, .5)); show_map(five); box(col = &quot;grey70&quot;)&quot;,&quot;for (k in names(F)) { blank(c(-2, 5), c(-.2, 4.2), asp = 1); grid_mat(F[[k]], 0, 3.2, 1, bg = gold, cex = 1.7, lab = if (k == &quot;average (blur)&quot;) matrix(&quot;1/9&quot;, 3, 3) else F[[k]]); text(1.5, 3.8, k, cex = 2.1, font = 2, col = navy)&quot;,&quot;  a <- conv2d(five, F[[k]]); par(mar = c(.5, .5, .5, .5)); if (min(a) < -1e-9) show_map(a, col = diverge, zlim = c(-1, 1) * max(abs(a))) else show_map(a); box(col = &quot;grey70&quot;) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/filters-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Red: positive, blue: negative. “Vertical edges” is positive where it gets <strong>darker</strong> from left to right.</li>
+<li>Such filters used to be designed by hand. A convolutional network <strong>learns</strong> the numbers.</li>
+</ul>
+<div class="question">
+<p>What would the “vertical edges” filter return for an image that is completely black?</p>
+</div>
+<aside class="notes"><ul>
+<li>Dark ink has the value 1, white paper the value 0. So “darker” means a larger number.</li>
+<li>Answer: 0 everywhere, because the weights add up to 0. A completely white image gives 0 too. The filter reacts to changes, not to brightness.</li>
+<li>The filters are the classic ones from image processing. In practice one uses a whole bank of filters: many sizes and directions.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="stride-how-far-the-filter-jumps" class="slide level2"><h2>Stride: How Far the Filter Jumps</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 3)); Z <- matrix(NA, 7, 7)&quot;,&quot;for (S in 1:3) { blank(c(-.3, 9.6), c(-1.1, 7.2), asp = 1); pos <- (0:((7 - 3) %/% S)) * S + 1; bg <- matrix(&quot;white&quot;, 7, 7); bg[pos + 1, pos + 1] <- if (S == 3) grey else sky&quot;,&quot;  grid_mat(Z, .5, 7, 1, bg = bg, lab = Z); frame_cells(1, 1, 3, .5, 7); frame_cells(1, 1 + S, 3, .5, 7, col = navy, lty = 2)&quot;,&quot;  if (S == 3) frame_cells(1, 7, 3, .5, 7, col = pink, lty = 3)&quot;,&quot;  text(4, -.5, c(&quot;stride 1: output 5 x 5&quot;, &quot;stride 2: output 3 x 3&quot;, &quot;stride 3: does not fit&quot;)[S], cex = 2.3, font = 2, col = if (S == 3) orange else navy) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/stride-1.png" class="quarto-figure quarto-figure-center" style="width:86.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Image size <span class="math inline">\(N\)</span>, filter size <span class="math inline">\(F\)</span>, padding <span class="math inline">\(P\)</span>, stride <span class="math inline">\(S\)</span>: <span class="math inline">\(\qquad\text{output size}=\dfrac{N-F+2P}{S}+1\)</span></p>
+<div class="cell" data-layout-align="center" data-original.code="(7 - 3 + 2 * 0) / 1:3 + 1        # N = 7, F = 3, no padding, stride 1, 2, 3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="op">(</span><span class="fl">7</span> <span class="op">-</span> <span class="fl">3</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="fl">0</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span> <span class="op">+</span> <span class="fl">1</span>        <span class="co"># N = 7, F = 3, no padding, stride 1, 2, 3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5.000 3.000 2.333</code></pre>
+</div>
+</div>
+<ul>
+<li>Not a whole number: the last position does not fit. Keras rounds <strong>down</strong> and ignores the rest.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Colored cells: the centers of all positions of the filter. Orange: first position. Navy, dashed: second position.</li>
+<li>For stride 3 the third position would stick out of the image by two columns (pink).</li>
+<li>Larger strides give smaller feature maps and lose detail.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="padding-zeros-around-the-image" class="slide level2"><h2>Padding: Zeros Around the Image</h2>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;blank(c(-.2, 7.2), c(-.9, 7.2), asp = 1); set.seed(2); M <- matrix(0, 7, 7); M[2:6, 2:6] <- sample(1:9, 25, TRUE); bg <- matrix(grey, 7, 7); bg[2:6, 2:6] <- sky&quot;,&quot;grid_mat(M, 0, 7, 1, bg = bg, cex = 1.9, col = ifelse(bg == grey, &quot;grey55&quot;, &quot;black&quot;)); frame_cells(1, 1, 3, 0, 7)&quot;,&quot;text(3.5, -.5, &quot;5 x 5 image with padding 1&quot;, cex = 1.9, font = 2, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/padding-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:58%;">
+<p>Without padding every layer makes the image smaller: a <span class="math inline">\(32\times32\)</span> image and two layers with <span class="math inline">\(5\times5\)</span> filters:</p>
+<div class="cell" data-layout-align="center" data-original.code="s1 <- conv_size(32, 5); c(32, s1, conv_size(s1, 5))">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu">conv_size</span><span class="op">(</span><span class="fl">32</span>, <span class="fl">5</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">32</span>, <span class="va">s1</span>, <span class="fu">conv_size</span><span class="op">(</span><span class="va">s1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 32 28 24</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>Zero padding</strong> keeps the size, and the filter also sees the pixels at the border.</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;c(F3.P1 = conv_size(32, 3, padding = 1),&quot;,&quot;  F5.P2 = conv_size(32, 5, padding = 2))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>F3.P1 <span class="op">=</span> <span class="fu">conv_size</span><span class="op">(</span><span class="fl">32</span>, <span class="fl">3</span>, padding <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  F5.P2 <span class="op">=</span> <span class="fu">conv_size</span><span class="op">(</span><span class="fl">32</span>, <span class="fl">5</span>, padding <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>F3.P1 F5.P2 
+   32    32 </code></pre>
+</div>
+</div>
+<div class="question">
+<p>Stride 1. Which padding <span class="math inline">\(P\)</span> keeps the size for a filter of size <span class="math inline">\(F\)</span>?</p>
+</div>
+</div></div>
+<ul>
+<li>Keras: <code>padding = "valid"</code> (none, the default) or <code>padding = "same"</code> (keep the size).</li>
+</ul>
+<aside class="notes"><ul>
+<li>Answer: (N - F + 2P) + 1 = N gives P = (F - 1)/2. This is a whole number only for odd F. One reason why filters are 3 x 3 or 5 x 5.</li>
+<li>Common configurations: F = 3, S = 1, P = 1 and F = 5, S = 1, P = 2 keep the size. F = 5, S = 2, P = 2 halves it (32 to 16).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="max-pooling" class="slide level2"><h2>Max Pooling</h2>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;M <- rbind(c(5, 6, 7, 8), c(2, 10, 4, 11), c(7, 9, 3, 5), c(8, 6, 7, 1)); cols <- c(sky, gold, &quot;#f7c9a9&quot;, pink)&quot;,&quot;q <- outer(1:4, 1:4, function(i, j) (i > 2) * 2 + (j > 2) + 1); bg <- matrix(cols[q], 4)&quot;,&quot;blank(c(-.1, 8.6), c(-.1, 4.2), asp = 1); grid_mat(M, 0, 4, 1, bg = bg, cex = 2.1); arrows(4.4, 2, 5.7, 2, lwd = 5, col = navy, length = .2)&quot;,&quot;grid_mat(rbind(c(10, 11), c(9, 7)), 6.1, 3, 1, bg = matrix(cols, 2, byrow = TRUE), cex = 2.1)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/pooling-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:58%;">
+<ul>
+<li>Cut the feature map into blocks of <span class="math inline">\(2\times2\)</span> and keep the <strong>largest</strong> value of each block.</li>
+<li>Half the height, half the width: <span class="math inline">\(100\times100\times128\)</span> becomes <span class="math inline">\(50\times50\times128\)</span>.</li>
+<li>Meaning: “is the feature <strong>somewhere</strong> in this block?”</li>
+</ul>
+<div class="question">
+<p>How many weights does a pooling layer have to learn?</p>
+</div>
+</div></div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;max_pool <- function(X, size = 2) {&quot;,&quot;  r <- (row(X) - 1) %/% size + 1; c <- (col(X) - 1) %/% size + 1    # block numbers&quot;,&quot;  keep <- r <= nrow(X) %/% size &amp; c <= ncol(X) %/% size             # complete blocks&quot;,&quot;  unname(tapply(X[keep], list(r[keep], c[keep]), max))&quot;,&quot;}&quot;,&quot;max_pool(rbind(c(5, 6, 7, 8), c(2, 10, 4, 11), c(7, 9, 3, 5), c(8, 6, 7, 1)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">max_pool</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span>, <span class="va">size</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/row.html">row</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html">%/%</a></span> <span class="va">size</span> <span class="op">+</span> <span class="fl">1</span>; <span class="va">c</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/col.html">col</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html">%/%</a></span> <span class="va">size</span> <span class="op">+</span> <span class="fl">1</span>    <span class="co"># block numbers</span></span>
+<span>  <span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">r</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html">%/%</a></span> <span class="va">size</span> <span class="op">&amp;</span> <span class="va">c</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html">%/%</a></span> <span class="va">size</span>             <span class="co"># complete blocks</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html">tapply</a></span><span class="op">(</span><span class="va">X</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="va">r</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, <span class="va">c</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span>, <span class="va">max</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">max_pool</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">10</span>, <span class="fl">4</span>, <span class="fl">11</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">9</span>, <span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2]
+[1,]   10   11
+[2,]    9    7</code></pre>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>As long as the largest value stays inside its block, a small shift of the image does not change the pooled map.</li>
+<li>tapply() with a row and a column block number: the group-wise maximum without a loop.</li>
+<li>Answer: zero. There is nothing to learn in a maximum. This was one of the preparation questions.</li>
+<li>If the size of the map is odd, the last row and column are dropped. This happens in the MNIST network: 11 x 11 becomes 5 x 5.</li>
+<li>Common configurations: size 2, stride 2. Size 3 with stride 2 also exists.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-find-the-edge-by-hand" class="slide level2"><h2>Group Activity: Find the Edge by Hand</h2>
+<div class="columns">
+<div class="column" style="width:62%;">
+<div class="activity">
+<p><span class="timer" data-minutes="12"></span> &nbsp; Groups of three. Filter: 4 weights, stride 1, no padding.</p>
+<ol type="1">
+<li>How large is the feature map? Use the formula first.</li>
+<li>Compute the feature map. <strong>Share the rows</strong>, then compare neighbors.</li>
+<li>Apply <strong>ReLU</strong>, then <strong>max pooling</strong> with <span class="math inline">\(2\times2\)</span> blocks.</li>
+<li>What does this filter detect? What happens to the feature map if the bar in the image moves one pixel to the right?</li>
+<li>Count parameters: this layer (one filter and one bias), and a <strong>dense</strong> layer from the 25 pixels to the same number of outputs.</li>
+</ol>
+</div>
+</div><div class="column" style="width:38%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;X <- rbind(c(0, 3, 3, 0, 0), c(0, 3, 3, 0, 0), c(0, 0, 3, 3, 0), c(0, 0, 3, 3, 0), c(0, 0, 0, 3, 3)); K <- rbind(c(-1, 1), c(-1, 1))&quot;,&quot;blank(c(-.2, 8), c(-.9, 7), asp = 1); grid_mat(X, 0, 6.4, 1, bg = ifelse(X > 0, &quot;grey55&quot;, &quot;white&quot;), col = ifelse(X > 0, &quot;white&quot;, &quot;grey30&quot;), cex = 2.2)&quot;,&quot;text(2.5, 6.8, &quot;image&quot;, cex = 2, font = 2, col = navy); grid_mat(K, 5.9, 4.9, 1, bg = gold, cex = 2.2); text(6.9, 5.3, &quot;filter&quot;, cex = 2, font = 2, col = navy)&quot;,&quot;text(2.7, .7, &quot;Deliverable: the feature map,\nthe pooled map, two counts&quot;, cex = 1.9, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/activity-fig-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Key: size 5 - 2 + 1 = 4, so 4 x 4. Rows of the feature map: (6, 0, -6, 0), (3, 3, -3, -3), (0, 6, 0, -6), (0, 3, 3, -3).</li>
+<li>After ReLU: (6, 0, 0, 0), (3, 3, 0, 0), (0, 6, 0, 0), (0, 3, 3, 0). Pooled: (6, 0), (6, 3).</li>
+<li>The filter detects a step from light to dark (left edge of the bar). ReLU removes the right edge, where the values are negative.</li>
+<li>If the bar moves by one pixel, the feature map moves by one pixel.</li>
+<li>Parameters: 4 + 1 = 5. Dense: (25 + 1) x 16 = 416.</li>
+<li>Shortcut: first compute the differences “right minus left” in every row, then add two neighboring rows.</li>
+<li>In a pair: two rows each. Common mistake: moving the filter by two pixels.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity" class="slide level2"><h2>Checking the Activity</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;X <- rbind(c(0, 3, 3, 0, 0), c(0, 3, 3, 0, 0), c(0, 0, 3, 3, 0),&quot;,&quot;           c(0, 0, 3, 3, 0), c(0, 0, 0, 3, 3))&quot;,&quot;K <- rbind(c(-1, 1), c(-1, 1))&quot;,&quot;A <- conv2d(X, K); pooled <- max_pool(pmax(A, 0))&quot;,&quot;moved <- cbind(0, X[, 1:4])                      # the bar one pixel to the right&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">K</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu">conv2d</span><span class="op">(</span><span class="va">X</span>, <span class="va">K</span><span class="op">)</span>; <span class="va">pooled</span> <span class="op">&lt;-</span> <span class="fu">max_pool</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="va">A</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">moved</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">X</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span>                      <span class="co"># the bar one pixel to the right</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="columns">
+<div class="column" style="width:33%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;A&quot;,&quot;pooled&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">A</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3] [,4]
+[1,]    6    0   -6    0
+[2,]    3    3   -3   -3
+[3,]    0    6    0   -6
+[4,]    0    3    3   -3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pooled</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2]
+[1,]    6    0
+[2,]    6    3</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:33%;">
+<div class="cell" data-layout-align="center" data-original.code="conv2d(moved, K)">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">conv2d</span><span class="op">(</span><span class="va">moved</span>, <span class="va">K</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3] [,4]
+[1,]    0    6    0   -6
+[2,]    0    3    3   -3
+[3,]    0    0    6    0
+[4,]    0    0    3    3</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:34%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;c(conv = 2 * 2 + 1,&quot;,&quot;  dense = (25 + 1) * 16)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>conv <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="fl">2</span> <span class="op">+</span> <span class="fl">1</span>,</span>
+<span>  dense <span class="op">=</span> <span class="op">(</span><span class="fl">25</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">16</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> conv dense 
+    5   416 </code></pre>
+</div>
+</div>
+</div></div>
+<ul>
+<li>The bar moves, and the feature map <strong>moves with it</strong>. The network learns an edge <strong>once</strong>, not for every position.</li>
+</ul>
+<aside class="notes"><ul>
+<li>5 parameters instead of 416, for the same number of outputs.</li>
+<li>“Translation equivariance” is the technical name: shift the input, and the feature map shifts. Pooling makes the result less sensitive to shifts, because a maximum may move inside its block. It is not invariant: here the pooled map changes from (6, 0; 6, 3) to (6, 3; 0, 6).</li>
+<li>In the shifted version the last column of the bar leaves the image, so one edge is lost.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="a-convolutional-network" class="title-slide slide level1 center"><h1>A Convolutional Network</h1>
+
+</section><section id="many-filters-many-channels" class="slide level2"><h2>Many Filters, Many Channels</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;slab <- function(x, y, h, d, n, bg, gap = .12) for (k in n:1) { o <- (k - 1) * gap; polygon(x + o + c(0, d, d, 0), y + o * .9 + c(0, d * .45, h + d * .45, h), col = bg, border = navy, lwd = 1.5) }&quot;,&quot;blank(c(0, 16), c(-.75, 3.3)); slab(.3, .2, 1.9, 1.1, 3, pink); text(1, -.5, &quot;32 x 32 x 3&quot;, cex = 1.7, font = 2)&quot;,&quot;arrows(2.4, 1.5, 4.4, 1.5, lwd = 5, col = navy, length = .18); text(3.4, 2.15, &quot;6 filters\n5 x 5 x 3&quot;, cex = 1.6, col = navy)&quot;,&quot;slab(5, .3, 1.6, .95, 6, sky); text(6, -.5, &quot;28 x 28 x 6&quot;, cex = 1.7, font = 2)&quot;,&quot;arrows(7.6, 1.5, 9.6, 1.5, lwd = 5, col = navy, length = .18); text(8.6, 2.15, &quot;10 filters\n5 x 5 x 6&quot;, cex = 1.6, col = navy)&quot;,&quot;slab(10.2, .4, 1.3, .8, 10, gold); text(11.4, -.5, &quot;24 x 24 x 10&quot;, cex = 1.7, font = 2); text(13.5, 1.5, &quot;...&quot;, cex = 3)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/volumes-1.png" class="quarto-figure quarto-figure-center" style="width:82.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>A color image has <span class="math inline">\(D=3\)</span> <strong>channels</strong>. A filter covers <strong>all</strong> channels: <span class="math inline">\(F\times F\times D\)</span> weights and one bias.</li>
+<li>
+<span class="math inline">\(K\)</span> filters give <span class="math inline">\(K\)</span> feature maps. They are the channels of the next layer.</li>
+</ul>
+<div class="fact">
+<p>Parameters of a convolutional layer: <span class="math inline">\((F\cdot F\cdot D+1)\cdot K\)</span>. The size of the image does not appear.</p>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;conv_params <- function(f, channels, filters) (f * f * channels + 1) * filters&quot;,&quot;c(first = conv_params(5, 3, 6), second = conv_params(5, 6, 10))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">conv_params</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f</span>, <span class="va">channels</span>, <span class="va">filters</span><span class="op">)</span> <span class="op">(</span><span class="va">f</span> <span class="op">*</span> <span class="va">f</span> <span class="op">*</span> <span class="va">channels</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="va">filters</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>first <span class="op">=</span> <span class="fu">conv_params</span><span class="op">(</span><span class="fl">5</span>, <span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span>, second <span class="op">=</span> <span class="fu">conv_params</span><span class="op">(</span><span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> first second 
+   456   1510 </code></pre>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>After each convolution comes a ReLU. Without it, two convolutions would collapse into one linear map (Lecture 27).</li>
+<li>Without padding the maps shrink from 32 to 28 to 24.</li>
+<li>Ask before you show the code: how many weights has one filter of the second layer? 5 x 5 x 6 = 150, not 25.</li>
+<li>Typical numbers of filters: 32, 64, 128, more in deeper layers.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="our-architecture-for-mnist" class="slide level2"><h2>Our Architecture for MNIST</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;blank(c(0, 16.6), c(-1.7, 3.2)); slab(.2, .3, 2, 1, 1, &quot;white&quot;); D <- cnn$digit; for (i in 1:28) for (j in 1:28) if (D[i, j] > 60) { u <- .2 + (j - .5) / 28; points(u, .3 + 2 * (1 - (i - .5) / 28) + (j - .5) / 28 * .45, pch = 15, cex = .55, col = navy) }&quot;,&quot;slab(2.5, .3, 1.8, .95, 8, sky, .1); slab(5.4, .6, .95, .55, 8, sky, .1); slab(7.8, .6, .8, .5, 12, gold, .08); slab(10.6, .8, .45, .3, 12, gold, .08)&quot;,&quot;rect(12.9, -.2, 13.15, 2.9, col = grey, border = navy, lwd = 2); points(rep(15, 10), seq(2.75, -.05, length.out = 10), pch = 21, bg = orange, col = navy, cex = 2.4); text(15.35, seq(2.75, -.05, length.out = 10), 0:9, cex = 1.4)&quot;,&quot;segments(13.2, c(2.8, 1.3, 0), 14.8, rep(seq(2.75, -.05, length.out = 10), each = 3), col = &quot;#00336633&quot;)&quot;,&quot;text(c(.7, 3.4, 6.1, 8.7, 11.3, 13, 15), -.65, c(&quot;28 x 28 x 1&quot;, &quot;26 x 26 x 32&quot;, &quot;13 x 13 x 32&quot;, &quot;11 x 11 x 64&quot;, &quot;5 x 5 x 64&quot;, &quot;1600&quot;, &quot;10&quot;), cex = 1.6, font = 2)&quot;,&quot;text(c(.7, 3.4, 6.1, 8.7, 11.3, 13, 15), -1.3, c(&quot;image&quot;, &quot;conv 3 x 3&quot;, &quot;max pool&quot;, &quot;conv 3 x 3&quot;, &quot;max pool&quot;, &quot;flatten&quot;, &quot;softmax&quot;), cex = 1.6, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/architecture-1.png" class="quarto-figure quarto-figure-center" style="width:92.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;a <- conv_size(28, 3); b <- a %/% 2; d <- conv_size(b, 3); e <- d %/% 2&quot;,&quot;c(conv1 = a, pool1 = b, conv2 = d, pool2 = e, flat = e * e * 64)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu">conv_size</span><span class="op">(</span><span class="fl">28</span>, <span class="fl">3</span><span class="op">)</span>; <span class="va">b</span> <span class="op">&lt;-</span> <span class="va">a</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html">%/%</a></span> <span class="fl">2</span>; <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">conv_size</span><span class="op">(</span><span class="va">b</span>, <span class="fl">3</span><span class="op">)</span>; <span class="va">e</span> <span class="op">&lt;-</span> <span class="va">d</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html">%/%</a></span> <span class="fl">2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>conv1 <span class="op">=</span> <span class="va">a</span>, pool1 <span class="op">=</span> <span class="va">b</span>, conv2 <span class="op">=</span> <span class="va">d</span>, pool2 <span class="op">=</span> <span class="va">e</span>, flat <span class="op">=</span> <span class="va">e</span> <span class="op">*</span> <span class="va">e</span> <span class="op">*</span> <span class="fl">64</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>conv1 pool1 conv2 pool2  flat 
+   26    13    11     5  1600 </code></pre>
+</div>
+</div>
+<ul>
+<li><p><strong>Convolution + ReLU:</strong> find features. <strong>Pooling:</strong> shrink the maps. Repeat: features of features.</p></li>
+<li><p><strong>Dense + softmax</strong> at the end: turn the features into class probabilities (Lecture 28).</p></li>
+<li><p>Which layer has the most parameters? <strong>Guess</strong> first, we count on the next slide.</p></li>
+</ul>
+<aside class="notes"><ul>
+<li>Compare with the LeNet-5 picture of Lecture 27: the same sequence of layers, 30 years later.</li>
+<li>One value in the last feature maps depends on a region of 10 x 10 pixels of the original image. Deeper layers see larger parts.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-model-in-keras" class="slide level2"><h2>The Model in Keras</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x_train <- array_reshape(x_train, c(60000, 28, 28, 1)) / 255      # one channel&quot;,&quot;&quot;,&quot;model <- keras_model_sequential(input_shape = c(28, 28, 1)) |>&quot;,&quot;  layer_conv_2d(filters = 32, kernel_size = c(3, 3), activation = &quot;relu&quot;) |>&quot;,&quot;  layer_max_pooling_2d(pool_size = c(2, 2)) |>&quot;,&quot;  layer_conv_2d(filters = 64, kernel_size = c(3, 3), activation = &quot;relu&quot;) |>&quot;,&quot;  layer_max_pooling_2d(pool_size = c(2, 2)) |>&quot;,&quot;  layer_flatten() |>&quot;,&quot;  layer_dropout(rate = 0.5) |>&quot;,&quot;  layer_dense(units = 10, activation = &quot;softmax&quot;)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x_train</span> <span class="op">&lt;-</span> <span class="fu">array_reshape</span><span class="op">(</span><span class="va">x_train</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">60000</span>, <span class="fl">28</span>, <span class="fl">28</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">255</span>      <span class="co"># one channel</span></span>
+<span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">keras_model_sequential</span><span class="op">(</span>input_shape <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">28</span>, <span class="fl">28</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_conv_2d</span><span class="op">(</span>filters <span class="op">=</span> <span class="fl">32</span>, kernel_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, activation <span class="op">=</span> <span class="st">"relu"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_max_pooling_2d</span><span class="op">(</span>pool_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_conv_2d</span><span class="op">(</span>filters <span class="op">=</span> <span class="fl">64</span>, kernel_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, activation <span class="op">=</span> <span class="st">"relu"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_max_pooling_2d</span><span class="op">(</span>pool_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_flatten</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_dropout</span><span class="op">(</span>rate <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_dense</span><span class="op">(</span>units <span class="op">=</span> <span class="fl">10</span>, activation <span class="op">=</span> <span class="st">"softmax"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;n <- c(conv1 = conv_params(3, 1, 32), conv2 = conv_params(3, 32, 64),&quot;,&quot;       dense = (1600 + 1) * 10)&quot;,&quot;c(n, total = sum(n), keras = cnn$n_param, fcn = fcn$n_param)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>conv1 <span class="op">=</span> <span class="fu">conv_params</span><span class="op">(</span><span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">32</span><span class="op">)</span>, conv2 <span class="op">=</span> <span class="fu">conv_params</span><span class="op">(</span><span class="fl">3</span>, <span class="fl">32</span>, <span class="fl">64</span><span class="op">)</span>,</span>
+<span>       dense <span class="op">=</span> <span class="op">(</span><span class="fl">1600</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">n</span>, total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, keras <span class="op">=</span> <span class="va">cnn</span><span class="op">$</span><span class="va">n_param</span>, fcn <span class="op">=</span> <span class="va">fcn</span><span class="op">$</span><span class="va">n_param</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> conv1  conv2  dense  total  keras    fcn 
+   320  18496  16010  34826  34826 235146 </code></pre>
+</div>
+</div>
+<ul>
+<li>About <strong>one seventh</strong> of the parameters of the fully connected network.</li>
+</ul>
+<p><span class="small">The model follows the example “Simple MNIST convnet” on <a href="https://keras3.posit.co/">keras3.posit.co</a>.</span></p>
+<aside class="notes"><ul>
+<li>compile() and fit() are the same as in Lecture 28, with optimizer = “adam” and 10 epochs.</li>
+<li>The second convolutional layer has slightly more parameters than the dense layer.</li>
+<li>Without pooling the flattened vector would be much longer and the dense layer would have most of the parameters.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="does-it-read-better" class="slide level2"><h2>Does It Read Better?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;truth <- cnn$labels_test&quot;,&quot;wrong <- cbind(dense = fcn$pred != truth,&quot;,&quot;               conv = cnn$pred != truth)&quot;,&quot;data.frame(&quot;,&quot;  parameters = c(fcn$n_param, cnn$n_param),&quot;,&quot;  mistakes = colSums(wrong),&quot;,&quot;  accuracy = 1 - colMeans(wrong))&quot;,&quot;table(dense.wrong = wrong[, 1],&quot;,&quot;      conv.wrong = wrong[, 2])&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="va">cnn</span><span class="op">$</span><span class="va">labels_test</span></span>
+<span><span class="va">wrong</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span>dense <span class="op">=</span> <span class="va">fcn</span><span class="op">$</span><span class="va">pred</span> <span class="op">!=</span> <span class="va">truth</span>,</span>
+<span>               conv <span class="op">=</span> <span class="va">cnn</span><span class="op">$</span><span class="va">pred</span> <span class="op">!=</span> <span class="va">truth</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">fcn</span><span class="op">$</span><span class="va">n_param</span>, <span class="va">cnn</span><span class="op">$</span><span class="va">n_param</span><span class="op">)</span>,</span>
+<span>  mistakes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="va">wrong</span><span class="op">)</span>,</span>
+<span>  accuracy <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colMeans</a></span><span class="op">(</span><span class="va">wrong</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      parameters mistakes accuracy
+dense     235146      207   0.9793
+conv       34826      106   0.9894</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span>dense.wrong <span class="op">=</span> <span class="va">wrong</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>      conv.wrong <span class="op">=</span> <span class="va">wrong</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           conv.wrong
+dense.wrong FALSE TRUE
+      FALSE  9760   33
+      TRUE    134   73</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(5, 5, 3, 1))&quot;,&quot;matplot(1:10, cbind(fcn$history$val_accuracy, cnn$history$val_accuracy), type = &quot;b&quot;, pch = c(24, 21), lty = 1, lwd = 5, cex = 2.2, bg = c(sky, gold), col = c(navy, orange), xlab = &quot;epoch&quot;, ylab = &quot;&quot;, ylim = c(.945, .995), main = &quot;validation accuracy&quot;, cex.main = 1.9, cex.lab = 1.7, cex.axis = 1.5)&quot;,&quot;legend(&quot;bottomright&quot;, c(&quot;convolutional&quot;, &quot;fully connected&quot;), pch = c(21, 24), pt.bg = c(gold, sky), col = c(orange, navy), lwd = 5, bty = &quot;n&quot;, cex = 1.7)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/compare-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="small">Saved results of <code>R/keras-mnist-cnn.R</code> and <code>R/keras-mnist-fcn.R</code>, 10 epochs each.</span></p>
+</div></div>
+<ul>
+<li>About <strong>half</strong> the mistakes, on the same 10,000 images. <strong>Question:</strong> why is the usual two-sample test for two proportions not the right test here?</li>
+</ul>
+<aside class="notes"><ul>
+<li>The two-sample z test for proportions assumes independent samples. Here the data are paired: the same images. The right test looks only at the images on which exactly one network fails (McNemar’s test): 134 against 33. A sign test gives a p-value near 0.</li>
+<li>A permutation test (Lecture 15 style) would swap the two networks at random for every image.</li>
+<li>One run with one seed. For a careful comparison train both models with several seeds.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="what-did-the-filters-learn" class="slide level2"><h2>What Did the Filters Learn?</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;W1 <- cnn$weights[[1]]; m <- max(abs(W1)); layout(matrix(1:27, 3, byrow = TRUE), widths = c(1.45, rep(1, 8)))&quot;,&quot;lab <- function(s) { blank(c(0, 1), c(0, 1)); text(.02, .5, s, cex = 1.9, font = 2, col = navy, adj = 0) }&quot;,&quot;draw <- function(a, ...) { par(mar = c(.5, .5, .5, .5)); show_map(a, ...); box(col = &quot;grey60&quot;) }&quot;,&quot;lab(&quot;layer 1:\n8 of 32 filters&quot;); for (k in 1:8) draw(W1[, , 1, k], col = diverge, zlim = c(-m, m))&quot;,&quot;lab(&quot;their feature maps\n(26 x 26)&quot;); for (k in 1:8) draw(cnn$activation1[, , k])&quot;,&quot;lab(&quot;layer 2:\n8 of 64 maps\n(11 x 11)&quot;); for (k in 1:8) draw(cnn$activation2[, , k])&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/learned-1.png" class="quarto-figure quarto-figure-center" style="width:86.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Input: a <strong>7</strong> from the test set. Red weights are positive, blue weights negative.</li>
+<li>Layer 1 finds strokes and edges. Layer 2 separates the top bar from the diagonal.</li>
+</ul>
+<div class="question">
+<p>The fifth map of layer 1 is gray where the image is <strong>empty</strong>. How can a filter react to nothing?</p>
+</div>
+<aside class="notes"><ul>
+<li>All filters started as random numbers.</li>
+<li>Answer: the bias. The fifth filter has a positive bias (0.148), so an empty region gives ReLU(bias) &gt; 0.</li>
+<li>Look at filter 5: positive weights in the upper row, negative weights in the lower row. It reacts to the lower edge of a horizontal stroke. That is why the lower edge of the bar is black in its feature map.</li>
+<li>This is the answer to “is deep learning a black box?”: the first layers can be inspected, the deeper ones are hard to interpret.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="no-magic-the-whole-network-in-base-r" class="slide level2"><h2>No Magic: The Whole Network in Base R</h2>
+<p>We have the 34,826 trained weights. <code>conv2d()</code> and <code>max_pool()</code> do the forward pass for one image.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;W <- cnn$weights; x <- cnn$digit / 255; relu <- function(a) pmax(a, 0)&quot;,&quot;maps1 <- lapply(1:32, function(k)&quot;,&quot;  max_pool(relu(conv2d(x, W[[1]][, , 1, k]) + W[[2]][k])))&quot;,&quot;maps2 <- lapply(1:64, function(k) {&quot;,&quot;  a <- lapply(1:32, function(j) conv2d(maps1[[j]], W[[3]][, , j, k]))&quot;,&quot;  max_pool(relu(Reduce(`+`, a) + W[[4]][k]))&quot;,&quot;})&quot;,&quot;v <- c(aperm(simplify2array(maps2), 3:1))        # flatten: 1600 numbers&quot;,&quot;z <- drop(v %*% W[[5]]) + W[[6]]                 # dense layer: 10 scores&quot;,&quot;p <- exp(z - max(z)) / sum(exp(z - max(z)))      # softmax&quot;,&quot;which.max(p) - 1                                 # the digit&quot;,&quot;max(abs(p - cnn$digit_prob))                     # largest difference to Keras&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">W</span> <span class="op">&lt;-</span> <span class="va">cnn</span><span class="op">$</span><span class="va">weights</span>; <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">cnn</span><span class="op">$</span><span class="va">digit</span> <span class="op">/</span> <span class="fl">255</span>; <span class="va">relu</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="va">a</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">maps1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">32</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span></span>
+<span>  <span class="fu">max_pool</span><span class="op">(</span><span class="fu">relu</span><span class="op">(</span><span class="fu">conv2d</span><span class="op">(</span><span class="va">x</span>, <span class="va">W</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">[</span>, , <span class="fl">1</span>, <span class="va">k</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">W</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">maps2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">64</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">32</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="fu">conv2d</span><span class="op">(</span><span class="va">maps1</span><span class="op">[[</span><span class="va">j</span><span class="op">]</span><span class="op">]</span>, <span class="va">W</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span><span class="op">[</span>, , <span class="va">j</span>, <span class="va">k</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">max_pool</span><span class="op">(</span><span class="fu">relu</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/funprog.html">Reduce</a></span><span class="op">(</span><span class="va">`+`</span>, <span class="va">a</span><span class="op">)</span> <span class="op">+</span> <span class="va">W</span><span class="op">[[</span><span class="fl">4</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/aperm.html">aperm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">simplify2array</a></span><span class="op">(</span><span class="va">maps2</span><span class="op">)</span>, <span class="fl">3</span><span class="op">:</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>        <span class="co"># flatten: 1600 numbers</span></span>
+<span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/drop.html">drop</a></span><span class="op">(</span><span class="va">v</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">W</span><span class="op">[[</span><span class="fl">5</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">W</span><span class="op">[[</span><span class="fl">6</span><span class="op">]</span><span class="op">]</span>                 <span class="co"># dense layer: 10 scores</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">z</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">z</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>      <span class="co"># softmax</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html">which.max</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span>                                 <span class="co"># the digit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 7</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">p</span> <span class="op">-</span> <span class="va">cnn</span><span class="op">$</span><span class="va">digit_prob</span><span class="op">)</span><span class="op">)</span>                     <span class="co"># largest difference to Keras</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4.741e-07</code></pre>
+</div>
+</div>
+<ul>
+<li>The same ten probabilities as Keras, up to rounding. A trained network is a long, but ordinary, formula.</li>
+</ul>
+<aside class="notes"><ul>
+<li>W[[1]] and W[[2]] are the weights and biases of the first convolutional layer, W[[3]] and W[[4]] of the second, W[[5]] and W[[6]] of the dense layer.</li>
+<li>aperm(…, 3:1) puts the numbers in the order that Keras uses: row by row, with the channels running fastest.</li>
+<li>Dropout is not in this formula, because it is off for predictions.</li>
+<li>One digit takes about half a second in base R. Keras is much faster, but it computes the same thing.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="back-to-the-shuffled-pixels" class="slide level2"><h2>Back to the Shuffled Pixels</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(3.5, 5, 3, 1))&quot;,&quot;acc <- 100 * cbind(dense = c(fcn$test[[&quot;accuracy&quot;]], cnn$shuffled$test_fcn[[&quot;accuracy&quot;]]), convolutional = c(cnn$test[[&quot;accuracy&quot;]], cnn$shuffled$test[[&quot;accuracy&quot;]]))&quot;,&quot;b <- barplot(acc, beside = TRUE, ylim = c(94, 100), xpd = FALSE, col = c(navy, gold), border = NA, names.arg = c(&quot;fully connected&quot;, &quot;convolutional&quot;), cex.names = 1.8, cex.axis = 1.4, cex.lab = 1.6, ylab = &quot;test accuracy (%), axis starts at 94&quot;, main = &quot;Original and shuffled images&quot;, cex.main = 1.9)&quot;,&quot;text(b, acc + .35, sprintf(&quot;%.1f&quot;, acc), cex = 1.9, font = 2); legend(&quot;topleft&quot;, c(&quot;original&quot;, &quot;shuffled&quot;), fill = c(navy, gold), border = NA, bty = &quot;n&quot;, cex = 1.7)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/shuffle-result-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:44%;">
+<ul>
+<li>With shuffled pixels the convolutional network <strong>loses</strong> 2.8 percentage points and falls behind the dense network.</li>
+<li>Its advantage comes from an <strong>assumption</strong>: neighboring pixels belong together, and a feature can appear anywhere.</li>
+</ul>
+</div></div>
+<ul>
+<li>A right assumption saves parameters and mistakes. A <strong>wrong</strong> assumption hurts. This is true for every method of this course.</li>
+</ul>
+<div class="question">
+<p>Name a data set that is not an image, but has neighbors that belong together. Name one without neighbors.</p>
+</div>
+<aside class="notes"><ul>
+<li>With neighbors: a time series, a sound file (1-D convolution), a video. Without: a table with columns age, income, zip code, where the order of the columns has no meaning.</li>
+<li>The convolutional network still reaches 96%: its last layer is dense and can combine all positions.</li>
+<li>Compare: normal intervals for normal data, a parametric density against a kernel density estimate, a linear regression against KNN.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="beyond-images" class="slide level2"><h2>Beyond Images</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 46%">
+<col style="width: 34%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Idea</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">In Keras</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Transfer learning</strong></td>
+<td style="text-align: left;">start from a network that was trained on millions of photos, and train only the last layers on your data</td>
+<td style="text-align: left;">
+<code>application_vgg16()</code>, <code>application_resnet50()</code>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Recurrent layers</strong></td>
+<td style="text-align: left;">read a sequence step by step and keep a memory (LSTM, GRU)</td>
+<td style="text-align: left;"><code>layer_lstm(units = 128)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Embeddings</strong></td>
+<td style="text-align: left;">represent each word by a short vector; similar words get similar vectors</td>
+<td style="text-align: left;"><code>layer_embedding(10000, 8)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Early stopping</strong></td>
+<td style="text-align: left;">stop when the validation loss no longer improves</td>
+<td style="text-align: left;"><code>callback_early_stopping()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;model <- keras_model_sequential() |>              # is a movie review positive?&quot;,&quot;  layer_embedding(input_dim = 10000, output_dim = 8) |>&quot;,&quot;  layer_lstm(units = 32) |>&quot;,&quot;  layer_dense(units = 1, activation = &quot;sigmoid&quot;)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">keras_model_sequential</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span>              <span class="co"># is a movie review positive?</span></span>
+<span>  <span class="fu">layer_embedding</span><span class="op">(</span>input_dim <span class="op">=</span> <span class="fl">10000</span>, output_dim <span class="op">=</span> <span class="fl">8</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_lstm</span><span class="op">(</span>units <span class="op">=</span> <span class="fl">32</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_dense</span><span class="op">(</span>units <span class="op">=</span> <span class="fl">1</span>, activation <span class="op">=</span> <span class="st">"sigmoid"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>VGG16, the 2014 network of Lecture 27, stacks many small <span class="math inline">\(3\times3\)</span> filters instead of a few large ones. It has 138 million parameters and was trained on 1.3 million photos: a good starting point for a project with 500 photos.</li>
+</ul>
+<aside class="notes"><ul>
+<li>To read at home, not for class. These are pointers for projects.</li>
+<li>One-hot vectors of words have the same distance for every pair of words. Embeddings (word2vec, GloVe) repair this.</li>
+<li>Large language models use another layer, attention, with embeddings as input. They are outside this course.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="autoencoders-nonlinear-pca" class="slide level2"><h2>Autoencoders: Nonlinear PCA</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;ae <- keras_model_sequential(&quot;,&quot;    input_shape = 784) |>&quot;,&quot;  layer_dense(64, activation = &quot;relu&quot;) |>&quot;,&quot;  layer_dense(32, activation = &quot;relu&quot;) |>&quot;,&quot;  layer_dense(64, activation = &quot;relu&quot;) |>&quot;,&quot;  layer_dense(784, activation = &quot;sigmoid&quot;)&quot;,&quot;ae |> compile(loss = &quot;mse&quot;, optimizer = &quot;adam&quot;)&quot;,&quot;ae |> fit(x_train, x_train, epochs = 20)&quot;,&quot;# x_train: 60000 x 784, as in Lecture 28&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ae</span> <span class="op">&lt;-</span> <span class="fu">keras_model_sequential</span><span class="op">(</span></span>
+<span>    input_shape <span class="op">=</span> <span class="fl">784</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_dense</span><span class="op">(</span><span class="fl">64</span>, activation <span class="op">=</span> <span class="st">"relu"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_dense</span><span class="op">(</span><span class="fl">32</span>, activation <span class="op">=</span> <span class="st">"relu"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_dense</span><span class="op">(</span><span class="fl">64</span>, activation <span class="op">=</span> <span class="st">"relu"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">layer_dense</span><span class="op">(</span><span class="fl">784</span>, activation <span class="op">=</span> <span class="st">"sigmoid"</span><span class="op">)</span></span>
+<span><span class="va">ae</span> <span class="op">|&gt;</span> <span class="fu">compile</span><span class="op">(</span>loss <span class="op">=</span> <span class="st">"mse"</span>, optimizer <span class="op">=</span> <span class="st">"adam"</span><span class="op">)</span></span>
+<span><span class="va">ae</span> <span class="op">|&gt;</span> <span class="fu">fit</span><span class="op">(</span><span class="va">x_train</span>, <span class="va">x_train</span>, epochs <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="co"># x_train: 60000 x 784, as in Lecture 28</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The <strong>target is the input</strong>. The network must push every image through a layer with only 32 numbers.</li>
+<li>With linear activations and squared error this spans the same subspace as <strong>PCA</strong> (Lecture 10).</li>
+</ul>
+</div><div class="column" style="width:44%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;Xs <- fcn$small$x_train / 255; pc <- prcomp(Xs); ex <- match(c(2, 0, 5, 8, 3), fcn$small$y_train)&quot;,&quot;par(mfrow = c(3, 6), mar = c(.3, .3, .3, .3))&quot;,&quot;for (k in c(196, 32, 4)) { blank(c(0, 1), c(0, 1)); text(.02, .5, if (k == 196) &quot;input&quot; else paste0(&quot;PCA,\n&quot;, k, &quot; numbers&quot;), cex = 2, font = 2, col = navy, adj = 0)&quot;,&quot;  R <- sweep(pc$x[ex, 1:k] %*% t(pc$rotation[, 1:k]), 2, pc$center, &quot;+&quot;); R <- pmin(pmax(R, 0), 1); for (i in 1:5) { show_map(matrix(R[i, ], 14, byrow = FALSE), zlim = c(0, 1)); box(col = &quot;grey70&quot;) } }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/29-cnn/pca-digits-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Uses: dimension reduction, removing noise, finding unusual observations.</li>
+</ul>
+</div></div>
+<aside class="notes"><ul>
+<li>To read at home. A good topic for the MSSC part of a project.</li>
+<li>The first and second halves are called encoder and decoder.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="quiz-practice-on-paper" class="slide level2"><h2>Quiz Practice (On Paper)</h2>
+<p>About 8 minutes, no computer.</p>
+<div class="question">
+<ol type="1">
+<li>A gray <span class="math inline">\(32\times32\)</span> image goes through a convolutional layer with 16 filters of size <span class="math inline">\(5\times5\)</span> (stride 1, no padding) and then through <span class="math inline">\(2\times2\)</span> max pooling. Give the size of the output after each step and the number of parameters.</li>
+<li>Compute the feature map of <span class="math inline">\(\begin{pmatrix}1&amp;0&amp;2\\0&amp;3&amp;1\\2&amp;1&amp;0\end{pmatrix}\)</span> with the filter <span class="math inline">\(\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}\)</span>.</li>
+<li>A <span class="math inline">\(10\times10\)</span> image, filter <span class="math inline">\(4\times4\)</span>, stride 2, padding 1. How large is the output?</li>
+</ol>
+</div>
+<div class="grad">
+<ol start="4" type="1">
+<li>Write the convolution of a vector of length 5 with a filter <span class="math inline">\((w_1,w_2,w_3)\)</span> as a matrix product <span class="math inline">\(\mathbf{W}\mathbf{x}\)</span>. How does <span class="math inline">\(\mathbf{W}\)</span> differ from the weight matrix of a dense layer with 3 units?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>1: 28 x 28 x 16, then 14 x 14 x 16. Parameters (25 + 1) x 16 = 416; pooling has none.</li>
+<li>2: (1 - 3, 0 - 1; 0 - 1, 3 - 0) = (-2, -1; -1, 3).</li>
+<li>3: (10 - 4 + 2)/2 + 1 = 5, so 5 x 5.</li>
+<li>4: W is 3 x 5 with rows (w1, w2, w3, 0, 0), (0, w1, w2, w3, 0), (0, 0, w1, w2, w3). It is a dense weight matrix with most entries fixed at 0 (local) and the others shared: 3 free parameters instead of 15.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-compstat-0.0.29" class="slide level2"><h2>Into the Package: <code>CompStat</code> 0.0.29</h2>
+<div class="checkpoint">
+<p>Today’s functions, with input checks, help pages and tests:</p>
+<ul>
+<li>
+<code>conv_size(n, f, padding, stride)</code>: the output size</li>
+<li>
+<code>conv2d(X, K, padding, stride)</code>: the feature map of one filter</li>
+<li>
+<code>max_pool(X, size)</code>: the maximum of every block</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;# remotes::install_github(&quot;mmadoliat/CompStat@main&quot;)&quot;,&quot;library(CompStat)&quot;,&quot;edges <- conv2d(volcano, rbind(c(-1, 0, 1), c(-2, 0, 2), c(-1, 0, 1)))&quot;,&quot;image(max_pool(abs(edges)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># remotes::install_github("mmadoliat/CompStat@main")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">CompStat</span><span class="op">)</span></span>
+<span><span class="va">edges</span> <span class="op">&lt;-</span> <span class="fu">conv2d</span><span class="op">(</span><span class="va">volcano</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html">image</a></span><span class="op">(</span><span class="fu">max_pool</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">edges</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>With this version the package is complete: 29 lectures, one file for each of them. It is <strong>your</strong> toolbox for the project.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Encourage teams to use the package in the project and to read its source code. “Your own code for the core of one method” is still required.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb45-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-3"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> conv2d(X, K, padding<span class="op">=</span><span class="dv">0</span>, stride<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb45-4"><a aria-hidden="true" tabindex="-1"></a>    f, X <span class="op">=</span> K.shape[<span class="dv">0</span>], np.pad(X, padding)</span>
+<span id="cb45-5"><a aria-hidden="true" tabindex="-1"></a>    n, m <span class="op">=</span> [(d <span class="op">-</span> f) <span class="op">//</span> stride <span class="op">+</span> <span class="dv">1</span> <span class="cf">for</span> d <span class="kw">in</span> X.shape]</span>
+<span id="cb45-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array([[np.<span class="bu">sum</span>(X[i<span class="op">*</span>stride:i<span class="op">*</span>stride<span class="op">+</span>f, j<span class="op">*</span>stride:j<span class="op">*</span>stride<span class="op">+</span>f] <span class="op">*</span> K)</span>
+<span id="cb45-7"><a aria-hidden="true" tabindex="-1"></a>                      <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(m)] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n)])</span>
+<span id="cb45-8"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-9"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> max_pool(X, size<span class="op">=</span><span class="dv">2</span>):</span>
+<span id="cb45-10"><a aria-hidden="true" tabindex="-1"></a>    n, m <span class="op">=</span> X.shape[<span class="dv">0</span>] <span class="op">//</span> size, X.shape[<span class="dv">1</span>] <span class="op">//</span> size</span>
+<span id="cb45-11"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X[:n<span class="op">*</span>size, :m<span class="op">*</span>size].reshape(n, size, m, size).<span class="bu">max</span>(axis<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>
+<code>X[i:i+f]</code> is a slice that stops <strong>before</strong> <code>i+f</code>. In R, <code>X[i:(i + f - 1), ]</code> is the same block.</li>
+<li>
+<code>scipy.signal.correlate2d(X, K, mode="valid")</code> is the fast version of <code>conv2d()</code>. Full script: <code>python/29-cnn.py</code>.</li>
+</ul></section></section><section><section id="the-end-of-the-course" class="title-slide slide level1 center"><h1>The End of the Course</h1>
+
+</section><section id="the-whole-course-on-one-page" class="slide level2"><h2>The Whole Course on One Page</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 37%">
+<col style="width: 49%">
+<col style="width: 14%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Tools</th>
+<th style="text-align: center;">Lectures</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">What do the data say about a parameter?</td>
+<td style="text-align: left;">moments, maximum likelihood, Bayes</td>
+<td style="text-align: center;">1 to 3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">How do I predict?</td>
+<td style="text-align: left;">regression, KNN, ridge, lasso</td>
+<td style="text-align: center;">4, 5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">How do I draw from any distribution?</td>
+<td style="text-align: left;">inverse transform, acceptance-rejection, mixtures</td>
+<td style="text-align: center;">6, 7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Is there a structure in the data?</td>
+<td style="text-align: left;">
+<span class="math inline">\(k\)</span>-means, hierarchical clustering, plots, PCA</td>
+<td style="text-align: center;">8 to 10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">How large is an integral or a probability?</td>
+<td style="text-align: left;">Monte Carlo, variance reduction, importance sampling</td>
+<td style="text-align: center;">11 to 13</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Does my method keep its promise?</td>
+<td style="text-align: left;">simulated coverage, level and power</td>
+<td style="text-align: center;">14, 15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">How uncertain is my estimate?</td>
+<td style="text-align: left;">bootstrap, jackknife, cross-validation</td>
+<td style="text-align: center;">16, 20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">How do others use my work?</td>
+<td style="text-align: left;">Shiny, S3 and other classes, packages, fast code</td>
+<td style="text-align: center;">17 to 19, 26</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">No formula, what now?</td>
+<td style="text-align: left;">density estimation, roots, quadrature, optimization, EM</td>
+<td style="text-align: center;">21 to 25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">And with 784 inputs?</td>
+<td style="text-align: left;">neural networks</td>
+<td style="text-align: center;">27 to 29</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="question">
+<p>Choose the one method that you will use again next year. Tell your neighbor <strong>what for</strong>.</p>
+</div>
+<aside class="notes"><ul>
+<li>Two minutes for the question, then collect three or four answers.</li>
+<li>Four habits run through all lectures: replace an expected value by an average; let the data play the role of the unknown distribution; test every program on a case with a known answer; report the error together with the estimate.</li>
+<li>Thank the class.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="your-project-presentations" class="slide level2"><h2>Your Project Presentations</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Friday, May 14, 3:30 to 5:30 pm, in our classroom, Cudahy Hall 118</strong></p>
+<ul>
+<li>Plan for about <strong>20 minutes</strong>, questions included.</li>
+<li>
+<strong>Every member</strong> speaks.</li>
+<li>Submit your slides on D2L <strong>before</strong> the session.</li>
+<li>Every team asks another team a question.</li>
+<li>Report and code: the same day, by 11:50 pm.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="instructions">
+<ol type="1">
+<li>
+<strong>Question:</strong> what do you want to know, and why?</li>
+<li>
+<strong>Method:</strong> the idea, on a small example.</li>
+<li>
+<strong>Evidence:</strong> results with their <strong>uncertainty</strong>, and your <strong>check</strong>.</li>
+<li>
+<strong>Conclusion:</strong> what works, what does not, what is next.</li>
+</ol>
+</div>
+</div></div>
+<div class="danger">
+<p>Slides full of code or raw output. Show the idea and the evidence; the code goes into the report.</p>
+</div>
+<ul>
+<li>All details and the grading table: <a href="https://mmadoliat.github.io/compstat-s27/project-description.html">project guidelines</a>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The exact time per team depends on the number of teams. Announce it today.</li>
+<li>Office hours before the presentation: Tuesday 12:20 to 1:50 pm and Thursday 9:30 to 11:00 am.</li>
+<li>Remind the MSSC 5750 teams of the extra method or extension that was not treated in class.</li>
+<li>Every student fills in a peer evaluation form for each other team.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>A <strong>convolution</strong> is local and uses the <strong>same</strong> weights everywhere. Few parameters, and neighbors matter.</li>
+<li>Output size: <span class="math inline">\(\lfloor (N-F+2P)/S\rfloor+1\)</span>. Parameters: <span class="math inline">\((F\cdot F\cdot D+1)\cdot K\)</span>.</li>
+<li>
+<strong>Pooling</strong> keeps the largest value of each block and has no parameters.</li>
+<li>On MNIST: 34,826 instead of 235,146 parameters, and 106 instead of 207 mistakes in 10,000 images.</li>
+</ul>
+<div class="prep">
+<p><strong>Our last meeting: the project presentations, Friday, May 14, 3:30 pm.</strong> Before that day:</p>
+<ol type="1">
+<li>Run your code once from an <strong>empty</strong> R session. Does it rebuild every number and figure?</li>
+<li>Practice the talk <strong>with a clock</strong>, all members together. Can you explain your check in two sentences?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>There is no reading and no quiz after this lecture.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/compstat-s27/">mmadoliat.github.io/compstat-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MATH 4750 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/compstat-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

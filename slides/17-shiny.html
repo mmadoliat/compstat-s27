@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MATH 4750 (MSSC 5750) – Interactive Apps with Shiny ✨</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-609a10311f1219271d90ddab1fb0ca1c.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Interactive Apps with Shiny ✨ – MATH 4750 (MSSC 5750)">
+<meta property="og:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
+<meta name="twitter:title" content="Interactive Apps with Shiny ✨ – MATH 4750 (MSSC 5750)">
+<meta name="twitter:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Interactive Apps with Shiny ✨</h1>
+  <p class="subtitle">MATH 4750 / MSSC 5750 Computational Statistics</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MATH 4750 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-17-interactive-apps-with-shiny" class="title-slide slide level1 center"><h1>Lecture 17: Interactive Apps with Shiny</h1>
+<h2>
+Why an app? User interface and server
+</h2>
+<h2>
+Inputs, outputs, and the Old Faithful explorer
+</h2>
+<h2>
+Reactivity: what runs again, and when
+</h2>
+<h2>
+Case study: a k-NN regression explorer
+</h2>
+<h2>
+Debugging and sharing
+</h2>
+<aside class="notes"><ul>
+<li>Source: our own short courses STAR-DS (Maadooliat, Choi, Cirkovic) and SCoRT, plus the 2025 Old Faithful example.</li>
+<li>Pacing (75 min, no quiz): opening, goals ~6 | what Shiny is, structure, hello app ~9 | inputs, outputs, geyser app, testing ~13 | reactivity with the animation and the button ~15 | group activity and check ~18 | k-NN case study ~8 | debugging and sharing ~4 | wrap-up ~2.</li>
+<li>If time is short, skip “Layouts”, “Ideas for a Project App” and “Step 1: The Computations, Without Shiny” (code to read at home). If the activity takes longer, show only the running k-NN app (3 minutes) and leave “Step 2: The Server” for home.</li>
+<li>Before class: create the shared class document (one section per group) and give the link to the students. Turn off “smart quotes” in it (in Google Docs: Tools, Preferences), because curly quotes break R code that is copied back.</li>
+<li>“Quiz Practice” is not in the plan. Students solve it at home.</li>
+<li>All apps are in the folder slides/apps of the course repository. Start one before class: shiny::runApp(“slides/apps/geyser”). The slides show code, results of the same code, and screenshots of the running apps.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="how-smooth-is-too-smooth" class="slide level2"><h2>How Smooth Is Too Smooth?</h2>
+<div class="columns">
+<div class="column" style="width:44%;">
+<p>272 eruptions of the <strong>Old Faithful</strong> geyser. The curve is a smoothed histogram.</p>
+<ul>
+<li>The <strong>bandwidth</strong> controls the smoothing. “Adjustment 1” is the default in R; a larger value gives a smoother curve.</li>
+<li>I made this picture. I chose the bins <strong>and</strong> the bandwidth for you.</li>
+</ul>
+<div class="question">
+<p>At which bandwidth adjustment do the two humps merge into <strong>one</strong>? Commit to a guess: 1.5, 2.5, 5, or never?</p>
+</div>
+</div><div class="column" style="width:56%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(5, 5, 2.5, 1))&quot;,&quot;hist(faithful$eruptions, breaks = 20, probability = TRUE, col = sky, border = &quot;white&quot;, xlab = &quot;eruption duration (minutes)&quot;,&quot;,&quot;     main = &quot;bandwidth adjustment = 1&quot;, cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5)&quot;,&quot;lines(density(faithful$eruptions), lwd = 4, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/17-shiny/geyser-static-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Collect a show of hands for each option and keep the result. The answer comes with the slide “The Same Computation Without Shiny”.</li>
+<li>The point of the question: with a static figure you have to ask me for a new figure. With an app you move a slider.</li>
+<li>Kernel density estimation itself is Lecture 21. Today it is only a curve with one tuning constant.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>read an app and say which part is the <strong>user interface</strong> and which part is the <strong>server</strong>;</li>
+<li>connect an <strong>input</strong> and an <strong>output</strong> through their IDs;</li>
+<li>predict <strong>which code runs again</strong> when an input changes;</li>
+<li>choose between <code><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive()</a></code>, <code><a href="https://rdrr.io/pkg/shiny/man/observeEvent.html">eventReactive()</a></code> and <code><a href="https://rdrr.io/pkg/shiny/man/observe.html">observe()</a></code>;</li>
+<li>
+<strong>extend</strong> a small app, test it, and share it.</li>
+</ol>
+<div class="alert">
+<p>An app does not contain new statistics. It puts sliders and buttons on R functions that you already have. Your group project may include one.</p>
+</div>
+</section><section id="what-is-shiny" class="slide level2"><h2>What Is Shiny?</h2>
+<div class="columns">
+<div class="column" style="width:68%;">
+<ul>
+<li>An R package for <strong>interactive web applications</strong>. You write R; no HTML, CSS or JavaScript is needed.</li>
+<li>The user moves a slider in the browser. An R session on the other side recomputes and sends back a new plot.</li>
+<li>Good for exploring a model, tuning a parameter, teaching a concept, and showing results to people who do not use R.</li>
+<li>Two examples: the <a href="https://gallery.shinyapps.io/050-kmeans-example/">k-means app</a> in the Shiny gallery, and the <a href="http://dna.mscsnet.mu.edu:3838/mlab/Regression/">regression app</a> on our department server.</li>
+</ul>
+<div class="question">
+<p>Which figure from Lectures 6 to 16 would you like to “play with”, and which <strong>one</strong> number would be on the slider?</p>
+</div>
+</div><div class="column" style="width:32%;">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="images/shiny/shiny.png" class="quarto-figure quarto-figure-center" style="width:78.0%" alt="Shiny logo"></p>
+</figure>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Ideas that usually come up: the constant c in acceptance-rejection, the number of clusters K, m in Monte Carlo integration, B or n in the bootstrap.</li>
+<li>Keep two or three answers. The slide “Ideas for a Project App” returns to them.</li>
+<li>From the preparation: the user interface describes what the user sees, the server computes.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-structure-of-an-app" class="slide level2"><h2>The Structure of an App</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/">shiny</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html">shinyApp</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(0, 10), ylim = c(0, 5.2), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;)&quot;,&quot;rect(.1, .5, 3.7, 4.7, col = sky, border = navy, lwd = 3); rect(6.3, .5, 9.9, 4.7, col = gold, border = navy, lwd = 3)&quot;,&quot;text(1.9, 4.2, &quot;Browser&quot;, cex = 2, font = 2, col = navy); text(8.1, 4.2, &quot;R session&quot;, cex = 2, font = 2, col = navy)&quot;,&quot;text(1.9, 2.4, &quot;ui\n\nsliders, buttons,\nplaces for output&quot;, cex = 1.6); text(8.1, 2.4, &quot;server\n\nyour R code&quot;, cex = 1.6)&quot;,&quot;arrows(3.8, 3.3, 6.2, 3.3, lwd = 4, col = orange, length = .15); text(5, 3.65, &quot;input$n&quot;, cex = 1.6, col = orange, font = 2)&quot;,&quot;arrows(6.2, 1.6, 3.8, 1.6, lwd = 4, col = orange, length = .15); text(5, 1.95, &quot;output$hist&quot;, cex = 1.6, col = orange, font = 2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/17-shiny/app-structure-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>
+<strong><code>ui</code></strong>: layout, <strong>inputs</strong> (what the user can change), and empty places for <strong>outputs</strong>.</li>
+<li>
+<strong><code>server</code></strong>: a function. It reads <code>input$...</code>, computes, and assigns to <code>output$...</code>.</li>
+<li>
+<code>shiny::runApp("folder")</code> starts the app. RStudio and Positron also show a <strong>Run App</strong> button.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The server function runs once for every browser tab that opens the app. Each run is called a session. Two users do not see each other’s sliders.</li>
+<li>Your R console is busy while the app runs. Stop the app with Esc in the console or with the red Stop button of RStudio.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="hello-shiny" class="slide level2"><h2>Hello Shiny</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/titlePanel.html">titlePanel</a></span><span class="op">(</span><span class="st">"Hello Shiny"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html">sidebarLayout</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html">sidebarPanel</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html">sliderInput</a></span><span class="op">(</span><span class="st">"obs"</span>, <span class="st">"Observations:"</span>,</span>
+<span>                  <span class="fl">1</span>, <span class="fl">100</span>, value <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html">mainPanel</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html">plotOutput</a></span><span class="op">(</span><span class="st">"distPlot"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">distPlot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html">renderPlot</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">obs</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:50%;">
+<p><img data-src="images/shiny/helloshiny.png" style="width:100.0%" alt="The Hello Shiny app with a slider and a histogram"></p>
+</div></div>
+<div class="question">
+<p>Find the two IDs in this code. Where does each of them appear a <strong>second</strong> time?</p>
+</div>
+<aside class="notes"><ul>
+<li>“obs” is defined in sliderInput and read as input<span class="math inline">\(obs. "distPlot" is announced in plotOutput and filled by output\)</span>distPlot. These two pairs are the whole communication between ui and server.</li>
+<li>The preparation used shiny::runExample(“01_hello”) with the waiting times of Old Faithful: moving the slider runs only the code inside renderPlot() again, not the whole file. Recent versions of that example use page_sidebar() from the package bslib in place of fluidPage() and sidebarLayout(); the server part looks the same.</li>
+<li>Ask: do we see the same data when we move the slider from 50 to 51 and back to 50? No, rnorm() draws a new sample each time.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="inputs-and-outputs" class="slide level2"><h2>Inputs and Outputs</h2>
+<div class="columns">
+<div class="column" style="width:47%;">
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Input function</th>
+<th style="text-align: left;">
+<code>input$id</code> contains</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">
+<code><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html">sliderInput()</a></code>, <code><a href="https://rdrr.io/pkg/shiny/man/numericInput.html">numericInput()</a></code>
+</td>
+<td style="text-align: left;">a number (a slider with two handles: two numbers)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">
+<code><a href="https://rdrr.io/pkg/shiny/man/selectInput.html">selectInput()</a></code>, <code><a href="https://rdrr.io/pkg/shiny/man/radioButtons.html">radioButtons()</a></code>
+</td>
+<td style="text-align: left;">a <strong>character</strong> string</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/checkboxInput.html">checkboxInput()</a></code></td>
+<td style="text-align: left;">
+<code>TRUE</code> or <code>FALSE</code>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/textInput.html">textInput()</a></code></td>
+<td style="text-align: left;">a character string</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/dateInput.html">dateInput()</a></code></td>
+<td style="text-align: left;">a date</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/fileInput.html">fileInput()</a></code></td>
+<td style="text-align: left;">a data frame with the path</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/actionButton.html">actionButton()</a></code></td>
+<td style="text-align: left;">number of clicks so far</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><div class="column" style="width:53%;">
+<div class="midi">
+<table class="caption-top">
+<thead><tr class="header">
+<th style="text-align: left;">In the <code>ui</code>
+</th>
+<th style="text-align: left;">In the <code>server</code>
+</th>
+<th style="text-align: left;">Shows</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>plotOutput("id")</code></td>
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html">renderPlot()</a></code></td>
+<td style="text-align: left;">a figure</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>tableOutput("id")</code></td>
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/renderTable.html">renderTable()</a></code></td>
+<td style="text-align: left;">a data frame</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>textOutput("id")</code></td>
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderText()</a></code></td>
+<td style="text-align: left;">a string</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>verbatimTextOutput("id")</code></td>
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderPrint()</a></code></td>
+<td style="text-align: left;">printed R output</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>uiOutput("id")</code></td>
+<td style="text-align: left;"><code><a href="https://rdrr.io/pkg/shiny/man/renderUI.html">renderUI()</a></code></td>
+<td style="text-align: left;">new inputs</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div></div>
+<div class="alert">
+<p>Every output needs <strong>two</strong> functions: <code>xyzOutput("id")</code> in the user interface and <code>output$id &lt;- renderXyz({ ... })</code> in the server, with the same <code>id</code>.</p>
+</div>
+<aside class="notes"><ul>
+<li>All input functions start with inputId and label. The other arguments differ.</li>
+<li>selectInput returns text, even when the choices look like numbers. That is why the geyser app needs as.numeric().</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-old-faithful-explorer-user-interface" class="slide level2"><h2>The Old Faithful Explorer: User Interface</h2>
+<div class="columns">
+<div class="column" style="width:57%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/titlePanel.html">titlePanel</a></span><span class="op">(</span><span class="st">"Old Faithful explorer"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/selectInput.html">selectInput</a></span><span class="op">(</span><span class="st">"n_breaks"</span>, <span class="st">"Number of bins ...:"</span>,</span>
+<span>              choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">35</span>, <span class="fl">50</span><span class="op">)</span>,</span>
+<span>              selected <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/checkboxInput.html">checkboxInput</a></span><span class="op">(</span><span class="st">"individual_obs"</span>, <span class="st">"Show ..."</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/checkboxInput.html">checkboxInput</a></span><span class="op">(</span><span class="st">"density"</span>, <span class="st">"Show density ..."</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html">plotOutput</a></span><span class="op">(</span><span class="st">"main_plot"</span>, height <span class="op">=</span> <span class="st">"300px"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/conditionalPanel.html">conditionalPanel</a></span><span class="op">(</span><span class="st">"input.density == true"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html">sliderInput</a></span><span class="op">(</span><span class="st">"bw_adjust"</span>, <span class="st">"Bandwidth ...:"</span>,</span>
+<span>                <span class="fl">0.2</span>, <span class="fl">4</span>, value <span class="op">=</span> <span class="fl">1</span>, step <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>
+<code><a href="https://rdrr.io/pkg/shiny/man/conditionalPanel.html">conditionalPanel()</a></code> shows the slider only if the box is checked. Its condition is written in <strong>JavaScript</strong>: a dot, not a <code>$</code>.</li>
+</ul>
+</div><div class="column" style="width:43%;">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="images/shiny/geyser-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%" alt="Screenshot of the Old Faithful explorer with density estimate"></p>
+</figure>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Switch to the running app here and use it for two minutes. Show 10 and 50 bins, then switch on the density and move the slider.</li>
+<li>Labels are shortened on the slide. The complete file is slides/apps/geyser/app.R; it is the example of 2025 with a wider range for the bandwidth slider.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-old-faithful-explorer-server" class="slide level2"><h2>The Old Faithful Explorer: Server</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">main_plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html">renderPlot</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>    <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">faithful</span><span class="op">$</span><span class="va">eruptions</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">x</span>, probability <span class="op">=</span> <span class="cn">TRUE</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">n_breaks</span><span class="op">)</span>,</span>
+<span>         xlab <span class="op">=</span> <span class="st">"Duration (minutes)"</span>, main <span class="op">=</span> <span class="st">"Geyser eruption duration"</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">individual_obs</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/graphics/rug.html">rug</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">density</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/graphics/lines.html">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html">density</a></span><span class="op">(</span><span class="va">x</span>, adjust <span class="op">=</span> <span class="va">input</span><span class="op">$</span><span class="va">bw_adjust</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"blue"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>One output, four inputs. The code between <code>{</code> and <code>}</code> is ordinary R code for one figure.</li>
+<li>Nobody says “if the slider moves, redraw”. Shiny <strong>notices</strong> which inputs the code reads.</li>
+</ul>
+<div class="question">
+<p>The density box is <strong>not</strong> checked. The value of <code>bw_adjust</code> changes. Does the plotting code run again?</p>
+</div>
+<aside class="notes"><ul>
+<li>Let the class vote: yes or no. The answer comes with the slide “Testing the Server Without a Browser”.</li>
+<li>Most students say yes, because bw_adjust appears in the code.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-same-computation-without-shiny" class="slide level2"><h2>The Same Computation Without Shiny</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;humps <- function(adjust) {&quot;,&quot;  y <- density(faithful$eruptions, adjust = adjust)$y&quot;,&quot;  sum(diff(sign(diff(y))) == -2)                    # number of local maxima&quot;,&quot;}&quot;,&quot;adj <- c(0.4, 1, 2, 2.6)&quot;,&quot;setNames(sapply(adj, humps), adj)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">humps</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">adjust</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/density.html">density</a></span><span class="op">(</span><span class="va">faithful</span><span class="op">$</span><span class="va">eruptions</span>, adjust <span class="op">=</span> <span class="va">adjust</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sign.html">sign</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="op">-</span><span class="fl">2</span><span class="op">)</span>                    <span class="co"># number of local maxima</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">adj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2.6</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">adj</span>, <span class="va">humps</span><span class="op">)</span>, <span class="va">adj</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0.4   1   2 2.6 
+  2   2   2   1 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 4), mar = c(4.5, 1, 3, 1))&quot;,&quot;for (a in adj) {&quot;,&quot;  hist(faithful$eruptions, probability = TRUE, breaks = 20, col = &quot;grey88&quot;, border = &quot;white&quot;, yaxt = &quot;n&quot;, ylab = &quot;&quot;,&quot;,&quot;       main = paste(&quot;adjust =&quot;, a), xlab = &quot;minutes&quot;, cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.9)&quot;,&quot;  lines(density(faithful$eruptions, adjust = a), col = navy, lwd = 4)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/17-shiny/geyser-four-1.png" class="quarto-figure quarto-figure-center" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>On a grid with step 0.05, the first value with a <strong>single</strong> hump is 2.5. Compare it with your guess.</li>
+<li>
+<strong>Rule:</strong> write and test the computation as a function <strong>first</strong>. Then wrap it in an app.</li>
+</ul>
+<aside class="notes"><ul>
+<li>diff(sign(diff(y))) is -2 exactly where the curve changes from increasing to decreasing.</li>
+<li>The rule in the last bullet is the most useful sentence of the lecture. An app that mixes computation and layout from the start is hard to debug.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="testing-the-server-without-a-browser" class="slide level2"><h2>Testing the Server Without a Browser</h2>
+<p><code><a href="https://rdrr.io/pkg/shiny/man/testServer.html">testServer()</a></code> runs the server and plays the user. We set inputs and look at outputs.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;testServer(&quot;apps/geyser&quot;, {&quot;,&quot;  session$setInputs(n_breaks = &quot;20&quot;, individual_obs = FALSE, density = FALSE,&quot;,&quot;                    bw_adjust = 1)&quot;,&quot;  first <- output$main_plot$src                       # the picture as text&quot;,&quot;  session$setInputs(bw_adjust = 3)&quot;,&quot;  cat(&quot;box off, slider moved: new plot?&quot;, !identical(first, output$main_plot$src), &quot;\n&quot;)&quot;,&quot;  session$setInputs(density = TRUE)&quot;,&quot;  second <- output$main_plot$src&quot;,&quot;  session$setInputs(bw_adjust = 1)&quot;,&quot;  cat(&quot;box on,  slider moved: new plot?&quot;, !identical(second, output$main_plot$src), &quot;\n&quot;)&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/testServer.html">testServer</a></span><span class="op">(</span><span class="st">"apps/geyser"</span>, <span class="op">{</span></span>
+<span>  <span class="va">session</span><span class="op">$</span><span class="fu">setInputs</span><span class="op">(</span>n_breaks <span class="op">=</span> <span class="st">"20"</span>, individual_obs <span class="op">=</span> <span class="cn">FALSE</span>, density <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                    bw_adjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">first</span> <span class="op">&lt;-</span> <span class="va">output</span><span class="op">$</span><span class="va">main_plot</span><span class="op">$</span><span class="va">src</span>                       <span class="co"># the picture as text</span></span>
+<span>  <span class="va">session</span><span class="op">$</span><span class="fu">setInputs</span><span class="op">(</span>bw_adjust <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"box off, slider moved: new plot?"</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html">identical</a></span><span class="op">(</span><span class="va">first</span>, <span class="va">output</span><span class="op">$</span><span class="va">main_plot</span><span class="op">$</span><span class="va">src</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span>  <span class="va">session</span><span class="op">$</span><span class="fu">setInputs</span><span class="op">(</span>density <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="va">second</span> <span class="op">&lt;-</span> <span class="va">output</span><span class="op">$</span><span class="va">main_plot</span><span class="op">$</span><span class="va">src</span></span>
+<span>  <span class="va">session</span><span class="op">$</span><span class="fu">setInputs</span><span class="op">(</span>bw_adjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"box on,  slider moved: new plot?"</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html">identical</a></span><span class="op">(</span><span class="va">second</span>, <span class="va">output</span><span class="op">$</span><span class="va">main_plot</span><span class="op">$</span><span class="va">src</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>box off, slider moved: new plot? FALSE </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>box on,  slider moved: new plot? TRUE </code></pre>
+</div>
+</div>
+<ul>
+<li>Shiny records a dependency <strong>while the code runs</strong>. With the box off, the code never reads <code>input$bw_adjust</code>, so the slider does not matter.</li>
+<li>Such checks can go into a test file, like any other R code (Lecture 19).</li>
+</ul>
+<aside class="notes"><ul>
+<li>This answers the vote: no, the code does not run again when the box is off.</li>
+<li>The argument is the folder of the app or a server function.</li>
+<li>For a check of the whole app in a real browser there is the package shinytest2.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="layouts" class="slide level2"><h2>Layouts</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Sidebar, or a grid of 12 columns</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html">sidebarLayout</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html">sidebarPanel</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,   <span class="co"># inputs</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html">mainPanel</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>       <span class="co"># outputs</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html">fluidPage</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html">fluidRow</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/column.html">column</a></span><span class="op">(</span><span class="fl">4</span>, <span class="va">...</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/column.html">column</a></span><span class="op">(</span><span class="fl">8</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:50%;">
+<p><strong>Tabs, or several pages</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html">mainPanel</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/tabsetPanel.html">tabsetPanel</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/tabPanel.html">tabPanel</a></span><span class="op">(</span><span class="st">"Plot"</span>, <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html">plotOutput</a></span><span class="op">(</span><span class="st">"p"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/tabPanel.html">tabPanel</a></span><span class="op">(</span><span class="st">"Summary"</span>,</span>
+<span>           <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/textOutput.html">verbatimTextOutput</a></span><span class="op">(</span><span class="st">"s"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/navbarPage.html">navbarPage</a></span><span class="op">(</span><span class="st">"My app"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/tabPanel.html">tabPanel</a></span><span class="op">(</span><span class="st">"Data"</span>, <span class="va">...</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/tabPanel.html">tabPanel</a></span><span class="op">(</span><span class="st">"Model"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+<ul>
+<li>The layout functions only write HTML. Changing the layout never changes the server.</li>
+<li>The package <code>bslib</code> has a more modern look: <code>page_sidebar(title = "...", sidebar = sidebar(...), ...)</code>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Skippable. It is a reference slide for the project.</li>
+<li>Draw the page before you program: where are the inputs, what is the one thing that the user should see first?</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="reactivity" class="title-slide slide level1 center"><h1>Reactivity</h1>
+
+</section><section id="two-outputs-two-samples" class="slide level2"><h2>Two Outputs, Two Samples</h2>
+<p>A histogram with its mean in the title, and the mean again as text below the plot.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;server.bug <- function(input, output, session) {&quot;,&quot;  output$title <- renderText(mean(rnorm(input$n)))&quot;,&quot;  output$mean  <- renderText(mean(rnorm(input$n)))&quot;,&quot;}&quot;,&quot;testServer(server.bug, {&quot;,&quot;  session$setInputs(n = 50)&quot;,&quot;  cat(&quot;in the title:&quot;, output$title, &quot;   below the plot:&quot;, output$mean)&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">server.bug</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">title</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderText</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">n</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">mean</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderText</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">n</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/testServer.html">testServer</a></span><span class="op">(</span><span class="va">server.bug</span>, <span class="op">{</span></span>
+<span>  <span class="va">session</span><span class="op">$</span><span class="fu">setInputs</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"in the title:"</span>, <span class="va">output</span><span class="op">$</span><span class="va">title</span>, <span class="st">"   below the plot:"</span>, <span class="va">output</span><span class="op">$</span><span class="va">mean</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>in the title: 0.1121    below the plot: -0.2071</code></pre>
+</div>
+</div>
+<div class="question">
+<p>Both outputs report “the mean of the sample”. Why do they disagree?</p>
+</div>
+<ul>
+<li>Each <code>render</code> function runs its <strong>own</strong> code, so there are two calls of <code><a href="https://rdrr.io/r/stats/Normal.html">rnorm()</a></code> and two samples.</li>
+<li>No error and no warning appears. Only a user who compares the two numbers will notice.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The same bug appears with train/test splits: the plot shows one split and the table reports the error of another one.</li>
+<li>Assigning x &lt;- rnorm(input$n) at the top of the server does not help. It stops with “Can’t access reactive value ‘n’ outside of reactive consumer”.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="one-reactive-one-sample" class="slide level2"><h2>One <code>reactive()</code>, One Sample</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;server.ok <- function(input, output, session) {&quot;,&quot;  x <- reactive({&quot;,&quot;    message(&quot;rnorm() runs&quot;)&quot;,&quot;    rnorm(input$n)&quot;,&quot;  })&quot;,&quot;  output$title <- renderText(mean(x()))          # call it like a function&quot;,&quot;  output$mean  <- renderText(mean(x()))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">server.ok</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/message.html">message</a></span><span class="op">(</span><span class="st">"rnorm() runs"</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">title</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderText</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu">x</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>          <span class="co"># call it like a function</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">mean</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderText</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu">x</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;testServer(server.ok, {&quot;,&quot;  session$setInputs(n = 50)&quot;,&quot;  cat(&quot;in the title:&quot;, output$title, &quot;   below the plot:&quot;, output$mean, &quot;\n&quot;)&quot;,&quot;})&quot;]">
+<pre><code># rnorm() runs
+# in the title: 0.1121    below the plot: 0.1121</code></pre>
+</div>
+<p><code>x</code> is a <strong>reactive expression</strong>. It is</p>
+<ul>
+<li>
+<strong>shared</strong>: every output that calls <code>x()</code> gets the same value;</li>
+<li>
+<strong>cached</strong>: <code><a href="https://rdrr.io/r/stats/Normal.html">rnorm()</a></code> ran once for two outputs;</li>
+<li>
+<strong>lazy</strong>: it runs only if some output asks for it.</li>
+</ul>
+<div class="danger">
+<p>Write <code>x()</code>, not <code>x</code>. The name alone is the function, not its value.</p>
+</div>
+<aside class="notes"><ul>
+<li>Compare with a normal function: f() would run its code at every call. A reactive runs again only after an input that it has read has changed.</li>
+<li>What happens without the parentheses depends on the code: x + 1 and x<span class="math inline">\(mean stop with an error ("object of type 'closure' is not subsettable" for x\)</span>mean), but mean(x) only returns NA, with a warning in the R console.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-reactive-graph-step-by-step" class="slide level2"><h2>The Reactive Graph, Step by Step</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;trace <- data.frame(node = character(), what = character(), from = character())&quot;,&quot;note <- function(node, what, from = &quot;&quot;) trace[nrow(trace) + 1, ] <<- list(node, what, from)&quot;,&quot;begin <- function(node) { note(node, &quot;run&quot;); shiny:::getCurrentContext()$onInvalidate(function() note(node, &quot;stale&quot;)) }&quot;,&quot;app <- function(input, output, session) {          # the &quot;simulate&quot; app with a logbook&quot;,&quot;  x <- reactive({ begin(&quot;x&quot;); note(&quot;x&quot;, &quot;read&quot;, &quot;n&quot;); v <- rnorm(input$n); note(&quot;x&quot;, &quot;done&quot;); v })&quot;,&quot;  output$hist <- renderText({ begin(&quot;hist&quot;); note(&quot;hist&quot;, &quot;read&quot;, &quot;x&quot;); v <- x(); note(&quot;hist&quot;, &quot;read&quot;, &quot;bins&quot;); input$bins; note(&quot;hist&quot;, &quot;done&quot;); length(v) })&quot;,&quot;  output$mean <- renderText({ begin(&quot;mean&quot;); note(&quot;mean&quot;, &quot;read&quot;, &quot;x&quot;); v <- x(); note(&quot;mean&quot;, &quot;done&quot;); mean(v) })&quot;,&quot;}&quot;,&quot;testServer(app, { note(&quot;user&quot;, &quot;start&quot;); session$setInputs(n = 50, bins = 10); note(&quot;user&quot;, &quot;bins&quot;); session$setInputs(bins = 20)&quot;,&quot;  note(&quot;user&quot;, &quot;n&quot;); session$setInputs(n = 200); note(&quot;user&quot;, &quot;end&quot;); trace.done <<- trace })&quot;,&quot;trace <- trace.done[seq_len(which(trace.done$what == &quot;end&quot;) - 1), ]&quot;,&quot;# x() itself is marked first and then tells its readers; its logbook entry is only written last&quot;,&quot;i <- tail(which(trace$what == &quot;stale&quot;), 3); trace[i, ] <- trace[i[order(trace$node[i] != &quot;x&quot;)], ]&quot;,&quot;pos <- list(n = c(1.5, 3.3), bins = c(1.5, 1), x = c(5.6, 3.3), hist = c(10, 3.3), mean = c(10, 1))&quot;,&quot;lab <- c(n = &quot;input$n&quot;, bins = &quot;input$bins&quot;, x = &quot;x()&quot;, hist = &quot;output$hist&quot;, mean = &quot;output$mean&quot;)&quot;,&quot;state <- c(n = &quot;ok&quot;, bins = &quot;ok&quot;, x = &quot;none&quot;, hist = &quot;none&quot;, mean = &quot;none&quot;); val <- c(n = 50, bins = 10); edges <- list(); runs <- 0&quot;,&quot;followed <- c(trace$what[-1] == &quot;done&quot; &amp; trace$node[-1] == trace$node[-nrow(trace)], FALSE)       # &quot;read&quot; and &quot;done&quot; in one frame&quot;,&quot;for (s in seq_len(nrow(trace))) {&quot;,&quot;  a <- trace$node[s]; w <- trace$what[s]; f <- trace$from[s]; hot <- a; new <- NULL&quot;,&quot;  if (w == &quot;done&quot; &amp;&amp; a != &quot;x&quot; &amp;&amp; followed[s - 1]) next&quot;,&quot;  if (w == &quot;start&quot;) msg <- &quot;The app starts: no output has a value yet&quot;&quot;,&quot;  if (w == &quot;bins&quot;) { val[&quot;bins&quot;] <- 20; hot <- &quot;bins&quot;; msg <- &quot;The user moves the slider for the bins&quot; }&quot;,&quot;  if (w == &quot;n&quot;) { val[&quot;n&quot;] <- 200; hot <- &quot;n&quot;; msg <- &quot;The user moves the slider for the sample size&quot; }&quot;,&quot;  if (w == &quot;run&quot;) { state[a] <- &quot;run&quot;; msg <- if (a == &quot;x&quot;) &quot;x() has no valid value, so its code runs&quot; else paste(lab[a], &quot;needs a value: its code runs&quot;) }&quot;,&quot;  if (w == &quot;read&quot;) { new <- c(f, a); edges[[paste(f, a)]] <- new&quot;,&quot;    msg <- if (f != &quot;x&quot;) sprintf(&quot;%s reads %s: Shiny records the arrow&quot;, lab[a], lab[f]) else if (state[&quot;x&quot;] == &quot;ok&quot;)&quot;,&quot;      sprintf(&quot;%s asks for x(): the stored value is still valid, no new rnorm()&quot;, lab[a]) else sprintf(&quot;%s asks for x(), which is not ready&quot;, lab[a])&quot;,&quot;    if (a != &quot;x&quot; &amp;&amp; followed[s]) state[a] <- &quot;ok&quot; }&quot;,&quot;  if (w == &quot;done&quot;) { state[a] <- &quot;ok&quot;; runs <- runs + (a == &quot;x&quot;); msg <- if (a == &quot;x&quot;) &quot;rnorm() is done: x() keeps its value&quot; else paste(lab[a], &quot;is ready&quot;) }&quot;,&quot;  if (w == &quot;stale&quot;) { state[a] <- &quot;stale&quot;; edges <- edges[!vapply(edges, function(e) e[2] == a, NA)]&quot;,&quot;    msg <- paste(lab[a], &quot;is out of date: the arrows that lead to it are deleted&quot;) }&quot;,&quot;  par(mar = c(0, 0, 3, 0)); plot(NULL, xlim = c(0, 11.6), ylim = c(-.1, 4.1), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;, main = msg, cex.main = 1.7, col.main = navy)&quot;,&quot;  for (e in edges) { p <- pos[[e[1]]]; q <- pos[[e[2]]]; h <- identical(e, new)&quot;,&quot;    x0 <- p[1] + 1.45; x1 <- q[1] - 1.5; arrows(x0, p[2], x1, q[2] + if (e[1] == &quot;bins&quot;) -.25 else 0, lwd = if (h) 6 else 3, col = if (h) orange else &quot;grey45&quot;, length = .16) }&quot;,&quot;  for (k in names(pos)) { p <- pos[[k]]&quot;,&quot;    rect(p[1] - 1.4, p[2] - .5, p[1] + 1.4, p[2] + .5, col = c(ok = sky, run = gold, stale = &quot;grey92&quot;, none = &quot;white&quot;)[state[k]],&quot;,&quot;         border = if (k == hot) orange else navy, lwd = if (k == hot) 5 else 2, lty = if (state[k] %in% c(&quot;stale&quot;, &quot;none&quot;)) 2 else 1)&quot;,&quot;    text(p[1], p[2] + if (k %in% names(val)) .14 else 0, lab[k], cex = 1.7, font = 2, col = if (state[k] == &quot;stale&quot;) &quot;grey50&quot; else &quot;black&quot;)&quot;,&quot;    if (k %in% names(val)) text(p[1], p[2] - .27, val[k], cex = 1.5) }&quot;,&quot;  text(5.6, .75, sprintf(&quot;rnorm() has run %d time%s&quot;, runs, if (runs == 1) &quot;&quot; else &quot;s&quot;), cex = 1.6, col = navy)&quot;,&quot;  legend(&quot;bottom&quot;, c(&quot;value is valid&quot;, &quot;running&quot;, &quot;out of date&quot;), fill = c(sky, gold, &quot;grey92&quot;), horiz = TRUE, bty = &quot;n&quot;, cex = 1.4)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1600" style="width:86%">
+<div class="stepper-frames">
+<img src="./images/17-shiny/reactive-anim-1.png" class="stepper-frame active" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 1 of 27)"><img src="./images/17-shiny/reactive-anim-2.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 2 of 27)"><img src="./images/17-shiny/reactive-anim-3.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 3 of 27)"><img src="./images/17-shiny/reactive-anim-4.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 4 of 27)"><img src="./images/17-shiny/reactive-anim-5.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 5 of 27)"><img src="./images/17-shiny/reactive-anim-6.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 6 of 27)"><img src="./images/17-shiny/reactive-anim-7.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 7 of 27)"><img src="./images/17-shiny/reactive-anim-8.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 8 of 27)"><img src="./images/17-shiny/reactive-anim-9.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 9 of 27)"><img src="./images/17-shiny/reactive-anim-10.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 10 of 27)"><img src="./images/17-shiny/reactive-anim-11.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 11 of 27)"><img src="./images/17-shiny/reactive-anim-12.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 12 of 27)"><img src="./images/17-shiny/reactive-anim-13.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 13 of 27)"><img src="./images/17-shiny/reactive-anim-14.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 14 of 27)"><img src="./images/17-shiny/reactive-anim-15.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 15 of 27)"><img src="./images/17-shiny/reactive-anim-16.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 16 of 27)"><img src="./images/17-shiny/reactive-anim-17.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 17 of 27)"><img src="./images/17-shiny/reactive-anim-18.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 18 of 27)"><img src="./images/17-shiny/reactive-anim-19.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 19 of 27)"><img src="./images/17-shiny/reactive-anim-20.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 20 of 27)"><img src="./images/17-shiny/reactive-anim-21.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 21 of 27)"><img src="./images/17-shiny/reactive-anim-22.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 22 of 27)"><img src="./images/17-shiny/reactive-anim-23.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 23 of 27)"><img src="./images/17-shiny/reactive-anim-24.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 24 of 27)"><img src="./images/17-shiny/reactive-anim-25.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 25 of 27)"><img src="./images/17-shiny/reactive-anim-26.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 26 of 27)"><img src="./images/17-shiny/reactive-anim-27.png" class="stepper-frame" alt="Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand. (step 27 of 27)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="27" value="1" aria-label="Step"><span class="stepper-count">1 / 27</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Two phases: first everything that depends on the change is <strong>marked</strong> out of date, then the outputs <strong>ask</strong> for what they need.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The frames come from a logbook of the real app (apps/simulate), not from a drawing.</li>
+<li>Pause when the user changes the bins and ask: how often will rnorm() run in total after this change? Still once. Only output$hist is marked.</li>
+<li>Pause when the user changes n: x() is marked first, then both outputs. Now rnorm() runs a second time, once and not twice, although two outputs need it.</li>
+<li>The names in the Shiny documentation: inputs are sources, reactive expressions are conductors, outputs are endpoints.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="who-runs-again-and-when" class="slide level2"><h2>Who Runs Again, and When?</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 13%">
+<col style="width: 28%">
+<col style="width: 30%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: center;">Returns a value</th>
+<th style="text-align: left;">Runs again when</th>
+<th style="text-align: left;">Typical use</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>reactive({ ... })</code></td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: left;">an input that it reads changes</td>
+<td style="text-align: left;">results shared by several outputs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>eventReactive(event, { ... })</code></td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: left;">only the <code>event</code> happens, e.g.&nbsp;a click</td>
+<td style="text-align: left;">expensive or random computations</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>observe({ ... })</code></td>
+<td style="text-align: center;">no</td>
+<td style="text-align: left;">an input that it reads changes</td>
+<td style="text-align: left;">side effects: messages, updating a slider</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>observeEvent(event, { ... })</code></td>
+<td style="text-align: center;">no</td>
+<td style="text-align: left;">only the <code>event</code> happens</td>
+<td style="text-align: left;">reset button, saving a file</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>isolate( ... )</code></td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: left;">never by itself</td>
+<td style="text-align: left;">read an input <strong>without</strong> an arrow</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="question">
+<p>Which one would you use? (a) A click saves the data to a file. (b) Three outputs use the same fitted model. (c) 10,000 bootstrap replicates, only when the user is ready.</p>
+</div>
+<aside class="notes"><ul>
+<li>Answers: (a) observeEvent, because something is done and no value is needed; (b) reactive; (c) eventReactive.</li>
+<li>Rule of thumb: do you need the value? Then reactive or eventReactive. Do you want something to happen? Then observe or observeEvent.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-button-for-expensive-code" class="slide level2"><h2>A Button for Expensive Code</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">minutes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">14</span>, <span class="fl">20</span>, <span class="fl">45</span><span class="op">)</span></span>
+<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">reps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/observeEvent.html">eventReactive</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">go</span>, <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">B</span>, <span class="va">stats</span><span class="op">[[</span><span class="va">input</span><span class="op">$</span><span class="va">stat</span><span class="op">]</span><span class="op">]</span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="va">minutes</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>, ignoreNULL <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># also at the start</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderText</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html">sprintf</a></span><span class="op">(</span></span>
+<span>    <span class="st">"B = %d, standard error = %.2f"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="fu">reps</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="fu">reps</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">hist</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html">renderPlot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="fu">reps</span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:45%;">
+<p><img data-src="images/shiny/bootstrap-app.png" style="width:100.0%" alt="Screenshot of the bootstrap explorer app"></p>
+</div></div>
+<div class="question">
+<p>The app shows <span class="math inline">\(B=1000\)</span>. You move the slider to 200 and do <strong>not</strong> click. What does the text say?</p>
+</div>
+<div class="fragment">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750)&quot;,&quot;testServer(&quot;apps/bootstrap&quot;, {&quot;,&quot;  session$setInputs(stat = &quot;mean&quot;, B = 1000, go = 0); cat(&quot;start:            &quot;, output$se, &quot;\n&quot;)&quot;,&quot;  session$setInputs(B = 200); cat(&quot;slider at 200:    &quot;, output$se, &quot;\n&quot;)&quot;,&quot;  session$setInputs(go = 1); cat(&quot;after the click:  &quot;, output$se, &quot;\n&quot;)&quot;,&quot;})&quot;]">
+<div class="cell-output cell-output-stdout">
+<pre><code>start:             B = 1000, standard error = 5.44 
+slider at 200:     B = 1000, standard error = 5.44 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>after the click:   B = 200, standard error = 5.41 </code></pre>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>These are the commute times and the exact standard error 5.47 of the mean from Lecture 16.</li>
+<li>The output appears with the next click, so let the students answer first. The text still says B = 1000, because the arrow goes from the button to reps(), not from the slider.</li>
+<li>ignoreNULL = FALSE makes the code run once at the start, before the first click.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-extend-the-old-faithful-app" class="slide level2"><h2>Group Activity: Extend the Old Faithful App</h2>
+<div class="activity">
+<p><span class="timer" data-minutes="15"></span> &nbsp; Groups of two or three, <strong>one</strong> app. The <strong>driver</strong> types and shows the code to the others. They read, predict and test. Change the driver after every step that works.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files.html">file.copy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"shiny/geyser/app.R"</span>, package <span class="op">=</span> <span class="st">"CompStat"</span><span class="op">)</span>, <span class="st">"app.R"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="1">
+<li>
+<p>Run the app: <code>shiny::runApp("app.R")</code>. Then choose <strong>one</strong> extension (d and e are harder):</p>
+<ol type="A">
+<li>choose the variable: <code>eruptions</code> or <code>waiting</code>
+</li>
+<li>show <span class="math inline">\(n\)</span>, the mean and the sd as text below the plot</li>
+<li>choose the <code>kernel</code> of <code><a href="https://rdrr.io/r/stats/density.html">density()</a></code>
+</li>
+<li>a range slider for <code>waiting</code>: plot only these eruptions</li>
+<li>a button that adds the density of one <strong>bootstrap</strong> sample (Lecture 16)</li>
+</ol>
+</li>
+<li><p>Before you type: which new IDs do you need? Which code will the new input run again?</p></li>
+<li><p>Program it and run it. Then misspell one ID <strong>on purpose</strong> and write down what you see.</p></li>
+<li><p>Copy your new lines into the shared class document. Be ready to show the running app.</p></li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>Time plan: 3 minutes until the app runs, 2 for step 2, 6 to program one of the extensions a, b or c, 2 for the misspelled ID, 2 for step 4. Extensions d and e need about 5 minutes more, so they fit only for groups that start quickly.</li>
+<li>In the first 3 minutes ask every group if the app runs. file.copy() must print TRUE. FALSE means that a file app.R exists already or that CompStat is not installed; then take the file from slides/apps/geyser on GitHub.</li>
+<li>The smallest solution of (a) changes one line in the server: x &lt;- faithful[[input$variable]]. (e) is a good one for MSSC 5750 students.</li>
+<li>Misspelled output ID: the place stays empty and there is no error message. Misspelled input ID: input$xyz is NULL, and the error depends on what the code does with NULL, for example “argument is of length zero” in an if().</li>
+<li>Common problems: a missing comma between two elements of the ui (Shiny prints “Possible missing comma at” and the line), = instead of &lt;- in output$…, and a text output without its textOutput() in the ui.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity-extensions-a-and-b" class="slide level2"><h2>Checking the Activity: Extensions a and b</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<p>Four new pieces, <code>apps/geyser-plus/app.R</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># in the ui</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/selectInput.html">selectInput</a></span><span class="op">(</span><span class="st">"variable"</span>, <span class="st">"Variable:"</span>,</span>
+<span>            choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">faithful</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/textOutput.html">textOutput</a></span><span class="op">(</span><span class="st">"summary"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># in the server; the plot now uses x()</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive</a></span><span class="op">(</span><span class="va">faithful</span><span class="op">[[</span><span class="va">input</span><span class="op">$</span><span class="va">variable</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">output</span><span class="op">$</span><span class="va">summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderText</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html">sprintf</a></span><span class="op">(</span></span>
+<span>  <span class="st">"n = %d, mean = %.2f, sd = %.2f"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="fu">x</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu">x</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="fu">x</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;testServer(&quot;apps/geyser-plus&quot;, {&quot;,&quot;  session$setInputs(variable = &quot;eruptions&quot;, n_breaks = &quot;20&quot;, individual_obs = FALSE, density = FALSE, bw_adjust = 1)&quot;,&quot;  cat(&quot;eruptions: &quot;, output$summary, &quot;\n&quot;); session$setInputs(variable = &quot;waiting&quot;); cat(&quot;waiting:   &quot;, output$summary, &quot;\n&quot;)&quot;,&quot;})&quot;]">
+<div class="cell-output cell-output-stdout">
+<pre><code>eruptions:  n = 272, mean = 3.49, sd = 1.14 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>waiting:    n = 272, mean = 70.90, sd = 13.59 </code></pre>
+</div>
+</div>
+<ul>
+<li>Plot and text share one <code><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive()</a></code>, so they always describe the same variable.</li>
+</ul>
+</div><div class="column" style="width:40%;">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="images/shiny/geyser-plus.png" class="quarto-figure quarto-figure-center" style="width:84.0%" alt="Screenshot of the extended Old Faithful explorer"></p>
+</figure>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Ask one group with extension (c) or (d) to show its app as well.</li>
+<li>The waiting times also have two humps: a short eruption is followed by a short waiting time.</li>
+<li>For extension (e), the bootstrap sample must be in an eventReactive() on the button. Otherwise it changes whenever another input changes.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="case-study-a-k-nn-regression-explorer" class="slide level2"><h2>Case Study: A k-NN Regression Explorer</h2>
+<div class="columns">
+<div class="column" style="width:36%;">
+<p>Predict <code>mpg</code> from <code>wt</code> and <code>qsec</code> (<code>mtcars</code>) by the mean of the <span class="math inline">\(k\)</span> nearest cars (Lecture 4).</p>
+<ul>
+<li>
+<strong>Inputs:</strong> <code>k</code>, and a button <code>resample</code> for a new train/test split.</li>
+<li>
+<strong>Outputs:</strong> the plot with the neighbors, a table, training and test error.</li>
+</ul>
+<div class="question">
+<p>Set <span class="math inline">\(k=1\)</span>. What is the <strong>training</strong> error? Is <span class="math inline">\(k=1\)</span> the best model?</p>
+</div>
+</div><div class="column" style="width:64%;">
+<p><img data-src="images/shiny/knn-explorer.png" style="width:100.0%" alt="Screenshot of the k-NN regression explorer"></p>
+</div></div>
+<aside class="notes"><ul>
+<li>Start the app: shiny::runApp(“slides/apps/knn-explorer”). Numbers are test cars; dotted lines go to their neighbors.</li>
+<li>With k = 1 every training car is its own nearest neighbor, so the training error is 0. The test error is not.</li>
+<li>Press the button a few times with k fixed: the test error of one split is very noisy (only 7 test cars). That is why the slide “What the Slider Should Teach” averages over 200 splits.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="step-1-the-computations-without-shiny" class="slide level2"><h2>Step 1: The Computations, Without Shiny</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;knn_pred <- function(train_x, train_y, test_x, k) {&quot;,&quot;  train_x <- scale(as.matrix(train_x))&quot;,&quot;  test_x <- scale(as.matrix(test_x), attr(train_x, &quot;scaled:center&quot;),&quot;,&quot;                  attr(train_x, &quot;scaled:scale&quot;))         # scale of the TRAINING data&quot;,&quot;  ids <- matrix(apply(test_x, 1, function(x0) {&quot;,&quot;    order(colSums((t(train_x) - x0)^2))[seq_len(k)]&quot;,&quot;  }), nrow = k)                                         # column j: neighbors of point j&quot;,&quot;  list(preds = colMeans(matrix(train_y[ids], nrow = k)), ids = ids)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">knn_pred</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">train_x</span>, <span class="va">train_y</span>, <span class="va">test_x</span>, <span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">train_x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">train_x</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">test_x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">test_x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html">attr</a></span><span class="op">(</span><span class="va">train_x</span>, <span class="st">"scaled:center"</span><span class="op">)</span>,</span>
+<span>                  <span class="fu"><a href="https://rdrr.io/r/base/attr.html">attr</a></span><span class="op">(</span><span class="va">train_x</span>, <span class="st">"scaled:scale"</span><span class="op">)</span><span class="op">)</span>         <span class="co"># scale of the TRAINING data</span></span>
+<span>  <span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">test_x</span>, <span class="fl">1</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x0</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">train_x</span><span class="op">)</span> <span class="op">-</span> <span class="va">x0</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="op">}</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="va">k</span><span class="op">)</span>                                         <span class="co"># column j: neighbors of point j</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>preds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colMeans</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="va">train_y</span><span class="op">[</span><span class="va">ids</span><span class="op">]</span>, nrow <span class="op">=</span> <span class="va">k</span><span class="op">)</span><span class="op">)</span>, ids <span class="op">=</span> <span class="va">ids</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;make_split <- function(data, prop = 0.8) {&quot;,&quot;  idx <- sample(nrow(data), size = floor(prop * nrow(data)))&quot;,&quot;  list(train = data[idx, ], test = data[-idx, ])&quot;,&quot;}&quot;,&quot;set.seed(4750); sp <- make_split(mtcars); v <- c(&quot;wt&quot;, &quot;qsec&quot;)&quot;,&quot;p <- knn_pred(sp$train[, v], sp$train$mpg, sp$test[, v], k = 5)&quot;,&quot;c(cars = nrow(sp$test), test.mse = mean((sp$test$mpg - p$preds)^2))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">make_split</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">prop</span> <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>, size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">floor</a></span><span class="op">(</span><span class="va">prop</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>train <span class="op">=</span> <span class="va">data</span><span class="op">[</span><span class="va">idx</span>, <span class="op">]</span>, test <span class="op">=</span> <span class="va">data</span><span class="op">[</span><span class="op">-</span><span class="va">idx</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span>; <span class="va">sp</span> <span class="op">&lt;-</span> <span class="fu">make_split</span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span>; <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"wt"</span>, <span class="st">"qsec"</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">knn_pred</span><span class="op">(</span><span class="va">sp</span><span class="op">$</span><span class="va">train</span><span class="op">[</span>, <span class="va">v</span><span class="op">]</span>, <span class="va">sp</span><span class="op">$</span><span class="va">train</span><span class="op">$</span><span class="va">mpg</span>, <span class="va">sp</span><span class="op">$</span><span class="va">test</span><span class="op">[</span>, <span class="va">v</span><span class="op">]</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>cars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">sp</span><span class="op">$</span><span class="va">test</span><span class="op">)</span>, test.mse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">sp</span><span class="op">$</span><span class="va">test</span><span class="op">$</span><span class="va">mpg</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">preds</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    cars test.mse 
+   7.000    3.966 </code></pre>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>Skippable. The test MSE agrees with the screenshot. These functions can be tested, timed and reused in a report or a package.</li>
+<li>Scaling with the mean and sd of the training data is important: the test data must not influence the model.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="what-the-slider-should-teach" class="slide level2"><h2>What the Slider Should Teach</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); ks <- 1:20&quot;,&quot;err <- replicate(200, { sp <- make_split(mtcars); tr <- sp$train; te <- sp$test&quot;,&quot;  sapply(ks, function(k) c(mean((tr$mpg - knn_pred(tr[, v], tr$mpg, tr[, v], k)$preds)^2), mean((te$mpg - knn_pred(tr[, v], tr$mpg, te[, v], k)$preds)^2))) })&quot;,&quot;m <- apply(err, 1:2, mean); best <- which.min(m[2, ])&quot;,&quot;par(mar = c(5, 5, 1, 1))&quot;,&quot;plot(ks, m[2, ], type = &quot;b&quot;, pch = 19, lwd = 3, cex = 1.6, col = navy, ylim = range(0, m), xlab = &quot;number of neighbors k&quot;, ylab = &quot;average MSE&quot;, cex.lab = 1.5, cex.axis = 1.4)&quot;,&quot;lines(ks, m[1, ], type = &quot;b&quot;, pch = 21, bg = gold, lwd = 3, cex = 1.6, col = orange); abline(v = best, lty = 2, lwd = 2, col = &quot;grey50&quot;)&quot;,&quot;legend(&quot;topleft&quot;, c(&quot;test data&quot;, &quot;training data&quot;), col = c(navy, orange), pch = 19, lwd = 3, cex = 1.5, bty = &quot;n&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/17-shiny/knn-mse-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Average over 200 random splits: the test error is smallest at <span class="math inline">\(k=\)</span> 4; the training error starts at 0 for <span class="math inline">\(k=1\)</span>.</li>
+<li>Small <span class="math inline">\(k\)</span> follows the noise; large <span class="math inline">\(k\)</span> averages over cars that are not similar.</li>
+<li>An app should answer <strong>one</strong> question. Here it is “Which <span class="math inline">\(k\)</span> predicts best?”</li>
+</ul>
+<aside class="notes"><ul>
+<li>This is the bias-variance trade-off of Lectures 4 and 5 again.</li>
+<li>With one split, students will find different best values of k. Good opportunity: press the button and collect the best k from several students.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="step-2-the-server" class="slide level2"><h2>Step 2: The Server</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a aria-hidden="true" tabindex="-1"></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output, session) {</span>
+<span id="cb26-2"><a aria-hidden="true" tabindex="-1"></a>  vars <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"wt"</span>, <span class="st">"qsec"</span>)</span>
+<span id="cb26-3"><a aria-hidden="true" tabindex="-1"></a>  split <span class="ot">&lt;-</span> <span class="fu">eventReactive</span>(input<span class="sc">$</span>resample, <span class="fu">make_split</span>(mtcars), <span class="at">ignoreNULL =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb26-4"><a aria-hidden="true" tabindex="-1"></a>  predicted <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
+<span id="cb26-5"><a aria-hidden="true" tabindex="-1"></a>    tr <span class="ot">&lt;-</span> <span class="fu">split</span>()<span class="sc">$</span>train</span>
+<span id="cb26-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="fu">knn_pred</span>(tr[, vars], tr<span class="sc">$</span>mpg, <span class="fu">split</span>()<span class="sc">$</span>test[, vars], input<span class="sc">$</span>k)</span>
+<span id="cb26-7"><a aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb26-8"><a aria-hidden="true" tabindex="-1"></a>  output<span class="sc">$</span>testPerf <span class="ot">&lt;-</span> <span class="fu">renderPrint</span>(</span>
+<span id="cb26-9"><a aria-hidden="true" tabindex="-1"></a>    <span class="fu">report</span>(<span class="st">"Test set"</span>, <span class="fu">split</span>()<span class="sc">$</span>test<span class="sc">$</span>mpg, <span class="fu">predicted</span>()<span class="sc">$</span>preds))</span>
+<span id="cb26-10"><a aria-hidden="true" tabindex="-1"></a>  output<span class="sc">$</span>predPlot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({ ... <span class="fu">predicted</span>()<span class="sc">$</span>ids ... })     <span class="co"># and predTable</span></span>
+<span id="cb26-11"><a aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="question">
+<p>The user changes <span class="math inline">\(k\)</span>. Which of <code>split</code>, <code>predicted</code>, <code>testPerf</code>, <code>predPlot</code> run again? And after a click on the button?</p>
+</div>
+<ul>
+<li>The complete app is in <code>apps/knn-explorer/app.R</code>. Its user interface has the same structure as Hello Shiny.</li>
+</ul>
+<aside class="notes"><ul>
+<li>After a change of k: predicted, testPerf and predPlot. The split stays the same, which is what we want when we compare values of k.</li>
+<li>After a click: split first, and then everything that depends on it.</li>
+<li>The files in STAR-DS also have a switch between an R and a C++ version of knn_pred. We leave it out because it needs a compiler.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="debugging-an-app" class="slide level2"><h2>Debugging an App</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">What you see</th>
+<th style="text-align: left;">Usual cause</th>
+<th style="text-align: left;">What to do</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Output stays empty, no error</td>
+<td style="text-align: left;">IDs in <code>plotOutput("p")</code> and <code>output$p</code> differ</td>
+<td style="text-align: left;">compare the IDs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Can't access reactive value 'n' outside of reactive consumer</code></td>
+<td style="text-align: left;">
+<code>input$n</code> is read directly in the server</td>
+<td style="text-align: left;">move it into <code><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive()</a></code> or <code>render...()</code>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>object of type 'closure' is not subsettable</code></td>
+<td style="text-align: left;">
+<code>x$mean</code> instead of <code>x()$mean</code>
+</td>
+<td style="text-align: left;">add the parentheses</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>argument is of length zero</code></td>
+<td style="text-align: left;">an input is <code>NULL</code>: wrong ID, or not ready yet</td>
+<td style="text-align: left;">compare the IDs; or first line <code>req(input$n)</code>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Two outputs disagree</td>
+<td style="text-align: left;">random code in two <code>render</code> functions</td>
+<td style="text-align: left;">one shared <code><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive()</a></code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>
+<code>message("k = ", input$k)</code> inside the server writes to the R console. <code><a href="https://rdrr.io/r/base/browser.html">browser()</a></code> stops there.</li>
+<li>
+<code>validate(need(nrow(d) &gt; 0, "No data selected"))</code> shows <strong>your</strong> message instead of a red error.</li>
+<li>The package <code>reactlog</code> draws the reactive graph of a running app, like our animation.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Ask which of these messages the groups met during the activity.</li>
+<li>First question when an app fails: does the function work in the console, without Shiny?</li>
+<li>req(input$n) stops quietly while the input is empty. It also hides a misspelled ID, so compare the IDs first.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="sharing-an-app" class="slide level2"><h2>Sharing an App</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>On a server that runs R</strong></p>
+<ul>
+<li>
+<a href="https://www.shinyapps.io/">shinyapps.io</a>: <code>rsconnect::deployApp("folder")</code>
+</li>
+<li>Posit Connect, or a Shiny server of a department</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="images/shiny/traditional.png" class="quarto-figure quarto-figure-center" style="width:76.0%" alt="Traditional deployment: R runs on the server"></p>
+</figure>
+</div>
+</div><div class="column" style="width:50%;">
+<p><strong>In the browser: Shinylive</strong></p>
+<ul>
+<li>
+<code>shinylive::export("folder", "site")</code> writes a static web page, e.g.&nbsp;for GitHub Pages</li>
+<li>Slow first start; not every package is available</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="images/shiny/shinylive.png" class="quarto-figure quarto-figure-center" style="width:76.0%" alt="Shinylive deployment: R runs in the browser of each user"></p>
+</figure>
+</div>
+</div></div>
+<ul>
+<li>
+<strong>As a folder or on GitHub:</strong> <code>shiny::runGitHub("repo", "user", subdir = "folder")</code>
+</li>
+<li>
+<strong>Inside a package:</strong> the app is in <code>inst/shiny/</code>, and a function starts it. <code>CompStat</code> does this (Lecture 19).</li>
+</ul>
+<aside class="notes"><ul>
+<li>The two pictures are from the Shinylive documentation. Traditional: R runs on the server for all users. Shinylive: each user downloads R (webR, compiled to WebAssembly) and runs it in their own browser.</li>
+<li>For the project, a folder on GitHub is enough.</li>
+<li>Do not put private data into a shared app. With Shinylive, the user can download everything.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="ideas-for-a-project-app" class="slide level2"><h2>Ideas for a Project App</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 27%">
+<col style="width: 37%">
+<col style="width: 9%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">App</th>
+<th style="text-align: left;">Inputs</th>
+<th style="text-align: left;">Output that answers the question</th>
+<th style="text-align: center;">Lecture</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Acceptance-rejection</td>
+<td style="text-align: left;">target Beta(<span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>), constant <span class="math inline">\(c\)</span>
+</td>
+<td style="text-align: left;">accepted and rejected points, acceptance rate</td>
+<td style="text-align: center;">6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">
+<span class="math inline">\(k\)</span>-means</td>
+<td style="text-align: left;">number of clusters, new start</td>
+<td style="text-align: left;">clusters, within-cluster sum of squares</td>
+<td style="text-align: center;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Monte Carlo integral</td>
+<td style="text-align: left;">integrand, <span class="math inline">\(m\)</span>, method</td>
+<td style="text-align: left;">running estimate with error band</td>
+<td style="text-align: center;">11, 12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Coverage of a confidence interval</td>
+<td style="text-align: left;">
+<span class="math inline">\(n\)</span>, distribution, level</td>
+<td style="text-align: left;">100 intervals, percent that cover</td>
+<td style="text-align: center;">14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bootstrap</td>
+<td style="text-align: left;">statistic, <span class="math inline">\(B\)</span>, own data file</td>
+<td style="text-align: left;">replicates, standard error, interval</td>
+<td style="text-align: center;">16</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bandwidth</td>
+<td style="text-align: left;">bandwidth, kernel</td>
+<td style="text-align: left;">density curve and its error</td>
+<td style="text-align: center;">21</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>Start with the function, then <strong>one</strong> input and <strong>one</strong> output, then add.</li>
+<li>A good app has a title that asks a question, sensible starting values, and no more than about five controls.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Skippable. Point to it when the groups choose their project components.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="quiz-practice-on-paper" class="slide level2"><h2>Quiz Practice (On Paper)</h2>
+<p>About 8 minutes, no computer.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">rexp</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html">renderPlot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="fu">d</span><span class="op">(</span><span class="op">)</span>, breaks <span class="op">=</span> <span class="va">input</span><span class="op">$</span><span class="va">bins</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderText</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="question">
+<ol type="1">
+<li>Which function calls belong in the <code>ui</code> for this server? Name at least two inputs and two outputs with their IDs.</li>
+<li>The app runs, but it shows <code>NA</code> in place of the mean. Which line is wrong, and how do you repair it?</li>
+<li>After the repair the user changes <code>bins</code>. Which code runs again? Does the mean change?</li>
+</ol>
+</div>
+<div class="grad">
+<ol start="4" type="1">
+<li>The app starts, then the user changes <code>n</code> twice and <code>bins</code> three times, one change at a time. How many times has <code><a href="https://rdrr.io/r/stats/Exponential.html">rexp()</a></code> run? What would the number be if both outputs called <code>rexp(input$n)</code> themselves?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>1: for example sliderInput(“n”, …), sliderInput(“bins”, …), plotOutput(“p”), textOutput(“t”).</li>
+<li>2: mean(d) must be mean(d()). Without the parentheses mean() gets a function and returns NA, with a warning in the R console and no message in the app.</li>
+<li>3: only renderPlot; d() is cached, the mean stays.</li>
+<li>4: with the reactive: 1 at the start + 2 = 3. With two separate calls: the plot runs at the start, after 2 changes of n and 3 changes of bins = 6, the text at the start and after 2 changes of n = 3, together 9.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-compstat-0.0.17" class="slide level2"><h2>Into the Package: <code>CompStat</code> 0.0.17</h2>
+<div class="checkpoint">
+<p>Two apps of today are part of the package:</p>
+<ul>
+<li>
+<code>run_app()</code> lists the apps, <code>run_app("geyser")</code> starts the Old Faithful explorer</li>
+<li>
+<code>run_app("knn-explorer")</code> starts the k-NN regression explorer</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;# remotes::install_github(&quot;mmadoliat/CompStat@main&quot;)&quot;,&quot;library(CompStat)&quot;,&quot;run_app()                                   # &quot;geyser&quot; &quot;knn-explorer&quot;&quot;,&quot;run_app(&quot;knn-explorer&quot;)&quot;,&quot;&quot;,&quot;# the source file, to copy and change&quot;,&quot;system.file(&quot;shiny/geyser/app.R&quot;, package = &quot;CompStat&quot;)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># remotes::install_github("mmadoliat/CompStat@main")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">CompStat</span><span class="op">)</span></span>
+<span><span class="fu">run_app</span><span class="op">(</span><span class="op">)</span>                                   <span class="co"># "geyser" "knn-explorer"</span></span>
+<span><span class="fu">run_app</span><span class="op">(</span><span class="st">"knn-explorer"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># the source file, to copy and change</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"shiny/geyser/app.R"</span>, package <span class="op">=</span> <span class="st">"CompStat"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The apps need the packages <code>shiny</code> and, for the k-NN explorer, <code>ggplot2</code>. <code>run_app()</code> says so if one is missing.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, reactive, render, ui</span>
+<span id="cb29-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_sidebar(</span>
+<span id="cb29-4"><a aria-hidden="true" tabindex="-1"></a>    ui.sidebar(</span>
+<span id="cb29-5"><a aria-hidden="true" tabindex="-1"></a>        ui.input_select(<span class="st">"variable"</span>, <span class="st">"Variable"</span>,</span>
+<span id="cb29-6"><a aria-hidden="true" tabindex="-1"></a>                        [<span class="st">"eruptions"</span>, <span class="st">"waiting"</span>]),</span>
+<span id="cb29-7"><a aria-hidden="true" tabindex="-1"></a>        ui.input_slider(<span class="st">"bw"</span>, <span class="st">"Bandwidth adjustment"</span>,</span>
+<span id="cb29-8"><a aria-hidden="true" tabindex="-1"></a>                        <span class="fl">0.2</span>, <span class="dv">4</span>, <span class="dv">1</span>, step<span class="op">=</span><span class="fl">0.2</span>)),</span>
+<span id="cb29-9"><a aria-hidden="true" tabindex="-1"></a>    ui.output_text(<span class="st">"summary"</span>),</span>
+<span id="cb29-10"><a aria-hidden="true" tabindex="-1"></a>    ui.output_plot(<span class="st">"density_plot"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<span id="cb30-2"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.calc</span></span>
+<span id="cb30-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> x():                <span class="co"># shared, cached, lazy</span></span>
+<span id="cb30-4"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> DATA[<span class="bu">input</span>.variable()]</span>
+<span id="cb30-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.text</span></span>
+<span id="cb30-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> summary():</span>
+<span id="cb30-7"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> summary_text(x())</span>
+<span id="cb30-8"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.plot</span></span>
+<span id="cb30-9"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> density_plot():</span>
+<span id="cb30-10"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> draw_density(x(), <span class="bu">input</span>.bw())</span>
+<span id="cb30-11"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-12"><a aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+<ul>
+<li>
+<code>pip install shiny</code>, then <code>shiny run python/17-shiny.py</code>. The ideas are the same: user interface, server, IDs, reactivity.</li>
+<li>An input is a function: <code>input.bw()</code>, not <code>input$bw</code>.</li>
+<li>
+<code>@reactive.calc</code> is <code><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive()</a></code>, <code>@render.plot</code> is <code><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html">renderPlot()</a></code>, and the <strong>name</strong> of the function is the output ID.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>An app = <code>ui</code> (what the user sees) + <code>server</code> (what is computed), connected by <strong>IDs</strong>.</li>
+<li>Shiny records which inputs the code <strong>reads</strong>. Only that code runs again.</li>
+<li>
+<code><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive()</a></code> shares one result; <code><a href="https://rdrr.io/pkg/shiny/man/observeEvent.html">eventReactive()</a></code> waits for a click; <code><a href="https://rdrr.io/pkg/shiny/man/observe.html">observe()</a></code> is for side effects.</li>
+<li>First write and test the function, then the app. <code><a href="https://rdrr.io/pkg/shiny/man/testServer.html">testServer()</a></code> checks the server without a browser.</li>
+<li>Share as a folder, on a server, in the browser with Shinylive, or inside a package.</li>
+</ul>
+<div class="prep">
+<p><strong>Object-oriented programming in R (Lecture 18).</strong> Read Sections 13.2 and 13.3 of <em>Advanced R</em>, linked on the <a href="https://mmadoliat.github.io/compstat-s27/prep.html">prep page</a>, and be ready to answer:</p>
+<ol type="1">
+<li>What turns an ordinary list into an S3 object?</li>
+<li>You type <code>print(fit)</code>. How does R decide which function does the work?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/compstat-s27/">mmadoliat.github.io/compstat-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MATH 4750 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/compstat-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

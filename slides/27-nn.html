@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MATH 4750 (MSSC 5750) – Neural Networks in R 🧠</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-609a10311f1219271d90ddab1fb0ca1c.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Neural Networks in R 🧠 – MATH 4750 (MSSC 5750)">
+<meta property="og:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
+<meta name="twitter:title" content="Neural Networks in R 🧠 – MATH 4750 (MSSC 5750)">
+<meta name="twitter:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Neural Networks in R 🧠</h1>
+  <p class="subtitle">MATH 4750 / MSSC 5750 Computational Statistics</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MATH 4750 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-27-neural-network-fundamentals" class="title-slide slide level1 center"><h1>Lecture 27: Neural Network Fundamentals</h1>
+<h2>
+What deep learning is, and what it is not
+</h2>
+<h2>
+Neurons, layers and activation functions
+</h2>
+<h2>
+A famous picture hidden in a regression
+</h2>
+<h2>
+A network from scratch: backpropagation in base R
+</h2>
+<aside class="notes"><ul>
+<li>Source: our own lecture “Deep Learning in R” (part 1 of 3). Further reading: Chollet, Kalinowski and Allaire, “Deep Learning with R”, 2nd edition, Chapters 1 and 2.</li>
+<li>Pacing (75 min, Thursday, no quiz): 4 or 9, goals, myths ~10 | anatomy, LeNet-5 ~7 | neuron, activations, layers ~10 | group activity and check ~13 | linear activation and the MU logo ~9 | backpropagation by hand, table, code ~13 | the three pictures of training ~9 | wrap-up ~4.</li>
+<li>If time is short, skip “Neural Network Packages in R”, show “Backpropagation for Every Weight” for one minute only, and do not read the code of “Backpropagation in Base R” line by line.</li>
+<li>“Quiz Practice” is not in the plan. Students solve it at home.</li>
+<li>No keras today. Everything on these slides is base R. Keras comes on Tuesday.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="tell-a-4-from-a-9" class="slide level2"><h2>Tell a 4 From a 9</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;pick <- c(which(mnist$sample_labels == 4), which(mnist$sample_labels == 9))[c(5, 1, 2, 6, 7, 3, 8, 4)]&quot;,&quot;par(mfrow = c(1, 8), mar = c(.5, .5, 2.6, .5))&quot;,&quot;for (k in 1:8) show_digit(mnist$sample_digits[pick[k], , ], main = LETTERS[k], cex.main = 2.6)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/four-or-nine-1.png" class="quarto-figure quarto-figure-center" style="width:96.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>Write down a <strong>rule</strong> that decides between 4 and 9, in words. Exchange it with your neighbor and apply their rule to A to H, exactly as written. How many does it get right?</p>
+</div>
+<ul>
+<li>The computer does not see a “loop” or a “stroke”. It sees <span class="math inline">\(28\times28=784\)</span> numbers between 0 and 255.</li>
+<li>Rules written by hand break quickly here. Today and next week the computer <strong>learns</strong> the rule from examples.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The answers: A = 9, B = 4, C = 4, D = 9, E = 9, F = 4, G = 9, H = 4. These are real training images from MNIST (handwritten digits, 60,000 for training).</li>
+<li>Typical rule: “closed loop on top means 9”. Ask: what is a loop, if all you have is a matrix of gray levels? What if the loop is open by one pixel?</li>
+<li>Collect two rules, then keep the images on the screen for one minute. On Tuesday a network with 235,146 parameters reads these digits with about 98% accuracy.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>describe a neural network as <strong>layers, a loss function and an optimizer</strong>;</li>
+<li>compute the output of a small network <strong>by hand</strong>, and count its parameters;</li>
+<li>explain why a network with <strong>linear</strong> activations is only a linear regression;</li>
+<li>write the <strong>gradient</strong> of a one-hidden-layer network with the chain rule;</li>
+<li>train a network in base R and check the gradient numerically.</li>
+</ol>
+<div class="alert">
+<p>Nothing today needs new mathematics: matrix products (Lecture 4), gradient descent (Lecture 24), numerical derivatives (Lecture 22), and the chain rule.</p>
+</div>
+</section><section id="deep-learning-myths-and-truths" class="slide level2"><h2>Deep Learning: Myths and Truths</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<ul>
+<li>
+<strong>The myth:</strong> algorithms that “work like the brain”, that “think” or “understand”.</li>
+<li>
+<strong>AI:</strong> the effort to automate intellectual tasks that people normally do. A chess program with thousands of hand-written rules is AI.</li>
+<li>
+<strong>Machine learning:</strong> the rules are not written by a person. They are <strong>estimated from data</strong>. Regression is machine learning.</li>
+<li>
+<strong>Deep learning:</strong> machine learning with many successive <strong>layers</strong>. Each layer transforms the output of the layer before.</li>
+</ul>
+<div class="question">
+<p>Is <span class="math inline">\(k\)</span>-means (Lecture 8) artificial intelligence, machine learning, or deep learning?</p>
+</div>
+</div><div class="column" style="width:44%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;library(grid)&quot;,&quot;grid.newpage()&quot;,&quot;rr <- function(w, h, y, bg) grid.roundrect(.5, y, w, h, r = unit(.12, &quot;snpc&quot;), gp = gpar(fill = bg, col = navy, lwd = 3))&quot;,&quot;tt <- function(s, y, col, cex = 1.9, face = &quot;bold&quot;) grid.text(s, .5, y, gp = gpar(col = col, cex = cex, fontface = face))&quot;,&quot;rr(.98, .96, .5, sky);  tt(&quot;Artificial intelligence&quot;, .905, navy); tt(&quot;chess programs with fixed rules&quot;, .82, navy, 1.35, &quot;plain&quot;)&quot;,&quot;rr(.80, .64, .40, gold); tt(&quot;Machine learning&quot;, .645, navy); tt(&quot;regression, lasso, k-means, EM&quot;, .565, navy, 1.35, &quot;plain&quot;)&quot;,&quot;rr(.60, .34, .30, navy); tt(&quot;Deep learning&quot;, .355, &quot;white&quot;); tt(&quot;many layers&quot;, .265, &quot;white&quot;, 1.35, &quot;plain&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/ai-ml-dl-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>k-means is machine learning: it learns the centers from data. It has no successive layers, so it is not deep learning.</li>
+<li>“Neural network” is a historical name. Francois Chollet, the author of Keras, calls it a misnomer: the models are chains of differentiable functions, trained with gradient descent.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="classical-programming-and-machine-learning" class="slide level2"><h2>Classical Programming and Machine Learning</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;blank(c(0, 16), c(0, 2.4))&quot;,&quot;flow <- function(x, a, b, lab, out, bg, tc = &quot;black&quot;) {&quot;,&quot;  text(x, c(1.75, .65), c(a, b), cex = 2, adj = 1); arr(x + .15, 1.75, x + 1.15, 1.45); arr(x + .15, .65, x + 1.15, .95)&quot;,&quot;  box2(x + 2.55, 1.2, 1.3, .85, lab, bg, cex = 2, col = tc); arr(x + 3.95, 1.2, x + 4.95, 1.2); text(x + 5.1, 1.2, out, cex = 2, adj = 0, font = 2, col = orange)&quot;,&quot;}&quot;,&quot;flow(1.2, &quot;Rules&quot;, &quot;Data&quot;, &quot;Classical\nprogramming&quot;, &quot;Answers&quot;, grey); flow(9.4, &quot;Data&quot;, &quot;Answers&quot;, &quot;Machine\nlearning&quot;, &quot;Rules&quot;, gold)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/programming-ml-1.png" class="quarto-figure quarto-figure-center" style="width:94.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Every machine learning method needs <strong>three ingredients</strong>:</p>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Ingredient</th>
+<th style="text-align: left;">Speech recognition</th>
+<th style="text-align: left;">Reading digits</th>
+<th style="text-align: left;">Regression</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Input data</strong></td>
+<td style="text-align: left;">sound files</td>
+<td style="text-align: left;">images, 784 pixels</td>
+<td style="text-align: left;"><span class="math inline">\(x_i\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Examples of the expected output</strong></td>
+<td style="text-align: left;">transcripts</td>
+<td style="text-align: left;">the labels 0 to 9</td>
+<td style="text-align: left;"><span class="math inline">\(y_i\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>A measure of the error</strong></td>
+<td style="text-align: left;">wrong words</td>
+<td style="text-align: left;">cross-entropy (Lecture 28)</td>
+<td style="text-align: left;"><span class="math inline">\(\frac1n\sum(y_i-\hat y_i)^2\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>The error is a <strong>feedback signal</strong>. Adjusting the model to make it smaller is what we call <strong>learning</strong>.</li>
+</ul>
+<p><span class="small">Diagram after Chollet and Allaire, <em>Deep Learning with R</em>.</span></p>
+<aside class="notes"><ul>
+<li>For a statistician, “learning” is “estimation”. The rule that comes out of the right-hand box is a fitted function.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="anatomy-of-a-neural-network" class="slide level2"><h2>Anatomy of a Neural Network</h2>
+<div class="columns">
+<div class="column" style="width:47%;">
+<ol type="1">
+<li>
+<strong>Input data</strong> <span class="math inline">\(\mathbf{x}\)</span> and <strong>targets</strong> <span class="math inline">\(y\)</span>
+</li>
+<li>
+<strong>Layers</strong>: functions with unknown <strong>weights</strong>, applied one after the other</li>
+<li>A <strong>loss function</strong>: how far is the prediction <span class="math inline">\(\hat y\)</span> from the target?</li>
+<li>An <strong>optimizer</strong>: changes the weights to make the loss smaller (gradient descent and its variants)</li>
+</ol>
+<div class="question">
+<p>Linear regression by least squares fits into this picture. What are its layer, its loss and its optimizer?</p>
+</div>
+<p><span class="small">Diagram after Chollet and Allaire, <em>Deep Learning with R</em>.</span></p>
+</div><div class="column" style="width:53%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;blank(c(0, 10), c(0, 8.2))&quot;,&quot;text(5.2, 7.95, &quot;Input X&quot;, cex = 1.9, font = 2); arr(5.2, 7.65, 5.2, 7.12)&quot;,&quot;box2(5.2, 6.5, 1.75, .58, &quot;Layer 1&quot;, sky, 1.9); arr(5.2, 5.9, 5.2, 5.32); box2(5.2, 4.7, 1.75, .58, &quot;Layer 2&quot;, sky, 1.9)&quot;,&quot;box2(1.5, 6.5, 1.1, .45, &quot;Weights&quot;, gold, 1.7); box2(1.5, 4.7, 1.1, .45, &quot;Weights&quot;, gold, 1.7); arr(2.62, 6.5, 3.42, 6.5); arr(2.62, 4.7, 3.42, 4.7)&quot;,&quot;arr(5.2, 4.1, 5.2, 3.52); box2(5.2, 2.95, 1.5, .55, &quot;Predictions&quot;, &quot;white&quot;, 1.7); box2(8.5, 2.95, 1.3, .55, &quot;Targets Y&quot;, &quot;white&quot;, 1.7)&quot;,&quot;arr(5.6, 2.38, 6.3, 1.72); arr(8.3, 2.38, 7.6, 1.72); box2(6.95, 1.15, 1.9, .55, &quot;Loss function&quot;, pink, 1.8)&quot;,&quot;arr(5.0, 1.15, 3.1, 1.15); box2(1.75, 1.15, 1.3, .55, &quot;Optimizer&quot;, orange, 1.8, &quot;white&quot;); arr(1.5, 1.72, 1.5, 4.22, orange, 4)&quot;,&quot;text(.95, 3.0, &quot;update&quot;, cex = 1.6, col = orange, srt = 90); text(4.05, 1.5, &quot;score&quot;, cex = 1.6)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/anatomy-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Least squares: one layer (y-hat = b0 + b1 x1 + … + bp xp), squared error loss, and the “optimizer” is the closed-form solution of the normal equations. No iteration is needed.</li>
+<li>The loop in the picture (weights, prediction, loss, optimizer, weights) is repeated thousands of times.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="lenet-5-and-why-it-took-so-long" class="slide level2"><h2>LeNet-5, and Why It Took So Long</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="images/dlir/LeNet-5_architecture.png" class="quarto-figure quarto-figure-center" style="width:60.0%"></p>
+</figure>
+</div>
+<div class="columns">
+<div class="column" style="width:62%;">
+<ul>
+<li>
+<strong>1989:</strong> Yann LeCun (Bell Labs) trains a convolutional network to read handwritten digits. In the 1990s such networks read ZIP codes and bank checks.</li>
+<li>
+<strong>2012:</strong> a deep network by Krizhevsky, Sutskever and Hinton wins the ImageNet competition by a wide margin.</li>
+<li>Three forces closed the gap: <strong>hardware</strong>, <strong>large data sets</strong>, <strong>better algorithms</strong>.</li>
+</ul>
+<p><span class="small">Figure: LeNet, from Zhang et al., <em>Dive into Deep Learning</em> (d2l.ai).</span></p>
+</div><div class="column" style="width:38%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(3.2, 1, 3, 1))&quot;,&quot;acc <- c(&quot;2011&quot; = 74.3, &quot;2012&quot; = 83.6, &quot;2014 (VGG16)&quot; = 92.7)&quot;,&quot;bp <- barplot(acc, col = c(grey, gold, gold), border = navy, ylim = c(0, 112), yaxt = &quot;n&quot;, cex.names = 1.6, main = &quot;ImageNet: top-5 accuracy (%)&quot;, cex.main = 1.8)&quot;,&quot;text(bp, acc + 7, acc, cex = 1.8, font = 2, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/imagenet-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>LeNet read ZIP codes for the US Postal Service. ImageNet: photos in 1000 classes. GPUs made the training much faster.</li>
+<li>Backpropagation became known in 1986 (Rumelhart, Hinton and Williams), convolutional ideas are from 1980 (Fukushima). So about 30 years passed between the ideas and the breakthrough of 2012.</li>
+<li>Top-5 accuracy: the correct class is among the five classes with the highest scores. The numbers are from Chollet and Allaire (2011, 2012) and from Simonyan and Zisserman (VGG16).</li>
+<li>LeCun, Hinton and Bengio received the 2018 Turing Award for this work.</li>
+<li>We come back to this picture next Thursday. Then every box in it will be familiar.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="neurons-layers-activations" class="title-slide slide level1 center"><h1>Neurons, Layers, Activations</h1>
+
+</section><section id="one-neuron" class="slide level2"><h2>One Neuron</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;blank(c(0, 10), c(-3.2, 3.2))&quot;,&quot;ys <- c(2.2, 0, -2.2)&quot;,&quot;for (k in 1:3) {&quot;,&quot;  segments(1.1, ys[k], 5, 0, lwd = 4, col = navy)&quot;,&quot;  points(1.1, ys[k], pch = 21, cex = 8, bg = sky, col = navy, lwd = 2); text(1.1, ys[k], bquote(x[.(k)]), cex = 2)&quot;,&quot;  text(2.6, c(1.95, .32, -1.95)[k], bquote(w[.(k)]), cex = 2, col = orange)&quot;,&quot;}&quot;,&quot;segments(5, 2.4, 5, 0, lwd = 4, col = navy); points(5, 2.4, pch = 21, cex = 8, bg = gold, col = navy, lwd = 2); text(5, 2.4, &quot;1&quot;, cex = 2); text(5.4, 1.35, &quot;b&quot;, cex = 2, col = orange)&quot;,&quot;arr(5, 0, 8.9, 0, lwd = 4)&quot;,&quot;points(5, 0, pch = 21, cex = 10, bg = &quot;white&quot;, col = navy, lwd = 3); text(5, 0, expression(Sigma), cex = 2.6)&quot;,&quot;points(7, 0, pch = 22, cex = 9, bg = pink, col = navy, lwd = 3); text(7, 0, expression(sigma), cex = 2.6); text(9.4, 0, &quot;z&quot;, cex = 2.2, font = 2)&quot;,&quot;text(7, -1.3, &quot;activation\nfunction&quot;, cex = 1.6); text(2.9, -3, &quot;weights and bias: estimated from data&quot;, cex = 1.6, col = orange)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/neuron-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="math display">\[
+z=\sigma\big(w_1x_1+w_2x_2+w_3x_3+b\big)
+\]</span></p>
+<ul>
+<li>
+<span class="math inline">\(w_1,w_2,w_3\)</span> are the <strong>weights</strong>, <span class="math inline">\(b\)</span> is the <strong>bias</strong> (an intercept).</li>
+<li>
+<span class="math inline">\(\sigma\)</span> is a fixed function, the <strong>activation</strong>. We choose it; it is not estimated.</li>
+</ul>
+<div class="question">
+<p>Which statistical model is a single neuron with</p>
+<ol type="1">
+<li>
+<span class="math inline">\(\sigma(a)=a\)</span> ?</li>
+<li>
+<span class="math inline">\(\sigma(a)=\dfrac{1}{1+e^{-a}}\)</span> ?</li>
+</ol>
+</div>
+</div></div>
+<ul>
+<li>One neuron is not new. The new idea is to use the <strong>outputs</strong> of many neurons as <strong>inputs</strong> of the next ones.</li>
+</ul>
+<aside class="notes"><ul>
+<li>1: linear regression. 2: logistic regression, where z is the estimated probability of class 1.</li>
+<li>“Bias” has nothing to do with the bias of an estimator. It is the intercept.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="activation-functions" class="slide level2"><h2>Activation Functions</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;a <- seq(-4, 4, length.out = 401); par(mfrow = c(1, 4), mar = c(4.5, 3, 3, 1))&quot;,&quot;f <- list(identity = a, sigmoid = plogis(a), tanh = tanh(a), ReLU = pmax(a, 0))&quot;,&quot;for (k in names(f)) { plot(a, f[[k]], type = &quot;n&quot;, main = k, xlab = &quot;a&quot;, ylab = &quot;&quot;, cex.main = 2.4, cex.axis = 1.5, cex.lab = 1.8)&quot;,&quot;  abline(h = 0, v = 0, col = &quot;grey75&quot;); lines(a, f[[k]], lwd = 6, col = if (k == &quot;identity&quot;) &quot;grey50&quot; else orange) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/activations-1.png" class="quarto-figure quarto-figure-center" style="width:92.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">identity</th>
+<th style="text-align: center;">sigmoid</th>
+<th style="text-align: center;">tanh</th>
+<th style="text-align: center;">ReLU</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\sigma(a)\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(a\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\dfrac{1}{1+e^{-a}}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\dfrac{e^a-e^{-a}}{e^a+e^{-a}}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\max(0,a)\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\sigma'(a)\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\sigma(a)\,(1-\sigma(a))\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1-\tanh^2(a)\)</span></td>
+<td style="text-align: center;">
+<span class="math inline">\(0\)</span> if <span class="math inline">\(a&lt;0\)</span>, <span class="math inline">\(\;1\)</span> if <span class="math inline">\(a&gt;0\)</span>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">typical use</td>
+<td style="text-align: center;">output, regression</td>
+<td style="text-align: center;">output, probability</td>
+<td style="text-align: center;">small networks</td>
+<td style="text-align: center;">hidden layers</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="question">
+<p>For <span class="math inline">\(a=10\)</span>, how large is the derivative of the sigmoid? What does that mean for gradient descent?</p>
+</div>
+<aside class="notes"><ul>
+<li>sigma’(10) is about 4.5^{-5}. The gradient is almost 0, so the weights of this neuron hardly move (“vanishing gradient”). ReLU has derivative 1 for every positive a. This is one of the “better algorithms” that closed the 30-year gap.</li>
+<li>ReLU = rectified linear unit.</li>
+<li>All these derivatives are cheap: for sigmoid and tanh we get the derivative from the function value, without another exponential.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-layer-is-a-matrix-product" class="slide level2"><h2>A Layer Is a Matrix Product</h2>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;blank(c(.7, 3.3), c(-1.45, 1.35))&quot;,&quot;draw_net(c(3, 4, 1), list(expression(x[1], x[2], x[3]), expression(z[1], z[2], z[3], z[4]), expression(hat(y))), c(sky, gold, orange), edge = c(&quot;#7f99b2&quot;, &quot;#f0a070&quot;), cex = 1.8)&quot;,&quot;text(1:3, -1.38, c(&quot;input&quot;, &quot;hidden layer&quot;, &quot;output&quot;), cex = 1.7, font = 2, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/net-341-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:58%;">
+<p><span class="math display">\[
+\mathbf{z}=\sigma(\mathbf{W}_1\mathbf{x}+\mathbf b_1),\qquad \hat y=\mathbf{W}_2\mathbf{z}+b_2
+\]</span></p>
+<ul>
+<li>Row <span class="math inline">\(j\)</span> of <span class="math inline">\(\mathbf{W}_1\)</span>: the weights of hidden unit <span class="math inline">\(j\)</span>
+</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750)&quot;,&quot;W1 <- matrix(rnorm(12), 4, 3); b1 <- rnorm(4)&quot;,&quot;W2 <- matrix(rnorm(4), 1, 4);  b2 <- rnorm(1)&quot;,&quot;x <- c(1, 0.5, -1)&quot;,&quot;z <- tanh(W1 %*% x + b1)       # hidden layer&quot;,&quot;drop(W2 %*% z + b2)            # output&quot;,&quot;length(W1) + length(b1) + length(W2) + length(b2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">W1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>, <span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>; <span class="va">b1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">W2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>;  <span class="va">b2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Hyperbolic.html">tanh</a></span><span class="op">(</span><span class="va">W1</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">x</span> <span class="op">+</span> <span class="va">b1</span><span class="op">)</span>       <span class="co"># hidden layer</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/drop.html">drop</a></span><span class="op">(</span><span class="va">W2</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">z</span> <span class="op">+</span> <span class="va">b2</span><span class="op">)</span>            <span class="co"># output</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6396</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">W1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">b1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">W2</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">b2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 21</code></pre>
+</div>
+</div>
+</div></div>
+<div class="tip">
+<p>Number of parameters of a dense layer = (inputs + 1) <span class="math inline">\(\times\)</span> units. Here <span class="math inline">\((3+1)\cdot4+(4+1)\cdot1=21\)</span>.</p>
+</div>
+<aside class="notes"><ul>
+<li>This is the whole “forward pass”: two matrix products and one call of tanh.</li>
+<li>Ask for the number of parameters before you show the tip. A common mistake is to forget the biases (16 instead of 21).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-be-a-neural-network" class="slide level2"><h2>Group Activity: Be a Neural Network</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="activity">
+<p><span class="timer" data-minutes="10"></span> &nbsp; Groups of three: each of you <strong>is one unit</strong>. Two hidden units with <strong>ReLU</strong>, one output unit. (In a pair, one person plays both hidden units.)</p>
+<ol type="1">
+<li>Pass the inputs <span class="math inline">\((x_1,x_2)=(3,1)\)</span>, <span class="math inline">\((1,4)\)</span> and <span class="math inline">\((2,2)\)</span> through the network. Say your number aloud; the output unit writes it down.</li>
+<li>How many parameters does this network have?</li>
+<li>Find a <strong>formula without matrices</strong> for <span class="math inline">\(\hat y\)</span> as a function of <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span>. Test it on an input of your choice.</li>
+<li>Now replace ReLU by the <strong>identity</strong>. Compute the three outputs again. What happened?</li>
+</ol>
+</div>
+</div><div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;blank(c(.6, 3.3), c(-1.9, 1.75))&quot;,&quot;draw_net(c(2, 2, 1), list(expression(x[1], x[2]), expression(z[1], z[2]), expression(hat(y))), c(sky, gold, orange), edge = c(&quot;#7f99b2&quot;, &quot;#f0a070&quot;), cex = 2.1, r = 1.8, lwd = 4)&quot;,&quot;lab <- function(x, y, s, col = navy) text(x, y, s, cex = 2, font = 2, col = col)&quot;,&quot;lab(1.5, .82, &quot;1&quot;); lab(1.5, -.84, &quot;1&quot;); lab(1.22, .30, &quot;-1&quot;); lab(1.22, -.30, &quot;-1&quot;); lab(2.55, .50, &quot;2&quot;, orange); lab(2.55, -.50, &quot;2&quot;, orange)&quot;,&quot;text(2, 1.3, &quot;bias 0&quot;, cex = 1.7); text(2, -1.35, &quot;bias 0&quot;, cex = 1.7); text(3.02, -.6, &quot;bias 1&quot;, cex = 1.7)&quot;,&quot;text(1.95, -1.8, &quot;ReLU: max(0, a)&quot;, cex = 1.8, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/net-221-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Deliverable:</strong> six outputs, one number, one formula.</p>
+</div></div>
+<aside class="notes"><ul>
+<li>Key: (3,1): z = (2, 0), y = 5. (1,4): z = (0, 3), y = 7. (2,2): z = (0, 0), y = 1.</li>
+<li>Parameters: (2+1) x 2 + (2+1) x 1 = 9 (six weights and three biases, two of them equal to 0).</li>
+<li>Formula: y = 1 + 2 |x1 - x2|. Hint if a group is stuck: which hidden unit is “on” when x1 &gt; x2?</li>
+<li>With the identity the two hidden values cancel, z1 + z2 = 0, so y = 1 for every input. The network has lost everything.</li>
+<li>Ask one group to act out the forward pass in front of the class.</li>
+<li>Common mistakes: applying ReLU to the output unit too (no effect here, but the output of a regression has no activation), and reading the weight of the wrong arrow.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity" class="slide level2"><h2>Checking the Activity</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;W1 <- rbind(c(1, -1), c(-1, 1)); b1 <- c(0, 0); W2 <- c(2, 2); b2 <- 1&quot;,&quot;relu <- function(a) pmax(a, 0)&quot;,&quot;network <- function(x, act) sum(W2 * act(drop(W1 %*% x) + b1)) + b2&quot;,&quot;inputs <- rbind(c(3, 1), c(1, 4), c(2, 2), c(-1, 2.5))&quot;,&quot;out <- cbind(inputs, relu = apply(inputs, 1, network, act = relu),&quot;,&quot;             formula = 1 + 2 * abs(inputs[, 1] - inputs[, 2]),&quot;,&quot;             identity = apply(inputs, 1, network, act = identity))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">W1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>; <span class="va">b1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>; <span class="va">W2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>; <span class="va">b2</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span><span class="va">relu</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="va">a</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">network</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">act</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">W2</span> <span class="op">*</span> <span class="fu">act</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/drop.html">drop</a></span><span class="op">(</span><span class="va">W1</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">x</span><span class="op">)</span> <span class="op">+</span> <span class="va">b1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="va">b2</span></span>
+<span><span class="va">inputs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">2.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">inputs</span>, relu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">inputs</span>, <span class="fl">1</span>, <span class="va">network</span>, act <span class="op">=</span> <span class="va">relu</span><span class="op">)</span>,</span>
+<span>             formula <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">inputs</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">inputs</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>             identity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">inputs</span>, <span class="fl">1</span>, <span class="va">network</span>, act <span class="op">=</span> <span class="va">identity</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="out">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">out</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            relu formula identity
+[1,]  3 1.0    5       5        1
+[2,]  1 4.0    7       7        1
+[3,]  2 2.0    1       1        1
+[4,] -1 2.5    8       8        1</code></pre>
+</div>
+</div>
+<ul>
+<li>Two hidden units compute an <strong>absolute difference</strong>.</li>
+<li>No linear regression on <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span> can do that.</li>
+</ul>
+</div><div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;g <- seq(-3, 3, length.out = 25); par(mfrow = c(1, 2), mar = c(.5, 1, 2.2, 1))&quot;,&quot;surf <- function(act, main, bg) persp(g, g, outer(g, g, Vectorize(function(u, v) network(c(u, v), act))), theta = 25, phi = 18, zlim = c(0, 13), col = bg, border = navy, xlab = &quot;x1&quot;, ylab = &quot;x2&quot;, zlab = &quot;output&quot;, main = main, cex.main = 1.7, cex.lab = 1.4, expand = .55, r = 10)&quot;,&quot;surf(relu, &quot;ReLU: a valley along x1 = x2&quot;, gold); surf(identity, &quot;identity: a flat plane&quot;, grey)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/activity-surface-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>For inputs that are only 0 or 1, |x1 - x2| is the “exclusive or” (XOR). In 1969 Minsky and Papert showed that a network without a hidden layer cannot compute it, and research on neural networks slowed down for years.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="linear-activation-the-hidden-layer-disappears" class="slide level2"><h2>Linear Activation: The Hidden Layer Disappears</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p>Take the identity as activation:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\mathbf{z}&amp;={\color{#2a7f3f}{\mathbf{W}_1}}\mathbf{x}+{\color{#2a7f3f}{\mathbf b_1}}\\
+\mathbf{y}&amp;={\color{#e36414}{\mathbf{W}_2}}\mathbf{z}+{\color{#e36414}{\mathbf b_2}}\\
+&amp;={\color{#e36414}{\mathbf{W}_2}}\big({\color{#2a7f3f}{\mathbf{W}_1}}\mathbf{x}+{\color{#2a7f3f}{\mathbf b_1}}\big)+{\color{#e36414}{\mathbf b_2}}\\
+&amp;=\underbrace{({\color{#e36414}{\mathbf{W}_2}}{\color{#2a7f3f}{\mathbf{W}_1}})}_{\mathbf{W}^*}\mathbf{x}+\underbrace{({\color{#e36414}{\mathbf{W}_2}}{\color{#2a7f3f}{\mathbf b_1}}+{\color{#e36414}{\mathbf b_2}})}_{\mathbf b^*}
+\end{aligned}
+\]</span></p>
+<ul>
+<li>The result is a <strong>linear model</strong> with coefficients <span class="math inline">\(\mathbf{W}^*\)</span> and <span class="math inline">\(\mathbf b^*\)</span>, for any number of layers.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 2)); X3 <- expression(x[1], x[2], x[3]); green <- &quot;#2a7f3f&quot;&quot;,&quot;blank(c(.6, 3.4), c(-1.5, 1.4)); draw_net(c(3, 3, 2), list(X3, expression(z[1], z[2], z[3]), expression(y[1], y[2])), c(sky, &quot;white&quot;, orange), edge = c(green, orange), cex = 1.7, r = 1.3, lwd = 3)&quot;,&quot;text(1.5, 1.28, expression(W[1]), cex = 2, col = green); text(2.5, 1.2, expression(W[2]), cex = 2, col = orange)&quot;,&quot;blank(c(-.2, 3.4), c(-1.5, 1.4)); draw_net(c(3, 2), list(X3, expression(y[1], y[2])), c(sky, orange), x = c(1, 3), edge = navy, cex = 1.7, r = 1.3, lwd = 3)&quot;,&quot;text(2, 1.15, expression(W * &quot;*&quot; == W[2] * W[1]), cex = 1.9, col = navy); text(.05, 0, &quot;=&quot;, cex = 4, font = 2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/disappear-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>How many parameters does the left network have, and how many the right one?</p>
+</div>
+<ul>
+<li>Depth helps only if there is something <strong>nonlinear</strong> between the layers.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Left: (3+1) x 3 + (3+1) x 2 = 12 + 8 = 20 parameters. Right: (3+1) x 2 = 8. The 20 parameters describe the same set of functions as the 8, so they are not identifiable: infinitely many pairs W1, W2 give the same product.</li>
+<li>This is what you saw in task 4 of the activity.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="a-picture-in-the-residuals" class="title-slide slide level1 center"><h1>A Picture in the Residuals</h1>
+
+</section><section id="residual-surrealism-the-data" class="slide level2"><h2>Residual (Sur)Realism: The Data</h2>
+<p>The file <code>mu-logo.csv</code> has a response <span class="math inline">\(Y\)</span> and five predictors.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;mu.logo <- read.csv(&quot;data/mu-logo.csv&quot;)&quot;,&quot;dim(mu.logo)&quot;,&quot;lm.fit <- lm(Y ~ X1 + X2 + X3 + X4 + X5, data = mu.logo)&quot;,&quot;round(summary(lm.fit)$coefficients, 3)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mu.logo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/mu-logo.csv"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html">dim</a></span><span class="op">(</span><span class="va">mu.logo</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 10118     6</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">lm.fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">Y</span> <span class="op">~</span> <span class="va">X1</span> <span class="op">+</span> <span class="va">X2</span> <span class="op">+</span> <span class="va">X3</span> <span class="op">+</span> <span class="va">X4</span> <span class="op">+</span> <span class="va">X5</span>, data <span class="op">=</span> <span class="va">mu.logo</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">lm.fit</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept)    0.976      0.043  22.458    0.000
+X1             0.189      0.008  23.069    0.000
+X2             0.120      0.011  10.735    0.000
+X3             0.948      0.042  22.405    0.000
+X4             0.012      0.010   1.232    0.218
+X5             0.967      0.043  22.460    0.000</code></pre>
+</div>
+</div>
+<div class="question">
+<p><span class="math inline">\(R^2\)</span> is only 5%, and <span class="math inline">\(X_4\)</span> is not significant. Would you keep this model? Sketch what you expect to see in the plot of <strong>residuals against fitted values</strong>.</p>
+</div>
+<aside class="notes"><ul>
+<li>Let students draw for 30 seconds. Most of them draw a shapeless cloud, some a funnel.</li>
+<li>Do not show the next slide too early.</li>
+<li>The correlation of Y with every single predictor is below 0.04. With one predictor at a time the data look like pure noise.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="always-plot-the-residuals" class="slide level2"><h2>Always Plot the Residuals</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); noise <- matrix(rnorm(5 * nrow(mu.logo)), ncol = 5)&quot;,&quot;par(mfrow = c(1, 4), mar = c(5, 5, 3.5, 1))&quot;,&quot;rp <- function(f, main, col = navy) plot(fitted(f), resid(f), pch = 20, cex = 0.6, col = col, main = main, xlab = expression(hat(Y)), ylab = expression(hat(e)), cex.main = 2.1, cex.lab = 1.9, cex.axis = 1.5)&quot;,&quot;rp(update(lm.fit, . ~ . - X1), &quot;without X1&quot;); rp(update(lm.fit, . ~ . - X4), &quot;without X4&quot;); rp(lm.fit, &quot;all five predictors&quot;); rp(lm(Y ~ . + noise, mu.logo), &quot;all five + 5 noise columns&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/logo-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>An <strong>inverse problem</strong>: choose the picture first (residuals <span class="math inline">\(\hat{\mathbf e}\)</span> and fitted values <span class="math inline">\(\hat{\mathbf{Y}}\)</span>), then construct <span class="math inline">\(\mathbf{X}\)</span> and <span class="math inline">\(\mathbf{Y}\)</span> so that the regression returns it (Stefanski, 2007).</li>
+<li>The picture is sharp only for the <strong>right model</strong>. Without the “not significant” <span class="math inline">\(X_4\)</span> it is blurred, and with five useless predictors it is blurred too.</li>
+</ul>
+<aside class="notes"><ul>
+<li>L. A. Stefanski, “Residual (Sur)Realism”, The American Statistician 61 (2007), 163-177. The idea was made for exactly this purpose: students should look at residual plots.</li>
+<li>The panel on the right is overfitting that you can see: the residual sum of squares is a little <strong>smaller</strong> than for the right model, and the picture is worse.</li>
+<li>Two lessons: a p-value above 0.05 does not prove that a predictor is useless, and a low R-squared does not mean that there is no structure.</li>
+<li>Transition: next we give the same data to a neural network. What picture will its residuals show?</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="learning-the-weights" class="title-slide slide level1 center"><h1>Learning the Weights</h1>
+
+</section><section id="gradient-descent-and-backpropagation" class="slide level2"><h2>Gradient Descent and Backpropagation</h2>
+<p>Every step moves <strong>every</strong> weight against its derivative: <span class="math inline">\(\;w\leftarrow w-\eta\,\dfrac{\partial L}{\partial w}\;\)</span> (Lecture 24, <span class="math inline">\(\eta\)</span> is the step size). Where do the derivatives come from? <strong>One</strong> observation, <strong>one</strong> hidden unit with ReLU:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;fwd <- function(w, x = 3, y = 4) { a <- w[[&quot;w1&quot;]] * x + w[[&quot;b1&quot;]]; z <- max(0, a); yhat <- w[[&quot;w2&quot;]] * z + w[[&quot;b2&quot;]]; c(x = x, a = a, z = z, yhat = yhat, L = (yhat - y)^2) }&quot;,&quot;w <- c(w1 = 1, b1 = -1, w2 = 2, b2 = 1); v <- fwd(w); d <- c(yhat = 2 * (v[[&quot;yhat&quot;]] - 4))&quot;,&quot;d[&quot;w2&quot;] <- d[&quot;yhat&quot;] * v[&quot;z&quot;]; d[&quot;b2&quot;] <- d[&quot;yhat&quot;]; d[&quot;z&quot;] <- d[&quot;yhat&quot;] * w[&quot;w2&quot;]; d[&quot;a&quot;] <- d[&quot;z&quot;] * (v[&quot;a&quot;] > 0); d[&quot;w1&quot;] <- d[&quot;a&quot;] * v[&quot;x&quot;]; d[&quot;b1&quot;] <- d[&quot;a&quot;]&quot;,&quot;new <- w - 0.01 * d[names(w)]; v2 <- fwd(new)&quot;,&quot;say <- c(&quot;Forward, step 1: a = 1 * 3 - 1 = 2&quot;, &quot;Forward, step 2: z = max(0, 2) = 2&quot;, &quot;Forward, step 3: prediction = 2 * 2 + 1 = 5&quot;, &quot;Forward, step 4: loss = (5 - 4)^2 = 1. All values are stored&quot;,&quot;,&quot;  &quot;Backward: dL/d(prediction) = 2 (5 - 4) = 2&quot;, &quot;Output weight: 2 (signal) times z = 2 gives 4. Bias: 2&quot;, &quot;Go back through the weight 2: dL/dz = 2 * 2 = 4&quot;, &quot;Go back through ReLU (slope 1, because a > 0): dL/da = 4 * 1 = 4&quot;, &quot;Hidden weight: 4 (signal) times x = 3 gives 12. Bias: 4&quot;,&quot;,&quot;  sprintf(&quot;One step with step size 0.01: the loss falls from %g to %.3f&quot;, v[[&quot;L&quot;]], v2[[&quot;L&quot;]]))&quot;,&quot;px <- c(x = 1, a = 4.2, z = 7, yhat = 10.2, L = 13.4); nm <- expression(x, a, z, hat(y), L); lb <- c(&quot;w1 =&quot;, &quot;b1 =&quot;, &quot;w2 =&quot;, &quot;b2 =&quot;)&quot;,&quot;for (k in 1:10) {&quot;,&quot;  blank(c(.2, 14.4), c(-2.4, 2.5), mar = c(0, 0, 3, 0)); title(say[k], cex.main = 1.9)&quot;,&quot;  show <- c(TRUE, k >= 1, k >= 2, k >= 3, k >= 4); back <- c(yhat = 5, z = 7, a = 8); val <- if (k == 10) v2 else v; ww <- if (k == 10) new else w&quot;,&quot;  for (i in 1:4) arrows(px[i] + .55, 0, px[i + 1] - .6, 0, lwd = 4, col = &quot;grey60&quot;, length = .14)&quot;,&quot;  points(px, rep(0, 5), pch = 21, cex = 10, lwd = 3, col = navy, bg = c(sky, &quot;white&quot;, gold, orange, pink)); text(px, 0, nm, cex = 2.1)&quot;,&quot;  text(px[show], 1.0, sprintf(&quot;%.4g&quot;, round(val[show], 3)), cex = 2.1, font = 2, col = navy)&quot;,&quot;  text(c(2.6, 2.6, 8.6, 8.6), c(2.15, 1.55, 2.15, 1.55), paste(lb, sprintf(&quot;%.4g&quot;, ww)), cex = 1.7, col = navy); text(5.6, .4, &quot;ReLU&quot;, cex = 1.5, col = &quot;grey40&quot;); text(11.8, .4, &quot;target 4&quot;, cex = 1.5, col = &quot;grey40&quot;)&quot;,&quot;  if (k < 10) { for (q in names(back)) if (k >= back[[q]]) text(px[[q]], -1.05, d[[q]], cex = 2.1, font = 2, col = orange)&quot;,&quot;    if (k >= 6) text(8.6, -1.75, sprintf(&quot;dL/dw2 = %g,  dL/db2 = %g&quot;, d[[&quot;w2&quot;]], d[[&quot;b2&quot;]]), cex = 1.7, col = orange, font = 2); if (k >= 9) text(2.7, -1.75, sprintf(&quot;dL/dw1 = %g,  dL/db1 = %g&quot;, d[[&quot;w1&quot;]], d[[&quot;b1&quot;]]), cex = 1.7, col = orange, font = 2) }&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="2200" style="width:82%">
+<div class="stepper-frames">
+<img src="./images/27-nn/backprop-anim-1.png" class="stepper-frame active" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 1 of 10)"><img src="./images/27-nn/backprop-anim-2.png" class="stepper-frame" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 2 of 10)"><img src="./images/27-nn/backprop-anim-3.png" class="stepper-frame" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 3 of 10)"><img src="./images/27-nn/backprop-anim-4.png" class="stepper-frame" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 4 of 10)"><img src="./images/27-nn/backprop-anim-5.png" class="stepper-frame" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 5 of 10)"><img src="./images/27-nn/backprop-anim-6.png" class="stepper-frame" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 6 of 10)"><img src="./images/27-nn/backprop-anim-7.png" class="stepper-frame" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 7 of 10)"><img src="./images/27-nn/backprop-anim-8.png" class="stepper-frame" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 8 of 10)"><img src="./images/27-nn/backprop-anim-9.png" class="stepper-frame" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 9 of 10)"><img src="./images/27-nn/backprop-anim-10.png" class="stepper-frame" alt="A chain with one input, one hidden unit and one output. First the values are computed from left to right, then the derivatives of the loss from right to left (step 10 of 10)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="10" value="1" aria-label="Step"><span class="stepper-count">1 / 10</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>Forward</strong> (navy): store the values. <strong>Backward</strong> (orange): one local derivative at a time.</li>
+<li>Derivative of a weight = signal at the <strong>end</strong> of its arrow <span class="math inline">\(\times\)</span> value at its <strong>start</strong>. For <span class="math inline">\(w_1\)</span>: <span class="math inline">\(4\times3=12\)</span>.</li>
+</ul>
+<div class="question">
+<p>We change <span class="math inline">\(w_1\)</span> from 1 to 1.01. By how much does the loss change, approximately?</p>
+</div>
+<aside class="notes"><ul>
+<li>Use the step button, not the play button. Let the class say every number before you show it.</li>
+<li>This is only the chain rule: dL/dw1 = dL/d(yhat) times d(yhat)/dz times dz/da times da/dw1 = 2 * 2 * 1 * 3 = 12.</li>
+<li>Answer to the question: 12 times 0.01 = 0.12. Exact: a = 2.03, prediction 5.06, loss 1.06^2 = 1.124. This is the numerical derivative of Lecture 22.</li>
+<li>Ask: what happens to dL/dw1 if a is negative? The slope of ReLU is 0, so the signal stops here and w1 does not move for this observation.</li>
+<li>The last frame uses all four derivatives at once. The new weights are 0.88, -1.04, 1.96 and 0.98.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="backpropagation-for-every-weight" class="slide level2"><h2>Backpropagation for Every Weight</h2>
+<p>The same rule for all observations <span class="math inline">\(i=1,\dots,n\)</span>, hidden units <span class="math inline">\(j\)</span> and inputs <span class="math inline">\(k\)</span>:</p>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Forward pass (left to right)</th>
+<th style="text-align: left;">Backward pass (chain rule, right to left)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(a_{ij}=\sum_k W_{1,jk}\,x_{ik}+b_{1j}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{\partial L}{\partial W_{1,jk}}=\sum_i d_{ij}\,x_{ik},\qquad \dfrac{\partial L}{\partial b_{1j}}=\sum_i d_{ij}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(z_{ij}=\sigma(a_{ij})\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(d_{ij}=\dfrac{\partial L}{\partial a_{ij}}=g_i\,W_{2j}\,\sigma'(a_{ij})\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\hat y_i=\sum_j W_{2j}\,z_{ij}+b_2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{\partial L}{\partial W_{2j}}=\sum_i g_i\,z_{ij},\qquad \dfrac{\partial L}{\partial b_2}=\sum_i g_i\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(L=\frac1n\sum_i(\hat y_i-y_i)^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(g_i=\dfrac{\partial L}{\partial \hat y_i}=\dfrac2n(\hat y_i-y_i)\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>Read the right column from <strong>bottom to top</strong>. Each line uses the result of the line below: that is <strong>backpropagation</strong>.</li>
+<li>New on this slide: only the <strong>sums over the observations</strong> (in R: matrix products).</li>
+<li>The whole gradient costs about as much as <strong>two</strong> forward passes, for any number of weights.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The two signals are g (at the output) and d (at the hidden units). In the animation they were 2 and 4.</li>
+<li>Do not derive every line. Point at one weight in the picture of the 3-4-1 network and find its line in the table: signal at the end of the arrow times value at the start, summed over the observations.</li>
+<li>Compare with numerical derivatives (Lecture 22): one extra forward pass for every single weight. For the MNIST network of Tuesday that is 235,146 forward passes for one gradient.</li>
+<li>“Epoch” = one pass through all the data. Here one epoch is one gradient step. On Tuesday we use mini-batches.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="backpropagation-in-base-r" class="slide level2"><h2>Backpropagation in Base R</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;nn_grad <- function(w, X, y, act = tanh, slope = function(z) 1 - z^2) {&quot;,&quot;  Z <- act(X %*% t(w$W1) + rep(w$b1, each = nrow(X)))   # forward: rows = observations&quot;,&quot;  yhat <- drop(Z %*% w$W2) + w$b2&quot;,&quot;  g <- 2 * (yhat - y) / nrow(X)                         # backward&quot;,&quot;  D <- outer(g, w$W2) * slope(Z)&quot;,&quot;  list(W1 = t(D) %*% X, b1 = colSums(D), W2 = drop(t(Z) %*% g), b2 = sum(g),&quot;,&quot;       loss = mean((yhat - y)^2))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">nn_grad</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span>, <span class="va">X</span>, <span class="va">y</span>, <span class="va">act</span> <span class="op">=</span> <span class="va">tanh</span>, <span class="va">slope</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">z</span><span class="op">)</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">z</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">Z</span> <span class="op">&lt;-</span> <span class="fu">act</span><span class="op">(</span><span class="va">X</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">W1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">b1</span>, each <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>   <span class="co"># forward: rows = observations</span></span>
+<span>  <span class="va">yhat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/drop.html">drop</a></span><span class="op">(</span><span class="va">Z</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">w</span><span class="op">$</span><span class="va">W2</span><span class="op">)</span> <span class="op">+</span> <span class="va">w</span><span class="op">$</span><span class="va">b2</span></span>
+<span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="va">yhat</span> <span class="op">-</span> <span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>                         <span class="co"># backward</span></span>
+<span>  <span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="va">g</span>, <span class="va">w</span><span class="op">$</span><span class="va">W2</span><span class="op">)</span> <span class="op">*</span> <span class="fu">slope</span><span class="op">(</span><span class="va">Z</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>W1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">X</span>, b1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span>, W2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/drop.html">drop</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">Z</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">g</span><span class="op">)</span>, b2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>,</span>
+<span>       loss <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">yhat</span> <span class="op">-</span> <span class="va">y</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Is it correct?</strong> Compare a derivative with a central difference (Lecture 22):</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); X <- matrix(rnorm(60), 20, 3); y <- rnorm(20); h <- 1e-5&quot;,&quot;w <- list(W1 = matrix(rnorm(12), 4, 3), b1 = rnorm(4), W2 = rnorm(4), b2 = 0)&quot;,&quot;up <- down <- w; up$W1[2, 3] <- w$W1[2, 3] + h; down$W1[2, 3] <- w$W1[2, 3] - h&quot;,&quot;c(backprop = nn_grad(w, X, y)$W1[2, 3],&quot;,&quot;  numerical = (nn_grad(up, X, y)$loss - nn_grad(down, X, y)$loss) / (2 * h))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span>; <span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span>, <span class="fl">20</span>, <span class="fl">3</span><span class="op">)</span>; <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>; <span class="va">h</span> <span class="op">&lt;-</span> <span class="fl">1e-5</span></span>
+<span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>W1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>, <span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>, b1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span>, W2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span>, b2 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">up</span> <span class="op">&lt;-</span> <span class="va">down</span> <span class="op">&lt;-</span> <span class="va">w</span>; <span class="va">up</span><span class="op">$</span><span class="va">W1</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">w</span><span class="op">$</span><span class="va">W1</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">]</span> <span class="op">+</span> <span class="va">h</span>; <span class="va">down</span><span class="op">$</span><span class="va">W1</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">w</span><span class="op">$</span><span class="va">W1</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">]</span> <span class="op">-</span> <span class="va">h</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>backprop <span class="op">=</span> <span class="fu">nn_grad</span><span class="op">(</span><span class="va">w</span>, <span class="va">X</span>, <span class="va">y</span><span class="op">)</span><span class="op">$</span><span class="va">W1</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">]</span>,</span>
+<span>  numerical <span class="op">=</span> <span class="op">(</span><span class="fu">nn_grad</span><span class="op">(</span><span class="va">up</span>, <span class="va">X</span>, <span class="va">y</span><span class="op">)</span><span class="op">$</span><span class="va">loss</span> <span class="op">-</span> <span class="fu">nn_grad</span><span class="op">(</span><span class="va">down</span>, <span class="va">X</span>, <span class="va">y</span><span class="op">)</span><span class="op">$</span><span class="va">loss</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">h</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> backprop numerical 
+  0.06333   0.06333 </code></pre>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>Match the lines with the table: g and D are the two signals. <code>t(D) %*% X</code> is the sum over the observations for all weights of W1 at once.</li>
+<li>slope() is the derivative written as a function of z = act(a). For tanh it is 1 - z^2, see the table of activation functions.</li>
+<li>rep(b1, each = n) adds b1[j] to every element of column j, because R stores matrices by column (Lecture 26).</li>
+<li>Always do this check for hand-written gradients. An error in a gradient does not stop the program. It only makes the learning slow or wrong.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-training-loop" class="slide level2"><h2>The Training Loop</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;nn_fit <- function(X, y, hidden = 10, step = 0.1, epochs = 1000, seed = 4750, ...) {&quot;,&quot;  set.seed(seed)&quot;,&quot;  w <- list(W1 = matrix(rnorm(hidden * ncol(X)), hidden), b1 = rnorm(hidden),&quot;,&quot;            W2 = rnorm(hidden, sd = 1 / sqrt(hidden)), b2 = 0)&quot;,&quot;  loss <- numeric(epochs)&quot;,&quot;  for (e in 1:epochs) {&quot;,&quot;    G <- nn_grad(w, X, y, ...); loss[e] <- G$loss&quot;,&quot;    for (k in names(w)) w[[k]] <- w[[k]] - step * G[[k]]     # gradient descent&quot;,&quot;  }&quot;,&quot;  c(w, list(loss = loss))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">nn_fit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span>, <span class="va">y</span>, <span class="va">hidden</span> <span class="op">=</span> <span class="fl">10</span>, <span class="va">step</span> <span class="op">=</span> <span class="fl">0.1</span>, <span class="va">epochs</span> <span class="op">=</span> <span class="fl">1000</span>, <span class="va">seed</span> <span class="op">=</span> <span class="fl">4750</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="va">seed</span><span class="op">)</span></span>
+<span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>W1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">hidden</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span>, <span class="va">hidden</span><span class="op">)</span>, b1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">hidden</span><span class="op">)</span>,</span>
+<span>            W2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">hidden</span>, sd <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">hidden</span><span class="op">)</span><span class="op">)</span>, b2 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="va">loss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">numeric</a></span><span class="op">(</span><span class="va">epochs</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">e</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">epochs</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">G</span> <span class="op">&lt;-</span> <span class="fu">nn_grad</span><span class="op">(</span><span class="va">w</span>, <span class="va">X</span>, <span class="va">y</span>, <span class="va">...</span><span class="op">)</span>; <span class="va">loss</span><span class="op">[</span><span class="va">e</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">G</span><span class="op">$</span><span class="va">loss</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span><span class="op">)</span> <span class="va">w</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">w</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">step</span> <span class="op">*</span> <span class="va">G</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>     <span class="co"># gradient descent</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">w</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>loss <span class="op">=</span> <span class="va">loss</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The start is <strong>random</strong>. If all weights started at the same value, all hidden units would get the same gradient and stay identical forever.</li>
+<li>Scale the inputs first (mean 0, sd 1). Otherwise no single step size works well for all weights.</li>
+</ul>
+<div class="question">
+<p>Go back to “Anatomy of a Neural Network”. Where in this function are the layers, the loss, and the optimizer?</p>
+</div>
+<aside class="notes"><ul>
+<li>Layers and loss are inside nn_grad(), the optimizer is the line with “step”.</li>
+<li>The dots pass the activation function on to nn_grad().</li>
+<li>Keras does the same with three improvements: automatic differentiation, mini-batches, and better optimizers.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-linear-network-finds-the-logo" class="slide level2"><h2>A Linear Network Finds the Logo</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;X <- scale(as.matrix(mu.logo[, -1])); y <- mu.logo$Y; H <- 10&quot;,&quot;b.lm <- coef(lm(y ~ X))&quot;,&quot;set.seed(4750); w <- list(W1 = matrix(rnorm(H * 5), H), b1 = rnorm(H), W2 = rnorm(H, sd = 1 / sqrt(H)), b2 = 0)&quot;,&quot;frames <- c(0, 1, 2, 5, 10, 20, 50, 100, 200, 400, 800, 1200, 2000); par(mfrow = c(1, 2)); e <- 0&quot;,&quot;for (f in frames) {&quot;,&quot;  while (e < f) { G <- nn_grad(w, X, y, act = identity, slope = function(z) 1); for (k in names(w)) w[[k]] <- w[[k]] - 0.02 * G[[k]]; e <- e + 1 }&quot;,&quot;  b <- c(w$b2 + sum(w$W2 * w$b1), drop(w$W2 %*% w$W1)); yhat <- b[1] + drop(X %*% b[-1])&quot;,&quot;  par(mar = c(5, 5, 4.6, 1)); plot(yhat, y - yhat, pch = 20, cex = 0.45, col = navy, xlab = &quot;network output&quot;, ylab = &quot;residual&quot;, cex.lab = 1.6, cex.axis = 1.4)&quot;,&quot;  title(if (f == 0) &quot;Random weights&quot; else if (f <= 5) &quot;The loss falls fast&quot; else if (f <= 100) &quot;The logo appears, blurred&quot; else if (f < 1200) &quot;The logo gets sharper&quot; else &quot;Least squares reached&quot;, cex.main = 1.9, line = 2.3); mtext(sprintf(&quot;epoch %d, loss %.4f&quot;, f, mean((y - yhat)^2)), line = .6, cex = 1.5)&quot;,&quot;  plot(0:5, b.lm, pch = 1, cex = 4, lwd = 3, col = navy, ylim = c(-1.1, 2.1), xaxt = &quot;n&quot;, xlab = &quot;&quot;, ylab = &quot;coefficient&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7, main = &quot;circles: lm(),  dots: network&quot;)&quot;,&quot;  axis(1, 0:5, c(&quot;b*&quot;, paste0(&quot;X&quot;, 1:5)), cex.axis = 1.6); abline(h = 0, col = &quot;grey70&quot;); points(0:5, b, pch = 19, cex = 2.2, col = orange)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1300" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/27-nn/logo-anim-1.png" class="stepper-frame active" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 1 of 13)"><img src="./images/27-nn/logo-anim-2.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 2 of 13)"><img src="./images/27-nn/logo-anim-3.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 3 of 13)"><img src="./images/27-nn/logo-anim-4.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 4 of 13)"><img src="./images/27-nn/logo-anim-5.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 5 of 13)"><img src="./images/27-nn/logo-anim-6.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 6 of 13)"><img src="./images/27-nn/logo-anim-7.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 7 of 13)"><img src="./images/27-nn/logo-anim-8.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 8 of 13)"><img src="./images/27-nn/logo-anim-9.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 9 of 13)"><img src="./images/27-nn/logo-anim-10.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 10 of 13)"><img src="./images/27-nn/logo-anim-11.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 11 of 13)"><img src="./images/27-nn/logo-anim-12.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 12 of 13)"><img src="./images/27-nn/logo-anim-13.png" class="stepper-frame" alt="Residual plot of a linear network with ten hidden units during training. The MU logo appears while the coefficients approach the least squares estimates (step 13 of 13)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="13" value="1" aria-label="Step"><span class="stepper-count">1 / 13</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>10 hidden units, <strong>linear</strong> activation: 71 parameters that produce the same <strong>six</strong> coefficients as <code><a href="https://rdrr.io/r/stats/lm.html">lm()</a></code>.</li>
+<li>From epoch 200 to the end the loss changes by less than 1%. Look at what that does to the picture.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Play it once without comments. A blurred logo is there after about 20 epochs. It is sharp only when the network has reached the least squares solution.</li>
+<li>Right side: the coefficients of the network, b* = W2 b1 + b2 and W* = W2 W1, move to the least squares coefficients (on scaled predictors).</li>
+<li>With the package neuralnet and hidden = 0, hidden = 10 or hidden = c(10, 10) the result is the same: three networks, one error (its “error” is half of the residual sum of squares, 5058.5 here), one picture. The code is on the slide “Neural Network Packages in R”.</li>
+<li>The last part is slow because the predictors are strongly correlated (X1 with X3 and X5). Gradient descent is slow along the narrow direction, see Lecture 24.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-curve-that-no-line-can-fit" class="slide level2"><h2>A Curve That No Line Can Fit</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750)&quot;,&quot;x <- sort(runif(200, -3, 3))&quot;,&quot;y <- sin(2 * x) + 0.3 * x +&quot;,&quot;  rnorm(200, sd = 0.2)&quot;,&quot;fit <- nn_fit(cbind(x), y, hidden = 10,&quot;,&quot;              epochs = 4000)&quot;,&quot;c(line = mean(resid(lm(y ~ x))^2),&quot;,&quot;  network = fit$loss[4000])&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">200</span>, <span class="op">-</span><span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">x</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, sd <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">nn_fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="va">y</span>, hidden <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>              epochs <span class="op">=</span> <span class="fl">4000</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>line <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html">resid</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
+<span>  network <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">loss</span><span class="op">[</span><span class="fl">4000</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   line network 
+0.46415 0.03724 </code></pre>
+</div>
+</div>
+<ul>
+<li>1 input, 10 tanh units, 1 output: <strong>31</strong> parameters.</li>
+<li>Noise variance: <span class="math inline">\(0.2^2=0.04\)</span>. A training error far below that means fitting the noise.</li>
+</ul>
+</div><div class="column" style="width:48%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(5, 5, 1, 1))&quot;,&quot;plot(x, y, pch = 21, bg = sky, col = navy, cex = 1.6, cex.lab = 1.7, cex.axis = 1.5)&quot;,&quot;abline(lm(y ~ x), lwd = 5, col = &quot;grey55&quot;); lines(x, sin(2 * x) + .3 * x, lwd = 4, lty = 2, col = navy)&quot;,&quot;legend(&quot;topleft&quot;, c(&quot;true curve&quot;, &quot;regression line&quot;), lwd = 4, lty = c(2, 1), col = c(navy, &quot;grey55&quot;), bty = &quot;n&quot;, cex = 1.6)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/curve-data-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>How would a statistician have fitted this curve without a neural network? Name two methods from this course or from regression.</p>
+</div>
+<aside class="notes"><ul>
+<li>(1+1) x 10 + (10+1) x 1 = 31 parameters.</li>
+<li>Answers: polynomial regression, k-nearest neighbors (Lecture 4), splines, a regression on sin and cos terms. A network is one more flexible regression method. Its strength shows with many inputs, such as 784 pixels.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="watching-the-network-learn" class="slide level2"><h2>Watching the Network Learn</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;frames <- c(0, 2, 5, 10, 20, 40, 80, 150, 300, 600, 1000, 1500, 2000, 3000, 4000)&quot;,&quot;say <- c(&quot;Random start&quot;, rep(&quot;Only the trend&quot;, 3), rep(&quot;A bend near x = -1&quot;, 2), rep(&quot;A second bend near x = 1&quot;, 3), rep(&quot;The left end turns down&quot;, 2), rep(&quot;The bend near x = 2.3&quot;, 4)); names(say) <- frames&quot;,&quot;predict_w <- function(w, x) drop(tanh(cbind(x) %*% t(w$W1) + rep(w$b1, each = length(x))) %*% w$W2) + w$b2&quot;,&quot;g <- seq(-3, 3, length.out = 300); par(mfrow = c(1, 2))&quot;,&quot;for (f in frames) {&quot;,&quot;  w <- nn_fit(cbind(x), y, hidden = 10, epochs = max(f, 1), step = if (f == 0) 0 else 0.1)&quot;,&quot;  par(mar = c(5, 5, 3.5, 1)); plot(x, y, pch = 20, cex = 1.2, col = &quot;#00336655&quot;, ylim = c(-2.2, 2.2), cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7, main = say[as.character(f)])&quot;,&quot;  lines(g, predict_w(w, g), lwd = 6, col = orange)&quot;,&quot;  plot(fit$loss, type = &quot;l&quot;, log = &quot;xy&quot;, lwd = 4, col = &quot;grey75&quot;, xlab = &quot;epoch&quot;, ylab = &quot;training loss&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7, ylim = c(.033, 3.4), main = sprintf(&quot;Epoch %d: loss = %.3f&quot;, f, fit$loss[max(f, 1)]))&quot;,&quot;  points(max(f, 1), fit$loss[max(f, 1)], pch = 21, cex = 3, bg = orange, col = navy, lwd = 2); abline(h = .04, lty = 2, lwd = 3, col = navy)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1200" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/27-nn/learn-anim-1.png" class="stepper-frame active" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 1 of 15)"><img src="./images/27-nn/learn-anim-2.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 2 of 15)"><img src="./images/27-nn/learn-anim-3.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 3 of 15)"><img src="./images/27-nn/learn-anim-4.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 4 of 15)"><img src="./images/27-nn/learn-anim-5.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 5 of 15)"><img src="./images/27-nn/learn-anim-6.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 6 of 15)"><img src="./images/27-nn/learn-anim-7.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 7 of 15)"><img src="./images/27-nn/learn-anim-8.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 8 of 15)"><img src="./images/27-nn/learn-anim-9.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 9 of 15)"><img src="./images/27-nn/learn-anim-10.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 10 of 15)"><img src="./images/27-nn/learn-anim-11.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 11 of 15)"><img src="./images/27-nn/learn-anim-12.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 12 of 15)"><img src="./images/27-nn/learn-anim-13.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 13 of 15)"><img src="./images/27-nn/learn-anim-14.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 14 of 15)"><img src="./images/27-nn/learn-anim-15.png" class="stepper-frame" alt="Fitted curve of the network after 0 to 4000 epochs next to the training loss (step 15 of 15)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="15" value="1" aria-label="Step"><span class="stepper-count">1 / 15</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Same data and same random start in every frame. Only the number of gradient steps changes.</li>
+<li>The dashed line in the right plot is the noise variance 0.04.</li>
+</ul>
+<aside class="notes"><ul>
+<li>First the network learns the simple part (the trend), then one bend after the other. Both axes of the loss plot are logarithmic: the last small improvement needs most of the time.</li>
+<li>Ask: when should we stop? The training loss never increases here. On Tuesday we use a validation set to answer this.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="where-does-the-curve-come-from" class="slide level2"><h2>Where Does the Curve Come From?</h2>
+<p>The fitted curve is <span class="math inline">\(\;\hat y(x)=b_2+\sum_{j=1}^{10}W_{2j}\tanh(W_{1j}x+b_{1j})\)</span>, a sum of 10 simple curves.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;R <- sapply(1:10, function(j) fit$W2[j] * tanh(fit$W1[j, 1] * g + fit$b1[j])); pal <- c(navy, orange, pink, &quot;#2a7f3f&quot;, gold, &quot;#6a4c93&quot;, &quot;#16a5f5&quot;, &quot;grey50&quot;, &quot;#8c564b&quot;, &quot;black&quot;)&quot;,&quot;par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1))&quot;,&quot;matplot(g, R, type = &quot;l&quot;, lty = 1, lwd = 5, col = pal, xlab = &quot;x&quot;, ylab = &quot;&quot;, main = &quot;10 hidden units, each a soft step&quot;, cex.main = 1.8, cex.axis = 1.4, cex.lab = 1.6)&quot;,&quot;plot(x, y, pch = 20, col = &quot;#00336655&quot;, ylab = &quot;&quot;, main = &quot;their sum plus the bias: the fitted curve&quot;, cex.main = 1.8, cex.axis = 1.4, cex.lab = 1.6); lines(g, rowSums(R) + fit$b2, lwd = 6, col = orange)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-nn/ramps-1.png" class="quarto-figure quarto-figure-center" style="width:92.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Each hidden unit is a soft <strong>step</strong>: the weight makes it steep, the bias moves it.</li>
+<li>The network learns its own <strong>basis functions</strong>. In a polynomial regression <em>we</em> choose them.</li>
+</ul>
+<div class="fact">
+<p>With enough hidden units, one hidden layer can approximate <strong>any</strong> continuous function on a closed interval <span class="math inline">\([a,b]\)</span> (Cybenko, 1989). The theorem does not say that gradient descent will find it.</p>
+</div>
+<aside class="notes"><ul>
+<li>Point at one steep step in the left plot and find the bend that it creates in the right plot.</li>
+<li>With the identity instead of tanh, all ten curves would be straight lines, and the sum of straight lines is a straight line.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="neural-network-packages-in-r" class="slide level2"><h2>Neural Network Packages in R</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 56%">
+<col style="width: 23%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Package</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">Needs</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>nnet</code></td>
+<td style="text-align: left;">one hidden layer; multinomial regression</td>
+<td style="text-align: left;">comes with R</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>neuralnet</code></td>
+<td style="text-align: left;">several hidden layers, backpropagation, draws the network</td>
+<td style="text-align: left;">nothing else</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">
+<code>keras3</code> / <code>tensorflow</code>
+</td>
+<td style="text-align: left;">the Keras and TensorFlow libraries, all modern layers</td>
+<td style="text-align: left;">Python</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>torch</code></td>
+<td style="text-align: left;">the library behind PyTorch, all modern layers</td>
+<td style="text-align: left;">no Python</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>h2o</code></td>
+<td style="text-align: left;">networks and many other learners on large data</td>
+<td style="text-align: left;">Java</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;library(nnet); set.seed(4750)&quot;,&quot;small <- nnet(cbind(x), y, size = 10, linout = TRUE, maxit = 500, trace = FALSE)&quot;,&quot;c(parameters = length(small$wts), mse = small$value / length(y))     # the curve again&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://www.stats.ox.ac.uk/pub/MASS4/">nnet</a></span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/nnet/man/nnet.html">nnet</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="va">y</span>, size <span class="op">=</span> <span class="fl">10</span>, linout <span class="op">=</span> <span class="cn">TRUE</span>, maxit <span class="op">=</span> <span class="fl">500</span>, trace <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">small</span><span class="op">$</span><span class="va">wts</span><span class="op">)</span>, mse <span class="op">=</span> <span class="va">small</span><span class="op">$</span><span class="va">value</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span>     <span class="co"># the curve again</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>parameters        mse 
+  31.00000    0.03173 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;net <- neuralnet::neuralnet(Y ~ X1 + X2 + X3 + X4 + X5, data = mu.logo,&quot;,&quot;              hidden = c(10, 10), act.fct = function(x) x)     # the logo again&quot;,&quot;plot(net); plot(net$net.result[[1]], mu.logo$Y - net$net.result[[1]])&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">net</span> <span class="op">&lt;-</span> <span class="fu">neuralnet</span><span class="fu">::</span><span class="fu">neuralnet</span><span class="op">(</span><span class="va">Y</span> <span class="op">~</span> <span class="va">X1</span> <span class="op">+</span> <span class="va">X2</span> <span class="op">+</span> <span class="va">X3</span> <span class="op">+</span> <span class="va">X4</span> <span class="op">+</span> <span class="va">X5</span>, data <span class="op">=</span> <span class="va">mu.logo</span>,</span>
+<span>              hidden <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span>, act.fct <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">)</span>     <span class="co"># the logo again</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">net</span><span class="op">$</span><span class="va">net.result</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="va">mu.logo</span><span class="op">$</span><span class="va">Y</span> <span class="op">-</span> <span class="va">net</span><span class="op">$</span><span class="va">net.result</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<aside class="notes"><ul>
+<li>nnet uses a better optimizer (BFGS, Lecture 24) and needs only a fraction of a second.</li>
+<li>The neuralnet code is not run here. It needs install.packages(“neuralnet”). Two hidden layers with linear activation: the first plot shows the network with all its weights, the second one shows the MU logo.</li>
+<li>linout = TRUE means identity activation at the output, which is what we need for regression. The hidden units use the sigmoid.</li>
+<li>The mse can be below 0.04, because 31 parameters also fit a bit of the noise.</li>
+<li>Students need keras3 for Tuesday only if they want to run the code themselves. The slides show saved results.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="quiz-practice-on-paper" class="slide level2"><h2>Quiz Practice (On Paper)</h2>
+<p>About 8 minutes, no computer.</p>
+<div class="question">
+<ol type="1">
+<li>A network has 6 inputs, a hidden layer with 5 units, a second hidden layer with 3 units, and one output. How many parameters does it have?</li>
+<li>One hidden unit: <span class="math inline">\(a=2x-1\)</span>, <span class="math inline">\(z=\max(0,a)\)</span>, <span class="math inline">\(\hat y=3z+1\)</span>. Compute <span class="math inline">\(\hat y\)</span> for <span class="math inline">\(x=2\)</span> and for <span class="math inline">\(x=0\)</span>.</li>
+<li>The target for <span class="math inline">\(x=2\)</span> is <span class="math inline">\(y=8\)</span>, and the loss is <span class="math inline">\(L=(\hat y-y)^2\)</span>. Compute <span class="math inline">\(\partial L/\partial \hat y\)</span> and, with the chain rule, the derivative of <span class="math inline">\(L\)</span> with respect to the weight 2 (the weight of <span class="math inline">\(x\)</span> in <span class="math inline">\(a\)</span>).</li>
+</ol>
+</div>
+<div class="grad">
+<ol start="4" type="1">
+<li>All weights and biases of a tanh network start at 0. Which of the four gradients <span class="math inline">\(\partial L/\partial\mathbf{W}_1\)</span>, <span class="math inline">\(\partial L/\partial\mathbf b_1\)</span>, <span class="math inline">\(\partial L/\partial\mathbf{W}_2\)</span>, <span class="math inline">\(\partial L/\partial b_2\)</span> are zero? What can this network learn?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>1: (6+1) x 5 + (5+1) x 3 + (3+1) x 1 = 35 + 18 + 4 = 57.</li>
+<li>2: x = 2: a = 3, z = 3, y-hat = 10. x = 0: a = -1, z = 0, y-hat = 1.</li>
+<li>3: dL/dy-hat = 2 x (10 - 8) = 4. Then 4 * 3 * 1 * 2 = 24 (output weight 3, slope of ReLU 1, input x = 2).</li>
+<li>4: z = tanh(0) = 0, so the gradient for W2 is 0. W2 = 0, so d = 0 and the gradients for W1 and b1 are 0. Only b2 changes. The network learns the mean of y and nothing else.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-compstat-0.0.27" class="slide level2"><h2>Into the Package: <code>CompStat</code> 0.0.27</h2>
+<div class="checkpoint">
+<p>Today’s functions, with input checks, help pages and tests:</p>
+<ul>
+<li>
+<code>nn_fit(X, y, hidden, step, epochs, seed)</code>: one hidden layer with tanh, squared error, gradient descent</li>
+<li>
+<code>nn_predict(fit, X)</code>: the forward pass for new data</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;# remotes::install_github(&quot;mmadoliat/CompStat@main&quot;)&quot;,&quot;library(CompStat)&quot;,&quot;fit <- nn_fit(scale(cars$speed), cars$dist / 10, hidden = 3, epochs = 2000)&quot;,&quot;plot(fit$loss, type = &quot;l&quot;, log = &quot;y&quot;)&quot;,&quot;nn_predict(fit, scale(cars$speed)[1:5, , drop = FALSE])&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># remotes::install_github("mmadoliat/CompStat@main")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">CompStat</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">nn_fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">cars</span><span class="op">$</span><span class="va">speed</span><span class="op">)</span>, <span class="va">cars</span><span class="op">$</span><span class="va">dist</span> <span class="op">/</span> <span class="fl">10</span>, hidden <span class="op">=</span> <span class="fl">3</span>, epochs <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">loss</span>, type <span class="op">=</span> <span class="st">"l"</span>, log <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span></span>
+<span><span class="fu">nn_predict</span><span class="op">(</span><span class="va">fit</span>, <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">cars</span><span class="op">$</span><span class="va">speed</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The argument <code>activation = "identity"</code> gives the linear network of the logo example.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nn_grad(w, X, y):</span>
+<span id="cb22-2"><a aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> np.tanh(X <span class="op">@</span> w[<span class="st">"W1"</span>].T <span class="op">+</span> w[<span class="st">"b1"</span>])           <span class="co"># forward pass, rows = observations</span></span>
+<span id="cb22-3"><a aria-hidden="true" tabindex="-1"></a>    yhat <span class="op">=</span> Z <span class="op">@</span> w[<span class="st">"W2"</span>] <span class="op">+</span> w[<span class="st">"b2"</span>]</span>
+<span id="cb22-4"><a aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> (yhat <span class="op">-</span> y) <span class="op">/</span> <span class="bu">len</span>(y)                    <span class="co"># backward pass</span></span>
+<span id="cb22-5"><a aria-hidden="true" tabindex="-1"></a>    D <span class="op">=</span> np.outer(g, w[<span class="st">"W2"</span>]) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> Z<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb22-6"><a aria-hidden="true" tabindex="-1"></a>    grad <span class="op">=</span> {<span class="st">"W1"</span>: D.T <span class="op">@</span> X, <span class="st">"b1"</span>: D.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>), <span class="st">"W2"</span>: Z.T <span class="op">@</span> g, <span class="st">"b2"</span>: g.<span class="bu">sum</span>()}</span>
+<span id="cb22-7"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean((yhat <span class="op">-</span> y) <span class="op">**</span> <span class="dv">2</span>), grad</span>
+<span id="cb22-8"><a aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">4750</span>)</span>
+<span id="cb22-9"><a aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> {<span class="st">"W1"</span>: rng.normal(size<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">1</span>)), <span class="st">"b1"</span>: rng.normal(size<span class="op">=</span><span class="dv">10</span>),</span>
+<span id="cb22-10"><a aria-hidden="true" tabindex="-1"></a>     <span class="st">"W2"</span>: rng.normal(size<span class="op">=</span><span class="dv">10</span>) <span class="op">/</span> np.sqrt(<span class="dv">10</span>), <span class="st">"b2"</span>: <span class="fl">0.0</span>}</span>
+<span id="cb22-11"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4000</span>):                              <span class="co"># gradient descent</span></span>
+<span id="cb22-12"><a aria-hidden="true" tabindex="-1"></a>    loss, grad <span class="op">=</span> nn_grad(w, X, y)</span>
+<span id="cb22-13"><a aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> {k: w[k] <span class="op">-</span> <span class="fl">0.1</span> <span class="op">*</span> grad[k] <span class="cf">for</span> k <span class="kw">in</span> w}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>In Python <code>X @ W.T + b</code> adds the vector <code>b</code> to every <strong>row</strong>. In R the vector is recycled down the <strong>columns</strong>, so we need <code>rep(b, each = n)</code>. Full script: <code>python/27-nn.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>A network = <strong>layers</strong> (matrix product, bias, activation) + a <strong>loss</strong> + an <strong>optimizer</strong>.</li>
+<li>Parameters of a dense layer: (inputs + 1) <span class="math inline">\(\times\)</span> units.</li>
+<li>With <strong>linear</strong> activations every network is a linear regression. The MU logo shows it.</li>
+<li>
+<strong>Backpropagation</strong> is the chain rule, organized from the loss back to the input. Check it numerically.</li>
+<li>Hidden units are learned <strong>basis functions</strong>.</li>
+</ul>
+<div class="prep">
+<p><strong>Fully connected networks with Keras (Lecture 28), and Quiz 12.</strong> Read the article “Getting Started” on <a href="https://keras3.posit.co/">keras3.posit.co</a>, the MNIST example (20 min, see the <a href="https://mmadoliat.github.io/compstat-s27/prep.html">prep page</a>). You do not need to install anything. Be ready to answer:</p>
+<ol type="1">
+<li>Which four steps lead from the data to a trained model? Name the R function for steps 3 and 4.</li>
+<li>The label of an image is the digit 3. How does it look after <code>to_categorical(y, 10)</code>?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/compstat-s27/">mmadoliat.github.io/compstat-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MATH 4750 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/compstat-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

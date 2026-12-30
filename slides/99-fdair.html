@@ -6,17 +6,17 @@
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.10.18">
-
-  <meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
-  <title>MATH 4750 (MSSC 5750) – A Journey Through Functional Data with R 〰️</title>
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
-  <style>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MATH 4750 (MSSC 5750) – Functional Data with R 🌊</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
@@ -101,14 +101,14 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-aa3c25cd00179041a18f150a91e83d28.css">
-  <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
-  <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
-  <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
-  <link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
-  <link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
-  <link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
-  <style type="text/css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-609a10311f1219271d90ddab1fb0ca1c.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
     .reveal div.sourceCode {
       margin: 0;
       overflow: auto;
@@ -195,10 +195,10 @@
       margin-right: 0; 
     }
   </style>
-<meta property="og:title" content="A Journey Through Functional Data with R 〰️ – MATH 4750 (MSSC 5750)">
+<meta property="og:title" content="Functional Data with R 🌊 – MATH 4750 (MSSC 5750)">
 <meta property="og:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
 <meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
-<meta name="twitter:title" content="A Journey Through Functional Data with R 〰️ – MATH 4750 (MSSC 5750)">
+<meta name="twitter:title" content="Functional Data with R 🌊 – MATH 4750 (MSSC 5750)">
 <meta name="twitter:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
 <meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/slides/images/twitter-card.png">
 <meta name="twitter:creator" content="@mmadoliat">
@@ -208,8 +208,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center">
-  <h1 class="title">A Journey Through Functional Data with R 〰️</h1>
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Functional Data with R 🌊</h1>
   <p class="subtitle">MATH 4750 / MSSC 5750 Computational Statistics</p>
 
 <div class="quarto-title-authors">
@@ -223,33 +222,951 @@ Dr.&nbsp;Mehdi Maadooliat
     </div>
 </div>
 
-</section>
+</section><section id="functional-data-with-r" class="title-slide slide level1 center" style="text-align: left;"><h1>Functional Data with R</h1>
+<h2>
+When one observation is a whole curve
+</h2>
+<h2>
+From points to functions: basis expansions
+</h2>
+<h2>
+How smooth? Roughness penalties and cross-validation
+</h2>
+<h2>
+Variation between curves: SVD, PCA and functional PCA
+</h2>
+<h2>
+The <code>fda</code> package
+</h2>
+<aside class="notes"><ul>
+<li>Supplementary deck for self-study, about 90 minutes. It is not on a quiz. It is a good source of project ideas (Option B) and of material for the MSSC 5750 extension.</li>
+<li>Source: our own slides “A Journey Through Functional Data with R”. They follow G. Hooker’s short course and the books by Ramsay and Silverman (2005) and Ramsay, Hooker and Graves (2009). Functional PCA with a penalty: Huang, Shen and Buja (2008).</li>
+<li>You need: least squares (Lecture 4), ridge regression (Lecture 5), PCA (Lecture 10), cross-validation (Lecture 16).</li>
+<li>Questions are in the blue boxes. The answers are in the speaker notes (press S).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section><section id="what-is-functional-data" class="title-slide slide level1 center"><h1>What Is Functional Data?</h1>
 
-
-<section id="a-journey-through-functional-data-with-r" class="title-slide slide level1 center">
-<h1>A Journey Through Functional Data with R</h1>
-<h2>
-What is functional data?
-</h2>
-<h2>
-Representing functional data: basis expansions (monomial, Fourier, splines)
-</h2>
-<h2>
-Smoothing penalties and choosing <span class="math inline">\(\lambda\)</span>
-</h2>
-<h2>
-Bivariate bases: tensor products
-</h2>
-<h2>
-Dimension reduction: SVD, PCA, ICA, and functional PCA
-</h2>
-<aside class="notes">
+</section><section id="weather-stations" class="slide level2"><h2>35 Weather Stations</h2>
+<p>Average temperature and precipitation for every day of the year, Canada. Orange: Vancouver.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 2), mar = c(5, 5, 3, 1))&quot;,&quot;for (v in 1:2) { M <- list(temp, precip)[[v]]; graphics::matplot(day, M, type = &quot;l&quot;, lty = 1, lwd = 1.5, col = &quot;#00336655&quot;, xlab = &quot;day&quot;, ylab = c(&quot;degrees C&quot;, &quot;mm per day&quot;)[v], main = c(&quot;Temperature&quot;, &quot;Precipitation&quot;)[v], cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.8); lines(day, M[, &quot;Vancouver&quot;], lwd = 5, col = orange) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/weather-1.png" class="quarto-figure quarto-figure-center" style="width:92.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>How many observations are in the temperature data: <span class="math inline">\(365\times35=12{,}775\)</span> numbers, or 35?</p>
+</div>
 <ul>
-<li>Supplementary deck (converted from 2-FDAiR.pdf). Main sources: Ramsay and Silverman (2005) <em>Functional Data Analysis</em>; Ramsay, Hooker and Graves (2009) <em>Functional Data Analysis with R and Matlab</em>; G. Hooker’s short course handout; Huang, Shen and Buja (2008) for FPCA.</li>
-<li>Everything is implemented with base R (splines, svd) so the ideas are visible; the fda package (<code>fda-lab.r</code>) packages them.</li>
-<li>Interactive companion: <a href="https://fpca.shinyapps.io/fpca/" class="uri">https://fpca.shinyapps.io/fpca/</a></li>
+<li>If we compare <strong>stations</strong>, one station is one observation, and it is a <strong>function</strong> of time.</li>
 </ul>
-<style type="text/css">
+<aside class="notes"><ul>
+<li>Both answers can be right. For the question “which stations have a similar climate?” the number of observations is 35, and each of them is a curve.</li>
+<li>The data are averages over many years. They come with the R package fda (CanadianWeather).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="what-makes-data-functional" class="slide level2"><h2>What Makes Data Functional?</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<ul>
+<li>We measure a <strong>smooth process</strong> <span class="math inline">\(x_i(t)\)</span> at discrete times, with error: <span class="math inline">\(\;y_{ij}=x_i(t_{ij})+\epsilon_{ij}\)</span>.</li>
+<li>There is an <strong>order</strong> in the measurements: day 100 is close to day 101.</li>
+<li>We do <strong>not</strong> assume a formula for <span class="math inline">\(x_i(t)\)</span>.</li>
+<li>Often there are several curves of the same process, and we want to describe how they <strong>differ</strong>.</li>
+<li>Growth curves of children, EEG and heart signals, pollution during a day, traffic on a road</li>
+</ul>
+</div><div class="column" style="width:46%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(2, 1), mar = c(4.5, 5, 2.5, 1))&quot;,&quot;plot(day, temp[, &quot;Vancouver&quot;], pch = 20, col = navy, xlab = &quot;day&quot;, ylab = &quot;degrees C&quot;, main = &quot;Vancouver: little noise&quot;, cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)&quot;,&quot;plot(day, precip[, &quot;Vancouver&quot;], pch = 20, col = navy, xlab = &quot;day&quot;, ylab = &quot;mm per day&quot;, main = &quot;Vancouver: a lot of noise&quot;, cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/vancouver-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>Which two goals are in conflict when we draw a curve through the precipitation data?</p>
+</div>
+<aside class="notes"><ul>
+<li>The curve should be close to the data (small sum of squares), and it should be smooth. The whole middle part of this deck is about the compromise.</li>
+<li>Challenges: a function has infinitely many values, but the computer stores finitely many numbers; the number of “variables” is larger than the number of curves.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="from-points-to-functions" class="title-slide slide level1 center"><h1>From Points to Functions</h1>
+
+</section><section id="two-problems-two-tools" class="slide level2"><h2>Two Problems, Two Tools</h2>
+<ol type="1">
+<li><p><strong>How do we store a function?</strong> As a combination of known functions, a <strong>basis expansion</strong>: <span class="math display">\[
+x(t)=\sum_{k=1}^{K}c_k\,\phi_k(t).
+\]</span> The function is now <span class="math inline">\(K\)</span> numbers <span class="math inline">\(c_1,\dots,c_K\)</span>.</p></li>
+<li><p><strong>How do we remove the noise?</strong> By a <strong>roughness penalty</strong>: <span class="math display">\[
+\widehat{\mathbf c}=\mathop{\mathrm{arg\,min}}_{\mathbf c}\;\sum_{i=1}^{n}\big(y_i-x(t_i)\big)^2+\lambda\int\big[x''(t)\big]^2dt .
+\]</span></p></li>
+</ol>
+<div class="question">
+<p>You know two methods that minimize “sum of squares + <span class="math inline">\(\lambda\,\times\)</span> penalty”. Which ones?</p>
+</div>
+<aside class="notes"><ul>
+<li>Ridge regression and the lasso, Lecture 5. Here the penalty is not on the size of the coefficients but on the curvature of the function.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-basis-expansion-is-a-regression" class="slide level2"><h2>A Basis Expansion Is a Regression</h2>
+<p>Put <span class="math inline">\(\phi_k(t_i)\)</span> into column <span class="math inline">\(k\)</span> of a matrix <span class="math inline">\(\boldsymbol\Phi\)</span>. Then <span class="math inline">\(\mathbf{y}=\boldsymbol\Phi\mathbf c+\boldsymbol\epsilon\)</span> is a linear regression:</p>
+<p><span class="math display">\[
+\widehat{\mathbf c}=(\boldsymbol\Phi^\text{T}\boldsymbol\Phi)^{-1}\boldsymbol\Phi^\text{T}\mathbf{y},\qquad
+\widehat{\mathbf{y}}=\underbrace{\boldsymbol\Phi(\boldsymbol\Phi^\text{T}\boldsymbol\Phi)^{-1}\boldsymbol\Phi^\text{T}}_{\mathbf{S}}\,\mathbf{y}.
+\]</span></p>
+<p><strong>First try, the monomials</strong> <span class="math inline">\(1,t,t^2,\dots,t^7\)</span> for the temperature in Vancouver:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;y <- temp[, &quot;Vancouver&quot;]; tt <- day / 365&quot;,&quot;c(monomials = kappa(outer(tt, 0:7, `^`)), orthogonal = kappa(cbind(1, poly(tt, 7))))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">temp</span><span class="op">[</span>, <span class="st">"Vancouver"</span><span class="op">]</span>; <span class="va">tt</span> <span class="op">&lt;-</span> <span class="va">day</span> <span class="op">/</span> <span class="fl">365</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>monomials <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/kappa.html">kappa</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="va">tt</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">7</span>, <span class="va">`^`</span><span class="op">)</span><span class="op">)</span>, orthogonal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/kappa.html">kappa</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/poly.html">poly</a></span><span class="op">(</span><span class="va">tt</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> monomials orthogonal 
+ 160809.29      18.97 </code></pre>
+</div>
+</div>
+<ul>
+<li>The columns <span class="math inline">\(t^6\)</span> and <span class="math inline">\(t^7\)</span> are almost equal, so the condition number is huge (Lecture 22). <code><a href="https://rdrr.io/r/stats/poly.html">poly()</a></code> gives an orthogonal basis for the same polynomials.</li>
+<li>Polynomials behave badly at the ends, and their derivatives even more. We need better bases.</li>
+</ul>
+<aside class="notes"><ul>
+<li>S is called the smoothing matrix. In Lecture 4 it was called the hat matrix.</li>
+<li>Its trace is the number of basis functions K, the degrees of freedom of the fit.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-fourier-basis-for-periodic-data" class="slide level2"><h2>The Fourier Basis: For Periodic Data</h2>
+<p>Basis: <span class="math inline">\(\;1,\;\sin(\omega t),\;\cos(\omega t),\;\sin(2\omega t),\;\cos(2\omega t),\;\dots\)</span> with <span class="math inline">\(\omega=2\pi/P\)</span> and the period <span class="math inline">\(P\)</span>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;fourier_basis <- function(t, K, P = 365) {&quot;,&quot;  B <- matrix(1, length(t), 1)&quot;,&quot;  for (k in seq_len(K)) B <- cbind(B, sin(2 * pi * k * t / P), cos(2 * pi * k * t / P))&quot;,&quot;  B&quot;,&quot;}&quot;,&quot;fit <- lm.fit(fourier_basis(day, 3), y)                  # 7 basis functions&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fourier_basis</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">K</span>, <span class="va">P</span> <span class="op">=</span> <span class="fl">365</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">t</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">K</span><span class="op">)</span><span class="op">)</span> <span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">B</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="va">k</span> <span class="op">*</span> <span class="va">t</span> <span class="op">/</span> <span class="va">P</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">cos</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="va">k</span> <span class="op">*</span> <span class="va">t</span> <span class="op">/</span> <span class="va">P</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">B</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lmfit.html">lm.fit</a></span><span class="op">(</span><span class="fu">fourier_basis</span><span class="op">(</span><span class="va">day</span>, <span class="fl">3</span><span class="op">)</span>, <span class="va">y</span><span class="op">)</span>                  <span class="co"># 7 basis functions</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 2), mar = c(4.5, 5, 2.5, 1))&quot;,&quot;graphics::matplot(day, fourier_basis(day, 2)[, 2:5], type = &quot;l&quot;, lty = c(1, 2, 1, 2), col = c(navy, navy, orange, orange), lwd = 4, xlab = &quot;day&quot;, ylab = &quot;&quot;, main = &quot;sine and cosine, once and twice per year&quot;, cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.7)&quot;,&quot;plot(day, y, pch = 20, col = &quot;#00336666&quot;, xlab = &quot;day&quot;, ylab = &quot;degrees C&quot;, main = &quot;Vancouver with 7 basis functions&quot;, cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.7); lines(day, fit$fitted.values, lwd = 5, col = orange)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/fourier-1.png" class="quarto-figure quarto-figure-center" style="width:90.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>Why is this basis natural for the temperature, but a bad choice for the height of a growing child?</p>
+</div>
+<aside class="notes"><ul>
+<li>Every combination of these functions has the same value and the same slope at the start and at the end of the year. A child does not go back to its birth size on day 365.</li>
+<li>On equally spaced points the columns are orthogonal, which makes the computation fast and stable.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="splines-polynomials-in-pieces" class="slide level2"><h2>Splines: Polynomials in Pieces</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>Cut the interval at <strong>knots</strong>. Use a cubic polynomial in each piece, joined smoothly.</li>
+<li>Simplest version, a broken line: <span class="math inline">\(\;x(t)=\beta_0+\beta_1t+\sum_k b_k(t-\kappa_k)_+\)</span>
+</li>
+<li>
+<strong>B-splines</strong> are a better basis for such piecewise polynomials: each one is nonzero only near its own knots, so the matrix <span class="math inline">\(\boldsymbol\Phi\)</span> is mostly zeros.</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;kn <- seq(0, 365, length.out = 9)[2:8]&quot;,&quot;Phi <- bs(day, knots = kn,&quot;,&quot;          intercept = TRUE)&quot;,&quot;c(functions = ncol(Phi),&quot;,&quot;  zeros = mean(Phi == 0))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">kn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">365</span>, length.out <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span></span>
+<span><span class="va">Phi</span> <span class="op">&lt;-</span> <span class="fu">bs</span><span class="op">(</span><span class="va">day</span>, knots <span class="op">=</span> <span class="va">kn</span>,</span>
+<span>          intercept <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>functions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">Phi</span><span class="op">)</span>,</span>
+<span>  zeros <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">Phi</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>functions     zeros 
+  11.0000    0.6381 </code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;fit <- lm.fit(Phi, y); par(mar = c(5, 5, 3, 1)); plot(day, y, pch = 20, col = &quot;#00336655&quot;, xlab = &quot;day&quot;, ylab = &quot;degrees C&quot;, ylim = c(0, 20), main = &quot;11 B-splines and their weighted sum&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.8)&quot;,&quot;abline(v = kn, lty = 3, col = &quot;grey60&quot;); for (k in 1:11) lines(day, ifelse(Phi[, k] > 0, Phi[, k] * fit$coefficients[k], NA), lwd = 3, col = hcl.colors(11, &quot;Dark 3&quot;)[k]); lines(day, fit$fitted.values, lwd = 6, col = orange)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/bspline-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>A cubic spline basis has 4 + (number of interior knots) functions. Check the 11.</p>
+</div>
+<aside class="notes"><ul>
+<li>4 + 7 = 11. The 4 is the order of the spline, the degree plus 1.</li>
+<li>(t - kappa)_+ means max(0, t - kappa). You know this function as ReLU from Lecture 27: a neural network with one hidden ReLU layer is a broken line with learned knots.</li>
+<li>Rules of thumb: more knots where the curve bends a lot, at least one data point between two knots, equally spaced knots are a good default.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="how-many-basis-functions" class="slide level2"><h2>How Many Basis Functions?</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;yp <- precip[, &quot;Vancouver&quot;]; ocv <- sapply(0:20, function(K) { P <- fourier_basis(day, K); f <- lm.fit(P, yp); mean((f$residuals / (1 - rowSums(qr.Q(f$qr)^2)))^2) }); nb <- 2 * (0:20) + 1; best <- nb[which.min(ocv)]&quot;,&quot;par(mfrow = c(1, 3), mar = c(5, 5, 3, 1))&quot;,&quot;for (K in c(1, 60)) { plot(day, yp, pch = 20, col = &quot;#00336655&quot;, xlab = &quot;day&quot;, ylab = &quot;mm per day&quot;, main = sprintf(&quot;%d functions: too %s&quot;, 2 * K + 1, if (K == 1) &quot;few&quot; else &quot;many&quot;), cex.lab = 1.7, cex.axis = 1.5, cex.main = 2); lines(day, lm.fit(fourier_basis(day, K), yp)$fitted.values, lwd = 4, col = orange) }&quot;,&quot;plot(nb[-1], ocv[-1], type = &quot;b&quot;, pch = 21, bg = gold, col = navy, lwd = 3, cex = 2, xlab = &quot;number of functions&quot;, ylab = &quot;&quot;, main = &quot;cross-validation error&quot;, cex.lab = 1.7, cex.axis = 1.5, cex.main = 2); abline(v = best, lty = 2, lwd = 3, col = orange)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/how-many-1.png" class="quarto-figure quarto-figure-center" style="width:92.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>Leave-one-out cross-validation</strong> (Lecture 16) without refitting: <span class="math inline">\(\;\text{CV}=\dfrac1n\sum_{i=1}^{n}\Big(\dfrac{y_i-\hat y_i}{1-S_{ii}}\Big)^2\)</span>
+</li>
+<li>The smallest error is at 21 functions, but all values from 13 to 31 are about equally good.</li>
+</ul>
+<div class="question">
+<p>Compare with the ridge penalty. What plays the role of <span class="math inline">\(\lambda\)</span> here?</p>
+</div>
+<aside class="notes"><ul>
+<li>The number of basis functions. But it can only change in jumps, and the curve changes with it everywhere. The penalty on the next slides is a finer tool.</li>
+<li>The shortcut formula is exact for least squares and for every linear smoother of this deck.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-band-around-the-curve" class="slide level2"><h2>A Band Around the Curve</h2>
+<p>Independent errors with variance <span class="math inline">\(\sigma^2\)</span>: <span class="math inline">\(\;\mathrm{Var}(\widehat{\mathbf{y}})=\sigma^2\mathbf{S}\)</span>. We estimate <span class="math inline">\(\sigma^2\)</span> by <span class="math inline">\(\text{RSS}/(n-K)\)</span>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P <- fourier_basis(day, 6)                                     # 13 functions&quot;,&quot;f <- lm.fit(P, yp); S.diag <- rowSums(qr.Q(f$qr)^2)&quot;,&quot;se <- sqrt(sum(f$residuals^2) / (365 - 13) * S.diag)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu">fourier_basis</span><span class="op">(</span><span class="va">day</span>, <span class="fl">6</span><span class="op">)</span>                                     <span class="co"># 13 functions</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lmfit.html">lm.fit</a></span><span class="op">(</span><span class="va">P</span>, <span class="va">yp</span><span class="op">)</span>; <span class="va">S.diag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/qraux.html">qr.Q</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">qr</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">residuals</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">365</span> <span class="op">-</span> <span class="fl">13</span><span class="op">)</span> <span class="op">*</span> <span class="va">S.diag</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(4.5, 5, 2.5, 1)); plot(day, yp, pch = 20, col = &quot;grey60&quot;, xlab = &quot;day&quot;, ylab = &quot;mm per day&quot;, main = &quot;Vancouver precipitation, fit and fit +/- 2 standard errors&quot;, cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.7)&quot;,&quot;polygon(c(day, rev(day)), c(f$fitted.values + 2 * se, rev(f$fitted.values - 2 * se)), col = &quot;#FFCC0099&quot;, border = NA); lines(day, f$fitted.values, lwd = 5, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/band-1.png" class="quarto-figure quarto-figure-center" style="width:86.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>Most of the points are outside of this 95% band. What is wrong?</p>
+</div>
+<aside class="notes"><ul>
+<li>Nothing is wrong. The band is for the mean curve x(t), not for single measurements. For new measurements we need sigma^2 (1 + S_ii), a prediction interval.</li>
+<li>The band is pointwise: 95% for one fixed day, not for the whole curve at once. It also ignores the bias of the smooth curve.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="how-smooth" class="title-slide slide level1 center"><h1>How Smooth?</h1>
+
+</section><section id="measuring-roughness" class="slide level2"><h2>Measuring Roughness</h2>
+<p>A straight line is perfectly smooth, and its second derivative is 0. So we measure roughness by the total <strong>curvature</strong> <span class="math inline">\(\;J(x)=\int\big[x''(t)\big]^2dt\)</span>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;curv <- function(K) { B <- matrix(0, 365, 1); for (k in seq_len(K)) { w <- 2 * pi * k / 365; B <- cbind(B, -w^2 * sin(w * day), -w^2 * cos(w * day)) }; drop(B %*% lm.fit(fourier_basis(day, K), yp)$coefficients) }&quot;,&quot;par(mfrow = c(1, 2), mar = c(4.5, 5, 3, 1)); J <- c(sum(curv(3)^2), sum(curv(26)^2))&quot;,&quot;plot(day, yp, pch = 20, col = &quot;grey70&quot;, xlab = &quot;day&quot;, ylab = &quot;mm per day&quot;, main = &quot;7 and 53 Fourier functions&quot;, cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.8); lines(day, lm.fit(fourier_basis(day, 26), yp)$fitted.values, lwd = 3, col = orange); lines(day, lm.fit(fourier_basis(day, 3), yp)$fitted.values, lwd = 6, col = navy)&quot;,&quot;plot(day, curv(26), type = &quot;l&quot;, lwd = 3, col = orange, xlab = &quot;day&quot;, ylab = &quot;&quot;, main = sprintf(&quot;their second derivatives: J = %.4f and %.2f&quot;, J[1], J[2]), cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.8); lines(day, curv(3), lwd = 6, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/roughness-1.png" class="quarto-figure quarto-figure-center" style="width:94.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>Which functions have <span class="math inline">\(J(x)=0\)</span>? What happens to the penalized fit when <span class="math inline">\(\lambda\to\infty\)</span>?</p>
+</div>
+<aside class="notes"><ul>
+<li>J = 0 only for straight lines. For lambda to infinity the fit becomes the ordinary regression line, not a constant.</li>
+<li>Small wiggles are hardly visible in the curve, but very visible in the second derivative. That is why the penalty works.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="penalized-least-squares" class="slide level2"><h2>Penalized Least Squares</h2>
+<p>Use a <strong>rich</strong> basis (here 40 cubic B-splines), and let <span class="math inline">\(\lambda\)</span> control the smoothness. For <span class="math inline">\(x=\sum_kc_k\phi_k\)</span> the penalty is <span class="math inline">\(\int[x'']^2dt=\mathbf c^\text{T}\mathbf R\,\mathbf c\)</span> with <span class="math inline">\(R_{jk}=\int\phi_j''\phi_k''\,dt\)</span>, so <span class="math display">\[\widehat{\mathbf c}_\lambda=(\boldsymbol\Phi^\text{T}\boldsymbol\Phi+\lambda\,\mathbf R)^{-1}\boldsymbol\Phi^\text{T}\mathbf{y}.\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;kn <- seq(-3, 40) * 365 / 37; Phi <- splineDesign(kn, day)     # 40 cubic B-splines&quot;,&quot;R <- crossprod(splineDesign(kn, day, derivs = rep(2, 365)))    # sum over days = integral&quot;,&quot;psmooth <- function(y, lambda) {&quot;,&quot;  S <- Phi %*% solve(crossprod(Phi) + lambda * R, t(Phi))&quot;,&quot;  df <- sum(diag(S)); fit <- drop(S %*% y); n <- length(y)&quot;,&quot;  list(fit = fit, df = df, gcv = n * sum((y - fit)^2) / (n - df)^2)&quot;,&quot;}&quot;,&quot;sapply(c(0, 1000, 1e12), function(l) psmooth(yp, l)$df)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">kn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">40</span><span class="op">)</span> <span class="op">*</span> <span class="fl">365</span> <span class="op">/</span> <span class="fl">37</span>; <span class="va">Phi</span> <span class="op">&lt;-</span> <span class="fu">splineDesign</span><span class="op">(</span><span class="va">kn</span>, <span class="va">day</span><span class="op">)</span>     <span class="co"># 40 cubic B-splines</span></span>
+<span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">crossprod</a></span><span class="op">(</span><span class="fu">splineDesign</span><span class="op">(</span><span class="va">kn</span>, <span class="va">day</span>, derivs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">365</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>    <span class="co"># sum over days = integral</span></span>
+<span><span class="va">psmooth</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">y</span>, <span class="va">lambda</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">S</span> <span class="op">&lt;-</span> <span class="va">Phi</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/solve.html">solve</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">crossprod</a></span><span class="op">(</span><span class="va">Phi</span><span class="op">)</span> <span class="op">+</span> <span class="va">lambda</span> <span class="op">*</span> <span class="va">R</span>, <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">Phi</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html">diag</a></span><span class="op">(</span><span class="va">S</span><span class="op">)</span><span class="op">)</span>; <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/drop.html">drop</a></span><span class="op">(</span><span class="va">S</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">y</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>fit <span class="op">=</span> <span class="va">fit</span>, df <span class="op">=</span> <span class="va">df</span>, gcv <span class="op">=</span> <span class="va">n</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">y</span> <span class="op">-</span> <span class="va">fit</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="va">df</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1000</span>, <span class="fl">1e12</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">l</span><span class="op">)</span> <span class="fu">psmooth</span><span class="op">(</span><span class="va">yp</span>, <span class="va">l</span><span class="op">)</span><span class="op">$</span><span class="va">df</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 40.00 22.56  2.00</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>Degrees of freedom</strong> <span class="math inline">\(=\text{trace}(\mathbf{S}_\lambda)\)</span>: between 40 (<span class="math inline">\(\lambda=0\)</span>) and 2 (a straight line).</li>
+</ul>
+<div class="question">
+<p>What is the only difference between this formula and ridge regression?</p>
+</div>
+<aside class="notes"><ul>
+<li>The matrix R instead of the identity matrix. Ridge shrinks the coefficients to 0. This penalty shrinks the curve toward a straight line.</li>
+<li>splineDesign() from the package splines evaluates B-splines and their derivatives. The measurements are one day apart, so a sum over the days approximates the integral.</li>
+<li>The estimate stays linear in y, so the cross-validation shortcut still works.</li>
+<li>The fda package does the same calculation: smooth.basis(day, yp, fdPar(create.bspline.basis(c(0, 365), 40), 2, 1000)) gives the same curve.</li>
+<li>P-splines (Eilers and Marx, 1996) are a popular shortcut: they replace R by D’D, where D takes second differences of the coefficients.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="from-too-wiggly-to-too-smooth" class="slide level2"><h2>From Too Wiggly to Too Smooth</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;L <- seq(1, 9, by = 0.5); fits <- lapply(10^L, function(l) psmooth(yp, l)); g <- sapply(fits, `[[`, &quot;gcv&quot;); b <- which.min(g); par(mfrow = c(1, 2))&quot;,&quot;for (k in seq_along(L)) {&quot;,&quot;  say <- if (k == b) &quot;The GCV choice&quot; else if (k < b - 1) &quot;The curve follows the noise&quot; else if (abs(k - b) <= 2) &quot;Almost as good&quot; else if (fits[[k]]$df > 3.5) &quot;Real features disappear&quot; else if (fits[[k]]$df > 2.3) &quot;Only a slow trend is left&quot; else &quot;Almost a straight line&quot;&quot;,&quot;  par(mar = c(5, 5, 3.5, 1)); plot(day, yp, pch = 20, col = &quot;grey65&quot;, xlab = &quot;day&quot;, ylab = &quot;mm per day&quot;, main = say, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.8); lines(day, fits[[k]]$fit, lwd = 6, col = if (k == b) navy else orange)&quot;,&quot;  plot(L, g, type = &quot;l&quot;, lwd = 4, col = &quot;grey75&quot;, xlab = expression(log[10](lambda)), ylab = &quot;GCV&quot;, log = &quot;y&quot;, main = sprintf(&quot;log lambda = %.1f: %.1f degrees of freedom&quot;, L[k], fits[[k]]$df), cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7); abline(v = L[b], lty = 2, col = navy, lwd = 2); points(L[k], g[k], pch = 21, cex = 3, bg = if (k == b) navy else orange, col = navy, lwd = 2)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1200" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/99-fdair/lambda-anim-1.png" class="stepper-frame active" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 1 of 17)"><img src="./images/99-fdair/lambda-anim-2.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 2 of 17)"><img src="./images/99-fdair/lambda-anim-3.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 3 of 17)"><img src="./images/99-fdair/lambda-anim-4.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 4 of 17)"><img src="./images/99-fdair/lambda-anim-5.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 5 of 17)"><img src="./images/99-fdair/lambda-anim-6.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 6 of 17)"><img src="./images/99-fdair/lambda-anim-7.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 7 of 17)"><img src="./images/99-fdair/lambda-anim-8.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 8 of 17)"><img src="./images/99-fdair/lambda-anim-9.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 9 of 17)"><img src="./images/99-fdair/lambda-anim-10.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 10 of 17)"><img src="./images/99-fdair/lambda-anim-11.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 11 of 17)"><img src="./images/99-fdair/lambda-anim-12.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 12 of 17)"><img src="./images/99-fdair/lambda-anim-13.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 13 of 17)"><img src="./images/99-fdair/lambda-anim-14.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 14 of 17)"><img src="./images/99-fdair/lambda-anim-15.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 15 of 17)"><img src="./images/99-fdair/lambda-anim-16.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 16 of 17)"><img src="./images/99-fdair/lambda-anim-17.png" class="stepper-frame" alt="Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve (step 17 of 17)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="17" value="1" aria-label="Step"><span class="stepper-count">1 / 17</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>GCV:</strong> <span class="math inline">\(\;\text{GCV}(\lambda)=\dfrac{n\,\text{RSS}(\lambda)}{\big(n-\text{trace}\,\mathbf{S}_\lambda\big)^2}\)</span>: cross-validation with the average of the <span class="math inline">\(S_{ii}\)</span>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Step through the frames. On the left side the residual sum of squares always increases with lambda. GCV first decreases, because the degrees of freedom decrease faster.</li>
+<li>The minimum is flat. All values of lambda near the minimum give almost the same curve, so the exact choice is not important.</li>
+<li>Check yourself: which end of the animation has large bias, which end has large variance? Left end (small lambda): variance. Right end: bias.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-same-with-smooth.spline" class="slide level2"><h2>The Same With <code>smooth.spline()</code>
+</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;ss <- smooth.spline(day, yp)     # base R&quot;,&quot;ours <- psmooth(yp, 1000)&quot;,&quot;c(df.spline = ss$df, df.ours = ours$df,&quot;,&quot;  gcv.spline = ss$cv.crit,&quot;,&quot;  gcv.ours = ours$gcv)&quot;,&quot;mean(abs(fitted(ss) - ours$fit))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/smooth.spline.html">smooth.spline</a></span><span class="op">(</span><span class="va">day</span>, <span class="va">yp</span><span class="op">)</span>     <span class="co"># base R</span></span>
+<span><span class="va">ours</span> <span class="op">&lt;-</span> <span class="fu">psmooth</span><span class="op">(</span><span class="va">yp</span>, <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>df.spline <span class="op">=</span> <span class="va">ss</span><span class="op">$</span><span class="va">df</span>, df.ours <span class="op">=</span> <span class="va">ours</span><span class="op">$</span><span class="va">df</span>,</span>
+<span>  gcv.spline <span class="op">=</span> <span class="va">ss</span><span class="op">$</span><span class="va">cv.crit</span>,</span>
+<span>  gcv.ours <span class="op">=</span> <span class="va">ours</span><span class="op">$</span><span class="va">gcv</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> df.spline    df.ours gcv.spline   gcv.ours 
+   24.2436    22.5576     0.9830     0.9886 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html">fitted</a></span><span class="op">(</span><span class="va">ss</span><span class="op">)</span> <span class="op">-</span> <span class="va">ours</span><span class="op">$</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.01481</code></pre>
+</div>
+</div>
+<div class="fact">
+<p>Among <strong>all</strong> smooth functions, the minimizer of <span class="math inline">\(\sum(y_i-x(t_i))^2+\lambda\int[x'']^2\)</span> is a (natural) cubic spline with a knot at every <span class="math inline">\(t_i\)</span>.</p>
+</div>
+</div><div class="column" style="width:48%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(5, 5, 1, 1)); plot(day, yp, pch = 20, col = &quot;grey70&quot;, xlab = &quot;day&quot;, ylab = &quot;mm per day&quot;, cex.lab = 1.6, cex.axis = 1.4); lines(day, fitted(ss), lwd = 8, col = sky); lines(day, ours$fit, lwd = 3, col = navy, lty = 1)&quot;,&quot;legend(&quot;top&quot;, c(&quot;smooth.spline()&quot;, &quot;40 B-splines, lambda = 1000&quot;), lwd = c(8, 3), col = c(sky, navy), bty = &quot;n&quot;, cex = 1.6)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/smooth-spline-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>
+<code><a href="https://rdrr.io/r/stats/smooth.spline.html">smooth.spline()</a></code> uses this theorem. Our version with 40 functions gives nearly the same curve.</li>
+</ul>
+<div class="question">
+<p>The precipitation cannot be negative. Does our method know that?</p>
+</div>
+<aside class="notes"><ul>
+<li>“Natural” means linear beyond the first and the last knot. For more than 49 points smooth.spline() uses fewer knots, to save time. It chooses lambda by GCV and measures it on another scale than our function.</li>
+<li>Answer: no. A smooth curve can go below 0. Trick: write x(t) = exp(W(t)) and expand W in a basis. In the same way one can force a curve to increase (x’ = exp(W)) or to be a density (divide by the integral). The fda package has functions for these cases.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="surfaces-tensor-products" class="slide level2"><h2>Surfaces: Tensor Products</h2>
+<p>Basis <span class="math inline">\(\phi_i(x)\)</span> in one direction, <span class="math inline">\(\psi_j(y)\)</span> in the other: the products <span class="math inline">\(\phi_i(x)\,\psi_j(y)\)</span> are a basis for surfaces.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;zv <- volcano; xg <- seq(0, 1, length.out = 87); yg <- seq(0, 1, length.out = 61)&quot;,&quot;B <- kronecker(bs(yg, df = 8, intercept = TRUE), bs(xg, df = 10, intercept = TRUE))&quot;,&quot;fit <- lm.fit(B, as.vector(zv))&quot;,&quot;c(values = length(zv), coefficients = ncol(B), R2 = cor(fit$fitted.values, c(zv))^2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">zv</span> <span class="op">&lt;-</span> <span class="va">volcano</span>; <span class="va">xg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">87</span><span class="op">)</span>; <span class="va">yg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">61</span><span class="op">)</span></span>
+<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/kronecker.html">kronecker</a></span><span class="op">(</span><span class="fu">bs</span><span class="op">(</span><span class="va">yg</span>, df <span class="op">=</span> <span class="fl">8</span>, intercept <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu">bs</span><span class="op">(</span><span class="va">xg</span>, df <span class="op">=</span> <span class="fl">10</span>, intercept <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lmfit.html">lm.fit</a></span><span class="op">(</span><span class="va">B</span>, <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="va">zv</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">zv</span><span class="op">)</span>, coefficients <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">B</span><span class="op">)</span>, R2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">fitted.values</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">zv</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      values coefficients           R2 
+   5307.0000      80.0000       0.9847 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 2), mar = c(.5, .5, 2.5, .5))&quot;,&quot;persp(xg, yg, zv, theta = 130, phi = 30, expand = .5, col = gold, border = NA, shade = .5, box = FALSE, main = &quot;volcano: 5307 values&quot;, cex.main = 1.7); persp(xg, yg, matrix(fit$fitted.values, 87), theta = 130, phi = 30, expand = .5, col = sky, border = NA, shade = .5, box = FALSE, main = &quot;80 tensor product B-splines&quot;, cex.main = 1.7)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/volcano-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>For irregular regions (a lake, a state) one uses splines on triangles that fit together smoothly.</li>
+<li>kronecker(By, Bx) has 5307 rows and 80 columns. Column (i, j) is the product of the two one-dimensional functions.</li>
+<li>Triangulations: inside each triangle the position is given by barycentric coordinates (three weights that add up to 1), and the polynomials are written in these weights. Smoothness across an edge is a linear condition on the coefficients.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="variation-between-curves" class="title-slide slide level1 center"><h1>Variation Between Curves</h1>
+
+</section><section id="mean-curve-and-covariance-surface" class="slide level2"><h2>Mean Curve and Covariance Surface</h2>
+<div class="columns">
+<div class="column" style="width:46%;">
+<p>Mean of the 35 stations, and the covariance between day <span class="math inline">\(s\)</span> and day <span class="math inline">\(t\)</span>:</p>
+<p><span class="math display">\[
+C(s,t)=\frac{\sum_i(x_i(s)-\bar x(s))(x_i(t)-\bar x(t))}{n-1}
+\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;Xt <- t(temp)        # row = station&quot;,&quot;C <- cov(Xt)&quot;,&quot;range(diag(C))       # variances&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">Xt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">temp</span><span class="op">)</span>        <span class="co"># row = station</span></span>
+<span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cov</a></span><span class="op">(</span><span class="va">Xt</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html">diag</a></span><span class="op">(</span><span class="va">C</span><span class="op">)</span><span class="op">)</span>       <span class="co"># variances</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  11.68 103.93</code></pre>
+</div>
+</div>
+<div class="question">
+<p>In which season do the stations differ the most?</p>
+</div>
+</div><div class="column" style="width:54%;">
+<div class="cell" data-layout-align="center" data-original.code="k <- seq(3, 363, by = 5); par(mar = c(5, 5, 3, 1)); image(day[k], day[k], C[k, k], col = hcl.colors(40, &quot;YlOrRd&quot;, rev = TRUE), xlab = &quot;day s&quot;, ylab = &quot;day t&quot;, main = &quot;covariance surface C(s, t)&quot;, cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.9); contour(day[k], day[k], C[k, k], add = TRUE, levels = seq(20, 100, 20), labcex = 1.6, lwd = 2, col = navy)">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/covariance-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>In winter: the largest values are in the corners. January and December are neighbors, which is why all four corners are high.</li>
+<li>In summer the variance is small: Vancouver and Yellowknife have similar temperatures in July.</li>
+<li>For functions the covariance matrix becomes a surface. The next step is to summarize it by a few functions, as PCA does with a covariance matrix.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="singular-value-decomposition" class="slide level2"><h2>Singular Value Decomposition</h2>
+<p><span class="math display">\[
+\mathbf{X}_{n\times m}=\mathbf{U}\mathbf{S}\mathbf{V}^\text{T},\qquad \mathbf{U}^\text{T}\mathbf{U}=\mathbf{I},\quad\mathbf{V}^\text{T}\mathbf{V}=\mathbf{I},\quad \mathbf{S}=\text{diag}(s_1\ge s_2\ge\cdots\ge 0)
+\]</span></p>
+<p><strong>Truncated SVD:</strong> keep <span class="math inline">\(k\)</span> columns. <span class="math inline">\(\mathbf{X}_k=\mathbf{U}_k\mathbf{S}_k\mathbf{V}_k^\text{T}\)</span> is the best approximation of <span class="math inline">\(\mathbf{X}\)</span> with rank <span class="math inline">\(k\)</span>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;Z <- volcano - mean(volcano); sv <- svd(Z); par(mfrow = c(1, 5), mar = c(1, 1, 3, 1))&quot;,&quot;for (k in c(1, 2, 5, 20)) image(sv$u[, 1:k, drop = FALSE] %*% diag(sv$d[1:k], k) %*% t(sv$v[, 1:k, drop = FALSE]), axes = FALSE, col = hcl.colors(60, &quot;Terrain 2&quot;), main = sprintf(&quot;rank %d: %.1f%%&quot;, k, 100 * sum(sv$d[1:k]^2) / sum(sv$d^2)), cex.main = 2)&quot;,&quot;image(Z, axes = FALSE, col = hcl.colors(60, &quot;Terrain 2&quot;), main = &quot;original&quot;, cex.main = 2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/svd-volcano-1.png" class="quarto-figure quarto-figure-center" style="width:94.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The percentage is <span class="math inline">\(\sum_{j\le k}s_j^2\,/\,\sum_j s_j^2\)</span> for the centered heights.</li>
+</ul>
+<div class="question">
+<p>How many numbers do we store for rank 5 instead of the <span class="math inline">\(87\times61=5307\)</span> heights?</p>
+</div>
+<aside class="notes"><ul>
+<li>5 x (87 + 61 + 1) = 745 numbers, about 14%.</li>
+<li>The optimality of the truncated SVD is the theorem of Eckart and Young (1936).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="pca-is-an-svd-of-centered-data" class="slide level2"><h2>PCA Is an SVD of Centered Data</h2>
+<ul>
+<li>PCA looks for the direction <span class="math inline">\(\mathbf{v}\)</span> with the largest variance: <span class="math inline">\(\;\mathop{\mathrm{arg\,max}}_{\|\mathbf{v}\|=1}\|\mathbf{X}\mathbf{v}\|^2\)</span>, with <span class="math inline">\(\mathbf{X}\)</span> <strong>centered</strong>.</li>
+<li>
+<span class="math inline">\(\mathbf{X}=\mathbf{U}\mathbf{S}\mathbf{V}^\text{T}\)</span> gives <span class="math inline">\(\mathbf{X}^\text{T}\mathbf{X}=\mathbf{V}\mathbf{S}^2\mathbf{V}^\text{T}\)</span>: eigenvectors in <span class="math inline">\(\mathbf{V}\)</span>, variances <span class="math inline">\(s_k^2/(n-1)\)</span>.</li>
+<li>The <strong>scores</strong>, the new coordinates of the observations, are <span class="math inline">\(\mathbf{X}\mathbf{V}=\mathbf{U}\mathbf{S}\)</span>.</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;Xc <- scale(Xt, scale = FALSE)                          # 35 stations x 365 days&quot;,&quot;s <- svd(Xc)&quot;,&quot;flip <- diag(sign(colSums(s$v))); s$v <- s$v %*% flip; s$u <- s$u %*% flip&quot;,&quot;e <- eigen(cov(Xt), symmetric = TRUE)$values[1:4]&quot;,&quot;v <- s$d[1:4]^2; round(rbind(eigen = e, svd = v / 34, percent = 100 * v / sum(s$d^2)), 1)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">Xc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">Xt</span>, scale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>                          <span class="co"># 35 stations x 365 days</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/svd.html">svd</a></span><span class="op">(</span><span class="va">Xc</span><span class="op">)</span></span>
+<span><span class="va">flip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sign.html">sign</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">v</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>; <span class="va">s</span><span class="op">$</span><span class="va">v</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">v</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">flip</span>; <span class="va">s</span><span class="op">$</span><span class="va">u</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">u</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">flip</span></span>
+<span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/eigen.html">eigen</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cov</a></span><span class="op">(</span><span class="va">Xt</span><span class="op">)</span>, symmetric <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">values</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">d</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span>; <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>eigen <span class="op">=</span> <span class="va">e</span>, svd <span class="op">=</span> <span class="va">v</span> <span class="op">/</span> <span class="fl">34</span>, percent <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">v</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">d</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         [,1]   [,2]  [,3] [,4]
+eigen   15630 1503.0 365.5 98.1
+svd     15630 1503.0 365.5 98.1
+percent    88    8.5   2.1  0.6</code></pre>
+</div>
+</div>
+<ul>
+<li>365 variables, but <strong>two</strong> directions hold more than 96% of the variation.</li>
+</ul>
+<div class="question">
+<p>Why do we flip the signs, and why is this allowed?</p>
+</div>
+<aside class="notes"><ul>
+<li>If v is an eigenvector, then -v is one too. The software returns one of them. We choose the sign so that a positive score on the first component means “warmer”.</li>
+<li>With 365 variables and 35 stations at most 34 singular values are positive.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="functional-pca-the-directions-are-curves" class="slide level2"><h2>Functional PCA: The Directions Are Curves</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 3), mar = c(5, 5, 3, 1)); mu <- colMeans(Xt); share <- 100 * s$d^2 / sum(s$d^2)&quot;,&quot;graphics::matplot(day, s$v[, 1:3], type = &quot;l&quot;, lty = 1, lwd = 5, col = c(navy, orange, sky), xlab = &quot;day&quot;, ylab = &quot;&quot;, main = &quot;eigenfunctions&quot;, cex.lab = 1.7, cex.axis = 1.5, cex.main = 2, ylim = c(-.12, .17)); abline(h = 0, col = &quot;grey60&quot;); legend(&quot;top&quot;, sprintf(&quot;PC%d: %.1f%%&quot;, 1:3, share[1:3]), lwd = 5, col = c(navy, orange, sky), bty = &quot;n&quot;, cex = 1.5, ncol = 2)&quot;,&quot;for (k in 1:2) { a <- 2 * s$d[k] / sqrt(34) * s$v[, k]; plot(day, mu, type = &quot;l&quot;, lwd = 5, ylim = c(-36, 26), xlab = &quot;day&quot;, ylab = &quot;degrees C&quot;, main = sprintf(&quot;mean +/- 2 sd of PC%d&quot;, k), cex.lab = 1.7, cex.axis = 1.5, cex.main = 2); lines(day, mu + a, lwd = 4, col = orange, lty = 2); lines(day, mu - a, lwd = 4, col = navy, lty = 3); legend(&quot;topleft&quot;, c(&quot;+&quot;, &quot;-&quot;), col = c(orange, navy), lwd = 4, lty = 2:3, bty = &quot;n&quot;, cex = 1.6) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/fpca-1.png" class="quarto-figure quarto-figure-center" style="width:94.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Station = mean + combination of eigenfunctions: <span class="math inline">\(\;x_i(t)\approx\bar x(t)+f_{i1}\,\xi_1(t)+f_{i2}\,\xi_2(t)+\cdots\)</span></p>
+<ul>
+<li>The scores are <span class="math inline">\(f_{ik}=\int\xi_k(t)\big(x_i(t)-\bar x(t)\big)dt\)</span>.</li>
+</ul>
+<div class="question">
+<p>Describe in words a station with a high score on PC1, and one with a high score on PC2.</p>
+</div>
+<aside class="notes"><ul>
+<li>PC1: warmer than average during the whole year, and especially in winter.</li>
+<li>PC2, high score (orange): colder winter and warmer summer than the mean, a continental climate (Winnipeg). Low score: mild winter and cool summer, a maritime climate (Prince Rupert).</li>
+<li>The infinite version of this formula is called the Karhunen-Loeve expansion. The covariance surface has the same eigenfunctions: C(s, t) = sum over k of d_k xi_k(s) xi_k(t), where d_k is the variance of the scores on component k.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-map-that-pca-finds" class="slide level2"><h2>The Map That PCA Finds</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;sc <- s$u[, 1:2] %*% diag(s$d[1:2]); par(mar = c(4.5, 5, 1, 1)); west <- colnames(temp) %in% c(&quot;Vancouver&quot;, &quot;Victoria&quot;, &quot;Pr. Rupert&quot;); north <- colnames(temp) %in% c(&quot;Resolute&quot;, &quot;Iqaluit&quot;, &quot;Inuvik&quot;, &quot;Churchill&quot;, &quot;Yellowknife&quot;, &quot;Dawson&quot;)&quot;,&quot;plot(sc, type = &quot;n&quot;, xlab = &quot;score on PC1 (right: warm)&quot;, ylab = &quot;score on PC2&quot;, cex.lab = 1.6, cex.axis = 1.4, xlim = c(-370, 215), ylim = c(-112, 66)); abline(h = 0, v = 0, col = &quot;grey80&quot;); cl <- ifelse(west, orange, ifelse(north, &quot;#16a5f5&quot;, navy)); points(sc, pch = 21, bg = cl, col = &quot;white&quot;, cex = 1.8)&quot;,&quot;show <- colnames(temp) %in% c(&quot;Vancouver&quot;, &quot;Victoria&quot;, &quot;Pr. Rupert&quot;, &quot;Resolute&quot;, &quot;Iqaluit&quot;, &quot;Inuvik&quot;, &quot;Churchill&quot;, &quot;Yellowknife&quot;, &quot;Dawson&quot;, &quot;Winnipeg&quot;, &quot;Toronto&quot;, &quot;Kamloops&quot;, &quot;Whitehorse&quot;, &quot;Halifax&quot;, &quot;St. Johns&quot;, &quot;Montreal&quot;, &quot;Edmonton&quot;); text(sc[show, ], labels = colnames(temp)[show], pos = c(Vancouver = 3, Dawson = 3, Kamloops = 4, Winnipeg = 3, Montreal = 4, Edmonton = 1, Toronto = 1)[colnames(temp)[show]] |> (\(p) ifelse(is.na(p), 1, p))(), cex = 1.35, font = 2, col = cl[show])&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/scores-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Each station is now <strong>two numbers</strong> instead of 365. Orange: Pacific coast. Light blue: far north.</li>
+</ul>
+<div class="question">
+<p>We never told the method where the stations are. Which method of this course would find groups in this plot?</p>
+</div>
+<aside class="notes"><ul>
+<li>k-means or hierarchical clustering (Lectures 8 and 9) on the two scores: a Pacific group, an Arctic group, and the rest divided into the Atlantic coast and the inland stations.</li>
+<li>Resolute is the coldest station, far away from all others.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="smooth-eigenfunctions-and-missing-data" class="slide level2"><h2>Smooth Eigenfunctions and Missing Data</h2>
+<p>Noisy curves give noisy eigenfunctions. <strong>Regularized functional PCA</strong> (Huang, Shen and Buja, 2008) puts the roughness penalty into the SVD criterion:</p>
+<p><span class="math display">\[
+\min_{\mathbf{u},\mathbf{v}}\;\|\mathbf{X}-\mathbf{u}\mathbf{v}^\text{T}\|_F^2+\lambda\,(\mathbf{u}^\text{T}\mathbf{u})\,(\mathbf{v}^\text{T}\boldsymbol\Omega\,\mathbf{v}),\qquad \mathbf{v}^\text{T}\boldsymbol\Omega\,\mathbf{v}\approx\int[v'']^2
+\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;Om <- crossprod(diff(diag(365), differences = 2)); set.seed(4750)&quot;,&quot;N <- Xc + rnorm(length(Xc), sd = 8)              # add a lot of noise&quot;,&quot;v <- svd(N)$v[, 1]; v.raw <- v&quot;,&quot;for (it in 1:50) {&quot;,&quot;  u <- N %*% v&quot;,&quot;  v <- solve(diag(365) + 1e4 * Om, crossprod(N, u)); v <- v / sqrt(sum(v^2))&quot;,&quot;}&quot;,&quot;abs(c(raw = cor(v.raw, s$v[, 1]), smooth = cor(v, s$v[, 1])))     # compare with PC1&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">Om</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">crossprod</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html">diag</a></span><span class="op">(</span><span class="fl">365</span><span class="op">)</span>, differences <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="va">Xc</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">Xc</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>              <span class="co"># add a lot of noise</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/svd.html">svd</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span><span class="op">$</span><span class="va">v</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>; <span class="va">v.raw</span> <span class="op">&lt;-</span> <span class="va">v</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">it</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">50</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">u</span> <span class="op">&lt;-</span> <span class="va">N</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">v</span></span>
+<span>  <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/solve.html">solve</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html">diag</a></span><span class="op">(</span><span class="fl">365</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1e4</span> <span class="op">*</span> <span class="va">Om</span>, <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">crossprod</a></span><span class="op">(</span><span class="va">N</span>, <span class="va">u</span><span class="op">)</span><span class="op">)</span>; <span class="va">v</span> <span class="op">&lt;-</span> <span class="va">v</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">v</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>raw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">v.raw</span>, <span class="va">s</span><span class="op">$</span><span class="va">v</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>, smooth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">v</span>, <span class="va">s</span><span class="op">$</span><span class="va">v</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>     <span class="co"># compare with PC1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   raw smooth 
+0.8742 0.9943 </code></pre>
+</div>
+</div>
+<ul>
+<li>Missing values: use only the observed cells in the first term.</li>
+</ul>
+<aside class="notes"><ul>
+<li>With lambda = 0 the loop is the power method for the ordinary SVD.</li>
+<li>For fixed v the best u is proportional to X v. For fixed u the best v is a ridge-type solution. We alternate, like the k-means and the EM algorithm.</li>
+<li>Try it: the interactive app https://fpca.shinyapps.io/fpca/ .</li>
+<li>Check yourself: why do we divide v by its length? Because u v’ does not change if we multiply u by 5 and divide v by 5. The factor u’u makes sure that the penalty does not change either. So the length of v is free, and we fix it at 1.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-relative-of-pca-independent-components" class="slide level2"><h2>A Relative of PCA: Independent Components</h2>
+<div class="columns">
+<div class="column" style="width:42%;">
+<p><strong>Cocktail party:</strong> two microphones record two people who talk at the same time. Can we separate the voices?</p>
+<div class="midi">
+<table class="caption-top">
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">PCA</th>
+<th style="text-align: left;">ICA</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">makes the parts</td>
+<td style="text-align: left;">uncorrelated</td>
+<td style="text-align: left;">independent</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">directions</td>
+<td style="text-align: left;">orthogonal</td>
+<td style="text-align: left;">any</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">order</td>
+<td style="text-align: left;">by variance</td>
+<td style="text-align: left;">none</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>Model: <span class="math inline">\(\mathbf{x}(t)=\mathbf A\,\mathbf s(t)\)</span>. We see only <span class="math inline">\(\mathbf{x}\)</span>, and want the sources <span class="math inline">\(\mathbf s\)</span> <strong>and</strong> the mixing matrix <span class="math inline">\(\mathbf A\)</span>.</li>
+<li>ICA needs sources that are <strong>not normal</strong>.</li>
+</ul>
+</div><div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); tm <- seq(0, 10, length.out = 1000); src <- cbind(sin(2 * tm), sign(sin(3 * tm))); mix <- src %*% matrix(c(1, 1, -1, 2), 2); ica <- fastICA::fastICA(mix, n.comp = 2)$S; pcs <- prcomp(mix)$x&quot;,&quot;par(mfcol = c(2, 4), mar = c(.5, .5, 3, .5)); nm <- c(&quot;sources&quot;, &quot;microphones&quot;, &quot;PCA&quot;, &quot;ICA&quot;); L4 <- list(src, mix, scale(pcs), ica)&quot;,&quot;for (j in 1:4) for (i in 1:2) { plot(tm, L4[[j]][, i], type = &quot;l&quot;, lwd = 4, col = c(navy, orange)[i], axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;, main = if (i == 1) nm[j] else &quot;&quot;, cex.main = 2); box(col = &quot;grey70&quot;) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/ica-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>Compare the last two columns with the sources. Which method recovers them?</p>
+</div>
+<aside class="notes"><ul>
+<li>ICA. The order and the sign of the components are arbitrary. PCA finds uncorrelated combinations that are still mixtures.</li>
+<li>The figure needs the package fastICA. An audio demonstration is in the CompStat repository on GitHub, branch master, folder R/ICA.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="the-fda-package" class="title-slide slide level1 center"><h1>The <code>fda</code> Package</h1>
+
+</section><section id="objects-of-the-fda-package" class="slide level2"><h2>Objects of the <code>fda</code> Package</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 32%">
+<col style="width: 40%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Object</th>
+<th style="text-align: left;">Contains</th>
+<th style="text-align: left;">Made by</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>basis</strong></td>
+<td style="text-align: left;">type, range, number of functions</td>
+<td style="text-align: left;">
+<code>create.bspline.basis()</code>, …</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">
+<strong>fd</strong>, functional data</td>
+<td style="text-align: left;">coefficients and basis</td>
+<td style="text-align: left;">
+<code>smooth.basis()</code>, <code>fd()</code>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">
+<strong>Lfd</strong>, a derivative operator</td>
+<td style="text-align: left;">what is penalized</td>
+<td style="text-align: left;">
+<code>int2Lfd(2)</code> for <span class="math inline">\(x''\)</span>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>fdPar</strong></td>
+<td style="text-align: left;">basis + Lfd + <span class="math inline">\(\lambda\)</span>
+</td>
+<td style="text-align: left;"><code>fdPar()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;suppressPackageStartupMessages(library(fda))&quot;,&quot;basis <- create.fourier.basis(rangeval = c(0, 365), nbasis = 65)&quot;,&quot;smooth <- smooth.basis(day, temp, fdPar(basis, int2Lfd(2), lambda = 10))&quot;,&quot;c(df = smooth$df, mean.gcv = mean(smooth$gcv))&quot;,&quot;tempfd <- smooth$fd                          # 35 functions in one object&quot;,&quot;round(eval.fd(c(15, 196), tempfd)[, c(&quot;Vancouver&quot;, &quot;Resolute&quot;)], 1)      # Jan 15, Jul 15&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressPackageStartupMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://www.functionaldata.org">fda</a></span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">basis</span> <span class="op">&lt;-</span> <span class="fu">create.fourier.basis</span><span class="op">(</span>rangeval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">365</span><span class="op">)</span>, nbasis <span class="op">=</span> <span class="fl">65</span><span class="op">)</span></span>
+<span><span class="va">smooth</span> <span class="op">&lt;-</span> <span class="fu">smooth.basis</span><span class="op">(</span><span class="va">day</span>, <span class="va">temp</span>, <span class="fu">fdPar</span><span class="op">(</span><span class="va">basis</span>, <span class="fu">int2Lfd</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, lambda <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">smooth</span><span class="op">$</span><span class="va">df</span>, mean.gcv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">smooth</span><span class="op">$</span><span class="va">gcv</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      df mean.gcv 
+ 56.4777   0.3851 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">tempfd</span> <span class="op">&lt;-</span> <span class="va">smooth</span><span class="op">$</span><span class="va">fd</span>                          <span class="co"># 35 functions in one object</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu">eval.fd</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">196</span><span class="op">)</span>, <span class="va">tempfd</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Vancouver"</span>, <span class="st">"Resolute"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span>      <span class="co"># Jan 15, Jul 15</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     Vancouver Resolute
+[1,]       3.7    -33.1
+[2,]      17.1      4.6</code></pre>
+</div>
+</div>
+<ul>
+<li>Compute with functions: <code>mean.fd(tempfd)</code>, <code>deriv.fd(tempfd, 2)</code>, <code>tempfd[3] - tempfd[5]</code>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Install the package once with install.packages(“fda”). It also contains the data: CanadianWeather, daily.</li>
+<li>Other bases in fda: constant, monomial, power, exponential. Wavelets, for sharp local features, need another package.</li>
+<li>A B-spline basis has nbasis = number of breaks + order - 2 (the breaks include both ends of the interval).</li>
+<li>Another common penalty for periodic data: harmonic acceleration, x’’’ + (2 pi / 365)^2 x’, made with vec2Lfd(c(0, (2 * pi / 365)^2, 0), c(0, 365)). It does not penalize a constant plus a yearly sine wave.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="functional-pca-with-fda" class="slide level2"><h2>Functional PCA With <code>fda</code>
+</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;pc <- pca.fd(tempfd, nharm = 3)&quot;,&quot;share <- s$d[1:3]^2 / sum(s$d^2)&quot;,&quot;round(rbind(fda = pc$varprop,&quot;,&quot;            svd = share), 3)&quot;,&quot;abs(cor(pc$scores[, 1], s$u[, 1]))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pc</span> <span class="op">&lt;-</span> <span class="fu">pca.fd</span><span class="op">(</span><span class="va">tempfd</span>, nharm <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">share</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">d</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">d</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>fda <span class="op">=</span> <span class="va">pc</span><span class="op">$</span><span class="va">varprop</span>,</span>
+<span>            svd <span class="op">=</span> <span class="va">share</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1]  [,2]  [,3]
+fda 0.885 0.085 0.020
+svd 0.880 0.085 0.021</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">pc</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">s</span><span class="op">$</span><span class="va">u</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<code>pc$harmonics</code>: the eigenfunctions</li>
+<li>
+<code>pc$scores</code>: the scores</li>
+<li>
+<code>pc$varprop</code>: the shares of the variance</li>
+</ul>
+<div class="question">
+<p>Why does PC1 have a larger share here?</p>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;V <- deriv.fd(smooth.basis(day, temp, fdPar(basis, int2Lfd(2), lambda = 1e5))$fd, 1); g <- seq(0, 365, length.out = 200); M <- eval.fd(g, V)[, c(&quot;Vancouver&quot;, &quot;Winnipeg&quot;, &quot;Resolute&quot;)]; par(mar = c(5, 5, 3, 1))&quot;,&quot;graphics::matplot(g, M, type = &quot;l&quot;, lty = 1, lwd = 5, col = c(orange, navy, &quot;#16a5f5&quot;), xlab = &quot;day&quot;, ylab = &quot;degrees C per day&quot;, main = &quot;first derivative: how fast does it warm up?&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6); abline(h = 0, col = &quot;grey60&quot;); legend(&quot;topright&quot;, colnames(M), lwd = 5, col = c(orange, navy, &quot;#16a5f5&quot;), bty = &quot;n&quot;, cex = 1.5)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-fdair/deriv-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>Because the data are functions, we can analyze their <strong>derivatives</strong> (here <span class="math inline">\(\lambda=10^5\)</span>).</li>
+</ul>
+<aside class="notes"><ul>
+<li>Smoothing removed a part of the small day-to-day noise. The noise belongs to none of the first components.</li>
+<li>Derivatives need more smoothing than the curves, because small wiggles have large slopes.</li>
+<li>Winnipeg warms up fastest at the end of March, Resolute in May. In Vancouver the temperature changes slowly during the whole year.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="check-yourself" class="slide level2"><h2>Check Yourself</h2>
+<div class="question">
+<ol type="1">
+<li>A spline basis of order 4 (cubic) has 12 interior knots. How many basis functions are there? How many degrees of freedom does the least squares fit have?</li>
+<li>A smoother has <span class="math inline">\(n=100\)</span>, <span class="math inline">\(\text{RSS}=80\)</span> and <span class="math inline">\(\text{trace}(\mathbf{S})=10\)</span>. Compute GCV. A second smoother has <span class="math inline">\(\text{RSS}=70\)</span> and trace 25. Which one do you prefer?</li>
+<li>We multiply <span class="math inline">\(\lambda\)</span> by 1000. What happens to the degrees of freedom, to the residual sum of squares, and to the variance of the fitted curve?</li>
+<li>The first two eigenfunctions explain 88% and 8.5% of the variation. The scores of a station are both 0. What does its temperature curve look like?</li>
+</ol>
+</div>
+<div class="grad">
+<ol start="5" type="1">
+<li>Show that the shortcut <span class="math inline">\(y_i-\hat y_i^{(-i)}=\dfrac{y_i-\hat y_i}{1-S_{ii}}\)</span> is exact for linear regression. Hint: replace <span class="math inline">\(y_i\)</span> by its own leave-one-out prediction and fit again. What changes?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>1: 4 + 12 = 16, and 16 degrees of freedom.</li>
+<li>2: 100 x 80 / 90^2 = 0.988 and 100 x 70 / 75^2 = 1.244. The first one.</li>
+<li>3: fewer degrees of freedom, larger RSS, smaller variance (and more bias).</li>
+<li>4: like the mean curve of the 35 stations.</li>
+<li>5: if y_i is replaced by the prediction from the fit without i, the fit does not change, because the new point has residual 0. So yhat_i(-i) = yhat_i + S_ii (yhat_i(-i) - y_i). Solve for y_i - yhat_i(-i).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="summary-and-resources" class="slide level2"><h2>Summary and Resources</h2>
+<ul>
+<li>
+<strong>Functional data:</strong> each observation is a smooth curve, measured at discrete points with noise.</li>
+<li>
+<strong>Basis expansion</strong> = regression. Fourier for periodic data, B-splines in general.</li>
+<li>
+<strong>Roughness penalty</strong> = ridge regression for functions. Choose <span class="math inline">\(\lambda\)</span> by (generalized) cross-validation.</li>
+<li>
+<strong>Functional PCA</strong> = SVD of the centered curves. A few eigenfunctions and scores describe the variation.</li>
+</ul>
+<div class="your-turn">
+<p>Project idea: smooth the precipitation of all 35 stations, compute the functional principal components, and compare the clusters of stations with those from the temperature.</p>
+</div>
+<ul>
+<li>J. O. Ramsay and B. W. Silverman (2005), <em>Functional Data Analysis</em>, 2nd ed., Springer</li>
+<li>J. O. Ramsay, G. Hooker and S. Graves (2009), <em>Functional Data Analysis with R and MATLAB</em>, Springer</li>
+<li>J. Z. Huang, H. Shen and A. Buja (2008), <em>Electronic Journal of Statistics</em> 2, 678-695</li>
+</ul>
+<aside class="notes"><ul>
+<li>Interactive companion for functional PCA: https://fpca.shinyapps.io/fpca/ .</li>
+<li>Dr.&nbsp;Maadooliat works on these methods. Ask him about research projects.</li>
+</ul><style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
           clip: rect(1px, 1px, 1px, 1px);
@@ -260,330 +1177,9 @@ Dimension reduction: SVD, PCA, ICA, and functional PCA
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-</section>
-
-<section>
-<section id="what-is-functional-data" class="title-slide slide level1 center">
-<h1>What Is Functional Data?</h1>
-
-</section>
-<section id="functional-data-repeated-measures-of-a-smooth-process" class="slide level2">
-<h2>Functional Data: Repeated Measures of a Smooth Process</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<ul>
-<li>Data are measurements of <strong>smooth processes</strong> over a continuum (usually time).</li>
-<li>We do not want parametric assumptions about those processes.</li>
-<li>Often <strong>multiple</strong> curves of the same process; we describe the <strong>variation</strong> between curves.</li>
-<li>Frequently high resolution and low noise.</li>
-</ul>
-</div><div class="column" style="width:50%;">
-<p><em>“Functional data is multivariate data with an ordering on the dimensions.”</em> (Müller, 2006)</p>
-<p><span class="math display">\[
-y_{ij} = x_i(t_{ij}) + \epsilon_{ij},\qquad x_i(t)\ \text{smooth}.
-\]</span></p>
-<p><strong>Functional data</strong> = the functions <span class="math inline">\(x_i(t)\)</span>.</p>
-</div></div>
-<p>Applications: medical monitoring (EEG, ECG, fMRI), biology (growth curves), environmental monitoring (weather, pollution), traffic.</p>
-</section>
-<section id="canadian-weather-data" class="slide level2">
-<h2>Canadian Weather Data</h2>
-<p>Average daily temperature and precipitation at 35 Canadian weather stations (classical and much used).</p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(day, temp, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="fu">adjustcolor</span>(<span class="st">"#2E5BBA"</span>, .<span class="dv">5</span>), <span class="at">xlab =</span> <span class="st">"day"</span>, <span class="at">ylab =</span> <span class="st">"deg C"</span>, <span class="at">main =</span> <span class="st">"Temperature"</span>)</span>
-<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(day, temp[, <span class="st">"Vancouver"</span>], <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="st">"red"</span>)</span>
-<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(day, precip, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="fu">adjustcolor</span>(<span class="st">"#2E5BBA"</span>, .<span class="dv">5</span>), <span class="at">xlab =</span> <span class="st">"day"</span>, <span class="at">ylab =</span> <span class="st">"mm"</span>, <span class="at">main =</span> <span class="st">"Precipitation"</span>)</span>
-<span id="cb1-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(day, precip[, <span class="st">"Vancouver"</span>], <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="st">"red"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="weather-in-vancouver-and-the-challenges" class="slide level2">
-<h2>Weather in Vancouver and the Challenges</h2>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(day, temp[, <span class="st">"Vancouver"</span>], <span class="at">pch =</span> <span class="dv">20</span>, <span class="at">col =</span> <span class="st">"#2E5BBA"</span>, <span class="at">xlab =</span> <span class="st">"Day"</span>, <span class="at">ylab =</span> <span class="st">"Temperature (deg C)"</span>, <span class="at">main =</span> <span class="st">"Vancouver"</span>)</span>
-<span id="cb2-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(day, precip[, <span class="st">"Vancouver"</span>], <span class="at">pch =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">"#2E5BBA"</span>, <span class="at">xlab =</span> <span class="st">"Day"</span>, <span class="at">ylab =</span> <span class="st">"Precipitation (mm)"</span>, <span class="at">main =</span> <span class="st">"Vancouver"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><strong>Challenges:</strong> estimating functions from noisy discrete observations; numerical representation of infinite-dimensional objects; representing variation in infinite dimensions; relationships between functional objects; <span class="math inline">\(n &lt; p = \infty\)</span> (we need smoothness); measures of variation in estimates.</p>
-</section></section>
-<section>
-<section id="representing-functional-data" class="title-slide slide level1 center">
-<h1>Representing Functional Data</h1>
-
-</section>
-<section id="from-discrete-to-functional-data" class="slide level2">
-<h2>From Discrete to Functional Data</h2>
-<p>Two problems, two methods:</p>
-<ol type="1">
-<li><strong>Represent</strong> non-parametric continuous-time functions: <strong>basis expansions</strong> <span class="math display">\[
-x(t) = \sum_{k=1}^K c_k\phi_k(t) = \boldsymbol\Phi(t)\mathbf c,\quad \phi_k \text{ pre-defined}.
-\]</span></li>
-<li><strong>Reduce noise</strong> in measurements: <strong>smoothing penalties</strong> <span class="math display">\[
-\hat{\mathbf c} = \mathop{\mathrm{arg\,min}}_{\mathbf c}\sum_{i=1}^n\big(y_i - x(t_i)\big)^2 + \lambda\int[Lx(t)]^2dt,
-\]</span> where <span class="math inline">\(Lx\)</span> measures the “roughness” of <span class="math inline">\(x\)</span> (e.g.&nbsp;<span class="math inline">\(Lx = x''\)</span>) and <span class="math inline">\(\lambda\)</span> trades fit for smoothness.</li>
-</ol>
-</section>
-<section id="basis-expansions-are-just-regression" class="slide level2">
-<h2>Basis Expansions Are Just Regression</h2>
-<p>From multiple regression <span class="math inline">\(y_i = \beta_0 + \beta_1x_{1i} + \cdots + \epsilon_i\)</span>, or with curvature <span class="math inline">\(y_i = \beta_0 + \beta_1t_i + \beta_2t_i^2 + \cdots\)</span>. For one record, <span class="math inline">\(y_i = x(t_i) + \epsilon_i\)</span> with <span class="math inline">\(x(t) = \boldsymbol\Phi(t)\mathbf c\)</span>:</p>
-<p><span class="math display">\[
-\hat{\mathbf c} = (\boldsymbol\Phi^\text{T}\boldsymbol\Phi)^{-1}\boldsymbol\Phi^\text{T}\mathbf{y},\qquad \hat\mathbf{y}= \mathbf{S}\mathbf{y},\ \ \mathbf{S}= \boldsymbol\Phi(\boldsymbol\Phi^\text{T}\boldsymbol\Phi)^{-1}\boldsymbol\Phi^\text{T}.
-\]</span></p>
-</section>
-<section id="the-monomial-basis-and-its-problems" class="slide level2">
-<h2>The Monomial Basis and Its Problems</h2>
-<p><span class="math inline">\(\boldsymbol\Phi(t) = (1, t, t^2, t^3, \dots)\)</span></p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> temp[, <span class="st">"Vancouver"</span>]; tt <span class="ot">&lt;-</span> day <span class="sc">/</span> <span class="dv">365</span></span>
-<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a>Phi_mono <span class="ot">&lt;-</span> <span class="fu">outer</span>(tt, <span class="dv">0</span><span class="sc">:</span><span class="dv">7</span>, <span class="st">`</span><span class="at">^</span><span class="st">`</span>)</span>
-<span id="cb3-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">kappa</span>(Phi_mono); <span class="fu">kappa</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, <span class="fu">poly</span>(tt, <span class="dv">7</span>)))            <span class="co"># monomials are badly conditioned (Ch 13)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] 160809</code></pre>
-</div>
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] 18.97</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a>fit_mono <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">poly</span>(tt, <span class="dv">7</span>))</span>
-<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(day, Phi_mono[, <span class="dv">2</span><span class="sc">:</span><span class="dv">6</span>], <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">ylab =</span> <span class="st">"basis"</span>, <span class="at">main =</span> <span class="st">"Monomial basis"</span>)</span>
-<span id="cb6-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(day, y, <span class="at">pch =</span> <span class="dv">20</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">main =</span> <span class="st">"Vancouver: degree 7 polynomial"</span>); <span class="fu">lines</span>(day, <span class="fu">fitted</span>(fit_mono), <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="st">"#003366"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
-<li>Monomial fits have derivatives that behave badly (the second derivative explodes at the ends), and the basis is nearly collinear.</li>
-</ul>
-</section>
-<section id="the-fourier-basis" class="slide level2">
-<h2>The Fourier Basis</h2>
-<p><span class="math display">\[
-1,\ \sin(\omega t),\ \cos(\omega t),\ \sin(2\omega t),\ \cos(2\omega t),\ \dots,\qquad \omega = 2\pi/P.
-\]</span></p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>fourier_basis <span class="ot">&lt;-</span> <span class="cf">function</span>(t, K, <span class="at">P =</span> <span class="dv">365</span>) {</span>
-<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a>  B <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, <span class="fu">length</span>(t), <span class="dv">1</span>)</span>
-<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>K) B <span class="ot">&lt;-</span> <span class="fu">cbind</span>(B, <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> k <span class="sc">*</span> t <span class="sc">/</span> P), <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> k <span class="sc">*</span> t <span class="sc">/</span> P))</span>
-<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a>  B</span>
-<span id="cb7-5"><a aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb7-6"><a aria-hidden="true" tabindex="-1"></a>Phi_f <span class="ot">&lt;-</span> <span class="fu">fourier_basis</span>(day, <span class="dv">3</span>)</span>
-<span id="cb7-7"><a aria-hidden="true" tabindex="-1"></a>fit_f <span class="ot">&lt;-</span> <span class="fu">lm.fit</span>(Phi_f, y)</span>
-<span id="cb7-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb7-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(day, Phi_f[, <span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">col =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">4</span>), <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">ylab =</span> <span class="st">""</span>, <span class="at">main =</span> <span class="st">"Fourier basis (k = 1, 2)"</span>)</span>
-<span id="cb7-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(day, y, <span class="at">pch =</span> <span class="dv">20</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">main =</span> <span class="st">"Vancouver: 7 Fourier functions"</span>); <span class="fu">lines</span>(day, Phi_f <span class="sc">%*%</span> fit_f<span class="sc">$</span>coefficients, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="st">"#003366"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
-<li>Advantages: excellent computational properties (orthogonal on equally spaced points; FFT), natural for <strong>periodic</strong> data. But representations are periodic: a problem if the data are not.</li>
-</ul>
-</section>
-<section id="spline-bases" class="slide level2">
-<h2>Spline Bases</h2>
-<p><strong>Truncated power basis</strong> of degree <span class="math inline">\(d\)</span> with knots <span class="math inline">\(\kappa_1,\dots,\kappa_K\)</span>: <span class="math display">\[
-1, t, \dots, t^d, (t-\kappa_1)_+^d, \dots, (t-\kappa_K)_+^d.
-\]</span> Piecewise polynomials, joined smoothly (<span class="math inline">\(d-1\)</span> continuous derivatives) at the knots. <strong>B-splines</strong> span the same space with a well-conditioned, compactly supported basis.</p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(splines)</span>
-<span id="cb8-2"><a aria-hidden="true" tabindex="-1"></a>kn <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">365</span>, <span class="at">length =</span> <span class="dv">9</span>)[<span class="sc">-</span><span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">9</span>)]</span>
-<span id="cb8-3"><a aria-hidden="true" tabindex="-1"></a>Phi_b <span class="ot">&lt;-</span> <span class="fu">bs</span>(day, <span class="at">knots =</span> kn, <span class="at">degree =</span> <span class="dv">3</span>, <span class="at">intercept =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb8-4"><a aria-hidden="true" tabindex="-1"></a>fit_b <span class="ot">&lt;-</span> <span class="fu">lm.fit</span>(Phi_b, y)</span>
-<span id="cb8-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb8-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(day, Phi_b, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">ylab =</span> <span class="st">""</span>, <span class="at">main =</span> <span class="st">"Cubic B-spline basis"</span>); <span class="fu">abline</span>(<span class="at">v =</span> kn, <span class="at">lty =</span> <span class="dv">3</span>)</span>
-<span id="cb8-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(day, y, <span class="at">pch =</span> <span class="dv">20</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">main =</span> <span class="st">"Vancouver: B-spline fit"</span>); <span class="fu">lines</span>(day, Phi_b <span class="sc">%*%</span> fit_b<span class="sc">$</span>coefficients, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="st">"#003366"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="smoothing-penalties-roughness-and-lambda" class="slide level2">
-<h2>Smoothing Penalties: Roughness and <span class="math inline">\(\lambda\)</span></h2>
-<p>Use <strong>many</strong> basis functions, then penalize roughness. With a B-spline basis, Eilers and Marx’s <strong>P-splines</strong> replace <span class="math inline">\(\int[x'']^2\)</span> by a difference penalty on the coefficients:</p>
-<p><span class="math display">\[
-\hat{\mathbf c}_\lambda = (\boldsymbol\Phi^\text{T}\boldsymbol\Phi + \lambda\mathbf{D}^\text{T}\mathbf{D})^{-1}\boldsymbol\Phi^\text{T}\mathbf{y},\qquad \mathbf{D}= \text{second-difference matrix}.
-\]</span></p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a>yp <span class="ot">&lt;-</span> precip[, <span class="st">"Vancouver"</span>]</span>
-<span id="cb9-2"><a aria-hidden="true" tabindex="-1"></a>Phi <span class="ot">&lt;-</span> <span class="fu">bs</span>(day, <span class="at">df =</span> <span class="dv">40</span>, <span class="at">degree =</span> <span class="dv">3</span>, <span class="at">intercept =</span> <span class="cn">TRUE</span>); D <span class="ot">&lt;-</span> <span class="fu">diff</span>(<span class="fu">diag</span>(<span class="fu">ncol</span>(Phi)), <span class="at">differences =</span> <span class="dv">2</span>)</span>
-<span id="cb9-3"><a aria-hidden="true" tabindex="-1"></a>psmooth <span class="ot">&lt;-</span> <span class="cf">function</span>(lambda) { S <span class="ot">&lt;-</span> Phi <span class="sc">%*%</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(Phi) <span class="sc">+</span> lambda <span class="sc">*</span> <span class="fu">crossprod</span>(D), <span class="fu">t</span>(Phi)); <span class="fu">list</span>(<span class="at">fit =</span> S <span class="sc">%*%</span> yp, <span class="at">df =</span> <span class="fu">sum</span>(<span class="fu">diag</span>(S))) }</span>
-<span id="cb9-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(day, yp, <span class="at">col =</span> <span class="st">"gray50"</span>, <span class="at">main =</span> <span class="st">"Vancouver precipitation: P-spline smooths"</span>, <span class="at">xlab =</span> <span class="st">"day"</span>, <span class="at">ylab =</span> <span class="st">"mm"</span>)</span>
-<span id="cb9-5"><a aria-hidden="true" tabindex="-1"></a>cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"#C0392B"</span>, <span class="st">"#003366"</span>, <span class="st">"#27AE60"</span>)</span>
-<span id="cb9-6"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) <span class="fu">lines</span>(day, <span class="fu">psmooth</span>(<span class="fu">c</span>(<span class="fl">0.1</span>, <span class="dv">100</span>, <span class="fl">1e5</span>)[k])<span class="sc">$</span>fit, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">col =</span> cols[k])</span>
-<span id="cb9-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"top"</span>, <span class="fu">paste</span>(<span class="st">"lambda ="</span>, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="dv">100</span>, <span class="fl">1e5</span>)), <span class="at">col =</span> cols, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">horiz =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="choosing-lambda-generalized-cross-validation" class="slide level2">
-<h2>Choosing <span class="math inline">\(\lambda\)</span>: Generalized Cross-Validation</h2>
-<p><span class="math display">\[
-\text{GCV}(\lambda) = \frac{n\,\text{RSS}(\lambda)}{\big(n - \text{tr}\,\mathbf{S}_\lambda\big)^2}
-\]</span></p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a>lams <span class="ot">&lt;-</span> <span class="dv">10</span><span class="sc">^</span><span class="fu">seq</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">6</span>, <span class="at">length =</span> <span class="dv">40</span>)</span>
-<span id="cb10-2"><a aria-hidden="true" tabindex="-1"></a>gcv <span class="ot">&lt;-</span> <span class="fu">sapply</span>(lams, <span class="cf">function</span>(l) { s <span class="ot">&lt;-</span> <span class="fu">psmooth</span>(l); <span class="dv">365</span> <span class="sc">*</span> <span class="fu">sum</span>((yp <span class="sc">-</span> s<span class="sc">$</span>fit)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="dv">365</span> <span class="sc">-</span> s<span class="sc">$</span>df)<span class="sc">^</span><span class="dv">2</span> })</span>
-<span id="cb10-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb10-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(lams, gcv, <span class="at">log =</span> <span class="st">"x"</span>, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">xlab =</span> <span class="fu">expression</span>(lambda), <span class="at">ylab =</span> <span class="st">"GCV"</span>); <span class="fu">abline</span>(<span class="at">v =</span> lams[<span class="fu">which.min</span>(gcv)], <span class="at">lty =</span> <span class="dv">2</span>)</span>
-<span id="cb10-5"><a aria-hidden="true" tabindex="-1"></a>best <span class="ot">&lt;-</span> <span class="fu">psmooth</span>(lams[<span class="fu">which.min</span>(gcv)])</span>
-<span id="cb10-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(day, yp, <span class="at">col =</span> <span class="st">"gray50"</span>, <span class="at">main =</span> <span class="fu">sprintf</span>(<span class="st">"GCV choice: df = %.1f"</span>, best<span class="sc">$</span>df)); <span class="fu">lines</span>(day, best<span class="sc">$</span>fit, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="st">"#003366"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
-<li>The same idea as ridge regression (deck 04) with a structured penalty; LOOCV shortcut via the smoother matrix (deck 14).</li>
-</ul>
-</section>
-<section id="bivariate-case-tensor-product-bases" class="slide level2">
-<h2>Bivariate Case: Tensor Product Bases</h2>
-<p>If <span class="math inline">\(\{\phi_i(x)\}_{i=1}^N\)</span> and <span class="math inline">\(\{\psi_j(y)\}_{j=1}^M\)</span> are bases in each dimension, the <span class="math inline">\(NM\)</span> tensor product functions <span class="math inline">\(\phi_i(x)\psi_j(y)\)</span> form a basis for surfaces: <span class="math inline">\(\bB = \bB_x\otimes\bB_y\)</span>.</p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>zv <span class="ot">&lt;-</span> volcano; xg <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">length =</span> <span class="fu">nrow</span>(zv)); yg <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">length =</span> <span class="fu">ncol</span>(zv))</span>
-<span id="cb11-2"><a aria-hidden="true" tabindex="-1"></a>Bx <span class="ot">&lt;-</span> <span class="fu">bs</span>(xg, <span class="at">df =</span> <span class="dv">10</span>, <span class="at">intercept =</span> <span class="cn">TRUE</span>); By <span class="ot">&lt;-</span> <span class="fu">bs</span>(yg, <span class="at">df =</span> <span class="dv">8</span>, <span class="at">intercept =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb11-3"><a aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">kronecker</span>(By, Bx)                                   <span class="co"># (87*61) x (10*8) tensor product design</span></span>
-<span id="cb11-4"><a aria-hidden="true" tabindex="-1"></a>cf <span class="ot">&lt;-</span> <span class="fu">qr.coef</span>(<span class="fu">qr</span>(B), <span class="fu">as.vector</span>(zv)); zhat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(B <span class="sc">%*%</span> cf, <span class="fu">nrow</span>(zv))</span>
-<span id="cb11-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
-<span id="cb11-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">persp</span>(xg, yg, zv, <span class="at">theta =</span> <span class="dv">130</span>, <span class="at">phi =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"#FFCC00"</span>, <span class="at">border =</span> <span class="cn">NA</span>, <span class="at">shade =</span> .<span class="dv">5</span>, <span class="at">main =</span> <span class="st">"volcano (5307 values)"</span>)</span>
-<span id="cb11-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">persp</span>(xg, yg, zhat, <span class="at">theta =</span> <span class="dv">130</span>, <span class="at">phi =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"#88A0C8"</span>, <span class="at">border =</span> <span class="cn">NA</span>, <span class="at">shade =</span> .<span class="dv">5</span>, <span class="at">main =</span> <span class="st">"80 tensor B-spline coefficients"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
-<li>Irregular domains: bivariate splines on <strong>triangulations</strong> (smoothness conditions across triangle edges).</li>
-</ul>
-</section></section>
-<section>
-<section id="dimension-reduction" class="title-slide slide level1 center">
-<h1>Dimension Reduction</h1>
-
-</section>
-<section id="singular-value-decomposition" class="slide level2">
-<h2>Singular Value Decomposition</h2>
-<p><span class="math display">\[
-\mathbf{X}_{n\times m} = \mathbf{U}\mathbf{S}\mathbf{V}^\text{T},\qquad \mathbf{U}^\text{T}\mathbf{U}= \mathbf{I},\ \mathbf{V}^\text{T}\mathbf{V}= \mathbf{I},\ \mathbf{S}= \text{diag}(s_1\ge s_2\ge\cdots).
-\]</span></p>
-<p><strong>Truncated SVD:</strong> <span class="math inline">\(\mathbf{X}_k = \mathbf{U}_k\mathbf{S}_k\mathbf{V}_k^\text{T}\)</span> is the closest rank-<span class="math inline">\(k\)</span> matrix to <span class="math inline">\(\mathbf{X}\)</span> (Eckart-Young).</p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a>sv <span class="ot">&lt;-</span> <span class="fu">svd</span>(volcano)</span>
-<span id="cb12-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">4</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
-<span id="cb12-3"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">20</span>)) {</span>
-<span id="cb12-4"><a aria-hidden="true" tabindex="-1"></a>  Xk <span class="ot">&lt;-</span> sv<span class="sc">$</span>u[, <span class="dv">1</span><span class="sc">:</span>k, drop <span class="ot">=</span> <span class="cn">FALSE</span>] <span class="sc">%*%</span> <span class="fu">diag</span>(sv<span class="sc">$</span>d[<span class="dv">1</span><span class="sc">:</span>k], k) <span class="sc">%*%</span> <span class="fu">t</span>(sv<span class="sc">$</span>v[, <span class="dv">1</span><span class="sc">:</span>k, <span class="at">drop =</span> <span class="cn">FALSE</span>])</span>
-<span id="cb12-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">image</span>(Xk, <span class="at">axes =</span> <span class="cn">FALSE</span>, <span class="at">col =</span> <span class="fu">terrain.colors</span>(<span class="dv">60</span>), <span class="at">main =</span> <span class="fu">sprintf</span>(<span class="st">"rank %d (%.1f%% energy)"</span>, k, <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(sv<span class="sc">$</span>d[<span class="dv">1</span><span class="sc">:</span>k]<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>(sv<span class="sc">$</span>d<span class="sc">^</span><span class="dv">2</span>)))</span>
-<span id="cb12-6"><a aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="pca-its-geometry-and-the-svd-connection" class="slide level2">
-<h2>PCA, Its Geometry, and the SVD Connection</h2>
-<ul>
-<li>Find the direction <span class="math inline">\(\mathbf{v}\)</span> with the greatest variation: <span class="math inline">\(\mathop{\mathrm{arg\,max}}_{\|\mathbf{v}\|=1}\mathbf{v}^\text{T}\mathbf{X}^\text{T}\mathbf{X}\mathbf{v}= \mathop{\mathrm{arg\,max}}\|\mathbf{X}\mathbf{v}\|^2\)</span> (centered <span class="math inline">\(\mathbf{X}\)</span>): the leading eigenvector of <span class="math inline">\(\mathbf{X}^\text{T}\mathbf{X}\)</span>.</li>
-<li>From <span class="math inline">\(\mathbf{X}= \mathbf{U}\mathbf{S}\mathbf{V}^\text{T}\)</span>: <span class="math inline">\(\ \mathbf{X}^\text{T}\mathbf{X}= \mathbf{V}\mathbf{S}^2\mathbf{V}^\text{T}\)</span>, <span class="math inline">\(\ \mathbf{X}\mathbf{X}^\text{T}= \mathbf{U}\mathbf{S}^2\mathbf{U}^\text{T}\)</span>, and <span class="math inline">\(\mathbf{U}= \mathbf{X}\mathbf{V}\mathbf{S}^{-1}\)</span>.</li>
-</ul>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-hidden="true" tabindex="-1"></a>Xc <span class="ot">&lt;-</span> <span class="fu">scale</span>(<span class="fu">t</span>(temp), <span class="at">scale =</span> <span class="cn">FALSE</span>)                       <span class="co"># 35 stations x 365 days, centered</span></span>
-<span id="cb13-2"><a aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">svd</span>(Xc); e <span class="ot">&lt;-</span> <span class="fu">eigen</span>(<span class="fu">crossprod</span>(Xc), <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb13-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">max_eigenvalue_diff =</span> <span class="fu">max</span>(<span class="fu">abs</span>(e<span class="sc">$</span>values[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>] <span class="sc">-</span> s<span class="sc">$</span>d[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]<span class="sc">^</span><span class="dv">2</span>)), <span class="at">PC_variance_share =</span> <span class="fu">round</span>(s<span class="sc">$</span>d[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">sum</span>(s<span class="sc">$</span>d<span class="sc">^</span><span class="dv">2</span>), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>max_eigenvalue_diff  PC_variance_share1  PC_variance_share2  PC_variance_share3 
-          2.328e-10           8.800e-01           8.500e-02           2.100e-02 </code></pre>
-</div>
-</div>
-</section>
-<section id="functional-pca-of-canadian-temperatures" class="slide level2">
-<h2>Functional PCA of Canadian Temperatures</h2>
-<p>Treat each station’s curve as one observation; the right singular vectors are the <strong>eigenfunctions</strong> <span class="math inline">\(\xi_k(t)\)</span>.</p>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb15-2"><a aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(<span class="fu">t</span>(temp))</span>
-<span id="cb15-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(day, s<span class="sc">$</span>v[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>] <span class="sc">*</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"#003366"</span>, <span class="st">"#C0392B"</span>, <span class="st">"#27AE60"</span>),</span>
-<span id="cb15-4"><a aria-hidden="true" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="fu">expression</span>(xi[k](t)), <span class="at">main =</span> <span class="st">"First three eigenfunctions"</span>)</span>
-<span id="cb15-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottom"</span>, <span class="fu">sprintf</span>(<span class="st">"PC%d (%.1f%%)"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">100</span> <span class="sc">*</span> s<span class="sc">$</span>d[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">sum</span>(s<span class="sc">$</span>d<span class="sc">^</span><span class="dv">2</span>)), <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"#003366"</span>, <span class="st">"#C0392B"</span>, <span class="st">"#27AE60"</span>), <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">bty =</span> <span class="st">"n"</span>)</span>
-<span id="cb15-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(day, mu, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">35</span>, <span class="dv">25</span>), <span class="at">ylab =</span> <span class="st">"deg C"</span>, <span class="at">main =</span> <span class="st">"Mean +/- 2 sd along PC1"</span>)</span>
-<span id="cb15-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(day, mu <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> s<span class="sc">$</span>d[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">34</span>) <span class="sc">*</span> s<span class="sc">$</span>v[, <span class="dv">1</span>], <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>); <span class="fu">lines</span>(day, mu <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> s<span class="sc">$</span>d[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">34</span>) <span class="sc">*</span> s<span class="sc">$</span>v[, <span class="dv">1</span>], <span class="at">lty =</span> <span class="dv">3</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-13-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
-<li>PC1 is roughly “overall warmth” (more variation in winter); PC2 contrasts winter and summer (continental vs maritime climate).</li>
-</ul>
-</section>
-<section id="station-scores" class="slide level2">
-<h2>Station Scores</h2>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-hidden="true" tabindex="-1"></a>sc <span class="ot">&lt;-</span> s<span class="sc">$</span>u[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">%*%</span> <span class="fu">diag</span>(s<span class="sc">$</span>d[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span>
-<span id="cb16-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb16-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="sc">-</span>sc, <span class="at">type =</span> <span class="st">"n"</span>, <span class="at">xlab =</span> <span class="st">"PC1 score (warm -&gt;)"</span>, <span class="at">ylab =</span> <span class="st">"PC2 score"</span>)</span>
-<span id="cb16-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="sc">-</span>sc, <span class="at">labels =</span> <span class="fu">colnames</span>(temp), <span class="at">cex =</span> .<span class="dv">8</span>, <span class="at">col =</span> <span class="fu">ifelse</span>(<span class="fu">colnames</span>(temp) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Vancouver"</span>, <span class="st">"Victoria"</span>, <span class="st">"Pr. Rupert"</span>), <span class="st">"red"</span>, <span class="st">"#003366"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-</div>
-<img data-src="./images/99-fdair/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="fpca-with-smoothing-and-missing-data" class="slide level2">
-<h2>FPCA with Smoothing and Missing Data</h2>
-<ul>
-<li>Raw SVD eigenfunctions are noisy when curves are noisy or sparsely observed.</li>
-<li><strong>Regularized FPCA</strong> (Huang, Shen and Buja, 2008): penalized rank-one approximation <span class="math display">\[
-\min_{\mathbf{u},\mathbf{v}}\ \|\mathbf{X}- \mathbf{u}\mathbf{v}^\text{T}\|_F^2 + \lambda\,\mathbf{u}^\text{T}\mathbf{u}\ \mathbf{v}^\text{T}\boldsymbol\Omega\mathbf{v},
-\]</span> solved by alternating ridge-type updates; handles missing entries by fitting only observed cells.</li>
-<li>Integrating data transformation, smoothing and missing data: <a href="https://fpca.shinyapps.io/fpca/" class="uri">https://fpca.shinyapps.io/fpca/</a> and the course code in <code>FDAiR/shiny/</code>.</li>
-</ul>
-</section>
-<section id="independent-component-analysis-ica-vs.-pca" class="slide level2">
-<h2>Independent Component Analysis (ICA) vs.&nbsp;PCA</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>PCA</th>
-<th>ICA</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Model</td>
-<td><span class="math inline">\(\mathbf{X}= \mathbf{U}\mathbf{S}\)</span>, <span class="math inline">\(\mathbf{U}^\text{T}\mathbf{U}= \mathbf{I}\)</span></td>
-<td><span class="math inline">\(\mathbf{X}= \mathbf A\mathbf{S}\)</span>, <span class="math inline">\(\mathbf A\)</span> invertible</td>
-</tr>
-<tr class="even">
-<td>Removes</td>
-<td>correlations</td>
-<td>correlations <strong>and</strong> higher-order dependence</td>
-</tr>
-<tr class="odd">
-<td>Components</td>
-<td>ordered by importance</td>
-<td>equally important</td>
-</tr>
-<tr class="even">
-<td>Directions</td>
-<td>orthogonal</td>
-<td>not orthogonal</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>The <strong>cocktail party problem</strong>: unmix several microphone recordings into the original voices (course code: <code>ICA/audio-demo.R</code>, <code>fastICA</code>).</li>
-</ul>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4750</span>); tt2 <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="at">length =</span> <span class="dv">1000</span>)</span>
-<span id="cb17-2"><a aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> tt2), <span class="fu">sign</span>(<span class="fu">sin</span>(<span class="dv">3</span> <span class="sc">*</span> tt2)))                 <span class="co"># two sources</span></span>
-<span id="cb17-3"><a aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> S <span class="sc">%*%</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">2</span>), <span class="dv">2</span>)                         <span class="co"># two mixed "microphones"</span></span>
-<span id="cb17-4"><a aria-hidden="true" tabindex="-1"></a>ica <span class="ot">&lt;-</span> fastICA<span class="sc">::</span><span class="fu">fastICA</span>(X, <span class="at">n.comp =</span> <span class="dv">2</span>)</span>
-<span id="cb17-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
-<span id="cb17-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(S, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">main =</span> <span class="st">"sources"</span>); <span class="fu">matplot</span>(X, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">main =</span> <span class="st">"mixtures"</span>)</span>
-<span id="cb17-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(ica<span class="sc">$</span>S, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">main =</span> <span class="st">"ICA estimates"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="summary" class="slide level2">
-<h2>Summary</h2>
-<div class="instructions">
-<ul>
-<li>Functional data: smooth curves observed discretely with noise; think of each curve as <strong>one</strong> observation.</li>
-<li>Represent with basis expansions (Fourier for periodic, B-splines in general); control roughness with a penalty and choose <span class="math inline">\(\lambda\)</span> by GCV.</li>
-<li>Surfaces: tensor-product bases; irregular domains: triangulations.</li>
-<li>Variation: SVD/PCA <span class="math inline">\(\rightarrow\)</span> functional PCA (eigenfunctions and scores); regularize for noisy or incomplete curves.</li>
-</ul>
-</div>
-
 
 </section></section>
-    </div>
+</div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="logo.png" class="slide-logo"></p>
 <div class="footer footer-default">
@@ -591,24 +1187,7 @@ x(t) = \sum_{k=1}^K c_k\phi_k(t) = \boldsymbol\Phi(t)\mathbf c,\quad \phi_k \tex
 </div>
 </div></div>
 
-  <script>window.backupDefine = window.define; window.define = undefined;</script>
-  <script src="../site_libs/revealjs/dist/reveal.js"></script>
-  <!-- reveal.js plugins -->
-  <script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
-  <script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
-  <script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
-  <script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
-  <script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
-  <script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script>
-  
-
-  <script src="../site_libs/revealjs/plugin/notes/notes.js"></script>
-  <script src="../site_libs/revealjs/plugin/search/search.js"></script>
-  <script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script>
-  <script src="../site_libs/revealjs/plugin/math/math.js"></script>
-  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
-
-  <script>
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
 
       // Full list of configuration options available at:
       // https://revealjs.com/config/
@@ -800,9 +1379,63 @@ x(t) = \sum_{k=1}^K c_k\phi_k(t) = \boldsymbol\Phi(t)\mathbf c,\quad \phi_k \tex
           RevealZoom
         ]
       });
-    </script>
-    
-    <script>
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MATH 4750 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
       // slide changes (different for each slide format).
@@ -837,9 +1470,7 @@ x(t) = \sum_{k=1}^K c_k\phi_k(t) = \boldsymbol\Phi(t)\mathbf c,\quad \phi_k \tex
         }
 
       })();
-    </script>
-
-    <script id="quarto-html-after-body" type="application/javascript">
+    </script><script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
         tabsets.forEach(function(tabset) {
@@ -1007,6 +1638,6 @@ x(t) = \sum_{k=1}^K c_k\phi_k(t) = \boldsymbol\Phi(t)\mathbf c,\quad \phi_k \tex
         }
       });
       </script>
-    
+
 
 </body></html>

@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MATH 4750 (MSSC 5750) – Density Estimation 🏔️</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-609a10311f1219271d90ddab1fb0ca1c.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Density Estimation 🏔️ – MATH 4750 (MSSC 5750)">
+<meta property="og:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
+<meta name="twitter:title" content="Density Estimation 🏔️ – MATH 4750 (MSSC 5750)">
+<meta name="twitter:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Density Estimation 🏔️</h1>
+  <p class="subtitle">MATH 4750 / MSSC 5750 Computational Statistics</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MATH 4750 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-21-density-estimation" class="title-slide slide level1 center"><h1>Lecture 21: Density Estimation</h1>
+<h2>
+Histograms: how wide should the bins be?
+</h2>
+<h2>
+Frequency polygons and averaged shifted histograms
+</h2>
+<h2>
+Kernel density estimation: one bump per observation
+</h2>
+<h2>
+Choosing the bandwidth: bias against variance
+</h2>
+<h2>
+Boundaries, two dimensions, and the curse of dimensionality
+</h2>
+<aside class="notes"><ul>
+<li>Textbook: Rizzo, Chapter 12 (12.1 histogram, frequency polygon, ASH; 12.2 kernel density estimation; 12.3 bivariate).</li>
+<li>Pacing (75 min, Thursday, no quiz): opening ~5 | histograms and bin rules ~12 | frequency polygon and ASH ~7 | from bins to bumps, animation ~8 | group activity and check ~16 | kernels ~2 | bandwidth animation and AMISE ~10 | rules and cross-validation ~7 | boundaries ~4 | two dimensions and the curse ~3 | wrap-up ~1.</li>
+<li>If time is short, skip “Example 12.3” (say the result), “Examples 12.8 - 12.9” and “Examples 12.12 - 12.13” (code to read at home).</li>
+<li>“Quiz Practice” is not in the plan. Students solve it at home.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="same-data-three-stories" class="slide level2"><h2>Same Data, Three Stories</h2>
+<p>The Old Faithful geyser: <strong>299 waiting times</strong> (minutes) from one eruption to the next, <code>geyser</code> in <code>MASS</code>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;waiting <- geyser$waiting; n <- length(waiting)&quot;,&quot;P(mfrow = c(1, 3), mar = c(5, 1, 3, 1))&quot;,&quot;for (h in c(1, 8, 24)) hist(waiting, breaks = seq(40, 112, by = h), prob = TRUE, col = gold, border = &quot;white&quot;, yaxt = &quot;n&quot;, ylab = &quot;&quot;, xlab = &quot;waiting time (minutes)&quot;, main = paste(&quot;bin width&quot;, h))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/three-stories-1.png" class="quarto-figure quarto-figure-center" style="width:92.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>You arrive just after an eruption. Is there <strong>one</strong> typical waiting time, or more? Write down your answer, and which of the three pictures you used.</p>
+</div>
+<ul>
+<li>We only changed <strong>one number</strong>, the bin width. What is its best value? Can we do better than bars?</li>
+</ul>
+<aside class="notes"><ul>
+<li>Let them vote: left, middle, right. Most choose the middle one. Ask why: the left shows noise as if it were structure, the right hides the second group.</li>
+<li>The answer is two typical times, near 55 and near 80 minutes. The right picture cannot show them.</li>
+<li>Keep the vote. At the end of the lecture we choose the width with a formula and with cross-validation.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>compute a <strong>density estimate</strong> at a point from a histogram, and choose a bin width by three rules;</li>
+<li>draw a <strong>kernel density estimate</strong> by hand and explain every part of its formula;</li>
+<li>explain how the <strong>bandwidth</strong> trades bias against variance;</li>
+<li>choose a bandwidth with a rule of thumb, <code><a href="https://rdrr.io/r/stats/bandwidth.html">bw.SJ()</a></code>, or <strong>cross-validation</strong>;</li>
+<li>recognize two situations where the estimate is misleading: a <strong>boundary</strong> and <strong>high dimension</strong>.</li>
+</ol>
+<div class="alert">
+<p>We estimate a whole <strong>function</strong> <span class="math inline">\(f(x)\)</span>, without assuming normal, gamma or any other family. This is called <strong>nonparametric</strong> density estimation.</p>
+</div>
+<aside class="notes"><ul>
+<li>Compare with Lecture 3: there we assumed a family and estimated two or three numbers. Here the family is unknown, so we pay with a slower rate of convergence.</li>
+<li>We already used density estimates informally: every histogram of Monte Carlo replicates since Lecture 6.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-histogram-as-a-density-estimate" class="slide level2"><h2>The Histogram as a Density Estimate</h2>
+<p>With bins <span class="math inline">\([t_k,t_{k+1})\)</span> of width <span class="math inline">\(h\)</span>, and <span class="math inline">\(\nu_k\)</span> of the <span class="math inline">\(n\)</span> observations in bin <span class="math inline">\(k\)</span>,</p>
+<p><span class="math display">\[\hat f(x)=\frac{\nu_k}{nh},\qquad t_k\le x&lt;t_{k+1}.\]</span></p>
+<p><strong>Examples 12.1 - 12.2:</strong> the density at <span class="math inline">\(x_0=0.1\)</span> from 1000 standard normal values, Sturges’ bins.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); n <- 1000; x <- rnorm(n); x0 <- .1&quot;,&quot;nclass <- ceiling(1 + log2(n))                       # Sturges' rule&quot;,&quot;cwidth <- diff(range(x)) / nclass                    # bin width h&quot;,&quot;breaks <- min(x) + cwidth * 0:nclass&quot;,&quot;h.sturges <- hist(x, breaks = breaks, plot = FALSE)&quot;,&quot;b <- which.min(h.sturges$breaks <= x0) - 1           # the bin that contains x0&quot;,&quot;fhat <- h.sturges$counts[b] / (n * cwidth)&quot;,&quot;c(bin = b, count = h.sturges$counts[b], fhat = fhat, true = dnorm(x0))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1000</span>; <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>; <span class="va">x0</span> <span class="op">&lt;-</span> <span class="fl">.1</span></span>
+<span><span class="va">nclass</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log2</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span>                       <span class="co"># Sturges' rule</span></span>
+<span><span class="va">cwidth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">nclass</span>                    <span class="co"># bin width h</span></span>
+<span><span class="va">breaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">+</span> <span class="va">cwidth</span> <span class="op">*</span> <span class="fl">0</span><span class="op">:</span><span class="va">nclass</span></span>
+<span><span class="va">h.sturges</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">x</span>, breaks <span class="op">=</span> <span class="va">breaks</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html">which.min</a></span><span class="op">(</span><span class="va">h.sturges</span><span class="op">$</span><span class="va">breaks</span> <span class="op">&lt;=</span> <span class="va">x0</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span>           <span class="co"># the bin that contains x0</span></span>
+<span><span class="va">fhat</span> <span class="op">&lt;-</span> <span class="va">h.sturges</span><span class="op">$</span><span class="va">counts</span><span class="op">[</span><span class="va">b</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="va">cwidth</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>bin <span class="op">=</span> <span class="va">b</span>, count <span class="op">=</span> <span class="va">h.sturges</span><span class="op">$</span><span class="va">counts</span><span class="op">[</span><span class="va">b</span><span class="op">]</span>, fhat <span class="op">=</span> <span class="va">fhat</span>, true <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">dnorm</a></span><span class="op">(</span><span class="va">x0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     bin    count     fhat     true 
+  6.0000 242.0000   0.4156   0.3970 </code></pre>
+</div>
+</div>
+<div class="question">
+<p>Why do we divide by <span class="math inline">\(nh\)</span> and not only by <span class="math inline">\(n\)</span>?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: the relative frequency nu/n is a probability, and a density is probability per unit of x. With the division by h the total area of the bars is 1, so we can compare with dnorm().</li>
+<li>which.min on a logical vector finds the first FALSE, that is, the first break to the right of x0.</li>
+<li>hist() itself treats “Sturges” only as a suggestion and moves the breaks to round numbers with pretty().</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="how-wrong-is-a-histogram" class="slide level2"><h2>How Wrong Is a Histogram?</h2>
+<p>At one point: <span class="math inline">\(\;\mathrm{MSE}(\hat f(x))=\mathrm{Var}(\hat f(x))+\mathrm{bias}^2(\hat f(x))\)</span>. Over all <span class="math inline">\(x\)</span> we add up the MSE (<strong>MISE</strong>, mean integrated squared error):</p>
+<p><span class="math display">\[
+\text{MISE}=\mathrm{E}\int\big(\hat f(x)-f(x)\big)^2dx\;\approx\;
+\underbrace{\frac{1}{nh}}_{\text{variance}}+\underbrace{\frac{h^2}{12}\int f'(x)^2dx}_{\text{bias}^2}
+\quad\Rightarrow\quad
+h^*_n=\left(\frac{6}{n\int f'(x)^2dx}\right)^{1/3}.
+\]</span></p>
+<ul>
+<li>
+<strong>Narrow</strong> bins contain few observations, so the heights are noisy: large <strong>variance</strong>.</li>
+<li>
+<strong>Wide</strong> bins use a flat bar where <span class="math inline">\(f\)</span> is steep: large <strong>bias</strong>. That is why <span class="math inline">\(f'\)</span> appears.</li>
+<li>The best width shrinks slowly, like <span class="math inline">\(n^{-1/3}\)</span>, and the best MISE like <span class="math inline">\(n^{-2/3}\)</span>.</li>
+</ul>
+<div class="question">
+<p>We collect <strong>8 times</strong> more data. How should the bin width change? How many bins do we have then?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: 8^(1/3) = 2, so the width is halved and the number of bins doubles.</li>
+<li>Derivation for the board (30 seconds): the derivative of 1/(nh) + c h^2 is -1/(nh^2) + 2ch. Set it to zero.</li>
+<li>We cannot use the formula directly, because f’ is unknown. The rules on the next slide replace f by a guess.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="three-rules-for-the-bin-width" class="slide level2"><h2>Three Rules for the Bin Width</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: left;">Formula</th>
+<th style="text-align: left;">Idea</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Sturges</strong></td>
+<td style="text-align: left;">
+<span class="math inline">\(1+\log_2 n\)</span> classes, rounded up</td>
+<td style="text-align: left;">bins like a Binomial<span class="math inline">\((k,\frac12)\)</span> with <span class="math inline">\(n=2^k\)</span>; default in R</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Scott</strong></td>
+<td style="text-align: left;"><span class="math inline">\(\hat h=3.49\,\hat\sigma\,n^{-1/3}\)</span></td>
+<td style="text-align: left;">
+<span class="math inline">\(h^*_n\)</span> if <span class="math inline">\(f\)</span> is <strong>normal</strong> (“normal reference”)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Freedman-Diaconis</strong></td>
+<td style="text-align: left;"><span class="math inline">\(\hat h=2\,\text{IQR}\,n^{-1/3}\)</span></td>
+<td style="text-align: left;">same rate, but outliers do not change the IQR</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The number of classes for one normal sample of each size (compare Table 12.1):</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750)&quot;,&quot;N <- c(n20 = 20, n100 = 100, n1000 = 1000, n10000 = 10000)&quot;,&quot;rules <- function(x)&quot;,&quot;  c(Sturges = nclass.Sturges(x), Scott = nclass.scott(x), FD = nclass.FD(x))&quot;,&quot;sapply(N, function(m) rules(rnorm(m)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>n20 <span class="op">=</span> <span class="fl">20</span>, n100 <span class="op">=</span> <span class="fl">100</span>, n1000 <span class="op">=</span> <span class="fl">1000</span>, n10000 <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span></span>
+<span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>Sturges <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/nclass.html">nclass.Sturges</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, Scott <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/nclass.html">nclass.scott</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, FD <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/nclass.html">nclass.FD</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">N</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu">rules</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        n20 n100 n1000 n10000
+Sturges   6    8    11     15
+Scott     3    7    19     47
+FD        6    9    25     60</code></pre>
+</div>
+</div>
+<ul>
+<li>For large <span class="math inline">\(n\)</span> <strong>Sturges uses far too few bins</strong>. Write <code>hist(x, "scott")</code> or <code>hist(x, "FD")</code>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Ask: what does Sturges ignore? It uses only n, not the spread or the shape of the data.</li>
+<li>The constant 3.49 is 2 * 3^(1/3) * pi^(1/6). The function nclass.scott uses 3.5.</li>
+<li>Scott’s constant assumes a normal density. For skewed data or data with two groups the bins tend to be too wide. Doane’s correction in the textbook (12.2) adds classes to Sturges’ rule for skewed data.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-12.3-old-faithful-with-scotts-rule" class="slide level2"><h2>Example 12.3: Old Faithful With Scott’s Rule</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;waiting <- geyser$waiting      # library(MASS)&quot;,&quot;n <- length(waiting)&quot;,&quot;h <- 3.5 * sd(waiting) * n^(-1/3)&quot;,&quot;m <- min(waiting)&quot;,&quot;M <- max(waiting)&quot;,&quot;nclass <- ceiling((M - m) / h)&quot;,&quot;breaks <- m + h * 0:nclass&quot;,&quot;h.scott <- hist(waiting, breaks, freq = FALSE)&quot;,&quot;h.auto <- hist(waiting, &quot;scott&quot;, freq = FALSE)&quot;,&quot;c(h = h, nclass = nclass,&quot;,&quot;  used.by.hist = length(h.auto$counts))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">waiting</span> <span class="op">&lt;-</span> <span class="va">geyser</span><span class="op">$</span><span class="va">waiting</span>      <span class="co"># library(MASS)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span></span>
+<span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fl">3.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span> <span class="op">*</span> <span class="va">n</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span></span>
+<span><span class="va">M</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span></span>
+<span><span class="va">nclass</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span><span class="op">(</span><span class="va">M</span> <span class="op">-</span> <span class="va">m</span><span class="op">)</span> <span class="op">/</span> <span class="va">h</span><span class="op">)</span></span>
+<span><span class="va">breaks</span> <span class="op">&lt;-</span> <span class="va">m</span> <span class="op">+</span> <span class="va">h</span> <span class="op">*</span> <span class="fl">0</span><span class="op">:</span><span class="va">nclass</span></span>
+<span><span class="va">h.scott</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">waiting</span>, <span class="va">breaks</span>, freq <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">h.auto</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">waiting</span>, <span class="st">"scott"</span>, freq <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>h <span class="op">=</span> <span class="va">h</span>, nclass <span class="op">=</span> <span class="va">nclass</span>,</span>
+<span>  used.by.hist <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">h.auto</span><span class="op">$</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           h       nclass used.by.hist 
+        7.27         9.00         7.00 </code></pre>
+</div>
+</div>
+</div><div class="column" style="width:44%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mfrow = c(2, 1), mar = c(4.5, 5, 2.6, 1))&quot;,&quot;plot(h.scott, freq = FALSE, col = gold, border = &quot;white&quot;, main = &quot;our breaks: width 7.27&quot;, xlab = &quot;waiting&quot;, xlim = c(40, 112))&quot;,&quot;plot(h.auto, freq = FALSE, col = sky, border = &quot;white&quot;, main = 'breaks = &quot;scott&quot;: width 10', xlab = &quot;waiting&quot;, xlim = c(40, 112))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/scott-geyser-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>
+<code><a href="https://rdrr.io/r/graphics/hist.html">hist()</a></code> moves the breaks to “pretty” numbers. Give it the vector <code>breaks</code> if the exact width matters.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The book has the same numbers: h = 7.27037 and 9 classes, but only 7 bins after pretty().</li>
+<li>The data suggest two modes. The right picture still shows them, but less clearly.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-12.4-frequency-polygon" class="slide level2"><h2>Example 12.4: Frequency Polygon</h2>
+<p>Connect the midpoints of the bars. The estimate is continuous, its bias depends on <span class="math inline">\(f''\)</span> instead of <span class="math inline">\(f'\)</span>, and the best width is larger: <span class="math inline">\(\hat h=2.15\,\hat\sigma\,n^{-1/5}\)</span> (normal reference).</p>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;h <- 2.15 * sqrt(var(waiting)) * n^(-1/5)&quot;,&quot;br <- pretty(waiting, diff(range(waiting)) / h)&quot;,&quot;histg <- hist(waiting, br, freq = FALSE)&quot;,&quot;vx <- histg$mids; vy <- histg$density&quot;,&quot;delta <- diff(vx)[1]         # h after pretty()&quot;,&quot;vx <- c(vx[1] - delta, vx, max(vx) + delta)&quot;,&quot;vy <- c(0, vy, 0)            # close the ends&quot;,&quot;polygon(vx, vy)&quot;,&quot;fpoly <- approxfun(vx, vy)   # fhat, a function&quot;,&quot;integrate(fpoly, min(vx), max(vx))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fl">2.15</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">var</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">n</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">/</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">br</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/pretty.html">pretty</a></span><span class="op">(</span><span class="va">waiting</span>, <span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">h</span><span class="op">)</span></span>
+<span><span class="va">histg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">waiting</span>, <span class="va">br</span>, freq <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">vx</span> <span class="op">&lt;-</span> <span class="va">histg</span><span class="op">$</span><span class="va">mids</span>; <span class="va">vy</span> <span class="op">&lt;-</span> <span class="va">histg</span><span class="op">$</span><span class="va">density</span></span>
+<span><span class="va">delta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="va">vx</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>         <span class="co"># h after pretty()</span></span>
+<span><span class="va">vx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">vx</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">delta</span>, <span class="va">vx</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">vx</span><span class="op">)</span> <span class="op">+</span> <span class="va">delta</span><span class="op">)</span></span>
+<span><span class="va">vy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">vy</span>, <span class="fl">0</span><span class="op">)</span>            <span class="co"># close the ends</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/polygon.html">polygon</a></span><span class="op">(</span><span class="va">vx</span>, <span class="va">vy</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fpoly</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html">approxfun</a></span><span class="op">(</span><span class="va">vx</span>, <span class="va">vy</span><span class="op">)</span>   <span class="co"># fhat, a function</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/integrate.html">integrate</a></span><span class="op">(</span><span class="va">fpoly</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">vx</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">vx</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>1 with absolute error &lt; 1.1e-14</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mar = c(4.8, 5, 0.5, 1))&quot;,&quot;hist(waiting, breaks = br, freq = FALSE, col = &quot;grey88&quot;, border = &quot;white&quot;, main = &quot;&quot;, xlim = range(vx))&quot;,&quot;lines(vx, vy, lwd = 5, col = navy); points(vx, vy, pch = 21, bg = gold, cex = 2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/freq-poly-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>Normal reference width: 9.55 minutes, wider than Scott’s 7.27 for the bars.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The area is 1, so it is a density. Each bar loses a triangle on one side and its neighbor gains the same triangle.</li>
+<li>In ggplot2: ggplot(geyser, aes(waiting)) + geom_freqpoly(binwidth = h). The book prints geom_frepoly(binsize = h), which does not run.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="where-do-the-bins-start" class="slide level2"><h2>Where Do the Bins Start?</h2>
+<p>The width is fixed (7.27 minutes), only the <strong>starting point</strong> moves by a quarter of a bin:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mfrow = c(1, 4), mar = c(4.8, 1, 2.6, 0.5))&quot;,&quot;for (s in 0:3) hist(waiting, breaks = seq(34 + s * 7.27 / 4, by = 7.27, length = 12), freq = FALSE, col = if (s %% 2) sky else gold, border = &quot;white&quot;, ylim = c(0, .036), ylab = &quot;&quot;, yaxt = &quot;n&quot;, xlab = &quot;waiting&quot;, main = paste(&quot;shift&quot;, s, &quot;/ 4&quot;))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/bin-origins-1.png" class="quarto-figure quarto-figure-center" style="width:92.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Four different estimates from the same data and the same width. Do not choose one, <strong>average</strong> them: with <span class="math inline">\(m\)</span> shifts this is the <strong>averaged shifted histogram</strong> (ASH).</li>
+</ul>
+<p><strong>Example 12.5.</strong> Four histograms of <span class="math inline">\(n=100\)</span> values with <span class="math inline">\(h=1\)</span> have 38, 23, 23 and 30 observations in the bin that contains <span class="math inline">\(x=0.2\)</span>: <span class="math inline">\(\quad\hat f_{\text{ASH}}(0.2)=\dfrac14\cdot\dfrac{38+23+23+30}{100\cdot 1}=0.285 .\)</span></p>
+<ul>
+<li>Faster: count once on a fine grid with cells of width <span class="math inline">\(h/m\)</span>. A cell at distance <span class="math inline">\(j\)</span> from the cell of <span class="math inline">\(x\)</span> shares a bin with <span class="math inline">\(x\)</span> in <span class="math inline">\(m-|j|\)</span> of the <span class="math inline">\(m\)</span> histograms, so its <strong>weight</strong> is <span class="math inline">\(1-|j|/m\)</span>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Ask first: which of the four histograms is right? None and all. The starting point carries no information, so averaging over it is a natural idea.</li>
+<li>Formula (12.10): fhat(x) = sum over j of (1 - |j|/m) * nu_(k+j), divided by nh. The next slide has the code.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-12.6-ash-for-old-faithful" class="slide level2"><h2>Example 12.6: ASH for Old Faithful</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;m <- 20; h <- 7.27037&quot;,&quot;a <- min(waiting) - .5; b <- max(waiting) + .5&quot;,&quot;delta <- h / m                   # fine grid&quot;,&quot;br <- seq(a - delta*m, b + 2*delta*m, delta)&quot;,&quot;nk <- hist(waiting, br, plot = FALSE)$counts&quot;,&quot;K <- abs((1 - m):(m - 1))&quot;,&quot;fhat <- function(x) {&quot;,&quot;  i <- max(which(x > br))        # cell of x&quot;,&quot;  k <- (i - m + 1):(i + m - 1)   # neighbors&quot;,&quot;  sum((1 - K / m) * nk[k]) / (n * h)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">20</span>; <span class="va">h</span> <span class="op">&lt;-</span> <span class="fl">7.27037</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span> <span class="op">-</span> <span class="fl">.5</span>; <span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span> <span class="op">+</span> <span class="fl">.5</span></span>
+<span><span class="va">delta</span> <span class="op">&lt;-</span> <span class="va">h</span> <span class="op">/</span> <span class="va">m</span>                   <span class="co"># fine grid</span></span>
+<span><span class="va">br</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="va">a</span> <span class="op">-</span> <span class="va">delta</span><span class="op">*</span><span class="va">m</span>, <span class="va">b</span> <span class="op">+</span> <span class="fl">2</span><span class="op">*</span><span class="va">delta</span><span class="op">*</span><span class="va">m</span>, <span class="va">delta</span><span class="op">)</span></span>
+<span><span class="va">nk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">waiting</span>, <span class="va">br</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">counts</span></span>
+<span><span class="va">K</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">m</span><span class="op">)</span><span class="op">:</span><span class="op">(</span><span class="va">m</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fhat</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html">which</a></span><span class="op">(</span><span class="va">x</span> <span class="op">&gt;</span> <span class="va">br</span><span class="op">)</span><span class="op">)</span>        <span class="co"># cell of x</span></span>
+<span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">i</span> <span class="op">-</span> <span class="va">m</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">:</span><span class="op">(</span><span class="va">i</span> <span class="op">+</span> <span class="va">m</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>   <span class="co"># neighbors</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">K</span> <span class="op">/</span> <span class="va">m</span><span class="op">)</span> <span class="op">*</span> <span class="va">nk</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="va">h</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mar = c(5, 5, 1, 1))&quot;,&quot;z <- seq(a, b + h, .1); f.ash <- sapply(z, fhat)&quot;,&quot;hist(waiting, breaks = seq(a, b + h, h), freq = FALSE, col = &quot;grey90&quot;, border = &quot;white&quot;, main = &quot;&quot;, ylim = c(0, max(f.ash)))&quot;,&quot;lines(z, f.ash, lwd = 5, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/ash-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>The bars have disappeared, but the <strong>width</strong> <span class="math inline">\(h\)</span> is still our choice.</li>
+<li>When <span class="math inline">\(m\to\infty\)</span>, the weights <span class="math inline">\(1-|j|/m\)</span> become the triangular function <span class="math inline">\(K(t)=1-|t|\)</span>. This leads to the next idea: forget the bins and give every <strong>observation</strong> its own triangle.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The package ash (Scott) has fast versions: ash1() and ash2().</li>
+<li>The textbook says at one place that the ASH converges to the triangular kernel estimate “as n goes to infinity”. It is m, the number of shifts.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="kernel-density-estimation" class="title-slide slide level1 center"><h1>Kernel Density Estimation</h1>
+
+</section><section id="from-bins-to-bumps" class="slide level2"><h2>From Bins to Bumps</h2>
+<p><strong>Naive estimator:</strong> count the observations closer than <span class="math inline">\(h\)</span> to <span class="math inline">\(x\)</span>. The window follows <span class="math inline">\(x\)</span>, there are no bins.</p>
+<p><span class="math display">\[
+\hat f(x)=\frac{\#\{i:\;|x-x_i|&lt;h\}}{2hn}=\frac1n\sum_{i=1}^n\frac1h\,w\!\left(\frac{x-x_i}{h}\right),\qquad w(t)=\tfrac12\ \text{ for } |t|&lt;1 .
+\]</span></p>
+<p><strong>Kernel density estimator (KDE):</strong> replace the box <span class="math inline">\(w\)</span> by any symmetric density <span class="math inline">\(K\)</span>, the <strong>kernel</strong>:</p>
+<p><span class="math display">\[
+\hat f_K(x)=\frac1n\sum_{i=1}^n\frac1h\,K\!\left(\frac{x-x_i}{h}\right).
+\]</span></p>
+<ul>
+<li>
+<span class="math inline">\(\frac1hK\big(\frac{x-x_i}{h}\big)\)</span> is a density centered at <span class="math inline">\(x_i\)</span> with spread <span class="math inline">\(h\)</span>. Each observation contributes a bump with area <span class="math inline">\(1/n\)</span>.</li>
+<li>The sum has area 1 and is as smooth as <span class="math inline">\(K\)</span>. The number <span class="math inline">\(h\)</span> is called the <strong>bandwidth</strong>.</li>
+</ul>
+<div class="question">
+<p>Which two things do we have to choose? Which one do you think is more important?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: the kernel K and the bandwidth h. Collect votes; the slides after the activity show that h is what matters.</li>
+<li>Two ways to read the formula. Fix x: a weighted count of the observations near x. Fix i: a bump sitting on x_i. The animation uses the second one.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="one-bump-per-observation-step-by-step" class="slide level2"><h2>One Bump per Observation, Step by Step</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;y <- c(-0.77, -0.60, -0.25, 0.14, 0.45, 0.64, 0.65, 1.19, 1.71, 1.74)     # the 10 points of Figure 12.6&quot;,&quot;ord <- c(4, 9, 1, 6, 2, 10, 3, 7, 8, 5); set.seed(4750); more <- rnorm(990)&quot;,&quot;g <- seq(-4, 4, length = 401); h <- 0.4&quot;,&quot;frame <- function(x, h, main, bumps = TRUE, new = NULL, truth = FALSE, total = length(x), ymax = .5) {&quot;,&quot;  P(mar = c(4.5, 1, 3.5, 1))&quot;,&quot;  plot(NULL, xlim = c(-3.5, 4), ylim = c(0, ymax), xlab = &quot;x&quot;, ylab = &quot;&quot;, yaxt = &quot;n&quot;, main = main)&quot;,&quot;  if (truth) lines(g, dnorm(g), lwd = 4, lty = 2, col = orange)&quot;,&quot;  if (length(x)) {&quot;,&quot;    B <- sapply(x, function(a) dnorm((g - a) / h) / (total * h))&quot;,&quot;    if (bumps) matlines(g, B, lty = 1, lwd = if (length(x) > 60) 0.6 else 2.5, col = if (length(x) > 60) &quot;#A7D5E888&quot; else sky)&quot;,&quot;    lines(g, rowSums(B), lwd = 6, col = navy)&quot;,&quot;    if (!is.null(new)) { polygon(g, B[, new], col = &quot;#FFCC0099&quot;, border = gold); segments(x[new], 0, x[new], dnorm(0) / (total * h), lty = 3, lwd = 2) }&quot;,&quot;    if (length(x) <= 60) points(x, rep(0, length(x)), pch = 21, bg = gold, cex = 2, lwd = 2, xpd = NA)&quot;,&quot;  }&quot;,&quot;}&quot;,&quot;frame(numeric(0), h, &quot;Ten observations, bandwidth h = 0.4&quot;); points(y, rep(0, 10), pch = 21, bg = gold, cex = 2.4, lwd = 2, xpd = NA)&quot;,&quot;for (k in 1:10) { frame(y[ord[1:k]], h, sprintf(&quot;Observation %d: add a bump with area 1/10. Area under the sum: %d/10&quot;, k, k), new = k, total = 10)&quot;,&quot;  points(y, rep(0, 10), pch = 21, bg = ifelse(1:10 %in% ord[1:k], gold, &quot;white&quot;), cex = 2.4, lwd = 2, xpd = NA) }&quot;,&quot;frame(y, h, &quot;All 10 bumps are placed: their sum is the estimate. Where bumps overlap, it is high&quot;)&quot;,&quot;for (N in c(50, 200, 1000)) { x <- c(y, more)[1:N]; frame(x, 1.06 * N^(-1/5), sprintf(&quot;%d observations, h = %.2f: many low bumps. The sum approaches f (dashed)&quot;, N, 1.06 * N^(-1/5)), truth = TRUE) }&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1400" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/21-density/bumps-anim-1.png" class="stepper-frame active" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 1 of 15)"><img src="./images/21-density/bumps-anim-2.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 2 of 15)"><img src="./images/21-density/bumps-anim-3.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 3 of 15)"><img src="./images/21-density/bumps-anim-4.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 4 of 15)"><img src="./images/21-density/bumps-anim-5.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 5 of 15)"><img src="./images/21-density/bumps-anim-6.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 6 of 15)"><img src="./images/21-density/bumps-anim-7.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 7 of 15)"><img src="./images/21-density/bumps-anim-8.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 8 of 15)"><img src="./images/21-density/bumps-anim-9.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 9 of 15)"><img src="./images/21-density/bumps-anim-10.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 10 of 15)"><img src="./images/21-density/bumps-anim-11.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 11 of 15)"><img src="./images/21-density/bumps-anim-12.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 12 of 15)"><img src="./images/21-density/bumps-anim-13.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 13 of 15)"><img src="./images/21-density/bumps-anim-14.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 14 of 15)"><img src="./images/21-density/bumps-anim-15.png" class="stepper-frame" alt="One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density (step 15 of 15)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="15" value="1" aria-label="Step"><span class="stepper-count">1 / 15</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>Step by hand for the first four or five observations. Before each click ask: where does the next bump go, and how high is it at its center? The height is K(0)/(nh) = 0.399/(10 * 0.4), about 0.1.</li>
+<li>Point at the two points near 0.65: two bumps on almost the same place double the height.</li>
+<li>Last three frames: the sample grows and h shrinks slowly, like n^(-1/5). One bump becomes unimportant, only the number of bumps in a region matters, and by the law of large numbers this number follows the true density. That is why the method works for every continuous density.</li>
+<li>These are the 10 points of Figure 12.6 in the textbook, in a random order.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-a-density-by-hand" class="slide level2"><h2>Group Activity: A Density by Hand</h2>
+<div class="activity">
+<p><span class="timer" data-minutes="12"></span> &nbsp; Groups of three, with <strong>squared paper</strong>. Five buses were late by <strong>2, 3, 5, 6, 10</strong> minutes. Use the triangular kernel <span class="math inline">\(K(t)=1-|t|\)</span> for <span class="math inline">\(|t|&lt;1\)</span>.</p>
+<p>Each observation gets a triangle from <span class="math inline">\(x_i-h\)</span> to <span class="math inline">\(x_i+h\)</span> with height <span class="math inline">\(\dfrac1{nh}\)</span>.</p>
+<ol type="1">
+<li>Horizontal axis: <span class="math inline">\(-2\)</span> to 14, one box = 1 minute. Vertical axis: 0 to 0.15, one box = 0.025. Person A draws the five triangles for <span class="math inline">\(h=2\)</span>, person B for <span class="math inline">\(h=4\)</span>.</li>
+<li>Add the heights at <strong>every whole minute</strong>, mark the sums, and connect them with straight lines.</li>
+<li>Person C computes <span class="math inline">\(\hat f(4)\)</span>, <span class="math inline">\(\hat f(6)\)</span>, <span class="math inline">\(\hat f(8)\)</span> for both bandwidths <strong>from the formula</strong>. Do the drawings agree?</li>
+<li>On the board: the three values and the <strong>number of peaks</strong> for each <span class="math inline">\(h\)</span>. Which picture would you show the bus company?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>Heights: 1/(5 * 2) = 0.1 (4 boxes) for h = 2, and 1/(5 * 4) = 0.05 (2 boxes) for h = 4. Write these on the board after 2 minutes if a group is stuck.</li>
+<li>Straight lines between whole minutes are exact here: all corners of the triangles are at whole minutes.</li>
+<li>Values: h = 2 gives 0.10, 0.15, 0; h = 4 gives 0.125, 0.10, 0.0625. Peaks: three for h = 2, one for h = 4 with a long right tail.</li>
+<li>Common mistakes: the base is 2h wide, not h; forgetting the factor 1/(nh); giving every triangle the height 1. For h = 4 the first triangle starts at -2, a negative delay. That is not a mistake, we discuss it on the next slide.</li>
+<li>If time is short, B draws only the sums (from the formula) and no triangles.</li>
+<li>In pairs: A and B draw, and both do task 3 for the other person’s bandwidth.</li>
+<li>Question 4 has no correct answer. With h = 2 the estimate says that a delay of 8 minutes is impossible, which nobody believes from five buses.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity" class="slide level2"><h2>Checking the Activity</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x <- c(2, 3, 5, 6, 10)&quot;,&quot;K <- function(t) pmax(0, 1 - abs(t))                          # triangular kernel&quot;,&quot;fhat <- function(at, h) sapply(at, function(a) mean(K((a - x) / h)) / h)&quot;,&quot;rbind(x = c(4, 6, 8), h2 = fhat(c(4, 6, 8), h = 2), h4 = fhat(c(4, 6, 8), h = 4))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="va">K</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">t</span><span class="op">)</span><span class="op">)</span>                          <span class="co"># triangular kernel</span></span>
+<span><span class="va">fhat</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">at</span>, <span class="va">h</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">at</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu">K</span><span class="op">(</span><span class="op">(</span><span class="va">a</span> <span class="op">-</span> <span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="va">h</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">h</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span><span class="op">)</span>, h2 <span class="op">=</span> <span class="fu">fhat</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span><span class="op">)</span>, h <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, h4 <span class="op">=</span> <span class="fu">fhat</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span><span class="op">)</span>, h <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    [,1] [,2]   [,3]
+x  4.000 6.00 8.0000
+h2 0.100 0.15 0.0000
+h4 0.125 0.10 0.0625</code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mfrow = c(1, 2), mar = c(4.8, 5, 2.6, 1))&quot;,&quot;for (h in c(2, 4)) {&quot;,&quot;  plot(NULL, xlim = c(-2, 14), ylim = c(0, .16), xlab = &quot;minutes late&quot;, ylab = &quot;&quot;, main = sprintf(&quot;h = %d&quot;, h), las = 1)&quot;,&quot;  abline(h = seq(0, .175, .025), v = -2:14, col = &quot;grey92&quot;)&quot;,&quot;  for (a in x) polygon(c(a - h, a, a + h), c(0, 1 / (5 * h), 0), col = &quot;#FFCC0055&quot;, border = gold, lwd = 2)&quot;,&quot;  lines(-2:14, fhat(-2:14, h), lwd = 5, col = navy); points(c(4, 6, 8), fhat(c(4, 6, 8), h), pch = 21, bg = orange, cex = 2.2, lwd = 2)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/activity-check-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>In <code><a href="https://rdrr.io/r/stats/density.html">density()</a></code>, <code>bw</code> is the <strong>standard deviation</strong> of the kernel, here <span class="math inline">\(h/\sqrt6\)</span>: write <code>density(x, bw = 2 / sqrt(6), kernel = "triangular")</code> for our <span class="math inline">\(h=2\)</span>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>For h = 4 the estimate is positive for negative delays: fhat(0) = 0.0375. Buses can leave early, so this may be fine. For waiting times or prices it would be nonsense; we return to this at “boundaries”.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-kernel-matters-little" class="slide level2"><h2>The Kernel Matters Little</h2>
+<div class="columns">
+<div class="column" style="width:46%;">
+<div class="midi">
+<table class="caption-top">
+<thead><tr class="header">
+<th style="text-align: left;">Kernel</th>
+<th style="text-align: left;">
+<span class="math inline">\(K(t)\)</span>, for <span class="math inline">\(\lvert t\rvert&lt;1\)</span>
+</th>
+<th style="text-align: center;"><span class="math inline">\(\sigma_K^2\)</span></th>
+<th style="text-align: center;">Efficiency</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Gaussian</td>
+<td style="text-align: left;">
+<span class="math inline">\(\frac1{\sqrt{2\pi}}e^{-t^2/2}\)</span>, all <span class="math inline">\(t\)</span>
+</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1.051</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Epanechnikov</td>
+<td style="text-align: left;"><span class="math inline">\(\frac34(1-t^2)\)</span></td>
+<td style="text-align: center;">1/5</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rectangular</td>
+<td style="text-align: left;"><span class="math inline">\(\frac12\)</span></td>
+<td style="text-align: center;">1/3</td>
+<td style="text-align: center;">1.076</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Triangular</td>
+<td style="text-align: left;"><span class="math inline">\(1-\lvert t\rvert\)</span></td>
+<td style="text-align: center;">1/6</td>
+<td style="text-align: center;">1.014</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Biweight</td>
+<td style="text-align: left;"><span class="math inline">\(\frac{15}{16}(1-t^2)^2\)</span></td>
+<td style="text-align: center;">1/7</td>
+<td style="text-align: center;">1.006</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>Efficiency (Table 12.2): with the rectangular kernel we need about 7.6% more data than with the best one. That is all.</li>
+</ul>
+</div><div class="column" style="width:54%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mar = c(5, 1, 3, 1))&quot;,&quot;k <- c(&quot;gaussian&quot;, &quot;epanechnikov&quot;, &quot;rectangular&quot;, &quot;triangular&quot;, &quot;biweight&quot;); kc <- c(navy, orange, &quot;grey50&quot;, pink, &quot;#2a9d8f&quot;)&quot;,&quot;plot(NULL, xlim = c(35, 115), ylim = c(0, .036), xlab = &quot;waiting&quot;, ylab = &quot;&quot;, yaxt = &quot;n&quot;, main = &quot;Old Faithful: five kernels, the same bw&quot;)&quot;,&quot;for (j in 1:5) lines(density(waiting, bw = 4, kernel = k[j]), col = kc[j], lwd = 4)&quot;,&quot;legend(&quot;topleft&quot;, k, col = kc, lwd = 4, bty = &quot;n&quot;, cex = 1.4)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/kernels-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="tip">
+<p>Use the Gaussian or the Epanechnikov kernel and spend your time on the <strong>bandwidth</strong>.</p>
+</div>
+<aside class="notes"><ul>
+<li>To compare kernels fairly, all five have the same standard deviation (bw = 4). With the same h they would look different, because the kernels have different widths.</li>
+<li>Efficiency in the textbook is the ratio of the sample sizes needed for the same asymptotic MISE. Many other books print the reciprocal, for example 0.930 for the rectangular kernel.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="choosing-the-bandwidth" class="title-slide slide level1 center"><h1>Choosing the Bandwidth</h1>
+
+</section><section id="bandwidth-from-too-small-to-too-large" class="slide level2"><h2>Bandwidth: From Too Small to Too Large</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;f <- function(x) .35 * dnorm(x, 54, 6) + .65 * dnorm(x, 80, 8)&quot;,&quot;g <- seq(25, 115, length = 181); dx <- g[2] - g[1]; M <- 100; N <- 100&quot;,&quot;set.seed(4750); S <- replicate(M, { z <- runif(N) < .35; ifelse(z, rnorm(N, 54, 6), rnorm(N, 80, 8)) })&quot;,&quot;hh <- c(.5, .75, 1, 1.5, 2, 3, 4, 5, 6.5, 8, 10, 12.5, 16)&quot;,&quot;E <- lapply(hh, function(h) apply(S, 2, function(s) density(s, bw = h, from = 25, to = 115, n = 181)$y))&quot;,&quot;v <- sapply(E, function(e) sum(apply(e, 1, var)) * dx); b2 <- sapply(E, function(e) sum((rowMeans(e) - f(g))^2) * dx)&quot;,&quot;for (j in seq_along(hh)) {&quot;,&quot;  P(mfrow = c(1, 2), mar = c(5, 1, 3.5, 1.5))&quot;,&quot;  word <- if (v[j] > 2 * b2[j]) &quot;the samples disagree (variance)&quot; else if (b2[j] > 2 * v[j]) &quot;all wrong in the same way (bias)&quot; else &quot;a good compromise&quot;&quot;,&quot;  plot(NULL, xlim = c(30, 110), ylim = c(0, .088), xlab = &quot;waiting time&quot;, ylab = &quot;&quot;, yaxt = &quot;n&quot;, main = sprintf(&quot;h = %g: %s&quot;, hh[j], word))&quot;,&quot;  matlines(g, E[[j]][, 1:25], lty = 1, lwd = 1.5, col = &quot;#A7D5E8&quot;); lines(g, rowMeans(E[[j]]), lwd = 6, col = navy); lines(g, f(g), lwd = 5, lty = 2, col = orange)&quot;,&quot;  legend(&quot;topleft&quot;, c(&quot;25 samples&quot;, &quot;average estimate&quot;, &quot;true f&quot;), col = c(sky, navy, orange), lwd = c(3, 6, 5), lty = c(1, 1, 2), bty = &quot;n&quot;, cex = 1.3)&quot;,&quot;  par(mar = c(5, 1.5, 3.5, 1)); i <- 1:j&quot;,&quot;  plot(NULL, xlim = range(hh), ylim = c(0, .0062), log = &quot;x&quot;, xlab = &quot;bandwidth h (log scale)&quot;, ylab = &quot;&quot;, yaxt = &quot;n&quot;, main = sprintf(&quot;1000 x MISE = %.1f (variance) + %.1f (bias squared)&quot;, 1000 * v[j], 1000 * b2[j]))&quot;,&quot;  lines(hh[i], v[i], type = &quot;b&quot;, lwd = 4, pch = 19, col = sky); lines(hh[i], b2[i], type = &quot;b&quot;, lwd = 4, pch = 19, col = orange); lines(hh[i], (v + b2)[i], type = &quot;b&quot;, lwd = 5, pch = 19, col = navy)&quot;,&quot;  legend(&quot;top&quot;, c(&quot;variance&quot;, &quot;bias squared&quot;, &quot;sum = MISE&quot;), col = c(sky, orange, navy), lwd = 5, bty = &quot;n&quot;, cex = 1.3)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1500" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/21-density/bandwidth-anim-1.png" class="stepper-frame active" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 1 of 13)"><img src="./images/21-density/bandwidth-anim-2.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 2 of 13)"><img src="./images/21-density/bandwidth-anim-3.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 3 of 13)"><img src="./images/21-density/bandwidth-anim-4.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 4 of 13)"><img src="./images/21-density/bandwidth-anim-5.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 5 of 13)"><img src="./images/21-density/bandwidth-anim-6.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 6 of 13)"><img src="./images/21-density/bandwidth-anim-7.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 7 of 13)"><img src="./images/21-density/bandwidth-anim-8.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 8 of 13)"><img src="./images/21-density/bandwidth-anim-9.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 9 of 13)"><img src="./images/21-density/bandwidth-anim-10.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 10 of 13)"><img src="./images/21-density/bandwidth-anim-11.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 11 of 13)"><img src="./images/21-density/bandwidth-anim-12.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 12 of 13)"><img src="./images/21-density/bandwidth-anim-13.png" class="stepper-frame" alt="Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right (step 13 of 13)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="13" value="1" aria-label="Step"><span class="stepper-count">1 / 13</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>Setup: we know the truth (dashed, a mixture that looks like Old Faithful). We draw many samples of size 100 and compute one estimate from each.</li>
+<li>Small h: the light curves disagree strongly, but their average is on the dashed curve. No bias, large variance.</li>
+<li>Large h: all curves agree with each other, and all are wrong. The valley between the two groups is filled and the peaks are too low.</li>
+<li>Ask at h = 1.5: is the right curve still going down? Where will it turn? The minimum is near h = 3 or 4.</li>
+<li>With real data we have only one light curve and no dashed curve. That is the difficulty of the next slides.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="bias-variance-and-the-best-bandwidth" class="slide level2"><h2>Bias, Variance and the Best Bandwidth</h2>
+<p>For small <span class="math inline">\(h\)</span> and large <span class="math inline">\(nh\)</span>, with <span class="math inline">\(\sigma_K^2=\int t^2K(t)dt\)</span> and <span class="math inline">\(R(g)=\int g(x)^2dx\)</span>:</p>
+<p><span class="math display">\[
+\mathrm{bias}(\hat f(x))\approx\frac{h^2}{2}\sigma_K^2\,f''(x),\qquad
+\mathrm{Var}(\hat f(x))\approx\frac{f(x)\,R(K)}{nh}
+\]</span></p>
+<p><span class="math display">\[
+\text{AMISE}(h)=\underbrace{\frac{R(K)}{nh}}_{\text{variance}}+\underbrace{\frac{h^4}{4}\sigma_K^4R(f'')}_{\text{bias}^2}
+\quad\Rightarrow\quad
+h^*=\left(\frac{R(K)}{\sigma_K^4\,R(f'')\,n}\right)^{1/5}
+\]</span></p>
+<ul>
+<li>
+<strong>Peaks</strong> (<span class="math inline">\(f''&lt;0\)</span>) are estimated too low, <strong>valleys</strong> (<span class="math inline">\(f''&gt;0\)</span>) too high. We saw both in the animation.</li>
+<li>A density with many bumps has a large <span class="math inline">\(R(f'')\)</span> and needs a <strong>small</strong> <span class="math inline">\(h\)</span>.</li>
+<li>The error decreases like <span class="math inline">\(n^{-4/5}\)</span>, faster than <span class="math inline">\(n^{-2/3}\)</span> for the histogram.</li>
+</ul>
+<div class="question">
+<p>We have 100 observations and use <span class="math inline">\(h=4\)</span>. With 3200 observations, which <span class="math inline">\(h\)</span> would you use?</p>
+</div>
+<aside class="notes"><ul>
+<li>AMISE = asymptotic MISE: only the leading terms. The textbook gives the result for the Gaussian kernel (12.13); the general formula is in Scott and Silverman.</li>
+<li>Answer to the question: 3200/100 = 32 and 32^(1/5) = 2, so h = 2.</li>
+<li>Where does f’’ come from? The estimate at x is an average of f over a window around x. An average over a symmetric window equals f(x) if f is a straight line, so the first error term is the curvature.</li>
+<li>Factor 2 in h: the bias squared grows 16 times, the variance is halved. So oversmoothing by a factor of 2 is more expensive than undersmoothing, but undersmoothing looks worse.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-12.7-rules-of-thumb" class="slide level2"><h2>Example 12.7: Rules of Thumb</h2>
+<p>For a <strong>normal</strong> <span class="math inline">\(f\)</span> and the Gaussian kernel, <span class="math inline">\(h^*=(4/3)^{1/5}\sigma n^{-1/5}=1.06\,\sigma n^{-1/5}\)</span>. Silverman’s version is a little smaller and robust: <span class="math inline">\(h=0.9\min(S,\text{IQR}/1.34)\,n^{-1/5}\)</span>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;h1 <- 1.06 * sd(waiting) * n^(-1/5)&quot;,&quot;h2 <- .9 * min(c(IQR(waiting) / 1.34, sd(waiting))) * n^(-1/5)&quot;,&quot;c(h1 = h1, h2 = h2, nrd = bw.nrd(waiting), nrd0 = bw.nrd0(waiting), SJ = bw.SJ(waiting))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">h1</span> <span class="op">&lt;-</span> <span class="fl">1.06</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span> <span class="op">*</span> <span class="va">n</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">/</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">h2</span> <span class="op">&lt;-</span> <span class="fl">.9</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/IQR.html">IQR</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1.34</span>, <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">n</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">/</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>h1 <span class="op">=</span> <span class="va">h1</span>, h2 <span class="op">=</span> <span class="va">h2</span>, nrd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/bandwidth.html">bw.nrd</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span>, nrd0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/bandwidth.html">bw.nrd0</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span>, SJ <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/bandwidth.html">bw.SJ</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   h1    h2   nrd  nrd0    SJ 
+4.709 3.998 4.709 3.998 2.560 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mfrow = c(1, 4), mar = c(4.8, 1, 2.8, 0.5))&quot;,&quot;for (bw in list(1, &quot;SJ&quot;, &quot;nrd0&quot;, 10)) { d <- density(waiting, bw = bw)&quot;,&quot;  plot(d, lwd = 4, col = navy, ylab = &quot;&quot;, yaxt = &quot;n&quot;, xlab = &quot;waiting&quot;, ylim = c(0, .045), main = sprintf(&quot;%sbw = %.2f&quot;, if (is.character(bw)) paste0(bw, &quot;: &quot;) else &quot;&quot;, d$bw)); rug(waiting, col = orange) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/geyser-bw-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<code><a href="https://rdrr.io/r/stats/density.html">density()</a></code> uses <code>bw.nrd0</code> by default. For two groups, a <strong>normal</strong> reference tends to be too smooth.</li>
+<li>
+<code>bw.SJ</code> (Sheather-Jones) estimates <span class="math inline">\(R(f'')\)</span> from the data. The help page suggests it.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The book’s numbers: h1 = 4.7085, h2 = 3.9978.</li>
+<li>Why too smooth: for a bimodal density the overall standard deviation (13.9) is large because the groups are apart, not because the groups are wide.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="cross-validation-let-the-data-choose" class="slide level2"><h2>Cross-Validation: Let the Data Choose</h2>
+<p>A good <span class="math inline">\(h\)</span> gives a high density to observations that were <strong>not used</strong>. Leave out <span class="math inline">\(x_i\)</span>, estimate <span class="math inline">\(f\)</span> from the others, evaluate at <span class="math inline">\(x_i\)</span>: <span class="math inline">\(\quad\text{LCV}(h)=\sum_{i=1}^n\log\hat f_{h,(-i)}(x_i)\)</span>.</p>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;lcv <- function(h, x) {&quot;,&quot;  n <- length(x)&quot;,&quot;  D <- dnorm(outer(x, x, &quot;-&quot;) / h) / h&quot;,&quot;  loo <- (rowSums(D) - diag(D)) / (n - 1)&quot;,&quot;  sum(log(loo))&quot;,&quot;}&quot;,&quot;h <- seq(1.5, 8, by = 0.25)&quot;,&quot;score <- sapply(h, lcv, x = waiting)&quot;,&quot;c(lcv = h[which.max(score)], ucv = bw.ucv(waiting))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">lcv</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">h</span>, <span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">dnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">x</span>, <span class="st">"-"</span><span class="op">)</span> <span class="op">/</span> <span class="va">h</span><span class="op">)</span> <span class="op">/</span> <span class="va">h</span></span>
+<span>  <span class="va">loo</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html">diag</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">loo</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">8</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
+<span><span class="va">score</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">h</span>, <span class="va">lcv</span>, x <span class="op">=</span> <span class="va">waiting</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>lcv <span class="op">=</span> <span class="va">h</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html">which.max</a></span><span class="op">(</span><span class="va">score</span><span class="op">)</span><span class="op">]</span>, ucv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/bandwidth.html">bw.ucv</a></span><span class="op">(</span><span class="va">waiting</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lcv   ucv 
+3.250 2.197 </code></pre>
+</div>
+</div>
+<ul>
+<li>
+<code><a href="https://rdrr.io/r/stats/bandwidth.html">bw.ucv()</a></code> minimizes an estimate of the squared error instead (the textbook uses <code>ucv()</code> in Example 12.15).</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mar = c(5, 5, 1, 1))&quot;,&quot;plot(h, score, type = &quot;b&quot;, pch = 19, lwd = 3, col = navy, xlab = &quot;h&quot;, ylab = &quot;LCV(h)&quot;, yaxt = &quot;n&quot;); axis(2, c(-1190, -1180, -1170), cex.axis = 1.4); abline(v = h[which.max(score)], lwd = 3, lty = 2, col = orange)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/lcv-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>What would happen without <code>- diag(D)</code>, that is, if <span class="math inline">\(x_i\)</span> helps to predict itself?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: the bump of x_i at x_i has height K(0)/(nh), which goes to infinity when h goes to 0. The best h would be 0: one spike on each observation. It is the same mistake as choosing a regression model by its residual sum of squares (Lecture 16).</li>
+<li>The answers of the four methods here: about 2.2 (ucv), 2.6 (SJ), 3.25 (likelihood CV), 4.0 (default). All four show the two groups. Choosing between 2.5 and 3.5 is not important.</li>
+<li>Go back to the vote at the beginning: 1 minute and 24 minutes are both far from these values.</li>
+<li>Cross-validation can go wrong for rounded data with many ties. Always look at the score curve.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="examples-12.8---12.9-precipitation-in-70-cities" class="slide level2"><h2>Examples 12.8 - 12.9: Precipitation in 70 Cities</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;d <- density(precip)                        # default: bw.nrd0&quot;,&quot;fhat <- approxfun(d$x, d$y)                 # linear interpolation: a function of x&quot;,&quot;xnew <- seq(0, 70, 10)&quot;,&quot;round(setNames(fhat(xnew), xnew), 4)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/density.html">density</a></span><span class="op">(</span><span class="va">precip</span><span class="op">)</span>                        <span class="co"># default: bw.nrd0</span></span>
+<span><span class="va">fhat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html">approxfun</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span>, <span class="va">d</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>                 <span class="co"># linear interpolation: a function of x</span></span>
+<span><span class="va">xnew</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">70</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html">setNames</a></span><span class="op">(</span><span class="fu">fhat</span><span class="op">(</span><span class="va">xnew</span><span class="op">)</span>, <span class="va">xnew</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     0     10     20     30     40     50     60     70 
+0.0009 0.0110 0.0100 0.0211 0.0357 0.0144 0.0055 0.0012 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mfrow = c(1, 3), mar = c(4.8, 1, 2.8, 0.5))&quot;,&quot;for (bw in list(&quot;nrd0&quot;, 1.06 * sd(precip) * 70^(-1/5), bw.ucv(as.numeric(precip)))) { e <- density(precip, bw = bw)&quot;,&quot;  plot(e, lwd = 4, col = navy, ylab = &quot;&quot;, yaxt = &quot;n&quot;, xlab = &quot;inches per year&quot;, ylim = c(0, .037), main = sprintf(&quot;bw = %.2f&quot;, e$bw)); rug(precip, col = orange); abline(v = 0, lty = 2, lwd = 2) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/precip-plot-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<code><a href="https://rdrr.io/r/stats/density.html">density()</a></code> returns 512 points. <code><a href="https://rdrr.io/r/stats/approxfun.html">approxfun()</a></code> makes a function that you can evaluate and integrate.</li>
+</ul>
+<div class="question">
+<p>Look at the dashed line at 0. What is wrong with these estimates?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: all three give a positive density to negative precipitation. The next slide shows a repair on simulated data, where we know the true density.</li>
+<li>Bandwidths from left to right: default 3.85, normal reference 6.21, cross-validation 4.86. The first two are in Example 12.8.</li>
+<li>Compared with the book, the density values differ a little in the third digit, because density() was improved in R 4.4.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="examples-12.10---12.11-the-boundary-problem" class="slide level2"><h2>Examples 12.10 - 12.11: The Boundary Problem</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750)&quot;,&quot;x <- rexp(1000, 1)&quot;,&quot;d <- density(x)                     # ordinary&quot;,&quot;xx <- c(x, -x)                      # reflect&quot;,&quot;g <- density(xx, bw = bw.nrd0(x))&quot;,&quot;ghat <- approx(g$x, g$y, xout = 0)$y&quot;,&quot;c(ordinary = approx(d$x, d$y, xout = 0)$y,&quot;,&quot;  reflected = 2 * ghat, true = dexp(0))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">rexp</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/density.html">density</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>                     <span class="co"># ordinary</span></span>
+<span><span class="va">xx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">x</span>, <span class="op">-</span><span class="va">x</span><span class="op">)</span>                      <span class="co"># reflect</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/density.html">density</a></span><span class="op">(</span><span class="va">xx</span>, bw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/bandwidth.html">bw.nrd0</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ghat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html">approx</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">x</span>, <span class="va">g</span><span class="op">$</span><span class="va">y</span>, xout <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>ordinary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html">approx</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span>, <span class="va">d</span><span class="op">$</span><span class="va">y</span>, xout <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">y</span>,</span>
+<span>  reflected <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">ghat</span>, true <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">dexp</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> ordinary reflected      true 
+   0.4140    0.8278    1.0000 </code></pre>
+</div>
+</div>
+<ul>
+<li>Near 0, half of every bump falls on the <strong>impossible</strong> side, so <span class="math inline">\(\hat f(0)\approx\frac12f(0)\)</span>.</li>
+<li>
+<strong>Reflection:</strong> add the mirror points <span class="math inline">\(-x_i\)</span>, estimate <span class="math inline">\(\hat g\)</span>, and use <span class="math inline">\(\hat f(x)=2\hat g(x)\)</span> for <span class="math inline">\(x\ge0\)</span>.</li>
+</ul>
+</div><div class="column" style="width:48%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mar = c(5, 5, 1, 1))&quot;,&quot;plot(NULL, xlim = c(-1, 4), ylim = c(0, 1), xlab = &quot;x&quot;, ylab = &quot;density&quot;); rect(-2, -1, 0, 2, col = &quot;grey92&quot;, border = NA)&quot;,&quot;u <- seq(0, 4, .01); lines(u, dexp(u), lwd = 4, lty = 2, col = orange); lines(d, lwd = 5, col = sky); lines(g$x[g$x >= 0], 2 * g$y[g$x >= 0], lwd = 5, col = navy)&quot;,&quot;legend(&quot;topright&quot;, c(&quot;ordinary&quot;, &quot;reflected&quot;, &quot;true f&quot;), col = c(sky, navy, orange), lwd = 5, lty = c(1, 1, 2), bty = &quot;n&quot;, cex = 1.6)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/boundary-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="danger">
+<p>Waiting times, prices, p-values: if the data have a hard limit, check the estimate near that limit.</p>
+</div>
+<aside class="notes"><ul>
+<li>The bandwidth is chosen from the n original points, not from the 2n points.</li>
+<li>The reflected estimate has slope 0 at x = 0, because the reflected sample is symmetric. That is why it is still too low at 0 for the exponential density: the true slope is -1. Boundary kernels (Scott) do better.</li>
+<li>Another option is to estimate the density of log(x) and transform back.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="examples-12.12---12.13-binning-in-two-dimensions" class="slide level2"><h2>Examples 12.12 - 12.13: Binning in Two Dimensions</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;bin2d <- function(x, rule = &quot;Sturges&quot;) {&quot;,&quot;  h1 <- hist(x[, 1], rule, plot = FALSE)&quot;,&quot;  h2 <- hist(x[, 2], rule, plot = FALSE)&quot;,&quot;  freq <- table(cut(x[, 1], h1$breaks),&quot;,&quot;                cut(x[, 2], h2$breaks))&quot;,&quot;  area <- outer(diff(h1$breaks),&quot;,&quot;                diff(h2$breaks))&quot;,&quot;  list(freq = freq, mids1 = h1$mids,&quot;,&quot;       mids2 = h2$mids,&quot;,&quot;       fhat = freq / (nrow(x) * area))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">bin2d</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">rule</span> <span class="op">=</span> <span class="st">"Sturges"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">h1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">rule</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="va">h2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, <span class="va">rule</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="va">freq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html">cut</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">h1</span><span class="op">$</span><span class="va">breaks</span><span class="op">)</span>,</span>
+<span>                <span class="fu"><a href="https://rdrr.io/r/base/cut.html">cut</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, <span class="va">h2</span><span class="op">$</span><span class="va">breaks</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">area</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="va">h1</span><span class="op">$</span><span class="va">breaks</span><span class="op">)</span>,</span>
+<span>                <span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="va">h2</span><span class="op">$</span><span class="va">breaks</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>freq <span class="op">=</span> <span class="va">freq</span>, mids1 <span class="op">=</span> <span class="va">h1</span><span class="op">$</span><span class="va">mids</span>,</span>
+<span>       mids2 <span class="op">=</span> <span class="va">h2</span><span class="op">$</span><span class="va">mids</span>,</span>
+<span>       fhat <span class="op">=</span> <span class="va">freq</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="va">area</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:44%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); x <- matrix(rnorm(4000), 2000, 2); b <- bin2d(x)&quot;,&quot;par(mar = c(1, 1, 0, 1))&quot;,&quot;persp(b$mids1, b$mids2, unclass(b$fhat), shade = .4, col = gold, theta = 45, phi = 30, ltheta = 60, xlab = &quot;X&quot;, ylab = &quot;Y&quot;, zlab = &quot;density&quot;, cex.lab = 1.4)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/bin2d-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>As before, <span class="math inline">\(\hat f=\text{count}/(n\times\text{bin area})\)</span>. The figure joins the heights at the bin midpoints for 2000 standard bivariate normal points: a <strong>density polygon</strong>.</li>
+<li>Try <code>bin2d(iris[1:50, 1:2])$freq</code> (Example 12.12).</li>
+</ul>
+<aside class="notes"><ul>
+<li>Code to read at home. The only new line is the area of a bin.</li>
+<li>The function in the textbook returns the breaks and midpoints and computes the density outside.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="examples-12.14---12.15-smooth-surfaces" class="slide level2"><h2>Examples 12.14 - 12.15: Smooth Surfaces</h2>
+<p><strong>Product kernel:</strong> a bump in every direction, with one bandwidth per variable (here <span class="math inline">\(d=2\)</span>): <span class="math inline">\(\displaystyle\;\hat f(\mathbf{x})=\frac{1}{nh_1h_2}\sum_{i=1}^nK\Big(\frac{x_1-x_{i1}}{h_1}\Big)K\Big(\frac{x_2-x_{i2}}{h_2}\Big)\)</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;fhat <- kde2d(x, y, n = 60)                              # normal reference bandwidths&quot;,&quot;fhat.cv <- kde2d(x, y, h = c(ucv(x), ucv(y)), n = 60)    # bandwidths by cross-validation&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fhat</span> <span class="op">&lt;-</span> <span class="fu">kde2d</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, n <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>                              <span class="co"># normal reference bandwidths</span></span>
+<span><span class="va">fhat.cv</span> <span class="op">&lt;-</span> <span class="fu">kde2d</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu">ucv</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fu">ucv</span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>    <span class="co"># bandwidths by cross-validation</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P(mfrow = c(1, 3), mar = c(3, 3, 2.8, 1))&quot;,&quot;r <- apply(Z, 2, range); s <- function(k) seq(r[1, k], r[2, k], length = 30)&quot;,&quot;contour(s(1), s(2), est, main = &quot;ASH, normal, rho = 0.9&quot;, col = navy, lwd = 2, drawlabels = FALSE)&quot;,&quot;contour(fhat, main = &quot;Mixture: normal reference&quot;, col = navy, lwd = 2, drawlabels = FALSE); points(mu, pch = 17, col = orange, cex = 2.5)&quot;,&quot;contour(fhat.cv, main = &quot;Mixture: cross-validation&quot;, col = navy, lwd = 2, drawlabels = FALSE); points(mu, pch = 17, col = orange, cex = 2.5)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/21-density/surfaces-1.png" class="quarto-figure quarto-figure-center" style="width:86.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The ASH (left) is too smooth: it makes the narrow ridge of <span class="math inline">\(\rho=0.9\)</span> too wide. For the three groups (centers: triangles), cross-validation gives a rougher surface than the normal reference.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The ASH uses the settings of the book (30 x 30 bins, m = 5). The density that it shows has a correlation of about 0.64 instead of 0.9: smoothing adds the same spread in every direction, and the narrow direction suffers most.</li>
+<li>Mixture weights 0.2, 0.3, 0.5; centers (0,0), (1,3), (4,-1).</li>
+<li>kde2d and ucv are in MASS; n = 60 is the number of grid points in each direction (default 25).</li>
+<li>kde2d wants bandwidths on the scale of bandwidth.nrd(), which is 4 times the usual h of a Gaussian kernel. The help page says so in one line, and many people miss it.</li>
+<li>The package ks fits a full bandwidth matrix, so that the bumps can be tilted.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-curse-of-dimensionality" class="slide level2"><h2>The Curse of Dimensionality</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;d <- c(1, 2, 3, 5, 10)&quot;,&quot;data.frame(d = d,&quot;,&quot;           rate = sprintf(&quot;n^(-%.2f)&quot;, 4 / (4 + d)),    # of the best AMISE&quot;,&quot;           n.needed = round(100^((4 + d) / 5)),         # to match n = 100, d = 1&quot;,&quot;           side = round(0.10^(1 / d), 2))               # cube with 10% of the data&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>d <span class="op">=</span> <span class="va">d</span>,</span>
+<span>           rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html">sprintf</a></span><span class="op">(</span><span class="st">"n^(-%.2f)"</span>, <span class="fl">4</span> <span class="op">/</span> <span class="op">(</span><span class="fl">4</span> <span class="op">+</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span>,    <span class="co"># of the best AMISE</span></span>
+<span>           n.needed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span><span class="op">^</span><span class="op">(</span><span class="op">(</span><span class="fl">4</span> <span class="op">+</span> <span class="va">d</span><span class="op">)</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span>,         <span class="co"># to match n = 100, d = 1</span></span>
+<span>           side <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">0.10</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">d</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>               <span class="co"># cube with 10% of the data</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   d      rate n.needed side
+1  1 n^(-0.80)      100 0.10
+2  2 n^(-0.67)      251 0.32
+3  3 n^(-0.57)      631 0.46
+4  5 n^(-0.44)     3981 0.63
+5 10 n^(-0.29)   398107 0.79</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>Rate:</strong> the best bandwidth is <span class="math inline">\(h_j\propto n^{-1/(4+d)}\)</span>, and the error decreases only like <span class="math inline">\(n^{-4/(4+d)}\)</span>.</li>
+<li>
+<strong>Why:</strong> a neighborhood in 10 dimensions is not local. A cube that catches 10% of uniform data has side 0.79, that is 79% of the range of every variable.</li>
+</ul>
+<div class="alert">
+<p>Density estimation works well for <span class="math inline">\(d=1\)</span> or 2. For more variables, reduce the dimension first (PCA, Lecture 10) or use a model such as a normal mixture (EM, Lecture 25).</p>
+</div>
+<aside class="notes"><ul>
+<li>n.needed uses only the rate and ignores the constants, so read it as an order of magnitude: about 400,000 observations in 10 dimensions for what 100 give in one.</li>
+<li>The same argument explains why k nearest neighbors (Lecture 4) gets worse with many predictors.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="quiz-practice-on-paper" class="slide level2"><h2>Quiz Practice (On Paper)</h2>
+<p>About 8 minutes, a pocket calculator is enough.</p>
+<div class="question">
+<ol type="1">
+<li>Data: 1, 4, 6. Rectangular kernel <span class="math inline">\(K(t)=\frac12\)</span> for <span class="math inline">\(|t|&lt;1\)</span>, bandwidth <span class="math inline">\(h=2\)</span>. Compute <span class="math inline">\(\hat f(3.5)\)</span> and <span class="math inline">\(\hat f(5)\)</span>.</li>
+<li>
+<span class="math inline">\(n=1000\)</span>, standard deviation 5, IQR 6, range 40. How many classes do Sturges, Scott and Freedman-Diaconis suggest?</li>
+<li>A program uses <strong>twice</strong> the optimal bandwidth. By which factors do the squared bias and the variance change?</li>
+</ol>
+</div>
+<div class="grad">
+<ol start="4" type="1">
+<li>Minimize <span class="math inline">\(\text{AMISE}(h)\)</span> and derive <span class="math inline">\(h^*\)</span>. Then show that a Gaussian kernel and a normal <span class="math inline">\(f\)</span> give <span class="math inline">\(h^*=1.06\,\sigma n^{-1/5}\)</span>. Use <span class="math inline">\(R(K)=\frac{1}{2\sqrt\pi}\)</span> and <span class="math inline">\(R(f'')=\frac{3}{8\sqrt\pi\,\sigma^5}\)</span>.</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>1: only 4 is within 2 of 3.5: (1/(3 * 2)) * (1/2) = 1/12 = 0.083. For 5: both 4 and 6 count, so 1/6 = 0.167.</li>
+<li>2: Sturges ceiling(1 + 9.97) = 11; Scott h = 3.49 * 5 * 0.1 = 1.745, 40/1.745 = 22.9, so 23; FD h = 2 * 6 * 0.1 = 1.2, 33.3, so 34.</li>
+<li>3: squared bias times 16, variance times 1/2.</li>
+<li>4: -R(K)/(nh^2) + h^3 sigma_K^4 R(f’‘) = 0. The ratio R(K)/R(f’’) = (4/3) sigma^5.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-compstat-0.0.21" class="slide level2"><h2>Into the Package: <code>CompStat</code> 0.0.21</h2>
+<div class="checkpoint">
+<p>Today’s functions, with input checks, help pages and tests:</p>
+<ul>
+<li>
+<code>hist_bins(x, rule)</code>: number of classes, bin width and breaks by the rule of Sturges, Scott or Freedman-Diaconis</li>
+<li>
+<code>kde(x, at, h, kernel)</code>: the kernel density estimate at the points <code>at</code>, for five kernels</li>
+<li>
+<code>bw_lcv(x, h)</code>: leave-one-out likelihood cross-validation over a grid of bandwidths</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;# remotes::install_github(&quot;mmadoliat/CompStat@main&quot;)&quot;,&quot;library(CompStat)&quot;,&quot;kde(c(2, 3, 5, 6, 10), at = c(4, 6, 8), h = 2, kernel = &quot;triangular&quot;)     # the activity&quot;,&quot;best <- bw_lcv(MASS::geyser$waiting, h = seq(1.5, 8, by = 0.25))&quot;,&quot;best$h&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># remotes::install_github("mmadoliat/CompStat@main")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">CompStat</span><span class="op">)</span></span>
+<span><span class="fu">kde</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">10</span><span class="op">)</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span><span class="op">)</span>, h <span class="op">=</span> <span class="fl">2</span>, kernel <span class="op">=</span> <span class="st">"triangular"</span><span class="op">)</span>     <span class="co"># the activity</span></span>
+<span><span class="va">best</span> <span class="op">&lt;-</span> <span class="fu">bw_lcv</span><span class="op">(</span><span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/geyser.html">geyser</a></span><span class="op">$</span><span class="va">waiting</span>, h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">8</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">best</span><span class="op">$</span><span class="va">h</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>kde()</code> uses <span class="math inline">\(h\)</span> exactly as in the formula of this lecture, not the standard deviation of the kernel. For the Gaussian kernel both are the same.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb28-2"><a aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> gaussian_kde</span>
+<span id="cb28-3"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-4"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> kde(x, at, h):                                <span class="co"># Gaussian kernel</span></span>
+<span id="cb28-5"><a aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> (np.asarray(at)[:, <span class="va">None</span>] <span class="op">-</span> np.asarray(x)[<span class="va">None</span>, :]) <span class="op">/</span> h</span>
+<span id="cb28-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.exp(<span class="op">-</span>t<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> (<span class="bu">len</span>(x) <span class="op">*</span> h <span class="op">*</span> np.sqrt(<span class="dv">2</span> <span class="op">*</span> np.pi))</span>
+<span id="cb28-7"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-8"><a aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">4750</span>)</span>
+<span id="cb28-9"><a aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.concatenate([rng.normal(<span class="dv">54</span>, <span class="dv">6</span>, <span class="dv">100</span>), rng.normal(<span class="dv">80</span>, <span class="dv">8</span>, <span class="dv">200</span>)])</span>
+<span id="cb28-10"><a aria-hidden="true" tabindex="-1"></a>at <span class="op">=</span> np.array([<span class="fl">50.0</span>, <span class="fl">65.0</span>, <span class="fl">80.0</span>])</span>
+<span id="cb28-11"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-12"><a aria-hidden="true" tabindex="-1"></a>ours  <span class="op">=</span> kde(x, at, h<span class="op">=</span><span class="fl">4.0</span>)</span>
+<span id="cb28-13"><a aria-hidden="true" tabindex="-1"></a>scipy <span class="op">=</span> gaussian_kde(x, bw_method<span class="op">=</span><span class="fl">4.0</span> <span class="op">/</span> x.std(ddof<span class="op">=</span><span class="dv">1</span>))(at)     <span class="co"># a factor, not h</span></span>
+<span id="cb28-14"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(ours, scipy))                               <span class="co"># True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>gaussian_kde</code> wants the bandwidth as a <strong>multiple of the standard deviation</strong>. Every program has its own convention, so always test with one bump.</li>
+<li>The full script has bin rules, cross-validation and reflection: <code>python/21-density.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>
+<strong>Histogram:</strong> <span class="math inline">\(\hat f=\nu_k/(nh)\)</span>. Use Scott or Freedman-Diaconis; Sturges has too few bins for large <span class="math inline">\(n\)</span>.</li>
+<li>
+<strong>ASH</strong> averages over the starting point of the bins and leads to the triangular kernel.</li>
+<li>
+<strong>KDE:</strong> one bump with area <span class="math inline">\(1/n\)</span> per observation. The kernel matters little, the <strong>bandwidth</strong> matters a lot.</li>
+<li>Small <span class="math inline">\(h\)</span>: variance. Large <span class="math inline">\(h\)</span>: bias. Best <span class="math inline">\(h\propto n^{-1/5}\)</span>; in practice <code><a href="https://rdrr.io/r/stats/bandwidth.html">bw.SJ()</a></code> or cross-validation.</li>
+<li>Take care at <strong>boundaries</strong> (reflection), and do not expect much for <span class="math inline">\(d&gt;2\)</span>.</li>
+</ul>
+<div class="prep">
+<p><strong>Computer arithmetic (Lecture 22, starts with Quiz 9).</strong> Read Rizzo 13.1 up to Example 13.2 (about 5 pages), see the <a href="https://mmadoliat.github.io/compstat-s27/prep.html">prep page</a>, and be ready to answer:</p>
+<ol type="1">
+<li>Why is <code>.3 - .1 == .2</code> FALSE in R, and what should you write instead?</li>
+<li>
+<span class="math inline">\(\Gamma(199.5)/\Gamma(199)\)</span> is about 14. Why does <code>gamma(199.5) / gamma(199)</code> give <code>NaN</code>, and how do you compute the ratio?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/compstat-s27/">mmadoliat.github.io/compstat-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MATH 4750 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/compstat-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

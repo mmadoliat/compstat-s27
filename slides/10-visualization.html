@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MATH 4750 (MSSC 5750) – Visualization of Multivariate Data 🎨</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-609a10311f1219271d90ddab1fb0ca1c.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Visualization ofMultivariate Data 🎨 – MATH 4750 (MSSC 5750)">
+<meta property="og:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
+<meta name="twitter:title" content="Visualization ofMultivariate Data 🎨 – MATH 4750 (MSSC 5750)">
+<meta name="twitter:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Visualization of<br>Multivariate Data 🎨</h1>
+  <p class="subtitle">MATH 4750 / MSSC 5750 Computational Statistics</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MATH 4750 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-10-visualization-of-multivariate-data" class="title-slide slide level1 center"><h1>Lecture 10: Visualization of Multivariate Data</h1>
+<h2>
+Many small pictures: scatterplot matrix, correlation plot
+</h2>
+<h2>
+Surfaces, contours, clouds and 2D histograms
+</h2>
+<h2>
+One curve or one glyph per observation
+</h2>
+<h2>
+Principal components: the best flat view
+</h2>
+<aside class="notes"><ul>
+<li>Textbook: Rizzo, Chapter 5. The question of the day: a screen has two dimensions, the data have more. What do we give up?</li>
+<li>Pacing (75 min, Thursday, no quiz): opening and goals ~5 | scatterplot matrix and correlation plot ~9 | surfaces, cloud, animation ~12 | contours and 2D histogram ~6 | Andrews curves, parallel coordinates, segments ~11 | group activity and check ~14 | principal components, animation, scor data, biplot ~15 | clusters and wrap-up ~3.</li>
+<li>If time is short, skip “Example 5.4” and “Example 5.12”, and show only the plots of Examples 5.7 to 5.9.</li>
+<li>The group activity needs slide “The Same 20 Coffees, Four Displays” on the screen (or printed).</li>
+<li>“Quiz Practice” is not in the plan. Students solve it at home.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="would-you-trust-these-random-numbers" class="slide level2"><h2>Would You Trust These Random Numbers?</h2>
+<p><code>randu</code> (in R) holds 400 triples <span class="math inline">\((x,y,z)\)</span> of successive numbers from <code>RANDU</code>, a popular generator of the 1960s and 1970s: <span class="math inline">\(x_{k+1}=65539\,x_k \bmod 2^{31}\)</span>, divided by <span class="math inline">\(2^{31}\)</span> (the type of Lecture 6).</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 3), mar = c(5, 5, 1, 1))&quot;,&quot;for (v in list(1:2, 2:3, c(1, 3))) plot(randu[, v], pch = 16, cex = 1.6, col = &quot;#003366AA&quot;, cex.lab = 2, cex.axis = 1.6)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/randu-pairs-1.png" class="quarto-figure quarto-figure-center" style="width:90.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>We need independent Uniform(0,1) numbers. Vote: <strong>good</strong> generator or <strong>bad</strong> generator? What else would you look at?</p>
+</div>
+<aside class="notes"><ul>
+<li>Take the vote and write it on the board. Most classes vote “good”. The three pictures are all pairs of variables, so it seems that we have seen everything.</li>
+<li>Answer in the animation after the 3D scatterplot: all points lie on 15 parallel planes.</li>
+<li>randu is a data set in base R. See ?randu.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>draw and read a <strong>scatterplot matrix</strong> and a <strong>correlation plot</strong>;</li>
+<li>show a function of two variables as a <strong>surface</strong> or by <strong>contours</strong>;</li>
+<li>turn one observation into a <strong>curve</strong> (Andrews, parallel coordinates) or a <strong>glyph</strong> (segments);</li>
+<li>choose a display that fits the <strong>question</strong>;</li>
+<li>compute <strong>principal components</strong> and read a <strong>biplot</strong>.</li>
+</ol>
+<div class="alert">
+<p>In Lectures 8 and 9 an algorithm found the clusters. Today we ask whether we can <strong>see</strong> them.</p>
+</div>
+</section><section id="example-5.1-scatterplot-matrix" class="slide level2"><h2>Example 5.1: Scatterplot Matrix</h2>
+<div class="columns">
+<div class="column" style="width:47%;">
+<p>50 flowers of the species <em>virginica</em>:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;panel.d <- function(x, ...) {&quot;,&quot;  usr <- par(&quot;usr&quot;)&quot;,&quot;  on.exit(par(usr = usr))&quot;,&quot;  par(usr = c(usr[1:2], 0, .5))&quot;,&quot;  lines(density(x))&quot;,&quot;}&quot;,&quot;x <- scale(iris[101:150, 1:4])&quot;,&quot;r <- range(x)&quot;,&quot;pairs(x, diag.panel = panel.d,&quot;,&quot;      xlim = r, ylim = r)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">panel.d</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">usr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span><span class="st">"usr"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html">on.exit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>usr <span class="op">=</span> <span class="va">usr</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>usr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">usr</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="fl">0</span>, <span class="fl">.5</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/lines.html">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html">density</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span><span class="fl">101</span><span class="op">:</span><span class="fl">150</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html">pairs</a></span><span class="op">(</span><span class="va">x</span>, diag.panel <span class="op">=</span> <span class="va">panel.d</span>,</span>
+<span>      xlim <span class="op">=</span> <span class="va">r</span>, ylim <span class="op">=</span> <span class="va">r</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>diag.panel</code> is a <strong>function</strong> that draws one diagonal panel.</li>
+</ul>
+</div><div class="column" style="width:53%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;pd <- function(x, ...) { usr <- par(&quot;usr&quot;); on.exit(par(usr = usr)); par(usr = c(usr[1:2], 0, .75)); lines(density(x), lwd = 3, col = orange) }&quot;,&quot;pairs(x, diag.panel = pd, xlim = r, ylim = r, pch = 16, col = &quot;#003366AA&quot;, cex = 1.2, cex.labels = 1.9, cex.axis = 1.3, gap = .4, oma = c(2, 2, 2, 2))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex51-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>Which pairs of measurements go together? What can this display <strong>not</strong> show?</p>
+</div>
+<aside class="notes"><ul>
+<li>The two lengths go together strongly, the two widths moderately.</li>
+<li>It cannot show structure that involves three or more variables at the same time. That is the lesson of randu.</li>
+<li>With p variables there are p(p - 1)/2 different panels: 6 here, 45 for 10 variables. Then the panels are too small.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.1-do-the-clusters-show" class="slide level2"><h2>Example 5.1: Do the Clusters Show?</h2>
+<div class="columns">
+<div class="column" style="width:44%;">
+<p>All 150 flowers, with <code>lattice</code>:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;library(lattice)&quot;,&quot;splom(iris[, 1:4],&quot;,&quot;      groups = iris$Species)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://lattice.r-forge.r-project.org/">lattice</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/lattice/man/splom.html">splom</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>,</span>
+<span>      groups <span class="op">=</span> <span class="va">iris</span><span class="op">$</span><span class="va">Species</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Ignore the colors for a moment: how many groups do you <strong>count</strong>?</li>
+<li>The petal variables separate the groups best.</li>
+</ul>
+<div class="question">
+<p>For K-means we must choose <span class="math inline">\(K\)</span>. After this picture, do you prefer <span class="math inline">\(K=2\)</span> or <span class="math inline">\(K=3\)</span>?</p>
+</div>
+</div><div class="column" style="width:56%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;splom(iris[, 1:4], groups = iris$Species, pscales = 0, varname.cex = 1.15, xlab = &quot;&quot;,&quot;,&quot;      par.settings = list(superpose.symbol = list(col = col3, pch = 16, cex = .8), fontsize = list(text = 16)),&quot;,&quot;      auto.key = list(columns = 3, cex = 1.3))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/splom-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Without the species labels most people see two groups: setosa alone, and versicolor and virginica together. With K-means, the average silhouette of Lecture 9 also prefers 2. The CH index prefers 3 for the raw measurements and 2 for the standardized ones: the criteria do not agree.</li>
+<li>“Three species” is knowledge from outside the four measurements. A cluster is not automatically a species.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.2-correlation-plot" class="slide level2"><h2>Example 5.2: Correlation Plot</h2>
+<div class="columns">
+<div class="column" style="width:47%;">
+<p>Ten events of 41 decathlon athletes (2004): <strong>45</strong> pairs, too many for <code><a href="https://rdrr.io/r/graphics/pairs.html">pairs()</a></code>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;decathlon <- read.csv(&quot;,&quot;  &quot;data/decathlon.csv&quot;, row.names = 1)&quot;,&quot;corrMat <- cor(decathlon)&quot;,&quot;hc <- hclust(as.dist(1 - corrMat))&quot;,&quot;o <- hc$order    # similar ones together&quot;,&quot;levelplot(corrMat[o, o])&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">decathlon</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span></span>
+<span>  <span class="st">"data/decathlon.csv"</span>, row.names <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">corrMat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">decathlon</span><span class="op">)</span></span>
+<span><span class="va">hc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/hclust.html">hclust</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html">as.dist</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">corrMat</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">o</span> <span class="op">&lt;-</span> <span class="va">hc</span><span class="op">$</span><span class="va">order</span>    <span class="co"># similar ones together</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/lattice/man/levelplot.html">levelplot</a></span><span class="op">(</span><span class="va">corrMat</span><span class="op">[</span><span class="va">o</span>, <span class="va">o</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Color for the sign, darkness for the size. The <strong>order</strong> of the variables comes from hierarchical clustering.</li>
+</ul>
+<div class="question">
+<p>Why is <code>long.jump</code> <strong>negatively</strong> correlated with <code>m100</code>?</p>
+</div>
+</div><div class="column" style="width:53%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;levelplot(corrMat[o, o], at = seq(-1, 1, length = 21), col.regions = colorRampPalette(c(orange, &quot;white&quot;, navy))(20), xlab = &quot;&quot;, ylab = &quot;&quot;,&quot;,&quot;          scales = list(x = list(rot = 45), cex = 1.35), colorkey = list(labels = list(cex = 1.3)),&quot;,&quot;          panel = function(x, y, z, ...) { panel.levelplot(x, y, z, ...); panel.text(x, y, sprintf(&quot;%.1f&quot;, round(z, 1) + 0), cex = 1.25, col = ifelse(abs(z) > .45, &quot;white&quot;, &quot;grey20&quot;)) })&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex52-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>In a race a small number is good, in a jump a large number is good. Fast sprinters jump far, so the correlation is negative.</li>
+<li>Groups that we can see: throws (shot put, discus) and high jump; sprints (100 m, 400 m, hurdles).</li>
+<li>The textbook uses the package corrplot: corrplot(corrMat, type = “upper”). The data come from the package FactoMineR; we keep a small copy in data/decathlon.csv, so no extra package is needed.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="examples-5.3-and-5.5-a-function-as-a-surface" class="slide level2"><h2>Examples 5.3 and 5.5: A Function as a Surface</h2>
+<p>The standard bivariate normal density <span class="math inline">\(f(x,y)=\frac{1}{2\pi}e^{-(x^2+y^2)/2}\)</span> on a grid of <span class="math inline">\(50\times50\)</span> points:</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;f <- function(x, y)&quot;,&quot;  (1 / (2 * pi)) * exp(-.5 * (x^2 + y^2))&quot;,&quot;x <- y <- seq(-3, 3, length = 50)&quot;,&quot;z <- outer(x, y, f)       # 50 x 50 matrix&quot;,&quot;persp(x, y, z, theta = 45, phi = 30,&quot;,&quot;      expand = 0.6, shade = 0.75)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span></span>
+<span>  <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">x</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">y</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">3</span>, length <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">f</span><span class="op">)</span>       <span class="co"># 50 x 50 matrix</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html">persp</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">z</span>, theta <span class="op">=</span> <span class="fl">45</span>, phi <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>      expand <span class="op">=</span> <span class="fl">0.6</span>, shade <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="par(mar = c(0, 1, 0, 0)); persp(x, y, z, theta = 45, phi = 30, expand = 0.6, ltheta = 120, shade = 0.75, ticktype = &quot;detailed&quot;, col = gold, border = NA, xlab = &quot;X&quot;, ylab = &quot;Y&quot;, zlab = &quot;f(x, y)&quot;, cex.lab = 1.5, cex.axis = 1.1)">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex53-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;xy <- expand.grid(x = x, y = y)&quot;,&quot;xy$z <- f(xy$x, xy$y)   # one row each&quot;,&quot;dim(xy)&quot;,&quot;wireframe(z ~ x * y, data = xy)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">xy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html">expand.grid</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span><span class="op">)</span></span>
+<span><span class="va">xy</span><span class="op">$</span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu">f</span><span class="op">(</span><span class="va">xy</span><span class="op">$</span><span class="va">x</span>, <span class="va">xy</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>   <span class="co"># one row each</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html">dim</a></span><span class="op">(</span><span class="va">xy</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2500    3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/lattice/man/cloud.html">wireframe</a></span><span class="op">(</span><span class="va">z</span> <span class="op">~</span> <span class="va">x</span> <span class="op">*</span> <span class="va">y</span>, data <span class="op">=</span> <span class="va">xy</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="wireframe(z ~ x * y, data = xy, col = navy, zoom = .95, scales = list(arrows = TRUE, cex = 1.2), par.settings = list(axis.line = list(col = &quot;transparent&quot;), fontsize = list(text = 18), layout.heights = list(top.padding = -3, bottom.padding = -2)))">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex55-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>outer(x, y, f) needs a vectorized f and returns a matrix. expand.grid() returns a data frame with 2500 rows, which is what lattice and ggplot2 want.</li>
+<li>Try theta = 0, 45, 90 live. For this density nothing changes, because it is round. Homework 3 has a mixture with several modes, where the angle matters.</li>
+<li>theta turns the picture, phi moves the eye up or down.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.4-add-points-and-lines-to-a-surface" class="slide level2"><h2>Example 5.4: Add Points and Lines to a Surface</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<p><code><a href="https://rdrr.io/r/graphics/persp.html">persp()</a></code> returns a <span class="math inline">\(4\times4\)</span> matrix <span class="math inline">\(\mathbf M\)</span>, the <strong>viewing transformation</strong>. If <span class="math inline">\((x,y,z,1)\,\mathbf M=(a,b,c,t)\)</span>, the point is drawn at <span class="math inline">\((a/t,\,b/t)\)</span>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;M <- persp(x, y, z, theta = 45, phi = 30,&quot;,&quot;           expand = .4, box = FALSE)&quot;,&quot;a <- seq(-pi, pi, pi / 16)  # circle, z = 0&quot;,&quot;points(trans3d(2 * cos(a), 2 * sin(a), 0, M))&quot;,&quot;x2 <- seq(-3, 3, .1); y2 <- -x2^2 / 3&quot;,&quot;z2 <- dnorm(x2) * dnorm(y2)&quot;,&quot;lines(trans3d(x2, y2, z2, M))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">M</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/persp.html">persp</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">z</span>, theta <span class="op">=</span> <span class="fl">45</span>, phi <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>           expand <span class="op">=</span> <span class="fl">.4</span>, box <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="va">pi</span>, <span class="va">pi</span>, <span class="va">pi</span> <span class="op">/</span> <span class="fl">16</span><span class="op">)</span>  <span class="co"># circle, z = 0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html">points</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/grDevices/trans3d.html">trans3d</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">cos</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fl">0</span>, <span class="va">M</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">x2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">.1</span><span class="op">)</span>; <span class="va">y2</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">x2</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">3</span></span>
+<span><span class="va">z2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">dnorm</a></span><span class="op">(</span><span class="va">x2</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">dnorm</a></span><span class="op">(</span><span class="va">y2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/grDevices/trans3d.html">trans3d</a></span><span class="op">(</span><span class="va">x2</span>, <span class="va">y2</span>, <span class="va">z2</span>, <span class="va">M</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code><a href="https://rdrr.io/r/grDevices/trans3d.html">trans3d()</a></code> does this calculation.</li>
+</ul>
+</div><div class="column" style="width:48%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(1.5, 0, 0, 0))&quot;,&quot;M <- persp(x, y, z, theta = 45, phi = 30, expand = .4, box = FALSE, col = &quot;#A7D5E855&quot;, border = &quot;grey65&quot;)&quot;,&quot;points(trans3d(2 * cos(a), 2 * sin(a), 0, M), pch = 16, cex = 1.7, col = orange); lines(trans3d(x2, y2, z2, M), lwd = 6, col = navy)&quot;,&quot;text(trans3d(0, 0, .185, M), &quot;f(x, y)&quot;, cex = 1.8); text(trans3d(3.2, -1.9, 0, M), expression(y == -x^2 / 3), cex = 1.7, col = navy, xpd = NA)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex54-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>Every 3D plot is a projection to the plane. Which information is lost?</p>
+</div>
+<aside class="notes"><ul>
+<li>The depth. All points on one line of sight fall on the same screen point. The number c is the depth, and R uses it to hide the back of the surface.</li>
+<li>The points of the circle are at height 0, below the surface. persp() draws them on top because they are added later.</li>
+<li>The textbook computes the screen points step by step and mentions trans3d().</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.6-3d-scatterplot-with-cloud" class="slide level2"><h2>Example 5.6: 3D Scatterplot With <code>cloud()</code>
+</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;cloud(Petal.Length ~&quot;,&quot;        Sepal.Length * Sepal.Width,&quot;,&quot;      data = iris, groups = Species,&quot;,&quot;      screen = list(z = 30, x = -55,&quot;,&quot;                    y = 0))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/lattice/man/cloud.html">cloud</a></span><span class="op">(</span><span class="va">Petal.Length</span> <span class="op">~</span></span>
+<span>        <span class="va">Sepal.Length</span> <span class="op">*</span> <span class="va">Sepal.Width</span>,</span>
+<span>      data <span class="op">=</span> <span class="va">iris</span>, groups <span class="op">=</span> <span class="va">Species</span>,</span>
+<span>      screen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>z <span class="op">=</span> <span class="fl">30</span>, x <span class="op">=</span> <span class="op">-</span><span class="fl">55</span>,</span>
+<span>                    y <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The formula is <code>z ~ x * y</code>.</li>
+<li>
+<code>screen</code> turns the box: the angles are part of the picture. <strong>Another angle can hide or show the groups.</strong>
+</li>
+<li>Four variables give four different clouds.</li>
+<li>Inside a function or a loop you must call <code>print(cloud(...))</code>, as for every lattice plot.</li>
+</ul>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;ts <- list(superpose.symbol = list(col = col3, pch = 16, cex = 1.1), axis.line = list(col = &quot;transparent&quot;), fontsize = list(text = 17))&quot;,&quot;cloud(Petal.Length ~ Sepal.Length * Sepal.Width, data = iris, groups = Species, screen = list(z = 30, x = -55, y = 0), par.settings = ts, auto.key = list(columns = 3), scales = list(col = &quot;black&quot;, cex = .9))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex56-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>How do we find a <strong>good</strong> angle if there are infinitely many?</p>
+</div>
+<aside class="notes"><ul>
+<li>Three answers today: turn the cloud and look (next slide), let the computer show many angles (a tour), or define “good” and optimize (principal components).</li>
+<li>For interactive rotation: package rgl, or plotly. Both must be installed.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="turning-the-cloud-until-the-structure-appears" class="slide level2"><h2>Turning the Cloud Until the Structure Appears</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;R3 <- as.matrix(randu); nn <- c(9, -6, 1) / sqrt(118); v <- c(-1, 0, 9); v <- v / sqrt(82)          # planes 9x - 6y + z = integer&quot;,&quot;b2 <- c(nn[2] * v[3] - nn[3] * v[2], nn[3] * v[1] - nn[1] * v[3], nn[1] * v[2] - nn[2] * v[1])&quot;,&quot;C3 <- scale(R3, scale = FALSE)&quot;,&quot;for (deg in c(70, 60, 50, 40, 30, 20, 15, 10, 8, 6, 4, 3, 2, 1, 0)) {&quot;,&quot;  th <- deg * pi / 180; h <- C3 %*% (cos(th) * nn - sin(th) * v); w <- C3 %*% b2&quot;,&quot;  par(mfrow = c(1, 2), mar = c(4.5, 1, 3.5, 1))&quot;,&quot;  plot(h, w, pch = 16, cex = 1.3, col = &quot;#003366AA&quot;, xlim = c(-.95, .95), ylim = c(-.8, .8), xaxt = &quot;n&quot;, yaxt = &quot;n&quot;, xlab = &quot;first coordinate of the view&quot;, ylab = &quot;&quot;, cex.lab = 1.5, cex.main = 1.6,&quot;,&quot;       main = if (deg > 4) sprintf(&quot;%d degrees away: looks random&quot;, deg) else if (deg > 0) sprintf(&quot;%d degrees away: stripes appear&quot;, deg) else &quot;The right angle: 15 planes, seen from the side&quot;)&quot;,&quot;  hist(h, breaks = seq(-1.2, 1.2, length = 150), col = orange, border = orange, main = &quot;First coordinate of the view&quot;, xlab = &quot;&quot;, ylab = &quot;&quot;, yaxt = &quot;n&quot;, cex.axis = 1.3, cex.main = 1.6, ylim = c(0, 42))&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1200" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/10-visualization/randu-anim-1.png" class="stepper-frame active" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 1 of 15)"><img src="./images/10-visualization/randu-anim-2.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 2 of 15)"><img src="./images/10-visualization/randu-anim-3.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 3 of 15)"><img src="./images/10-visualization/randu-anim-4.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 4 of 15)"><img src="./images/10-visualization/randu-anim-5.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 5 of 15)"><img src="./images/10-visualization/randu-anim-6.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 6 of 15)"><img src="./images/10-visualization/randu-anim-7.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 7 of 15)"><img src="./images/10-visualization/randu-anim-8.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 8 of 15)"><img src="./images/10-visualization/randu-anim-9.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 9 of 15)"><img src="./images/10-visualization/randu-anim-10.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 10 of 15)"><img src="./images/10-visualization/randu-anim-11.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 11 of 15)"><img src="./images/10-visualization/randu-anim-12.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 12 of 15)"><img src="./images/10-visualization/randu-anim-13.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 13 of 15)"><img src="./images/10-visualization/randu-anim-14.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 14 of 15)"><img src="./images/10-visualization/randu-anim-15.png" class="stepper-frame" alt="The three-dimensional randu data are turned. From most angles they look random, and at one angle the points fall on 15 lines (step 15 of 15)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="15" value="1" aria-label="Step"><span class="stepper-count">1 / 15</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>All 400 triples satisfy <span class="math inline">\(9x-6y+z=\)</span> an integer. <code>RANDU</code> is a <strong>bad</strong> generator, and no pair of variables shows it.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Go back to the vote.</li>
+<li>Step slowly through the last six frames. The structure is visible only in a window of a few degrees. Turning at random would probably miss it.</li>
+<li>Why the planes: the multiplier is 65539 = 2^16 + 3, so x_{k+2} = 6 x_{k+1} - 9 x_k mod 2^31. Then 9x - 6y + z is a whole number for every triple. It takes the 15 values from -5 to 9.</li>
+<li>Lesson: a projection can hide structure completely. We need many views, or a criterion.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="examples-5.7-and-5.8-contour-plots" class="slide level2"><h2>Examples 5.7 and 5.8: Contour Plots</h2>
+<p><code>volcano</code> is an <span class="math inline">\(87\times61\)</span> matrix of heights (in meters) of Maunga Whau, a volcano in Auckland.</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="contour(volcano, asp = 1, labcex = 1)">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/contour.html">contour</a></span><span class="op">(</span><span class="va">volcano</span>, asp <span class="op">=</span> <span class="fl">1</span>, labcex <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="par(mar = c(1, 1, .5, 1)); contour(volcano, asp = 61 / 87, labcex = 1.4, lwd = 2, col = navy, axes = FALSE)">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex57-plot-1.png" class="quarto-figure quarto-figure-center" style="width:85.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;image(volcano, col = terrain.colors(100))&quot;,&quot;contour(volcano, add = TRUE)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html">image</a></span><span class="op">(</span><span class="va">volcano</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html">terrain.colors</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/contour.html">contour</a></span><span class="op">(</span><span class="va">volcano</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="par(mar = c(1, 1, .5, 1)); image(volcano, col = terrain.colors(100), axes = FALSE, asp = 61 / 87); contour(volcano, levels = seq(100, 200, by = 10), add = TRUE, labcex = 1.3, lwd = 2)">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex58-plot-1.png" class="quarto-figure quarto-figure-center" style="width:85.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>A contour is a <strong>level curve</strong> <span class="math inline">\(f(x,y)=c\)</span>. Similar: <code><a href="https://rdrr.io/r/graphics/filled.contour.html">filled.contour()</a></code>, and <code><a href="https://rdrr.io/pkg/lattice/man/levelplot.html">contourplot()</a></code> in <code>lattice</code>.</li>
+</ul>
+<div class="question">
+<p>Where is the steepest slope? How do you know that the crater goes <strong>down</strong> and not up?</p>
+</div>
+<aside class="notes"><ul>
+<li>Steep where the contours are close together: the side near the crater.</li>
+<li>Closed contours alone do not tell whether it is a peak or a hole. You need the labels or the colors.</li>
+<li>The plots on the slide keep the true proportions of the map (the code scales both axes to the interval from 0 to 1).</li>
+<li>One picture shows the whole surface, nothing is hidden. That is the advantage over persp().</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.9-2d-histogram-with-hexagonal-bins" class="slide level2"><h2>Example 5.9: 2D Histogram With Hexagonal Bins</h2>
+<p>With many points a scatterplot becomes one dark spot. Count the points per bin and show the count as a color.</p>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750)&quot;,&quot;x <- matrix(rnorm(4000), 2000, 2)&quot;,&quot;x <- data.frame(x1 = x[, 1],&quot;,&quot;                x2 = x[, 2])&quot;,&quot;ggplot(x, aes(x1, x2)) +&quot;,&quot;  geom_hex()   # package hexbin&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">4000</span><span class="op">)</span>, <span class="fl">2000</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>x1 <span class="op">=</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>                x2 <span class="op">=</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">x</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">x1</span>, <span class="va">x2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_hex</span><span class="op">(</span><span class="op">)</span>   <span class="co"># package hexbin</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Works for a million points, too.</li>
+<li>It is a density estimate. Better ones follow in Lecture 21.</li>
+</ul>
+</div><div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;library(patchwork)&quot;,&quot;th <- theme_bw(base_size = 19) + theme(plot.title = element_text(size = 19))&quot;,&quot;(ggplot(x, aes(x1, x2)) + geom_point(color = navy, size = 2) + coord_equal(xlim = c(-3.7, 3.7), ylim = c(-3.7, 3.7)) + labs(title = &quot;2000 points&quot;) + th) +&quot;,&quot;  (ggplot(x, aes(x1, x2)) + geom_hex(bins = 25) + coord_equal(xlim = c(-3.7, 3.7), ylim = c(-3.7, 3.7)) + scale_fill_gradient(low = sky, high = navy) + labs(title = &quot;counts per hexagon&quot;) + th)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex59-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>How would the hexagon plot of 2000 pairs of <strong>independent uniform</strong> numbers look?</p>
+</div>
+<aside class="notes"><ul>
+<li>Flat: about the same count in every bin of the square, with random variation. No center, no circles.</li>
+<li>geom_hex() needs the package hexbin. The base version is plot(hexbin::hexbin(x[, 1], x[, 2])).</li>
+<li>What do we lose? Single points, for example outliers with count 1, are hard to see.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="andrews-curves-one-curve-per-observation" class="slide level2"><h2>Andrews Curves: One Curve per Observation</h2>
+<p>Map <span class="math inline">\(\mathbf{x}_i=(x_{i1},\dots,x_{id})\)</span> to a function on <span class="math inline">\(-\pi\le t\le\pi\)</span>:</p>
+<p><span class="math display">\[
+f_i(t)=\frac{x_{i1}}{\sqrt2}+x_{i2}\sin t+x_{i3}\cos t+x_{i4}\sin 2t+x_{i5}\cos 2t+\cdots
+\]</span></p>
+<p><strong>Why does this help?</strong> The functions <span class="math inline">\(\frac1{\sqrt2},\sin t,\cos t,\sin 2t,\dots\)</span> are orthogonal on <span class="math inline">\([-\pi,\pi]\)</span>, and the integral of each square is <span class="math inline">\(\pi\)</span>. So</p>
+<p><span class="math display">\[
+\int_{-\pi}^{\pi}\big(f_i(t)-f_j(t)\big)^2dt=\pi\,\lVert\mathbf{x}_i-\mathbf{x}_j\rVert^2 .
+\]</span></p>
+<div class="fact">
+<p>Observations that are close in <span class="math inline">\(\mathbb{R}^d\)</span> have curves that are close everywhere. A <strong>cluster</strong> becomes a <strong>bundle</strong> of curves.</p>
+</div>
+<ul>
+<li>For every fixed <span class="math inline">\(t\)</span>, the values <span class="math inline">\(f_1(t),\dots,f_n(t)\)</span> are a one-dimensional <strong>projection</strong> of the data. The curves show infinitely many projections.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Example by hand: x = (1, 0, 2) gives f(t) = 0.71 + 2 cos t.</li>
+<li>The first variables get the low frequencies, which are easier to see. The picture depends on the order of the variables.</li>
+<li>Standardize first, otherwise the variable with the largest units dominates.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.10-andrews-curves-for-four-variables" class="slide level2"><h2>Example 5.10: Andrews Curves for Four Variables</h2>
+<div class="columns">
+<div class="column" style="width:44%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;f <- function(a, v) {&quot;,&quot;  v[1] / sqrt(2) + v[2] * sin(a) +&quot;,&quot;    v[3] * cos(a) + v[4] * sin(2 * a)&quot;,&quot;}&quot;,&quot;x <- scale(iris[, 1:4])&quot;,&quot;a <- seq(-pi, pi, len = 101)&quot;,&quot;y <- apply(x, 1, function(v) f(a, v))&quot;,&quot;dim(y)        # columns = flowers&quot;,&quot;matplot(a, y, type = &quot;l&quot;, lty = 1,&quot;,&quot;        col = iris$Species)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">v</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">v</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">v</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="va">v</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">cos</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">+</span> <span class="va">v</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">a</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="va">pi</span>, <span class="va">pi</span>, len <span class="op">=</span> <span class="fl">101</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">1</span>, <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="fu">f</span><span class="op">(</span><span class="va">a</span>, <span class="va">v</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html">dim</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>        <span class="co"># columns = flowers</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 101 150</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html">matplot</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">y</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>        col <span class="op">=</span> <span class="va">iris</span><span class="op">$</span><span class="va">Species</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:56%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(5, 5, 1, 1))&quot;,&quot;matplot(a, y, type = &quot;l&quot;, lty = 1, lwd = 1.5, col = adjustcolor(col3, .55)[iris$Species], xlab = &quot;t&quot;, ylab = &quot;f(t)&quot;, cex.lab = 1.6, cex.axis = 1.4)&quot;,&quot;legend(&quot;topright&quot;, levels(iris$Species), col = col3, lwd = 6, bty = &quot;n&quot;, cex = 1.5)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex510-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>Which species has a bundle of its own? At which <span class="math inline">\(t\)</span> would you try to separate the <strong>other two</strong>?</p>
+</div>
+<aside class="notes"><ul>
+<li>Setosa is a bundle of its own. Versicolor and virginica overlap everywhere. They are separated best around t = 0.4: there most versicolor curves are below most virginica curves, but the best single cut still puts about 15% of these 100 flowers on the wrong side. Every t is a direction (a projection) of the data.</li>
+<li>For clustering: two groups are easy to find, the third one is not.</li>
+<li>The textbook uses three leaf measurements (data leafshape17 in the package DAAG, not in base R). The code is the same with one term less.</li>
+<li>One unusual curve = one outlier. Look for single curves outside the bundles.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.11-parallel-coordinates" class="slide level2"><h2>Example 5.11: Parallel Coordinates</h2>
+<p><code>crabs</code> (in <code>MASS</code>): five measurements of 200 crabs, two species (B, O) and two sexes. Every 5th crab:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x <- MASS::crabs[seq(5, 200, 5), ]&quot;,&quot;p1 <- parallelplot(~ x[4:8] | sp * sex, x)       # raw measurements&quot;,&quot;a <- x$CW * x$CL                                 # area of the carapace (shell)&quot;,&quot;x[4:8] <- x[4:8] / sqrt(a)                       # adjust for size&quot;,&quot;p2 <- parallelplot(~ x[4:8] | sp * sex, x)       # print(p1); print(p2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">MASS</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/MASS/man/crabs.html">crabs</a></span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">200</span>, <span class="fl">5</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lattice/man/splom.html">parallelplot</a></span><span class="op">(</span><span class="op">~</span> <span class="va">x</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span> <span class="op">|</span> <span class="va">sp</span> <span class="op">*</span> <span class="va">sex</span>, <span class="va">x</span><span class="op">)</span>       <span class="co"># raw measurements</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">$</span><span class="va">CW</span> <span class="op">*</span> <span class="va">x</span><span class="op">$</span><span class="va">CL</span>                                 <span class="co"># area of the carapace (shell)</span></span>
+<span><span class="va">x</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>                       <span class="co"># adjust for size</span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lattice/man/splom.html">parallelplot</a></span><span class="op">(</span><span class="op">~</span> <span class="va">x</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span> <span class="op">|</span> <span class="va">sp</span> <span class="op">*</span> <span class="va">sex</span>, <span class="va">x</span><span class="op">)</span>       <span class="co"># print(p1); print(p2)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x0 <- MASS::crabs[seq(5, 200, 5), ]; ps <- list(superpose.line = list(col = navy), plot.line = list(col = navy), fontsize = list(text = 16), strip.background = list(col = sky))&quot;,&quot;pp <- function(d, main) parallelplot(~ d[4:8] | sp * sex, d, main = main, col = navy, lwd = 1.5, layout = c(4, 1), par.settings = ps, scales = list(x = list(draw = FALSE), y = list(cex = 1.2)))&quot;,&quot;print(pp(x0, &quot;Raw measurements&quot;), split = c(1, 1, 2, 1), more = TRUE); print(pp(x, &quot;Divided by the size of the crab&quot;), split = c(2, 1, 2, 1))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex511-plot-1.png" class="quarto-figure quarto-figure-center" style="width:84.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>One <strong>line</strong> per crab. On the left the crabs differ in <strong>size</strong>. What do you see on the right?</p>
+</div>
+<aside class="notes"><ul>
+<li>Right: the four groups have different <strong>shapes</strong>. For example, the B crabs have a small and the O crabs a large body depth (BD) for their size.</li>
+<li>Ask: how do the lines between two neighboring axes look for a strong negative correlation? They cross in one point. Strong positive correlation: nearly parallel lines.</li>
+<li>On the left the lines are parallel: all measurements grow together, the size hides everything else. This is the first principal component of the raw crabs data, with 98% of the variance.</li>
+<li>Only neighboring axes can be compared, so the order of the variables matters.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.12-segment-plot" class="slide level2"><h2>Example 5.12: Segment Plot</h2>
+<div class="columns">
+<div class="column" style="width:42%;">
+<p>The male crabs of Example 5.11, adjusted for size. One <strong>glyph</strong> per crab:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;m <- subset(x, sex == &quot;M&quot;)&quot;,&quot;stars(m[4:8], draw.segments = TRUE,&quot;,&quot;      labels = as.character(m$sp),&quot;,&quot;      nrow = 4)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html">subset</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">sex</span> <span class="op">==</span> <span class="st">"M"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/stars.html">stars</a></span><span class="op">(</span><span class="va">m</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span>, draw.segments <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>      labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">sp</span><span class="op">)</span>,</span>
+<span>      nrow <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The <strong>radius</strong> of a segment shows the value, scaled from the smallest to the largest crab.</li>
+<li>Fine for 20 observations, useless for 2000.</li>
+</ul>
+</div><div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(0, 0, 0, 0)); palette(c(navy, gold, sky, orange, pink))&quot;,&quot;stars(m[4:8], draw.segments = TRUE, labels = as.character(m$sp), nrow = 4, key.loc = c(14.6, 5.5), cex = 1.6, lwd = 1, mar = c(0, 0, 0, 0), xlim = c(1.5, 15.5))&quot;,&quot;palette(&quot;default&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex512-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>In what way do the orange crabs (O) differ from the blue crabs (B)?</p>
+</div>
+<aside class="notes"><ul>
+<li>The first two rows are B, the last two rows O. The orange crabs have a larger body depth (BD) and a larger frontal lobe (FL), relative to the size of the shell.</li>
+<li>stars() without draw.segments = TRUE connects the end points and gives a star.</li>
+<li>Humans compare angles and areas badly. For exact values a table is better.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-one-data-set-four-displays" class="slide level2"><h2>Group Activity: One Data Set, Four Displays</h2>
+<div class="activity">
+<p><span class="timer" data-minutes="9"></span> &nbsp; Groups of three. A roaster rated <strong>20 coffees</strong> on acidity, body, bitterness and sweetness. The next slide shows the same data four times. Your group may use <strong>only one</strong> display: groups 1, 5 use <strong>A</strong>, groups 2, 6 use <strong>B</strong>, groups 3, 7 use <strong>C</strong>, groups 4, 8 use <strong>D</strong>.</p>
+<ol type="1">
+<li>How many <strong>groups</strong> of coffees do you see? How many coffees are in each?</li>
+<li>One coffee is <strong>unusual</strong>. Which number, and in what way?</li>
+<li>Which <strong>two ratings</strong> go together most strongly?</li>
+<li>For each answer write how sure you are: <strong>sure</strong>, <strong>not sure</strong>, or <strong>my display cannot show this</strong>.</li>
+</ol>
+<p>Then send one person to the board and fill your column:</p>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">A</th>
+<th style="text-align: center;">B</th>
+<th style="text-align: center;">C</th>
+<th style="text-align: center;">D</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Number of groups</td>
+<td style="text-align: center;">…………</td>
+<td style="text-align: center;">…………</td>
+<td style="text-align: center;">…………</td>
+<td style="text-align: center;">…………</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Unusual coffee</td>
+<td style="text-align: center;">…………</td>
+<td style="text-align: center;">…………</td>
+<td style="text-align: center;">…………</td>
+<td style="text-align: center;">…………</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Strongest pair</td>
+<td style="text-align: center;">…………</td>
+<td style="text-align: center;">…………</td>
+<td style="text-align: center;">…………</td>
+<td style="text-align: center;">…………</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>Minutes 0 to 6: work on the three questions with the display slide on the screen. Minutes 6 to 9: the board. Then compare the columns.</li>
+<li>With few students give each pair two displays. Better: print the display slide, cut it in four, and hand out the pieces, so that nobody sees the other displays.</li>
+<li>“My display cannot show this” is a good answer and the point of the exercise.</li>
+<li>The data are simulated, so we know the truth. It is on the check slide.</li>
+<li>A: scatterplot matrix. B: Andrews curves. C: parallel coordinates. D: segments.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-same-20-coffees-four-displays" class="slide level2"><h2>The Same 20 Coffees, Four Displays</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="pairs(coffee, panel = function(x, y, ...) text(x, y, 1:20, cex = 1.75, col = navy, xpd = NA), gap = .3, xaxt = &quot;n&quot;, yaxt = &quot;n&quot;, cex.labels = 2, oma = c(.3, 2.5, .3, .3)); mtext(&quot;A&quot;, side = 2, line = 2.6, las = 1, cex = 2, font = 2, at = .5)">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/act-a-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="par(mar = c(3, 3.5, 2, 3.5), cex.axis = 1.6); MASS::parcoord(coffee, col = navy, lwd = 2.5, main = &quot;C&quot;, cex.main = 2)">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/act-c-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(4, 2.5, 2, 1)); a <- seq(-pi, pi, len = 201)&quot;,&quot;matplot(a, apply(scale(coffee), 1, function(v) f(a, v)), type = &quot;l&quot;, lty = 1, lwd = 2.5, col = navy, main = &quot;B&quot;, cex.main = 2, xlab = &quot;t&quot;, ylab = &quot;&quot;, cex.lab = 1.5, cex.axis = 1.2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/act-b-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="palette(c(navy, gold, sky, orange)); par(mar = c(0, 0, 0, 0)); stars(coffee, draw.segments = TRUE, labels = 1:20, locations = as.matrix(expand.grid(2.05 * (1:7), 2.7 * (3:1)))[1:20, ], key.loc = c(17.4, 3.6), key.labels = c(&quot;acid&quot;, &quot;body&quot;, &quot;bitter&quot;, &quot;sweet&quot;), len = 1, cex = 1.4, mar = c(0, 0, 0, 0), xlim = c(.6, 19.8), ylim = c(1.4, 9)); text(17.4, 8.2, &quot;D&quot;, cex = 2, font = 2); palette(&quot;default&quot;)">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/act-d-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Leave this slide on the screen during the activity.</li>
+<li>In A every number is a coffee. In D the numbers are below the glyphs. In B and C one line is one coffee.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity" class="slide level2"><h2>Checking the Activity</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center" data-original.code="round(cor(coffee), 2)">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">coffee</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           acidity  body bitterness sweetness
+acidity       1.00 -0.79      -0.78      0.37
+body         -0.79  1.00       0.99     -0.58
+bitterness   -0.78  0.99       1.00     -0.55
+sweetness     0.37 -0.58      -0.55      1.00</code></pre>
+</div>
+</div>
+<p>The data are simulated, so we know the truth:</p>
+<ul>
+<li>
+<strong>3 groups</strong> (8, 7 and 5 coffees). K-means with <span class="math inline">\(K=3\)</span> agrees for 20 of 20.</li>
+<li>
+<strong>Coffee 7</strong> is odd: high body <strong>and</strong> high acidity.</li>
+<li>Strongest pair: <strong>body and bitterness</strong>.</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<div class="midi">
+<table class="caption-top">
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">A</th>
+<th style="text-align: center;">B</th>
+<th style="text-align: center;">C</th>
+<th style="text-align: center;">D</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Groups</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: center;">slowly</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Odd coffee</td>
+<td style="text-align: center;">number</td>
+<td style="text-align: center;">a curve</td>
+<td style="text-align: center;">a line</td>
+<td style="text-align: center;">number</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pair</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: center;">slowly</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;p <- prcomp(coffee, scale. = TRUE); par(mar = c(4.5, 4.5, 2.5, 1))&quot;,&quot;plot(p$x[, 1:2], type = &quot;n&quot;, main = sprintf(&quot;Best flat view: %.0f%% of the variance&quot;, 100 * sum(p$sdev[1:2]^2) / 4), cex.main = 1.6, cex.lab = 1.5, cex.axis = 1.2); text(p$x[, 1:2], labels = 1:20, col = c(navy, orange, &quot;#7a6200&quot;)[truth], font = 2, cex = 1.7)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/act-check-1.png" class="quarto-figure quarto-figure-center" style="width:94.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>A wins here, but 10 variables need 45 tiny panels. Choose the display <strong>for the question</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Go through the board column by column. Where does the board differ from the table, and why?</li>
+<li>The pair in C: the lines between body and bitterness are nearly horizontal and never mix. This works only for neighboring axes. The pair in D: the segments for body and bitterness have nearly the same radius in every glyph.</li>
+<li>The odd coffee is not extreme in any single rating. It is odd in the combination, so a histogram of each variable would not find it.</li>
+<li>K-means puts the odd coffee into one of the groups without any warning. The picture warns us.</li>
+<li>The plot at the right is the bridge to the last part: a flat view that we did not find by turning, but by a calculation. Even this view does not make the odd coffee stand out. It stands out on the THIRD component, which has only 6% of the variance.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="principal-components-analysis" class="title-slide slide level1 center"><h1>Principal Components Analysis</h1>
+
+</section><section id="pca-the-direction-with-the-most-variance" class="slide level2"><h2>PCA: The Direction With the Most Variance</h2>
+<p>Let <span class="math inline">\(\mathbf{X}\)</span> have mean <span class="math inline">\(\boldsymbol \mu\)</span> and covariance matrix <span class="math inline">\(\boldsymbol \Sigma\)</span>. Look for a direction <span class="math inline">\(\mathbf{w}\)</span> with <span class="math inline">\(\lVert\mathbf{w}\rVert=1\)</span> such that the projection <span class="math inline">\(\mathbf{w}^\text{T}(\mathbf{X}-\boldsymbol \mu)\)</span> has the <strong>largest variance</strong>:</p>
+<p><span class="math display">\[
+\max_{\lVert\mathbf{w}\rVert=1}\mathrm{Var}\big(\mathbf{w}^\text{T}\mathbf{X}\big)=\max_{\lVert\mathbf{w}\rVert=1}\mathbf{w}^\text{T}\boldsymbol \Sigma\mathbf{w}=\lambda_1,\qquad\text{attained at } \mathbf{w}=\mathbf{v}_1,
+\]</span></p>
+<p>where <span class="math inline">\(\boldsymbol \Sigma\mathbf{v}_i=\lambda_i\mathbf{v}_i\)</span>, <span class="math inline">\(\lambda_1\ge\lambda_2\ge\dots\ge\lambda_p\ge0\)</span>, and the eigenvectors <span class="math inline">\(\mathbf{v}_i\)</span> have length 1 and are orthogonal.</p>
+<ul>
+<li>
+<span class="math inline">\(\mathbf{v}_2\)</span> has the largest variance among all directions <strong>orthogonal</strong> to <span class="math inline">\(\mathbf{v}_1\)</span>, and so on.</li>
+<li>
+<strong><span class="math inline">\(i\)</span>-th principal component:</strong> <span class="math inline">\(Z_i=\mathbf{v}_i^\text{T}(\mathbf{X}-\boldsymbol \mu)\)</span>, with <span class="math inline">\(\mathrm{Var}(Z_i)=\lambda_i\)</span> and <span class="math inline">\(\mathrm{Cov}(Z_i,Z_j)=0\)</span> for <span class="math inline">\(i\ne j\)</span>.</li>
+<li>The first <span class="math inline">\(k\)</span> components keep the share <span class="math inline">\(\dfrac{\lambda_1+\dots+\lambda_k}{\lambda_1+\dots+\lambda_p}\)</span> of the total variance.</li>
+<li>The entries of <span class="math inline">\(\mathbf{v}_i\)</span> are the <strong>loadings</strong>.</li>
+</ul>
+<div class="danger">
+<p>PCA depends on the units. With different scales, standardize first (use the correlation matrix).</p>
+</div>
+<aside class="notes"><ul>
+<li>Same spectral decomposition as in Lecture 7. There we built a cloud with covariance Sigma from a round cloud. Here we find the axes of a given cloud.</li>
+<li>Why the eigenvector: maximize w’Sigma w - lambda(w’w - 1); the derivative gives Sigma w = lambda w, and then w’Sigma w = lambda. Take the largest.</li>
+<li>Uncorrelated components: Cov(Z_i, Z_j) = v_i’ Sigma v_j = lambda_j v_i’ v_j = 0.</li>
+<li>Why variance? A view in which the points lie on top of each other shows little.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="turning-toward-the-principal-component-plane" class="slide level2"><h2>Turning Toward the Principal Component Plane</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;Xs <- scale(iris[, 1:4]); S <- cor(iris[, 1:4]); V <- eigen(S)$vectors[, 1:2]; B0 <- diag(4)[, 1:2]&quot;,&quot;sv <- svd(t(V) %*% B0); B1 <- V %*% sv$u %*% t(sv$v)                         # same plane, turned toward the start&quot;,&quot;orth <- function(B) { q <- qr(B); qr.Q(q) %*% diag(sign(diag(qr.R(q)))) }; share <- function(B) sum(diag(t(B) %*% S %*% B)) / 4&quot;,&quot;V <- V %*% diag(sign(diag(t(V) %*% B1)))                                     # signs close to the present view&quot;,&quot;path <- c(lapply(seq(0, 1, length = 13), function(s) orth((1 - s) * B0 + s * B1)), lapply(c(.4, .7, 1), function(s) orth((1 - s) * B1 + s * V))); sh <- sapply(path, share)&quot;,&quot;for (i in seq_along(path)) {&quot;,&quot;  par(mar = c(4.5, 4.5, 3.5, 1)); layout(matrix(1:2, 1), widths = c(1.4, 1)); P <- Xs %*% path[[i]]&quot;,&quot;  plot(P, pch = 16, cex = 1.5, col = adjustcolor(col3, .8)[iris$Species], xlim = c(-3.6, 3.6), ylim = c(-3.7, 3.7), xlab = if (i < length(path)) &quot;view coordinate 1&quot; else &quot;PC1&quot;, ylab = if (i < length(path)) &quot;view coordinate 2&quot; else &quot;PC2&quot;, cex.lab = 1.5, cex.axis = 1.2, cex.main = 1.55,&quot;,&quot;       main = if (i == 1) sprintf(&quot;Sepal length and sepal width: %.0f%% of the variance&quot;, 100 * sh[1]) else if (i < 13) sprintf(&quot;Turning: this view keeps %.0f%% of the variance&quot;, 100 * sh[i]) else if (i == 13) sprintf(&quot;The best plane: %.0f%%, no flat view keeps more&quot;, 100 * sh[i]) else &quot;Same plane, only the axes turn: PC1 across, PC2 up&quot;)&quot;,&quot;  plot(seq_along(path), 100 * sh, type = &quot;l&quot;, lwd = 3, col = &quot;grey75&quot;, ylim = c(45, 100), xlab = &quot;step&quot;, ylab = &quot;% of variance in the view&quot;, cex.lab = 1.5, cex.axis = 1.2, main = &quot;How much do we see?&quot;, cex.main = 1.55)&quot;,&quot;  lines(seq_len(i), 100 * sh[seq_len(i)], lwd = 6, col = navy); points(i, 100 * sh[i], pch = 21, bg = gold, col = navy, cex = 3, lwd = 2)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1100" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/10-visualization/pca-anim-1.png" class="stepper-frame active" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 1 of 16)"><img src="./images/10-visualization/pca-anim-2.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 2 of 16)"><img src="./images/10-visualization/pca-anim-3.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 3 of 16)"><img src="./images/10-visualization/pca-anim-4.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 4 of 16)"><img src="./images/10-visualization/pca-anim-5.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 5 of 16)"><img src="./images/10-visualization/pca-anim-6.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 6 of 16)"><img src="./images/10-visualization/pca-anim-7.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 7 of 16)"><img src="./images/10-visualization/pca-anim-8.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 8 of 16)"><img src="./images/10-visualization/pca-anim-9.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 9 of 16)"><img src="./images/10-visualization/pca-anim-10.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 10 of 16)"><img src="./images/10-visualization/pca-anim-11.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 11 of 16)"><img src="./images/10-visualization/pca-anim-12.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 12 of 16)"><img src="./images/10-visualization/pca-anim-13.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 13 of 16)"><img src="./images/10-visualization/pca-anim-14.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 14 of 16)"><img src="./images/10-visualization/pca-anim-15.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 15 of 16)"><img src="./images/10-visualization/pca-anim-16.png" class="stepper-frame" alt="The four-dimensional iris data are turned from the plane of the two sepal variables to the plane of the first two principal components, and the share of variance in the view rises from 50 to 96 percent (step 16 of 16)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="16" value="1" aria-label="Step"><span class="stepper-count">1 / 16</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Four standardized variables: any two of them keep <span class="math inline">\(2/4=50\%\)</span>. The colors (species) are <strong>not</strong> used in the calculation.</li>
+</ul>
+<aside class="notes"><ul>
+<li>At the start versicolor and virginica are mixed. While the view turns, the points spread out and the groups separate.</li>
+<li>Ask at the start: why exactly 50%? Each standardized variable has variance 1, the total is 4.</li>
+<li>The last three frames turn the axes inside the best plane. The share does not change, but now the first axis has the largest possible variance.</li>
+<li>The variance rises, the groups become visible. The second does not always follow from the first: remember randu.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.13-exam-scores-of-88-students" class="slide level2"><h2>Example 5.13: Exam Scores of 88 Students</h2>
+<p>Mechanics and vectors: closed book. Algebra, analysis and statistics: open book.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;scor <- read.csv(&quot;data/scor.csv&quot;)          # in the bootstrap package: data(scor)&quot;,&quot;x <- scale(scor)                           # center and scale&quot;,&quot;s <- cov(x)                                # = the correlation matrix&quot;,&quot;e <- eigen(s)&quot;,&quot;lam <- e$values                            # vector of eigenvalues&quot;,&quot;P <- e$vectors                             # matrix of eigenvectors&quot;,&quot;round(rbind(lam, share = lam / sum(lam), total = cumsum(lam) / sum(lam)), 3)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">scor</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/scor.csv"</span><span class="op">)</span>          <span class="co"># in the bootstrap package: data(scor)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">scor</span><span class="op">)</span>                           <span class="co"># center and scale</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cov</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>                                <span class="co"># = the correlation matrix</span></span>
+<span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/eigen.html">eigen</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span>
+<span><span class="va">lam</span> <span class="op">&lt;-</span> <span class="va">e</span><span class="op">$</span><span class="va">values</span>                            <span class="co"># vector of eigenvalues</span></span>
+<span><span class="va">P</span> <span class="op">&lt;-</span> <span class="va">e</span><span class="op">$</span><span class="va">vectors</span>                             <span class="co"># matrix of eigenvectors</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="va">lam</span>, share <span class="op">=</span> <span class="va">lam</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">lam</span><span class="op">)</span>, total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html">cumsum</a></span><span class="op">(</span><span class="va">lam</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">lam</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       [,1]  [,2]  [,3]  [,4]  [,5]
+lam   3.181 0.740 0.445 0.388 0.247
+share 0.636 0.148 0.089 0.078 0.049
+total 0.636 0.784 0.873 0.951 1.000</code></pre>
+</div>
+</div>
+<ul>
+<li>Two components keep <strong>78%</strong> of the variance, three keep <strong>87%</strong>.</li>
+<li>A plot of <code>lam</code> is a <strong>screeplot</strong>. Look for the point where it becomes flat, or stop when the total is large enough.</li>
+</ul>
+<div class="question">
+<p>Why is the sum of the five eigenvalues exactly 5?</p>
+</div>
+<aside class="notes"><ul>
+<li>The sum of the eigenvalues is the trace of the correlation matrix, the sum of the five variances, each equal to 1.</li>
+<li>Show plot(lam, type = “b”) live. After the first component the curve is nearly flat.</li>
+<li>An average component has eigenvalue 1. Here only the first is above 1.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.13-the-components-by-hand-and-with-prcomp" class="slide level2"><h2>Example 5.13: The Components, by Hand and With <code>prcomp()</code>
+</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;z <- x %*% P                                      # all components: Z = X P&quot;,&quot;pc <- prcomp(scor, center = TRUE, scale. = TRUE)&quot;,&quot;round(rbind(by.hand = z[1, ], prcomp = pc$x[1, ]), 3)        # student 1&quot;,&quot;round(pc$rotation, 2)                                        # loadings&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="va">x</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">P</span>                                      <span class="co"># all components: Z = X P</span></span>
+<span><span class="va">pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/prcomp.html">prcomp</a></span><span class="op">(</span><span class="va">scor</span>, center <span class="op">=</span> <span class="cn">TRUE</span>, scale. <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>by.hand <span class="op">=</span> <span class="va">z</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span>, prcomp <span class="op">=</span> <span class="va">pc</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>        <span class="co"># student 1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           PC1    PC2    PC3   PC4    PC5
+by.hand -4.285  0.674 -0.124 0.793 -0.514
+prcomp  -4.285 -0.674  0.124 0.793 -0.514</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">pc</span><span class="op">$</span><span class="va">rotation</span>, <span class="fl">2</span><span class="op">)</span>                                        <span class="co"># loadings</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      PC1   PC2   PC3   PC4   PC5
+mec -0.40 -0.65  0.62 -0.15 -0.13
+vec -0.43 -0.44 -0.71  0.30 -0.18
+alg -0.50  0.13 -0.04 -0.11  0.85
+ana -0.46  0.39 -0.14 -0.67 -0.42
+sta -0.44  0.47  0.31  0.66 -0.23</code></pre>
+</div>
+</div>
+<ul>
+<li>The results agree up to the <strong>sign</strong>. If <span class="math inline">\(\mathbf{v}\)</span> is an eigenvector, so is <span class="math inline">\(-\mathbf{v}\)</span>, and software picks one of them.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/prcomp.html">prcomp()</a></code> uses the SVD of the standardized data: more accurate than <code><a href="https://rdrr.io/r/base/eigen.html">eigen()</a></code>.</li>
+</ul>
+<div class="question">
+<p>Look at the signs in the columns PC1 and PC2. How would you <strong>name</strong> these two components?</p>
+</div>
+<aside class="notes"><ul>
+<li>PC1: all loadings have the same sign and similar size: overall performance. PC2: mechanics and vectors against analysis and statistics: closed book against open book (algebra is close to zero).</li>
+<li>Give a name only if the pattern is clear. PC3 to PC5 have no simple name.</li>
+<li>Student 1 was good in everything, so the value on PC1 is far from zero.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-5.14-the-biplot" class="slide level2"><h2>Example 5.14: The Biplot</h2>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="biplot(pc, pc.biplot = TRUE)">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/biplot.html">biplot</a></span><span class="op">(</span><span class="va">pc</span>, pc.biplot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<strong>Numbers:</strong> the students. Scores on PC1 and PC2, each in standard deviation units.</li>
+<li>
+<strong>Arrows:</strong> the exams. They point to (correlation with PC1, correlation with PC2).</li>
+<li>Students far out <strong>in the direction</strong> of an arrow did well in that exam.</li>
+<li>
+<strong>Angle</strong> between two arrows: small = positive correlation, 90° = none, 180° = negative, <strong>as far as the plane shows it</strong>.</li>
+</ul>
+<div class="question">
+<p>Describe a student at the far left, and a student at the top.</p>
+</div>
+</div><div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="par(mar = c(5, 5, 2, 2)); biplot(pc, pc.biplot = TRUE, cex = c(1.1, 1.8), col = c(&quot;grey45&quot;, orange), cex.lab = 1.5, cex.axis = 1.2, arrow.len = .12)">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/ex514-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>The axes at the top and at the right belong to the arrows. With standardized data and pc.biplot = TRUE, the end point of an arrow is (loading times standard deviation of the component), and this is the correlation of the exam with PC1 and PC2: for statistics (-0.78, 0.40). R draws the arrow only to 80% of that point and writes the name at the full length.</li>
+<li>First read the arrows. With another R version the signs, and so the sides, may be flipped.</li>
+<li>All arrows point to the left: a student at the far left is good in all exams, a student at the far right is weak in all.</li>
+<li>Analysis and statistics point up, mechanics and vectors down: a student at the top is better in the open book exams than in the closed book exams.</li>
+<li>The plane keeps 78% of the variance, so points that are close in the biplot can still differ in the other three components.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="do-the-clusters-show-and-when-not" class="slide level2"><h2>Do the Clusters Show? And When Not?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); km <- kmeans(scale(iris[, 1:4]), 3, nstart = 20); pi4 <- prcomp(iris[, 1:4], scale. = TRUE)&quot;,&quot;par(mar = c(5, 5, 2.5, 1)); plot(pi4$x[, 1:2], pch = c(16, 17, 15)[iris$Species], col = c(navy, orange, pink)[km$cluster], cex = 1.7, main = &quot;iris: colors = K-means, symbols = species&quot;, cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.5)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/10-visualization/iris-pc-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>PCA first, then color by cluster: a standard way to <strong>look at</strong> a clustering in many dimensions.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;v <- prcomp(randu)$sdev^2&quot;,&quot;round(v / sum(v), 2)      # shares&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/prcomp.html">prcomp</a></span><span class="op">(</span><span class="va">randu</span><span class="op">)</span><span class="op">$</span><span class="va">sdev</span><span class="op">^</span><span class="fl">2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">v</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>      <span class="co"># shares</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.37 0.32 0.30</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<code>RANDU</code>: no direction has much more variance than the others, so PCA does <strong>not</strong> find the 15 planes.</li>
+<li>PCA looks for <strong>variance</strong>, not for structure.</li>
+</ul>
+<p>Other approaches (Rizzo 5.8):</p>
+<ul>
+<li>
+<strong>grand tour</strong>: a movie of many projections (<code>tourr</code>)</li>
+<li>
+<strong>projection pursuit</strong>: search for the least normal view</li>
+<li>
+<strong>multidimensional scaling</strong> from distances: <code><a href="https://rdrr.io/r/stats/cmdscale.html">cmdscale()</a></code>
+</li>
+</ul>
+</div></div>
+<aside class="notes"><ul>
+<li>K-means and species disagree at the border of versicolor and virginica. In the plane we see why: there is no gap.</li>
+<li>The second axis is upside down compared with the last frame of the animation. The sign of a component is arbitrary.</li>
+<li>cmdscale() with Euclidean distances gives the same picture as PCA.</li>
+<li>t-SNE and UMAP are popular nonlinear maps. Distances between groups in these pictures have no simple meaning.</li>
+<li>Example 5.15 repeats the analysis for the decathlon data. Good practice at home.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="quiz-practice-on-paper" class="slide level2"><h2>Quiz Practice (On Paper)</h2>
+<p>About 8 minutes, no computer.</p>
+<div class="question">
+<ol type="1">
+<li>Write the Andrews curve of <span class="math inline">\(\mathbf{x}=(2,1,3)\)</span> and compute it at <span class="math inline">\(t=0\)</span> and <span class="math inline">\(t=\pi/2\)</span>.</li>
+<li>The correlation matrix of four variables has eigenvalues 2.4, 1.0, 0.4 and 0.2. Which share of the variance do two components keep? How many do you need for at least 90%?</li>
+<li>Choose a display and give a reason: (a) 100,000 points, two variables; (b) the correlations of 30 variables; (c) 12 countries, six indicators, which countries are alike?</li>
+</ol>
+</div>
+<div class="grad">
+<ol start="4" type="1">
+<li>
+<span class="math inline">\(\boldsymbol \Sigma=\begin{pmatrix}1&amp;\rho\\\rho&amp;1\end{pmatrix}\)</span> with <span class="math inline">\(\rho&gt;0\)</span>. Find the eigenvalues, the first principal component, and its share of the variance. What happens for <span class="math inline">\(\rho\to0\)</span> and <span class="math inline">\(\rho\to1\)</span>?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>1: f(t) = 2/sqrt(2) + sin t + 3 cos t. f(0) = 1.414 + 3 = 4.414, f(pi/2) = 1.414 + 1 = 2.414.</li>
+<li>2: 3.4/4 = 85%. Three components keep 3.8/4 = 95%, so three.</li>
+<li>3: (a) 2D histogram, a scatterplot is one dark spot. (b) correlation plot, ordered by clustering. (c) segments, parallel coordinates or a biplot.</li>
+<li>4: eigenvalues 1 + rho and 1 - rho; v1 = (1, 1)/sqrt(2), so PC1 is the (scaled) sum of the two variables; share (1 + rho)/2. rho to 0: 50%, every direction is as good as any other. rho to 1: 100%, the points lie on a line.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-compstat-0.0.10" class="slide level2"><h2>Into the Package: <code>CompStat</code> 0.0.10</h2>
+<div class="checkpoint">
+<p>Today’s functions, with input checks, help pages and tests:</p>
+<ul>
+<li>
+<code>andrews_curve(x, t)</code>: the curve of one observation, or of every row of a matrix</li>
+<li>
+<code>plot_andrews(X, group)</code>: standardize, compute and draw all curves, colored by group</li>
+<li>
+<code>pca_svd(X, scale)</code>: standard deviations, loadings, scores and shares from the SVD</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;# remotes::install_github(&quot;mmadoliat/CompStat@main&quot;)&quot;,&quot;library(CompStat)&quot;,&quot;plot_andrews(iris[, 1:4], group = iris$Species)&quot;,&quot;p <- pca_svd(iris[, 1:4], scale = TRUE)&quot;,&quot;round(p$prop_var, 3)&quot;,&quot;plot(p$scores[, 1:2], col = iris$Species)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># remotes::install_github("mmadoliat/CompStat@main")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">CompStat</span><span class="op">)</span></span>
+<span><span class="fu">plot_andrews</span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, group <span class="op">=</span> <span class="va">iris</span><span class="op">$</span><span class="va">Species</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">pca_svd</span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">prop_var</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, col <span class="op">=</span> <span class="va">iris</span><span class="op">$</span><span class="va">Species</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>One of the tests checks that Andrews curves preserve distances: the integral of the squared difference is <span class="math inline">\(\pi\lVert\mathbf{x}_i-\mathbf{x}_j\rVert^2\)</span>.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb30-2"><a aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
+<span id="cb30-3"><a aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> load_iris().data</span>
+<span id="cb30-4"><a aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> (X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)) <span class="op">/</span> X.std(axis<span class="op">=</span><span class="dv">0</span>, ddof<span class="op">=</span><span class="dv">1</span>)     <span class="co"># standardize (n - 1, as in R)</span></span>
+<span id="cb30-5"><a aria-hidden="true" tabindex="-1"></a><span class="co"># principal components from the singular value decomposition Z = U D V^T</span></span>
+<span id="cb30-6"><a aria-hidden="true" tabindex="-1"></a>U, d, Vt <span class="op">=</span> np.linalg.svd(Z, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb30-7"><a aria-hidden="true" tabindex="-1"></a>share <span class="op">=</span> d<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> np.<span class="bu">sum</span>(d<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb30-8"><a aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> U <span class="op">*</span> d                                       <span class="co"># the same as Z @ Vt.T</span></span>
+<span id="cb30-9"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"share of the variance:"</span>, share.<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb30-10"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Andrews curves: one row per flower, one column per value of t</span></span>
+<span id="cb30-11"><a aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.linspace(<span class="op">-</span>np.pi, np.pi, <span class="dv">101</span>)</span>
+<span id="cb30-12"><a aria-hidden="true" tabindex="-1"></a>curves <span class="op">=</span> Z <span class="op">@</span> np.vstack([np.full_like(t, <span class="dv">1</span> <span class="op">/</span> np.sqrt(<span class="dv">2</span>)), np.sin(t), np.cos(t), np.sin(<span class="dv">2</span> <span class="op">*</span> t)])</span>
+<span id="cb30-13"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(curves.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Plots: <code>pandas.plotting</code> has <code>scatter_matrix</code>, <code>andrews_curves</code> and <code>parallel_coordinates</code>. Full script: <code>python/10-visualization.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>
+<strong>Pairs of variables:</strong> scatterplot matrix up to about 6 variables, correlation plot for more.</li>
+<li>
+<strong>Functions and densities:</strong> contours show everything at once, surfaces are pretty but hide the back.</li>
+<li>
+<strong>Observations:</strong> Andrews curves and parallel coordinates turn clusters into bundles. Glyphs are for small <span class="math inline">\(n\)</span>.</li>
+<li>
+<strong>PCA</strong> gives the flat view with the most variance. Standardize first, report the share, and remember <code>RANDU</code>.</li>
+</ul>
+<div class="prep">
+<p><strong>Monte Carlo integration (Lecture 11).</strong> Read Rizzo, Section 6.1 and Section 6.2.1 with Examples 6.1 to 6.4 (details on the <a href="https://mmadoliat.github.io/compstat-s27/prep.html">prep page</a>), and be ready to answer:</p>
+<ol type="1">
+<li>The <span class="math inline">\(X_i\)</span> are Uniform(0,1). Why does the average of <span class="math inline">\(e^{-X_1},\dots,e^{-X_m}\)</span> estimate the area under <span class="math inline">\(e^{-x}\)</span> between 0 and 1?</li>
+<li>In Example 6.2 the average is multiplied by 2. Where does the 2 come from?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/compstat-s27/">mmadoliat.github.io/compstat-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MATH 4750 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/compstat-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

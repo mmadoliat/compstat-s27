@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MATH 4750 (MSSC 5750) – Object-Oriented Programming in R 🧱</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-609a10311f1219271d90ddab1fb0ca1c.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Object-OrientedProgramming in R 🧱 – MATH 4750 (MSSC 5750)">
+<meta property="og:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
+<meta name="twitter:title" content="Object-OrientedProgramming in R 🧱 – MATH 4750 (MSSC 5750)">
+<meta name="twitter:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Object-Oriented<br>Programming in R 🧱</h1>
+  <p class="subtitle">MATH 4750 / MSSC 5750 Computational Statistics</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MATH 4750 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-18-object-oriented-programming-in-r" class="title-slide slide level1 center"><h1>Lecture 18: Object-Oriented Programming in R</h1>
+<h2>
+One function name, many behaviors
+</h2>
+<h2>
+S3: classes, generics, methods, inheritance
+</h2>
+<h2>
+S4: formal classes with slots
+</h2>
+<h2>
+R6: objects that change in place
+</h2>
+<h2>
+S7, and which system to choose
+</h2>
+<aside class="notes"><ul>
+<li>Source: our short course SCoRT (OOP in R) and the 2025 scripts S3.R, S4.R, R6.R, OO-vs-Base.R. Reference: Wickham, Advanced R (2nd ed.), Chapters 12 to 16.</li>
+<li>Pacing (75 min, no quiz): warm-up ~5 | opening, goals, two styles, base types ~9 | S3 class, generics, methods ~15 | new generic, inheritance, dispatch animation ~11 | group activity and check ~14 | S4 ~7 | R6 with animation ~10 | S7 and choice ~3 | wrap-up ~1. S3 takes about half of the time.</li>
+<li>If time is short, skip “A New Generic: <code>cv_error()</code>” and “An Online Learner in R6: Mean and Variance in Batches” (code to read at home).</li>
+<li>“Quiz Practice” is not in the plan. Students solve it at home.</li>
+<li>Before class: open the shared class document (Lecture 17) and add a section for the warm-up and one per group.</li>
+<li>Running example: k-nearest-neighbor regression (Lecture 4 and the app of Lecture 17) becomes a class “knnreg”.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="welcome-back-four-quick-questions" class="slide level2"><h2>Welcome Back: Four Quick Questions</h2>
+<p>Type your four answers into the shared class document. You have two minutes.</p>
+<div class="question">
+<ol type="1">
+<li>We bootstrap the correlation of 15 law schools. How many <strong>rows</strong> does each bootstrap sample have?</li>
+<li>In a Shiny server, <code>d &lt;- reactive(rexp(input$n))</code>. How do you compute the mean of the sample?</li>
+<li>After these three lines, what is <code>x</code>?</li>
+</ol>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x <- c(1, 2, 3)&quot;,&quot;y <- x&quot;,&quot;y[1] <- 99&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">x</span></span>
+<span><span class="va">y</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">99</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="question">
+<ol start="4" type="1">
+<li>What does <code>class(lm(mpg ~ wt, data = mtcars))</code> return?</li>
+</ol>
+</div>
+<ul>
+<li>Questions 3 and 4 are the start of today’s lecture.</li>
+</ul>
+<aside class="notes"><ul>
+<li>1: 15 rows, drawn with replacement; 2: mean(d()), with parentheses; 3: x is still 1 2 3, because R copies when y is modified; 4: “lm”.</li>
+<li>Question 3 returns in the R6 part, where the answer is different.</li>
+<li>Use the answers to see what needs a one-minute review. Do not spend more than 5 minutes here.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="one-function-three-pictures" class="slide level2"><h2>One Function, Three Pictures</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 3), mar = c(5, 5, 3, 1), cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.7, pch = 19, col = navy)&quot;,&quot;fit <- lm(mpg ~ wt, data = mtcars)&quot;,&quot;plot(mtcars$wt)                    # a numeric vector&quot;,&quot;plot(iris$Species, col = sky)      # a factor&quot;,&quot;plot(lm(mpg ~ wt, data = mtcars), which = 1)     # a fitted model&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">$</span><span class="va">wt</span><span class="op">)</span>                    <span class="co"># a numeric vector</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">iris</span><span class="op">$</span><span class="va">Species</span>, col <span class="op">=</span> <span class="va">sky</span><span class="op">)</span>      <span class="co"># a factor</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span>, which <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>     <span class="co"># a fitted model</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/18-oop/three-plots-1.png" class="quarto-figure quarto-figure-center" style="width:86.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>How does <code><a href="https://rdrr.io/r/graphics/plot.default.html">plot()</a></code> know what to draw? How many <strong>versions</strong> of <code><a href="https://rdrr.io/r/graphics/plot.default.html">plot()</a></code> does R have now: 3, 30, or 300?</p>
+</div>
+<div class="fragment">
+<div class="cell" data-layout-align="center" data-original.code="length(methods(&quot;plot&quot;))">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/methods.html">methods</a></span><span class="op">(</span><span class="st">"plot"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 37</code></pre>
+</div>
+</div>
+<ul>
+<li>One name, a different behavior for each <strong>class</strong> of the argument: <strong>polymorphism</strong>.</li>
+</ul>
+</div>
+<aside class="notes"><ul>
+<li>The number depends on the loaded packages. Let one student run length(methods(“plot”)) and another one length(methods(“print”)).</li>
+<li>First idea of many students: one big function with if (is.factor(x)) … else if … That would need the authors of base R to know every class that anybody will ever invent.</li>
+<li>print(), summary(), predict() work in the same way for lm, glm, boot, density, hclust objects.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>explain what a <strong>class</strong>, a <strong>generic</strong> and a <strong>method</strong> are;</li>
+<li>write an S3 class with a <strong>constructor</strong>, a <strong>validator</strong> and a <strong>helper</strong>;</li>
+<li>predict which method runs, also with <strong>inheritance</strong> and <code><a href="https://rdrr.io/r/base/UseMethod.html">NextMethod()</a></code>;</li>
+<li>read S4 code with slots, generics and <code>setMethod()</code>;</li>
+<li>say when an object should <strong>change in place</strong>, and use R6 for it.</li>
+</ol>
+<div class="alert">
+<p>Why in a statistics course? If your estimator returns an object with <code><a href="https://rdrr.io/r/base/print.html">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html">summary()</a></code> and <code><a href="https://rdrr.io/r/stats/predict.html">predict()</a></code> methods, other people can use it without reading a manual.</p>
+</div>
+</section><section id="two-styles-of-object-oriented-programming" class="slide level2"><h2>Two Styles of Object-Oriented Programming</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Functional</strong> (S3, S4, S7)</p>
+<ul>
+<li>Methods belong to <strong>functions</strong> (generics).</li>
+<li>Call: <code>generic(object, ...)</code>
+</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">newdata</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Objects are <strong>copied</strong> when you modify them.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Encapsulated</strong> (R6, reference classes)</p>
+<ul>
+<li>Methods belong to <strong>objects</strong>.</li>
+<li>Call: <code>object$method(...)</code>
+</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">session</span><span class="op">$</span><span class="fu">setInputs</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span><span class="va">learner</span><span class="op">$</span><span class="fu">train</span><span class="op">(</span><span class="va">task</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Objects are <strong>changed in place</strong>.</li>
+</ul>
+</div></div>
+<ul>
+<li>
+<code>session</code> in a Shiny app (Lecture 17) is an R6 object. Packages for machine learning such as <code>mlr3</code> use the same style. In Python, almost everything is encapsulated.</li>
+</ul>
+<div class="question">
+<p>You already used both styles. Which style is <code>x()</code> for a reactive expression, and which one is <code>anova(fit1, fit2)</code>?</p>
+</div>
+<aside class="notes"><ul>
+<li>anova() is functional: a generic with a method for lm. x() is neither: a reactive expression is just a function. It is a trick question that shows that not everything is object-oriented.</li>
+<li>Learner and task are from mlr3: learner$train(task) changes the learner.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="base-types-and-objects-with-a-class" class="slide level2"><h2>Base Types and Objects with a Class</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;f <- factor(c(&quot;low&quot;, &quot;high&quot;, &quot;low&quot;))&quot;,&quot;c(is.object(1:3), is.object(f))&quot;,&quot;typeof(f)&quot;,&quot;attributes(f)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"high"</span>, <span class="st">"low"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.object.html">is.object</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/is.object.html">is.object</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE  TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/typeof.html">typeof</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "integer"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attributes.html">attributes</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$levels
+[1] "high" "low" 
+
+$class
+[1] "factor"</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:40%;">
+<p><img data-src="images/oop/oo-venn.png" style="width:90.0%" alt="Everything in R is an object; some are base objects, some are OO objects"></p>
+<ul>
+<li>Everything in R is an object with a <strong>base type</strong>: <code>"double"</code>, <code>"integer"</code>, <code>"list"</code>, <code>"closure"</code>, …</li>
+<li>Only some objects have a <strong>class attribute</strong>. These are the “OO objects”.</li>
+</ul>
+</div></div>
+<ul>
+<li>A factor is an <strong>integer</strong> vector, here 2, 1, 2, with two attributes. <code>unclass(f)</code> shows it.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Ask: what is typeof(mtcars)? A list. And typeof(mean)? A closure.</li>
+<li>The function sloop::otype() tells which system an object belongs to: “base”, “S3”, “S4”, “R6”.</li>
+<li>The picture is from Advanced R, Chapter 12.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="s3-informal-classes" class="title-slide slide level1 center"><h1>S3: Informal Classes</h1>
+
+</section><section id="an-s3-object-is-a-base-type-with-a-class" class="slide level2"><h2>An S3 Object Is a Base Type with a Class</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;obj <- list(x = 1:3, y = c(2, 4, 6))&quot;,&quot;class(obj) <- &quot;my_class&quot;                        # that is all&quot;,&quot;inherits(obj, &quot;my_class&quot;)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/class.html">class</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="st">"my_class"</span>                        <span class="co"># that is all</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/class.html">inherits</a></span><span class="op">(</span><span class="va">obj</span>, <span class="st">"my_class"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<ul>
+<li>No definition, no registration, and <strong>no check</strong>:</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;fit <- lm(log(mpg) ~ log(disp), data = mtcars)&quot;,&quot;class(fit) <- &quot;Date&quot;                            # turn a regression into a date?&quot;,&quot;try(print(fit))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">mpg</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">disp</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/class.html">class</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="st">"Date"</span>                            <span class="co"># turn a regression into a date?</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html">try</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Error in as.POSIXlt(.Internal(Date2POSIXlt(x, tz)), tz = tz) : 
+  'list' object cannot be coerced to type 'double'</code></pre>
+</div>
+</div>
+<div class="danger">
+<p>R does not stop you from giving an object the wrong class. Safety comes from the way in which <strong>you</strong> create objects, and that is the topic of the next slides.</p>
+</div>
+<aside class="notes"><ul>
+<li>This answers the first preparation question: a class attribute turns a list into an S3 object.</li>
+<li>The error comes late and is not helpful: print.Date() was called with a list of regression results.</li>
+<li>Use inherits(x, “my_class”) for a test, not class(x) == “my_class”. The class can be a vector with several names.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="three-functions-for-a-good-s3-class" class="slide level2"><h2>Three Functions for a Good S3 Class</h2>
+<div class="algo">
+<ol type="1">
+<li>
+<strong>Constructor</strong> <code>new_knnreg()</code>: puts the object together. Fast, assumes good input, for developers.</li>
+<li>
+<strong>Validator</strong> <code>validate_knnreg()</code>: checks the values and gives helpful errors.</li>
+<li>
+<strong>Helper</strong> <code>knnreg()</code>: for users. Converts the input, then calls 1 and 2.</li>
+</ol>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;new_knnreg <- function(x, y, k) {&quot;,&quot;  stopifnot(is.matrix(x), is.numeric(y), is.integer(k))&quot;,&quot;  structure(&quot;,&quot;    list(x = x, y = y, k = k, center = colMeans(x), scale = apply(x, 2, sd)),&quot;,&quot;    class = &quot;knnreg&quot;)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">new_knnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">is.matrix</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">is.numeric</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/integer.html">is.integer</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/structure.html">structure</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, k <span class="op">=</span> <span class="va">k</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colMeans</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">2</span>, <span class="va">sd</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    class <span class="op">=</span> <span class="st">"knnreg"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="question">
+<p>k-NN regression has no coefficients. What does the object have to <strong>store</strong>, so that we can predict later?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: the training data, k, and the center and scale of the training predictors. “Fitting” a k-NN model means remembering the data.</li>
+<li>structure() returns its first argument with the additional attributes; it sets the class in one step.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-validator-and-the-helper" class="slide level2"><h2>The Validator and the Helper</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;validate_knnreg <- function(obj) {&quot;,&quot;  n <- nrow(obj$x)&quot;,&quot;  if (n != length(obj$y)) stop(&quot;`x` and `y` need the same number of rows&quot;, call. = FALSE)&quot;,&quot;  if (obj$k < 1 || obj$k > n) stop(&quot;`k` must be between 1 and n&quot;, call. = FALSE)&quot;,&quot;  obj                                              # return the object&quot;,&quot;}&quot;,&quot;knnreg <- function(x, y, k = 5) {&quot;,&quot;  validate_knnreg(new_knnreg(as.matrix(x), as.numeric(y), as.integer(k)))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">validate_knnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">obj</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">obj</span><span class="op">$</span><span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">n</span> <span class="op">!=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">obj</span><span class="op">$</span><span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/stop.html">stop</a></span><span class="op">(</span><span class="st">"`x` and `y` need the same number of rows"</span>, call. <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">obj</span><span class="op">$</span><span class="va">k</span> <span class="op">&lt;</span> <span class="fl">1</span> <span class="op">||</span> <span class="va">obj</span><span class="op">$</span><span class="va">k</span> <span class="op">&gt;</span> <span class="va">n</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/stop.html">stop</a></span><span class="op">(</span><span class="st">"`k` must be between 1 and n"</span>, call. <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="va">obj</span>                                              <span class="co"># return the object</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">knnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">k</span> <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">validate_knnreg</span><span class="op">(</span><span class="fu">new_knnreg</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/integer.html">as.integer</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;X <- mtcars[, c(&quot;wt&quot;, &quot;qsec&quot;)]&quot;,&quot;fit <- knnreg(X, mtcars$mpg, k = 5)&quot;,&quot;try(knnreg(X, mtcars$mpg, k = 100))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="va">mtcars</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"wt"</span>, <span class="st">"qsec"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">knnreg</span><span class="op">(</span><span class="va">X</span>, <span class="va">mtcars</span><span class="op">$</span><span class="va">mpg</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html">try</a></span><span class="op">(</span><span class="fu">knnreg</span><span class="op">(</span><span class="va">X</span>, <span class="va">mtcars</span><span class="op">$</span><span class="va">mpg</span>, k <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Error : `k` must be between 1 and n</code></pre>
+</div>
+</div>
+<ul>
+<li>The user sees one function and an error message that says <strong>what to change</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Ask: why not put everything into one function? Because the constructor is also used inside other functions, where the expensive checks are not needed.</li>
+<li>The package version has more checks, for example for a column with standard deviation 0.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-generic-does-almost-nothing" class="slide level2"><h2>A Generic Does Almost Nothing</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-output.lines="2" data-original.code="print">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">print</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>function (x, ...) 
+UseMethod("print")
+...</code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="sloop::s3_dispatch(print(ordered(&quot;low&quot;)))">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">sloop</span><span class="fu">::</span><span class="fu">s3_dispatch</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html">ordered</a></span><span class="op">(</span><span class="st">"low"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   print.ordered
+=&gt; print.factor
+ * print.default</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><code>UseMethod("print")</code> looks at the class of the <strong>first argument</strong> and searches for a function with the name</p>
+<p><span class="math display">\[\texttt{generic.class}\]</span></p>
+<ol type="1">
+<li>for each entry of <code>class(x)</code>, from left to right;</li>
+<li>then <code>print.default</code>;</li>
+<li>if nothing is found: an error.</li>
+</ol>
+</div></div>
+<ul>
+<li>
+<code>class(ordered("low"))</code> is <code>c("ordered", "factor")</code>. There is no <code>print.ordered()</code>, so <code><a href="https://rdrr.io/r/base/print.html">print.factor()</a></code> runs (<code>=&gt;</code>). <code><a href="https://rdrr.io/r/base/print.default.html">print.default()</a></code> also exists (<code>*</code>), but it is not used.</li>
+<li>
+<code>methods(class = "density")</code> lists what you can do with an object, here among others <code>plot</code> and <code>print</code>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>This answers the second preparation question.</li>
+<li>An object without a class attribute is also dispatched: for the matrix matrix(1:4, 2) R tries print.matrix, print.integer, print.numeric and then print.default.</li>
+<li>The package sloop is only a tool for learning; you do not need it to write classes.</li>
+<li>To read a method that is not exported: getS3method(“print”, “density”) or <code>stats:::print.density</code>.</li>
+<li>A dot in a name does not make a method: t.test() is a generic of its own, not the method of t() for the class “test”.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="methods-for-knnreg-print-and-predict" class="slide level2"><h2>Methods for <code>knnreg</code>: <code>print()</code> and <code>predict()</code>
+</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;print.knnreg <- function(x, ...) {&quot;,&quot;  cat(&quot;k-NN regression with k =&quot;, x$k, &quot;on n =&quot;, nrow(x$x), &quot;observations\n&quot;)&quot;,&quot;  invisible(x)&quot;,&quot;}&quot;,&quot;predict.knnreg <- function(object, newdata = object$x, k = object$k, ...) {&quot;,&quot;  train <- t(scale(object$x, object$center, object$scale))&quot;,&quot;  new <- scale(as.matrix(newdata), object$center, object$scale)&quot;,&quot;  apply(new, 1, function(x0) mean(object$y[order(colSums((train - x0)^2))[1:k]]))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">print.knnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"k-NN regression with k ="</span>, <span class="va">x</span><span class="op">$</span><span class="va">k</span>, <span class="st">"on n ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">x</span><span class="op">)</span>, <span class="st">"observations\n"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/invisible.html">invisible</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">predict.knnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">object</span>, <span class="va">newdata</span> <span class="op">=</span> <span class="va">object</span><span class="op">$</span><span class="va">x</span>, <span class="va">k</span> <span class="op">=</span> <span class="va">object</span><span class="op">$</span><span class="va">k</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">train</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">object</span><span class="op">$</span><span class="va">x</span>, <span class="va">object</span><span class="op">$</span><span class="va">center</span>, <span class="va">object</span><span class="op">$</span><span class="va">scale</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">newdata</span><span class="op">)</span>, <span class="va">object</span><span class="op">$</span><span class="va">center</span>, <span class="va">object</span><span class="op">$</span><span class="va">scale</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">new</span>, <span class="fl">1</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x0</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">object</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="op">(</span><span class="va">train</span> <span class="op">-</span> <span class="va">x0</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">k</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;fit                                                # calls print(fit)&quot;,&quot;predict(fit, newdata = data.frame(wt = c(2, 3.5), qsec = c(20, 17)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span>                                                <span class="co"># calls print(fit)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>k-NN regression with k = 5 on n = 32 observations</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3.5</span><span class="op">)</span>, qsec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">17</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 27.58 17.18</code></pre>
+</div>
+</div>
+<ul>
+<li>A method has the <strong>same arguments</strong> as its generic: <code>print(x, ...)</code>, <code>predict(object, ...)</code>. It may add its own, like <code>newdata</code>.</li>
+<li>
+<code>print</code> methods return the object with <code><a href="https://rdrr.io/r/base/invisible.html">invisible()</a></code>, so that <code>y &lt;- print(fit)</code> works.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Look at the generic first (args(predict)) and copy its arguments. R CMD check compares them (Lecture 19).</li>
+<li>The new points are scaled with the center and scale of the training data, not with their own.</li>
+<li>Ask: which function runs when I only type fit and press Enter? print(), and then print.knnreg().</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="methods-for-knnreg-summary-and-plot" class="slide level2"><h2>Methods for <code>knnreg</code>: <code>summary()</code> and <code>plot()</code>
+</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;summary.knnreg <- function(object, ...) {&quot;,&quot;  y <- object$y; e <- y - predict(object)&quot;,&quot;  c(k = object$k, rmse = sqrt(mean(e^2)),&quot;,&quot;    r2 = 1 - sum(e^2) / sum((y - mean(y))^2))&quot;,&quot;}&quot;,&quot;plot.knnreg <- function(x, ...) {&quot;,&quot;  plot(predict(x), x$y, xlab = &quot;fitted&quot;,&quot;,&quot;       ylab = &quot;observed&quot;, ...)&quot;,&quot;  abline(0, 1, lty = 2)&quot;,&quot;}&quot;,&quot;summary(fit)&quot;,&quot;plot(fit, pch = 19, main = &quot;k = 5&quot;)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">summary.knnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="va">object</span><span class="op">$</span><span class="va">y</span>; <span class="va">e</span> <span class="op">&lt;-</span> <span class="va">y</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">object</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>k <span class="op">=</span> <span class="va">object</span><span class="op">$</span><span class="va">k</span>, rmse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">e</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    r2 <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">e</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">y</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">plot.knnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="va">x</span><span class="op">$</span><span class="va">y</span>, xlab <span class="op">=</span> <span class="st">"fitted"</span>,</span>
+<span>       ylab <span class="op">=</span> <span class="st">"observed"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html">abline</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     k   rmse     r2 
+5.0000 2.4931 0.8234 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">fit</span>, pch <span class="op">=</span> <span class="fl">19</span>, main <span class="op">=</span> <span class="st">"k = 5"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>plot(fit)</code> calls <strong>our</strong> method. Inside it, <code><a href="https://rdrr.io/r/graphics/plot.default.html">plot()</a></code> with two numeric vectors goes to <code><a href="https://rdrr.io/r/graphics/plot.default.html">plot.default()</a></code>.</li>
+</ul>
+</div><div class="column" style="width:46%;">
+<div class="cell" data-layout-align="center" data-original.code="par(mar = c(5, 5, 3, 1)); plot(fit, pch = 19, main = &quot;k = 5&quot;, col = navy, cex = 1.8, cex.lab = 1.6, cex.axis = 1.5, cex.main = 1.7)">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/18-oop/knn-plot2-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Look at the extremes: the two cars with the highest mpg (32.4 and 33.9) are above the line and the two with the lowest (both 10.4) are below it. An average of neighbors pulls extreme values toward the middle.</li>
+<li>In the package, summary() returns an object of class “summary.knnreg” with its own print method. That is the usual convention: summary.lm works like this.</li>
+<li>The dots pass main, pch and other graphical parameters to plot.default().</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-new-generic-cv_error" class="slide level2"><h2>A New Generic: <code>cv_error()</code>
+</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;cv_error <- function(object, ...)&quot;,&quot;  UseMethod(&quot;cv_error&quot;)          # the generic&quot;,&quot;cv_error.knnreg <- function(object, ks, ...) {&quot;,&quot;  n <- nrow(object$x)&quot;,&quot;  sapply(ks, function(k) mean(sapply(1:n,&quot;,&quot;    function(i) {                # leave out i&quot;,&quot;      f <- knnreg(object$x[-i, ], object$y[-i], k)&quot;,&quot;      new <- object$x[i, , drop = FALSE]&quot;,&quot;      (object$y[i] - predict(f, new))^2&quot;,&quot;    })))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">cv_error</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/UseMethod.html">UseMethod</a></span><span class="op">(</span><span class="st">"cv_error"</span><span class="op">)</span>          <span class="co"># the generic</span></span>
+<span><span class="va">cv_error.knnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">object</span>, <span class="va">ks</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">object</span><span class="op">$</span><span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">ks</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n</span>,</span>
+<span>    <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span>                <span class="co"># leave out i</span></span>
+<span>      <span class="va">f</span> <span class="op">&lt;-</span> <span class="fu">knnreg</span><span class="op">(</span><span class="va">object</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="op">-</span><span class="va">i</span>, <span class="op">]</span>, <span class="va">object</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="op">-</span><span class="va">i</span><span class="op">]</span>, <span class="va">k</span><span class="op">)</span></span>
+<span>      <span class="va">new</span> <span class="op">&lt;-</span> <span class="va">object</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="va">i</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span>      <span class="op">(</span><span class="va">object</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">new</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span></span>
+<span>    <span class="op">}</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;ks <- 1:15; cv <- cv_error(fit, ks); par(mar = c(5, 5, 1, 1))&quot;,&quot;plot(ks, cv, type = &quot;b&quot;, pch = 19, lwd = 3, col = navy, cex = 1.6, xlab = &quot;k&quot;, ylab = &quot;LOOCV error&quot;, cex.lab = 1.6, cex.axis = 1.4)&quot;,&quot;points(which.min(cv), min(cv), cex = 3.4, lwd = 4, col = orange)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/18-oop/cv-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>This is the <strong>leave-one-out</strong> cross-validation of Lecture 16. It chooses <span class="math inline">\(k=\)</span> 3 for these data.</li>
+<li>One line creates the generic. Later somebody can add <code>cv_error.lm()</code> without touching our code.</li>
+</ul>
+<div class="question">
+<p>What happens now with <code>cv_error(lm(mpg ~ wt, mtcars))</code>?</p>
+</div>
+<aside class="notes"><ul>
+<li>Skippable.</li>
+<li>Answer: an error, “no applicable method for ‘cv_error’ applied to an object of class”lm”“. We did not write cv_error.lm or cv_error.default.</li>
+<li>Ask for the formula of cv_error.lm: mean((e_i / (1 - h_ii))^2), the shortcut with the leverages.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="inheritance-a-weighted-version" class="slide level2"><h2>Inheritance: A Weighted Version</h2>
+<p>A <strong>weighted</strong> k-NN gives closer neighbors a larger weight. Everything else stays the same.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;wknnreg <- function(x, y, k = 5) {&quot;,&quot;  obj <- knnreg(x, y, k)&quot;,&quot;  class(obj) <- c(&quot;wknnreg&quot;, class(obj))           # the new class comes first&quot;,&quot;  obj&quot;,&quot;}&quot;,&quot;print.wknnreg <- function(x, ...) {&quot;,&quot;  cat(&quot;distance-weighted &quot;)&quot;,&quot;  NextMethod()                                     # continue with print.knnreg&quot;,&quot;}&quot;,&quot;wfit <- wknnreg(X, mtcars$mpg, k = 5)&quot;,&quot;wfit&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">wknnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">k</span> <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu">knnreg</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">k</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/class.html">class</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"wknnreg"</span>, <span class="fu"><a href="https://rdrr.io/r/base/class.html">class</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span><span class="op">)</span>           <span class="co"># the new class comes first</span></span>
+<span>  <span class="va">obj</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">print.wknnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"distance-weighted "</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/UseMethod.html">NextMethod</a></span><span class="op">(</span><span class="op">)</span>                                     <span class="co"># continue with print.knnreg</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">wfit</span> <span class="op">&lt;-</span> <span class="fu">wknnreg</span><span class="op">(</span><span class="va">X</span>, <span class="va">mtcars</span><span class="op">$</span><span class="va">mpg</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">wfit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>distance-weighted k-NN regression with k = 5 on n = 32 observations</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<code>wknnreg</code> is a <strong>subclass</strong> of <code>knnreg</code>; <code>class(wfit)</code> is <code>c("wknnreg", "knnreg")</code>.</li>
+</ul>
+<div class="question">
+<p>We have not written <code>predict.wknnreg()</code> or <code>coef.knnreg()</code>. What do <code>predict(wfit)</code> and <code>coef(wfit)</code> do?</p>
+</div>
+<aside class="notes"><ul>
+<li>Let the students write their prediction into the shared document before you start the animation on the next slide.</li>
+<li>NextMethod() keeps the arguments and continues the search to the right of the current class.</li>
+<li>A common wrong answer for coef(): “an error”. There is a coef.default(), which looks for an element called coefficients and returns NULL.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="method-dispatch-step-by-step" class="slide level2"><h2>Method Dispatch, Step by Step</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;search_steps <- function(generic, obj) {           # the search of UseMethod(), with a record&quot;,&quot;  steps <- list(); cls <- c(class(obj), &quot;default&quot;); found <- FALSE&quot;,&quot;  for (i in seq_along(cls)) {&quot;,&quot;    ok <- !is.null(getS3method(generic, cls[i], optional = TRUE))&quot;,&quot;    steps[[length(steps) + 1]] <- list(i = i, what = if (ok) &quot;found&quot; else &quot;missing&quot;)&quot;,&quot;    if (ok) { steps[[length(steps) + 1]] <- list(i = i, what = &quot;run&quot;)&quot;,&quot;      body.text <- deparse(getS3method(generic, cls[i])); if (!any(grepl(&quot;NextMethod&quot;, body.text))) break&quot;,&quot;      steps[[length(steps) + 1]] <- list(i = i, what = &quot;next&quot;) }&quot;,&quot;  }&quot;,&quot;  steps&quot;,&quot;}&quot;,&quot;result <- list(print = c(&quot;distance-weighted &quot;, &quot;k-NN regression with k = 5 on n = 32 observations&quot;),&quot;,&quot;               predict = sprintf(&quot;%s ...&quot;, paste(sprintf(&quot;%.2f&quot;, predict(wfit)[1:5]), collapse = &quot;  &quot;)), coef = &quot;NULL&quot;)&quot;,&quot;stopifnot(identical(paste0(result$print, collapse = &quot;&quot;), capture.output(print(wfit))), is.null(coef(wfit)))&quot;,&quot;draw_d <- function(g, state, msg, out, arrow = 0) {&quot;,&quot;  cls <- c(class(wfit), &quot;default&quot;); y <- c(3.1, 2.1, 1.1)&quot;,&quot;  par(mar = c(0, 0, 3, 0)); plot(NULL, xlim = c(0, 13), ylim = c(-.35, 4.1), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;, main = msg, cex.main = 1.7, col.main = navy)&quot;,&quot;  text(.1, 3.85, &quot;class(wfit)&quot;, adj = 0, cex = 1.6, font = 2, col = navy); text(4.1, 3.85, sprintf(&quot;methods of %s()&quot;, g), adj = 0, cex = 1.6, font = 2, col = navy)&quot;,&quot;  text(9.1, 3.85, &quot;status&quot;, adj = 0, cex = 1.6, font = 2, col = navy)&quot;,&quot;  for (i in 1:3) {&quot;,&quot;    rect(.1, y[i] - .38, 3.2, y[i] + .38, col = if (i < 3) sky else &quot;white&quot;, border = navy, lwd = 2, lty = if (i < 3) 1 else 2)&quot;,&quot;    text(1.65, y[i], if (i < 3) sprintf('&quot;%s&quot;', cls[i]) else &quot;(default)&quot;, cex = 1.55)&quot;,&quot;    rect(4.1, y[i] - .38, 8.6, y[i] + .38, col = c(wait = &quot;white&quot;, missing = &quot;grey88&quot;, found = &quot;white&quot;, run = gold, done = &quot;#FFF3C4&quot;)[state[i]],&quot;,&quot;         border = if (state[i] %in% c(&quot;found&quot;, &quot;run&quot;)) orange else navy, lwd = if (state[i] %in% c(&quot;found&quot;, &quot;run&quot;)) 5 else 2)&quot;,&quot;    text(6.35, y[i], sprintf(&quot;%s.%s()&quot;, g, cls[i]), cex = 1.55, font = if (state[i] == &quot;run&quot;) 2 else 1, col = if (state[i] == &quot;missing&quot;) &quot;grey55&quot; else &quot;black&quot;)&quot;,&quot;    text(9.1, y[i], c(wait = &quot;&quot;, missing = &quot;does not exist&quot;, found = &quot;exists&quot;, run = &quot;RUNS&quot;, done = &quot;has started&quot;)[state[i]], adj = 0, cex = 1.6, font = 2, col = if (state[i] == &quot;missing&quot;) &quot;grey50&quot; else orange)&quot;,&quot;  }&quot;,&quot;  if (arrow > 0) { arrows(12.2, y[arrow], 12.2, y[arrow + 1], lwd = 5, col = orange, length = .15); text(12, mean(y[arrow + 0:1]), &quot;NextMethod()&quot;, adj = 1, cex = 1.5, col = orange, font = 2) }&quot;,&quot;  text(.1, -.05, paste0(&quot;output:  &quot;, out), adj = 0, cex = 1.55, family = &quot;mono&quot;)&quot;,&quot;}&quot;,&quot;for (g in c(&quot;print&quot;, &quot;predict&quot;, &quot;coef&quot;)) {&quot;,&quot;  state <- rep(&quot;wait&quot;, 3); out <- &quot;&quot;; nrun <- 0; nm <- c(class(wfit), &quot;default&quot;)&quot;,&quot;  draw_d(g, state, sprintf(&quot;The call %s(wfit): start with the first class&quot;, g), out)&quot;,&quot;  for (s in search_steps(g, wfit)) {&quot;,&quot;    if (s$what == &quot;next&quot;) { state[s$i] <- &quot;done&quot;; draw_d(g, state, &quot;NextMethod(): continue the search one class further&quot;, out, arrow = s$i); next }&quot;,&quot;    state[s$i] <- s$what; m <- sprintf(&quot;%s.%s()&quot;, g, nm[s$i])&quot;,&quot;    if (s$what == &quot;run&quot;) { nrun <- nrun + 1; out <- paste0(out, result[[g]][nrun]) }&quot;,&quot;    draw_d(g, state, switch(s$what, missing = sprintf(&quot;There is no %s: go on to the next class&quot;, m), found = sprintf(&quot;%s exists: the search stops here&quot;, m), run = sprintf(&quot;%s runs&quot;, m)), out)&quot;,&quot;  }&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1600" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/18-oop/dispatch-anim-1.png" class="stepper-frame active" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 1 of 15)"><img src="./images/18-oop/dispatch-anim-2.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 2 of 15)"><img src="./images/18-oop/dispatch-anim-3.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 3 of 15)"><img src="./images/18-oop/dispatch-anim-4.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 4 of 15)"><img src="./images/18-oop/dispatch-anim-5.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 5 of 15)"><img src="./images/18-oop/dispatch-anim-6.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 6 of 15)"><img src="./images/18-oop/dispatch-anim-7.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 7 of 15)"><img src="./images/18-oop/dispatch-anim-8.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 8 of 15)"><img src="./images/18-oop/dispatch-anim-9.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 9 of 15)"><img src="./images/18-oop/dispatch-anim-10.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 10 of 15)"><img src="./images/18-oop/dispatch-anim-11.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 11 of 15)"><img src="./images/18-oop/dispatch-anim-12.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 12 of 15)"><img src="./images/18-oop/dispatch-anim-13.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 13 of 15)"><img src="./images/18-oop/dispatch-anim-14.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 14 of 15)"><img src="./images/18-oop/dispatch-anim-15.png" class="stepper-frame" alt="For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs. (step 15 of 15)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="15" value="1" aria-label="Step"><span class="stepper-count">1 / 15</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>The search goes from the special class to the general one and stops at the <strong>first</strong> method that exists.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Compare each call with the predictions of the students before you press Play.</li>
+<li>The status comes from getS3method(), so the frames show what R really finds for the object wfit.</li>
+<li>print: two methods run, because the first one calls NextMethod(). predict: the parent method runs. coef: only the default exists and returns NULL.</li>
+<li>The order of the class vector matters. With class c(“knnreg”, “wknnreg”) the weighted print method would never be found.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="override-one-method-keep-the-rest" class="slide level2"><h2>Override One Method, Keep the Rest</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;predict.wknnreg <- function(object, newdata = object$x, k = object$k, ...) {&quot;,&quot;  train <- t(scale(object$x, object$center, object$scale))&quot;,&quot;  new <- scale(as.matrix(newdata), object$center, object$scale)&quot;,&quot;  apply(new, 1, function(x0) {&quot;,&quot;    d <- sqrt(colSums((train - x0)^2)); id <- order(d)[1:k]&quot;,&quot;    weighted.mean(object$y[id], w = 1 / (d[id] + 0.01))&quot;,&quot;  })&quot;,&quot;}&quot;,&quot;sapply(list(knnreg = fit, wknnreg = wfit), predict, data.frame(wt = 3.5, qsec = 17))&quot;,&quot;rbind(knnreg = summary(fit), wknnreg = summary(wfit))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">predict.wknnreg</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">object</span>, <span class="va">newdata</span> <span class="op">=</span> <span class="va">object</span><span class="op">$</span><span class="va">x</span>, <span class="va">k</span> <span class="op">=</span> <span class="va">object</span><span class="op">$</span><span class="va">k</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">train</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">object</span><span class="op">$</span><span class="va">x</span>, <span class="va">object</span><span class="op">$</span><span class="va">center</span>, <span class="va">object</span><span class="op">$</span><span class="va">scale</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">newdata</span><span class="op">)</span>, <span class="va">object</span><span class="op">$</span><span class="va">center</span>, <span class="va">object</span><span class="op">$</span><span class="va">scale</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">new</span>, <span class="fl">1</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x0</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="op">(</span><span class="va">train</span> <span class="op">-</span> <span class="va">x0</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>; <span class="va">id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">k</span><span class="op">]</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/weighted.mean.html">weighted.mean</a></span><span class="op">(</span><span class="va">object</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">id</span><span class="op">]</span>, w <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">d</span><span class="op">[</span><span class="va">id</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>knnreg <span class="op">=</span> <span class="va">fit</span>, wknnreg <span class="op">=</span> <span class="va">wfit</span><span class="op">)</span>, <span class="va">predict</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="fl">3.5</span>, qsec <span class="op">=</span> <span class="fl">17</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> knnreg wknnreg 
+  17.18   17.09 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>knnreg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, wknnreg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">wfit</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        k   rmse     r2
+knnreg  5 2.4931 0.8234
+wknnreg 5 0.2391 0.9984</code></pre>
+</div>
+</div>
+<ul>
+<li>We wrote no new <code><a href="https://rdrr.io/r/base/summary.html">summary()</a></code>. The old one calls <code>predict(object)</code> and finds the <strong>new</strong> method.</li>
+</ul>
+<div class="question">
+<p>The weighted version has a much smaller training error. Is it the better model?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: we cannot say from the training error. A training point is its own nearest neighbor with distance 0 and gets almost all the weight. We need cross-validation. The leave-one-out errors (MSE, k = 5) are 9.81 for the plain and 9.30 for the weighted version: better, but only a little.</li>
+<li>The small constant 0.01 avoids a division by zero.</li>
+<li>This is the gain of inheritance: one changed method, and summary() and plot() work with it.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-a-class-for-monte-carlo-results" class="slide level2"><h2>Group Activity: A Class for Monte Carlo Results</h2>
+<div class="activity">
+<p><span class="timer" data-minutes="12"></span> &nbsp; Groups of three, each with a laptop, <strong>one</strong> shared document. In a group of two, one person writes a and b.</p>
+<p><code>mc_result(draws)</code> gets simulated values <span class="math inline">\(g(X_1),\dots,g(X_m)\)</span> and returns an object of class <code>"mc_result"</code>.</p>
+<ol type="1">
+<li>
+<strong>Together (2 min):</strong> which elements does the list have, and what are their <strong>names</strong>? Write the names down first.</li>
+<li>
+<strong>Alone (6 min):</strong> each person writes one function and does not look at the others.
+<ol type="a">
+<li>
+<code>mc_result(draws)</code>: checks the input, computes estimate and standard error, sets the class</li>
+<li>
+<code>print.mc_result(x, ...)</code>: one line with estimate, standard error, 95% interval</li>
+<li>
+<code>plot.mc_result(x, ...)</code>: running mean of the draws with a horizontal line at the estimate</li>
+</ol>
+</li>
+<li>
+<strong>Together (4 min):</strong> paste the three functions into <strong>one</strong> script. Does this run without a change?</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">mc_result</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">10000</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>;  <span class="va">r</span>;  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<aside class="notes"><ul>
+<li>The point: the names of the list elements are the contract between the three functions. Groups that agree on the names can work in parallel.</li>
+<li>Persons b and c need an object before a is ready. Tell them to build one by hand: structure(list(…), class = “mc_result”).</li>
+<li>Typical problems: x<span class="math inline">\(se in one function and x\)</span>SE in the other (the result is NULL and cat() prints nothing); print() inside print.mc_result() on the whole object (infinite recursion); forgetting invisible(x).</li>
+<li>The estimate must be near 1 - exp(-1), about 0.632.</li>
+<li>Early finishers: add a subclass or a summary method with the relative error.</li>
+<li>Deliverable: the common script in the shared class document. If R reports “unexpected input” after pasting, the quotes in the document are curly: replace them.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity" class="slide level2"><h2>Checking the Activity</h2>
+<div class="columns">
+<div class="column" style="width:57%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;mc_result <- function(draws) {&quot;,&quot;  stopifnot(is.numeric(draws), length(draws) > 1)&quot;,&quot;  structure(list(draws = draws, est = mean(draws),&quot;,&quot;    se = sd(draws) / sqrt(length(draws))),&quot;,&quot;    class = &quot;mc_result&quot;)&quot;,&quot;}&quot;,&quot;print.mc_result <- function(x, ...) {&quot;,&quot;  ci <- x$est + c(-1.96, 1.96) * x$se&quot;,&quot;  cat(&quot;est&quot;, x$est, &quot; se&quot;, x$se, &quot; CI&quot;, ci, &quot;\n&quot;)&quot;,&quot;  invisible(x)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mc_result</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">draws</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">is.numeric</a></span><span class="op">(</span><span class="va">draws</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">draws</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/structure.html">structure</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>draws <span class="op">=</span> <span class="va">draws</span>, est <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">draws</span><span class="op">)</span>,</span>
+<span>    se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">draws</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">draws</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    class <span class="op">=</span> <span class="st">"mc_result"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">print.mc_result</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">ci</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">$</span><span class="va">est</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.96</span>, <span class="fl">1.96</span><span class="op">)</span> <span class="op">*</span> <span class="va">x</span><span class="op">$</span><span class="va">se</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"est"</span>, <span class="va">x</span><span class="op">$</span><span class="va">est</span>, <span class="st">" se"</span>, <span class="va">x</span><span class="op">$</span><span class="va">se</span>, <span class="st">" CI"</span>, <span class="va">ci</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/invisible.html">invisible</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:43%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;plot.mc_result <- function(x, ...) {&quot;,&quot;  m <- seq_along(x$draws)&quot;,&quot;  plot(m, cumsum(x$draws) / m,&quot;,&quot;       type = &quot;l&quot;, ...)&quot;,&quot;  abline(h = x$est, lty = 2)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">plot.mc_result</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">draws</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">m</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html">cumsum</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">draws</span><span class="op">)</span> <span class="op">/</span> <span class="va">m</span>,</span>
+<span>       type <span class="op">=</span> <span class="st">"l"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">est</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(4.5, 5, 1, 1), cex.lab = 1.5, cex.axis = 1.4)&quot;,&quot;set.seed(4750); r <- mc_result(exp(-runif(10000)))&quot;,&quot;plot(r, ylab = &quot;running mean&quot;, ylim = c(0.61, 0.66), lwd = 3, col = navy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/18-oop/mc-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="cell" data-layout-align="center" data-original.code="set.seed(4750); r <- mc_result(exp(-runif(10000))); r">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span>; <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">mc_result</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">10000</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>; <span class="va">r</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>est 0.6327  se 0.001817  CI 0.6292 0.6363 </code></pre>
+</div>
+</div>
+<div class="question">
+<p>The true value is <span class="math inline">\(1-e^{-1}=\)</span> 0.6321. Now somebody types <code>r$est &lt;- 5</code> and then <code>r</code>. What is printed? What could prevent it?</p>
+</div>
+<aside class="notes"><ul>
+<li>The estimated integral is that of exp(-x) from 0 to 1.</li>
+<li>After the change it prints an estimate of 5 with an interval around 5. S3 does not check anything after the construction. S4, S7 and private fields in R6 give more protection.</li>
+<li>In CompStat the Monte Carlo functions return plain lists. A class with these methods would be a good small project component.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="beyond-s3" class="title-slide slide level1 center"><h1>Beyond S3</h1>
+
+</section><section id="s4-classes-with-slots" class="slide level2"><h2>S4: Classes with Slots</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;setClass(&quot;KNNReg&quot;,&quot;,&quot;  slots = c(x = &quot;matrix&quot;, y = &quot;numeric&quot;, k = &quot;integer&quot;),&quot;,&quot;  validity = function(object) {&quot;,&quot;    if (nrow(object@x) != length(object@y)) return(&quot;x and y have different sizes&quot;)&quot;,&quot;    if (object@k < 1L) return(&quot;k must be positive&quot;)&quot;,&quot;    TRUE&quot;,&quot;  })&quot;,&quot;m4 <- new(&quot;KNNReg&quot;, x = as.matrix(X), y = mtcars$mpg, k = 5L)&quot;,&quot;m4@k                                                # a slot, with @ and not $&quot;,&quot;try(new(&quot;KNNReg&quot;, x = as.matrix(X), y = 1:3, k = 1L))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw">setClass</span><span class="op">(</span><span class="st">"KNNReg"</span>,</span>
+<span>  slots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"matrix"</span>, y <span class="op">=</span> <span class="st">"numeric"</span>, k <span class="op">=</span> <span class="st">"integer"</span><span class="op">)</span>,</span>
+<span>  validity <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">object</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">object</span><span class="op">@</span><span class="va">x</span><span class="op">)</span> <span class="op">!=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">object</span><span class="op">@</span><span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="st">"x and y have different sizes"</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">object</span><span class="op">@</span><span class="va">k</span> <span class="op">&lt;</span> <span class="fl">1L</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="st">"k must be positive"</span><span class="op">)</span></span>
+<span>    <span class="cn">TRUE</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">m4</span> <span class="op">&lt;-</span> <span class="fu">new</span><span class="op">(</span><span class="st">"KNNReg"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>, y <span class="op">=</span> <span class="va">mtcars</span><span class="op">$</span><span class="va">mpg</span>, k <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span></span>
+<span><span class="va">m4</span><span class="op">@</span><span class="va">k</span>                                                <span class="co"># a slot, with @ and not $</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html">try</a></span><span class="op">(</span><span class="fu">new</span><span class="op">(</span><span class="st">"KNNReg"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>, y <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, k <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Error in validObject(.Object) : 
+  invalid class "KNNReg" object: x and y have different sizes</code></pre>
+</div>
+</div>
+<ul>
+<li>A <strong>formal</strong> definition: names and types of the slots, plus a validity check that runs in <code>new()</code>.</li>
+<li>Used in Bioconductor, in <code>Matrix</code>, and in <code><a href="https://rdrr.io/r/stats4/mle.html">stats4::mle()</a></code>.</li>
+</ul>
+<div class="question">
+<p>In S3 we wrote three functions for this. Where are the constructor and the validator now?</p>
+</div>
+<aside class="notes"><ul>
+<li>new() is the constructor, the validity function is the validator. A helper function KNNReg() is still a good idea.</li>
+<li>m4@k &lt;- “five” is an error (wrong type). m4@k &lt;- -1L is accepted until somebody calls validObject(m4).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="s4-generics-methods-two-arguments" class="slide level2"><h2>S4: Generics, Methods, Two Arguments</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;setGeneric(&quot;rmse&quot;, function(object) standardGeneric(&quot;rmse&quot;))&quot;,&quot;setMethod(&quot;rmse&quot;, &quot;KNNReg&quot;, function(object)&quot;,&quot;  sqrt(mean((object@y - predict(knnreg(object@x, object@y, object@k)))^2)))&quot;,&quot;&quot;,&quot;setGeneric(&quot;compare&quot;, function(a, b) standardGeneric(&quot;compare&quot;))&quot;,&quot;setMethod(&quot;compare&quot;, c(&quot;KNNReg&quot;, &quot;KNNReg&quot;), function(a, b) rmse(a) - rmse(b))&quot;,&quot;setMethod(&quot;compare&quot;, c(&quot;KNNReg&quot;, &quot;numeric&quot;), function(a, b) rmse(a) - b)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw">setGeneric</span><span class="op">(</span><span class="st">"rmse"</span>, <span class="kw">function</span><span class="op">(</span><span class="va">object</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/standardGeneric.html">standardGeneric</a></span><span class="op">(</span><span class="st">"rmse"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">setMethod</span><span class="op">(</span><span class="st">"rmse"</span>, <span class="st">"KNNReg"</span>, <span class="kw">function</span><span class="op">(</span><span class="va">object</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">object</span><span class="op">@</span><span class="va">y</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="fu">knnreg</span><span class="op">(</span><span class="va">object</span><span class="op">@</span><span class="va">x</span>, <span class="va">object</span><span class="op">@</span><span class="va">y</span>, <span class="va">object</span><span class="op">@</span><span class="va">k</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">setGeneric</span><span class="op">(</span><span class="st">"compare"</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/standardGeneric.html">standardGeneric</a></span><span class="op">(</span><span class="st">"compare"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">setMethod</span><span class="op">(</span><span class="st">"compare"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"KNNReg"</span>, <span class="st">"KNNReg"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">-</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">setMethod</span><span class="op">(</span><span class="st">"compare"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"KNNReg"</span>, <span class="st">"numeric"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">-</span> <span class="va">b</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;m1 <- new(&quot;KNNReg&quot;, x = as.matrix(X), y = mtcars$mpg, k = 1L)&quot;,&quot;c(with.model = compare(m4, m1), with.number = compare(m4, sd(mtcars$mpg)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu">new</span><span class="op">(</span><span class="st">"KNNReg"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>, y <span class="op">=</span> <span class="va">mtcars</span><span class="op">$</span><span class="va">mpg</span>, k <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>with.model <span class="op">=</span> <span class="fu">compare</span><span class="op">(</span><span class="va">m4</span>, <span class="va">m1</span><span class="op">)</span>, with.number <span class="op">=</span> <span class="fu">compare</span><span class="op">(</span><span class="va">m4</span>, <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">$</span><span class="va">mpg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> with.model with.number 
+      2.493      -3.534 </code></pre>
+</div>
+</div>
+<ul>
+<li>Same idea as S3, but <strong>registered</strong>: <code>setGeneric()</code> instead of <code><a href="https://rdrr.io/r/base/UseMethod.html">UseMethod()</a></code>, <code>setMethod()</code> instead of a name with a dot.</li>
+<li>
+<strong>Multiple dispatch:</strong> the classes of <em>both</em> arguments decide which method runs.</li>
+<li>Inheritance: <code>contains = "KNNReg"</code> in <code>setClass()</code>, and <code>callNextMethod()</code>. Instead of <code><a href="https://rdrr.io/r/base/print.html">print()</a></code>: <code>show()</code>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>With k = 1 the training RMSE is 0, so the first number is the RMSE of m4. The second number is negative: m4 is better than predicting everything by the mean.</li>
+<li>Multiple dispatch is natural for matrix products: sparse times dense, dense times sparse, diagonal times anything.</li>
+<li>setGeneric() prints the name of the new generic. The output is hidden on the slide.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="r6-methods-live-in-the-object" class="slide level2"><h2>R6: Methods Live in the Object</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;Accumulator <- R6Class(&quot;Accumulator&quot;,&quot;,&quot;  public = list(&quot;,&quot;    sum = 0,&quot;,&quot;    add = function(x = 1) {&quot;,&quot;      self$sum <- self$sum + x&quot;,&quot;      invisible(self)         # allows chaining&quot;,&quot;    }))&quot;,&quot;a <- Accumulator$new()&quot;,&quot;a$add(4)&quot;,&quot;a$add(10)$add(10)$sum&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">Accumulator</span> <span class="op">&lt;-</span> <span class="kw">R6Class</span><span class="op">(</span><span class="st">"Accumulator"</span>,</span>
+<span>  public <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    sum <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    add <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">self</span><span class="op">$</span><span class="va">sum</span> <span class="op">&lt;-</span> <span class="va">self</span><span class="op">$</span><span class="va">sum</span> <span class="op">+</span> <span class="va">x</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/invisible.html">invisible</a></span><span class="op">(</span><span class="va">self</span><span class="op">)</span>         <span class="co"># allows chaining</span></span>
+<span>    <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="va">Accumulator</span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">a</span><span class="op">$</span><span class="fu">add</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">a</span><span class="op">$</span><span class="fu">add</span><span class="op">(</span><span class="fl">10</span><span class="op">)</span><span class="op">$</span><span class="fu">add</span><span class="op">(</span><span class="fl">10</span><span class="op">)</span><span class="op">$</span><span class="va">sum</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 24</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<code>Accumulator$new()</code> makes an object; <code>self</code> is the object itself.</li>
+<li>We never wrote <code>a &lt;- a$add(4)</code>. The object <strong>changes in place</strong>.</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<p><img data-src="images/oop/R6_Features.png" style="width:100.0%" alt="R6 class design with public, private and active parts"></p>
+</div></div>
+<div class="question">
+<p>Warm-up question 3, now with R6: <code>b &lt;- a; b$add(100)</code>. What is <code>a$sum</code>?</p>
+</div>
+<aside class="notes"><ul>
+<li>Collect the answers. The animation on the next slide compares a list with an R6 object.</li>
+<li>public: visible to the user; private: only methods can use it; active: looks like a field, but a function computes it.</li>
+<li>Inheritance: R6Class(“Child”, inherit = Parent), and super$add() for the method of the parent.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="copy-or-same-object" class="slide level2"><h2>Copy or Same Object?</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;address <- function(x) paste0(&quot;...&quot;, substring(rlang::obj_address(x), nchar(rlang::obj_address(x)) - 4))&quot;,&quot;snap <- function(env) { v <- intersect(c(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;), ls(env)); lapply(setNames(v, v), function(n) { o <- get(n, env); list(id = address(o), sum = o$sum) }) }&quot;,&quot;frames <- list(); add <- function(left, right, msg) { eval(parse(text = left), L); eval(parse(text = right), R)&quot;,&quot;  frames[[length(frames) + 1]] <<- list(left = snap(L), right = snap(R), lc = left, rc = right, msg = msg) }&quot;,&quot;L <- new.env(); R <- new.env()&quot;,&quot;add(&quot;a <- list(sum = 24)&quot;, &quot;a <- Accumulator$new()$add(24)&quot;, &quot;One name, one object, on both sides&quot;)&quot;,&quot;add(&quot;b <- a&quot;, &quot;b <- a&quot;, &quot;A second name: nothing is copied yet, on either side&quot;)&quot;,&quot;add(&quot;b$sum <- b$sum + 100&quot;, &quot;b$add(100)&quot;, &quot;Now we change b: the list is copied, the R6 object is not&quot;)&quot;,&quot;add(&quot;a$sum&quot;, &quot;a$sum&quot;, &quot;The list a is unchanged. The R6 object a has changed too!&quot;)&quot;,&quot;add(&quot;c <- a&quot;, &quot;c <- a$clone()&quot;, &quot;For an independent R6 object, ask for a copy with clone()&quot;)&quot;,&quot;add(&quot;c$sum <- c$sum + 1&quot;, &quot;c$add(1)&quot;, &quot;Now both sides behave in the same way&quot;)&quot;,&quot;side <- function(sn, code, x0, title) {&quot;,&quot;  text(x0 + 3, 4.55, title, cex = 1.75, font = 2, col = navy); text(x0 + 3, 4, code, cex = 1.55, family = &quot;mono&quot;, col = orange, font = 2)&quot;,&quot;  ids <- unique(vapply(sn, `[[`, &quot;&quot;, &quot;id&quot;)); yo <- 3.05 - (seq_along(ids) - 1) * 1.2&quot;,&quot;  for (k in seq_along(ids)) { s <- sn[[which(vapply(sn, `[[`, &quot;&quot;, &quot;id&quot;) == ids[k])[1]]]$sum&quot;,&quot;    rect(x0 + 2.9, yo[k] - .45, x0 + 6, yo[k] + .45, col = gold, border = navy, lwd = 2); text(x0 + 4.45, yo[k] + .15, paste(&quot;sum =&quot;, s), cex = 1.6, font = 2); text(x0 + 4.45, yo[k] - .24, ids[k], cex = 1.2, family = &quot;mono&quot;) }&quot;,&quot;  yn <- 3.05 - (seq_along(sn) - 1) * 1.2&quot;,&quot;  for (n in seq_along(sn)) { rect(x0, yn[n] - .3, x0 + .8, yn[n] + .3, col = sky, border = navy, lwd = 2); text(x0 + .4, yn[n], names(sn)[n], cex = 1.7, font = 2)&quot;,&quot;    arrows(x0 + .9, yn[n], x0 + 2.8, yo[match(sn[[n]]$id, ids)], lwd = 3, col = &quot;grey40&quot;, length = .13) }&quot;,&quot;}&quot;,&quot;for (f in frames) for (half in 1:2) {&quot;,&quot;  if (half == 1 &amp;&amp; length(f$left) == 1) next                       # first frame: no &quot;before&quot; picture needed&quot;,&quot;  if (half == 1) { f.now <- prev; f.now$msg <- paste(&quot;Next step, left:&quot;, f$lc, &quot;  right:&quot;, f$rc); f.now$lc <- f$lc; f.now$rc <- f$rc } else f.now <- f&quot;,&quot;  par(mar = c(0, 0, 3, 0)); plot(NULL, xlim = c(-.2, 14), ylim = c(-.1, 4.8), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;, main = f.now$msg, cex.main = 1.65, col.main = navy)&quot;,&quot;  segments(6.9, 0, 6.9, 4.7, col = &quot;grey70&quot;, lwd = 2, lty = 2); side(f.now$left, f.now$lc, 0, &quot;list (S3, S4): copy on modify&quot;); side(f.now$right, f.now$rc, 7.6, &quot;R6: reference&quot;)&quot;,&quot;  if (half == 2) prev <- f&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1700" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/18-oop/copy-anim-1.png" class="stepper-frame active" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 1 of 11)"><img src="./images/18-oop/copy-anim-2.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 2 of 11)"><img src="./images/18-oop/copy-anim-3.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 3 of 11)"><img src="./images/18-oop/copy-anim-4.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 4 of 11)"><img src="./images/18-oop/copy-anim-5.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 5 of 11)"><img src="./images/18-oop/copy-anim-6.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 6 of 11)"><img src="./images/18-oop/copy-anim-7.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 7 of 11)"><img src="./images/18-oop/copy-anim-8.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 8 of 11)"><img src="./images/18-oop/copy-anim-9.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 9 of 11)"><img src="./images/18-oop/copy-anim-10.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 10 of 11)"><img src="./images/18-oop/copy-anim-11.png" class="stepper-frame" alt="The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names. (step 11 of 11)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="11" value="1" aria-label="Step"><span class="stepper-count">1 / 11</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>The small text in each box is the end of the real memory address. Two names with the same address are the <strong>same</strong> object.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The frames alternate: first the code of the next step, then the result. Ask for a prediction at every “Next step” frame.</li>
+<li>R copies a list only when it is modified. That is cheap and safe, and it is the reason why a function cannot change your data by accident.</li>
+<li>With R6 a function CAN change your object. That is sometimes what you want (a counter, a session, a model that is trained step by step) and sometimes a surprise.</li>
+<li>Environments behave in the same way; an R6 object is an environment.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="an-online-learner-in-r6-mean-and-variance-in-batches" class="slide level2"><h2>An Online Learner in R6: Mean and Variance in Batches</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;RunningMoments <- R6Class(&quot;RunningMoments&quot;,&quot;,&quot;  private = list(n = 0, m = 0, ss = 0),                          # the state&quot;,&quot;  active = list(mean = function() private$m,&quot;,&quot;                var = function() private$ss / (private$n - 1)),&quot;,&quot;  public = list(update = function(x) {&quot;,&quot;    for (xi in x) {&quot;,&quot;      private$n <- private$n + 1; d <- xi - private$m&quot;,&quot;      private$m <- private$m + d / private$n&quot;,&quot;      private$ss <- private$ss + d * (xi - private$m)&quot;,&quot;    }&quot;,&quot;    invisible(self) }))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">RunningMoments</span> <span class="op">&lt;-</span> <span class="kw">R6Class</span><span class="op">(</span><span class="st">"RunningMoments"</span>,</span>
+<span>  private <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">0</span>, m <span class="op">=</span> <span class="fl">0</span>, ss <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,                          <span class="co"># the state</span></span>
+<span>  active <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="va">private</span><span class="op">$</span><span class="va">m</span>,</span>
+<span>                var <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="va">private</span><span class="op">$</span><span class="va">ss</span> <span class="op">/</span> <span class="op">(</span><span class="va">private</span><span class="op">$</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  public <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>update <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">xi</span> <span class="kw">in</span> <span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">private</span><span class="op">$</span><span class="va">n</span> <span class="op">&lt;-</span> <span class="va">private</span><span class="op">$</span><span class="va">n</span> <span class="op">+</span> <span class="fl">1</span>; <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">xi</span> <span class="op">-</span> <span class="va">private</span><span class="op">$</span><span class="va">m</span></span>
+<span>      <span class="va">private</span><span class="op">$</span><span class="va">m</span> <span class="op">&lt;-</span> <span class="va">private</span><span class="op">$</span><span class="va">m</span> <span class="op">+</span> <span class="va">d</span> <span class="op">/</span> <span class="va">private</span><span class="op">$</span><span class="va">n</span></span>
+<span>      <span class="va">private</span><span class="op">$</span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="va">private</span><span class="op">$</span><span class="va">ss</span> <span class="op">+</span> <span class="va">d</span> <span class="op">*</span> <span class="op">(</span><span class="va">xi</span> <span class="op">-</span> <span class="va">private</span><span class="op">$</span><span class="va">m</span><span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/invisible.html">invisible</a></span><span class="op">(</span><span class="va">self</span><span class="op">)</span> <span class="op">}</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); x <- rnorm(1000, mean = 10); s <- RunningMoments$new()&quot;,&quot;s$update(x[1:400])$update(x[401:1000])               # two batches&quot;,&quot;rbind(online = c(mean = s$mean, var = s$var), all.data = c(mean(x), var(x)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span>; <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">1000</span>, mean <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>; <span class="va">s</span> <span class="op">&lt;-</span> <span class="va">RunningMoments</span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">s</span><span class="op">$</span><span class="fu">update</span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">400</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="fu">update</span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fl">401</span><span class="op">:</span><span class="fl">1000</span><span class="op">]</span><span class="op">)</span>               <span class="co"># two batches</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>online <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">mean</span>, var <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">var</span><span class="op">)</span>, all.data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">var</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          mean    var
+online   9.967 0.9781
+all.data 9.967 0.9781</code></pre>
+</div>
+</div>
+<ul>
+<li>The <strong>state</strong> is private: nobody can change it by accident. More about this algorithm in Lecture 22.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Skippable. The data arrive in small batches; we update the mean and the variance and never store the data.</li>
+<li>Why is R6 a good choice here? The object has a state that must change with every batch. With S3 the user would have to write s &lt;- update(s, x) and would sometimes forget the assignment.</li>
+<li>s<span class="math inline">\(n is NULL and s\)</span>mean &lt;- 3 is an error, because mean is an active field.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="s7-the-new-system" class="slide level2"><h2>S7: The New System</h2>
+<p>S7 was designed by an R Consortium working group to unify S3 and S4: short like S3, formal like S4.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;Interval <- new_class(&quot;Interval&quot;,&quot;,&quot;  properties = list(lower = class_double, upper = class_double),&quot;,&quot;  validator = function(self) if (self@lower > self@upper) &quot;@lower is above @upper&quot;)&quot;,&quot;width <- new_generic(&quot;width&quot;, &quot;x&quot;)&quot;,&quot;method(width, Interval) <- function(x) x@upper - x@lower&quot;,&quot;ci <- Interval(lower = 0.6, upper = 0.7)&quot;,&quot;width(ci)&quot;,&quot;try(ci@upper <- 0.5)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">Interval</span> <span class="op">&lt;-</span> <span class="fu">new_class</span><span class="op">(</span><span class="st">"Interval"</span>,</span>
+<span>  properties <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">class_double</span>, upper <span class="op">=</span> <span class="va">class_double</span><span class="op">)</span>,</span>
+<span>  validator <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">self</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="va">self</span><span class="op">@</span><span class="va">lower</span> <span class="op">&gt;</span> <span class="va">self</span><span class="op">@</span><span class="va">upper</span><span class="op">)</span> <span class="st">"@lower is above @upper"</span><span class="op">)</span></span>
+<span><span class="va">width</span> <span class="op">&lt;-</span> <span class="fu">new_generic</span><span class="op">(</span><span class="st">"width"</span>, <span class="st">"x"</span><span class="op">)</span></span>
+<span><span class="fu">method</span><span class="op">(</span><span class="va">width</span>, <span class="va">Interval</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">@</span><span class="va">upper</span> <span class="op">-</span> <span class="va">x</span><span class="op">@</span><span class="va">lower</span></span>
+<span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu">Interval</span><span class="op">(</span>lower <span class="op">=</span> <span class="fl">0.6</span>, upper <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span></span>
+<span><span class="fu">width</span><span class="op">(</span><span class="va">ci</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html">try</a></span><span class="op">(</span><span class="va">ci</span><span class="op">@</span><span class="va">upper</span> <span class="op">&lt;-</span> <span class="fl">0.5</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Error in (function (object, recursive = TRUE, properties = TRUE)  : 
+  &lt;Interval&gt; object is invalid:
+- @lower is above @upper</code></pre>
+</div>
+</div>
+<ul>
+<li>The check runs <strong>also when a property changes</strong>. S4 checks this only with <code>validObject()</code>, S3 never.</li>
+<li>S7 is a package on CRAN, <code>install.packages("S7")</code>, and works with S3 generics such as <code><a href="https://rdrr.io/r/base/print.html">print()</a></code>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Two minutes are enough: show that definition, generic and method look like the ones that they know.</li>
+<li>Compare with r$est &lt;- 5 in the activity: S7 would have refused it, if the validator checked the interval.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="which-system-should-you-use" class="slide level2"><h2>Which System Should You Use?</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 40%">
+<col style="width: 28%">
+<col style="width: 22%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">System</th>
+<th style="text-align: left;">Good at</th>
+<th style="text-align: left;">Weak at</th>
+<th style="text-align: left;">Seen in</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>S3</strong></td>
+<td style="text-align: left;">simple, flexible, works with <code>print</code>, <code>summary</code>, <code>predict</code>
+</td>
+<td style="text-align: left;">no formal definition, no check</td>
+<td style="text-align: left;">
+<code>stats</code>, many CRAN packages</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>S4</strong></td>
+<td style="text-align: left;">formal classes, validity, multiple dispatch</td>
+<td style="text-align: left;">long code, more to learn</td>
+<td style="text-align: left;">Bioconductor, <code>Matrix</code>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>R6</strong></td>
+<td style="text-align: left;">private state, changes in place</td>
+<td style="text-align: left;">unusual for statistical results</td>
+<td style="text-align: left;">
+<code>shiny</code>, <code>mlr3</code>, <code>torch</code>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>S7</strong></td>
+<td style="text-align: left;">formal and short</td>
+<td style="text-align: left;">new, changes are possible</td>
+<td style="text-align: left;">recent packages</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>
+<strong>Default for a statistical method:</strong> S3 with constructor, validator, helper, and <code>print</code>, <code>summary</code>, <code>predict</code>, <code>plot</code> methods.</li>
+<li>
+<strong>State that must change</strong> (online algorithm, simulation, app): R6.</li>
+<li>Write tests for constructors and methods, and document them (Lecture 19).</li>
+</ul>
+<div class="question">
+<p>Which system fits? (a) the result of a bootstrap, (b) a random number generator with a state, (c) a sparse matrix class with fast products.</p>
+</div>
+<aside class="notes"><ul>
+<li>Suggested answers: (a) S3, (b) R6, (c) S4 because of the multiple dispatch.</li>
+<li>For the group project S3 is the right level.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="quiz-practice-on-paper" class="slide level2"><h2>Quiz Practice (On Paper)</h2>
+<p>About 8 minutes, no computer.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">print.model</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"model\n"</span><span class="op">)</span></span>
+<span><span class="va">print.ridge</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span> <span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"ridge "</span><span class="op">)</span>; <span class="kw"><a href="https://rdrr.io/r/base/UseMethod.html">NextMethod</a></span><span class="op">(</span><span class="op">)</span> <span class="op">}</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/structure.html">structure</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>b <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ridge"</span>, <span class="st">"model"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/structure.html">structure</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>b <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"ridge"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="question">
+<ol type="1">
+<li>What do <code>print(a)</code> and <code>print(b)</code> write?</li>
+<li>There is no <code>summary.ridge()</code> and no <code>summary.model()</code>. Which function does <code>summary(a)</code> call?</li>
+<li>
+<code>z &lt;- a; z$b &lt;- 7</code>. What is <code>a$b</code>? What would it be if <code>a</code> were an R6 object with a public field <code>b</code>?</li>
+</ol>
+</div>
+<div class="grad">
+<ol start="4" type="1">
+<li>Write an S3 method for the generic <code><a href="https://rdrr.io/r/base/summary.html">summary()</a></code> that works for <strong>both</strong> <code>a</code> and <code>b</code>. Then explain in one sentence why <code>inherits(x, "model")</code> is better in a function than <code>class(x) == "model"</code>.</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>1: print(a) writes “ridge model”, print(b) writes “model” (the search stops at print.model, which does not call NextMethod).</li>
+<li>2: summary.default().</li>
+<li>3: a$b is 1 (copy on modify); with R6 it would be 7.</li>
+<li>4: summary.model &lt;- function(object, …) …; both objects have “model” in the class vector. class(x) == “model” returns a vector of length 2 here, and if() with a vector of length 2 is an error.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-compstat-0.0.18" class="slide level2"><h2>Into the Package: <code>CompStat</code> 0.0.18</h2>
+<div class="checkpoint">
+<p>The class of today, with more checks, a help page and tests:</p>
+<ul>
+<li>
+<code>knnreg(x, y, k)</code>: k-nearest-neighbor regression as an S3 object</li>
+<li>methods: <code><a href="https://rdrr.io/r/base/print.html">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html">predict()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html">plot()</a></code>
+</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;# remotes::install_github(&quot;mmadoliat/CompStat@main&quot;)&quot;,&quot;library(CompStat)&quot;,&quot;fit <- knnreg(faithful[&quot;waiting&quot;], faithful$eruptions, k = 20)&quot;,&quot;predict(fit, data.frame(waiting = c(50, 80)))&quot;,&quot;summary(fit)&quot;,&quot;methods(class = &quot;knnreg&quot;)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># remotes::install_github("mmadoliat/CompStat@main")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">CompStat</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">knnreg</span><span class="op">(</span><span class="va">faithful</span><span class="op">[</span><span class="st">"waiting"</span><span class="op">]</span>, <span class="va">faithful</span><span class="op">$</span><span class="va">eruptions</span>, k <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>waiting <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">80</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/methods.html">methods</a></span><span class="op">(</span>class <span class="op">=</span> <span class="st">"knnreg"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>You never call <code>print.knnreg()</code> directly. The package <strong>registers</strong> the methods, and the generics find them. How this works is a topic of the next lecture.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb63-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb63-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-3"><a aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> KNNReg:</span>
+<span id="cb63-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, x, y, k<span class="op">=</span><span class="dv">5</span>):       <span class="co"># constructor</span></span>
+<span id="cb63-5"><a aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.x <span class="op">=</span> np.asarray(x, dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb63-6"><a aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.y <span class="op">=</span> np.asarray(y, dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb63-7"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> <span class="dv">1</span> <span class="op">&lt;=</span> k <span class="op">&lt;=</span> <span class="bu">len</span>(<span class="va">self</span>.y):</span>
+<span id="cb63-8"><a aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"k must be between 1 and n"</span>)</span>
+<span id="cb63-9"><a aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.k <span class="op">=</span> k</span>
+<span id="cb63-10"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-11"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__repr__</span>(<span class="va">self</span>):                  <span class="co"># like print()</span></span>
+<span id="cb63-12"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ss">f"k-NN regression with k = </span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>k<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb63-13"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _weights(<span class="va">self</span>, d):               <span class="co"># equal weights</span></span>
+<span id="cb63-14"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.ones_like(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:44%;">
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb64-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> WKNNReg(KNNReg):          <span class="co"># subclass</span></span>
+<span id="cb64-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__repr__</span>(<span class="va">self</span>):</span>
+<span id="cb64-4"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"weighted "</span> <span class="op">+</span> <span class="bu">super</span>().<span class="fu">__repr__</span>()</span>
+<span id="cb64-5"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _weights(<span class="va">self</span>, d):</span>
+<span id="cb64-7"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span> <span class="op">/</span> (d <span class="op">+</span> <span class="fl">0.01</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<strong>Encapsulated</strong>, like R6: <code>fit.predict(new)</code>, and <code>b = a</code> gives a second name for the <strong>same</strong> object.</li>
+<li>
+<code>super()</code> plays the role of <code><a href="https://rdrr.io/r/base/UseMethod.html">NextMethod()</a></code>.</li>
+<li>
+<code>__repr__</code>, <code>__len__</code>, <code>__add__</code>: methods with two underscores are found by <code><a href="https://rdrr.io/r/base/print.html">print()</a></code>, <code>len()</code>, <code>+</code>.</li>
+</ul>
+</div></div>
+<ul>
+<li>
+<code>scikit-learn</code> uses this style for every model: <code>fit()</code> and <code><a href="https://rdrr.io/r/stats/predict.html">predict()</a></code>. The full script with <code><a href="https://rdrr.io/r/stats/predict.html">predict()</a></code> is <code>python/18-oop.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>A <strong>class</strong> is an attribute, a <strong>generic</strong> calls <code><a href="https://rdrr.io/r/base/UseMethod.html">UseMethod()</a></code>, a <strong>method</strong> is a function <code>generic.class()</code>.</li>
+<li>
+<strong>Constructor, validator, helper</strong> keep S3 objects correct.</li>
+<li>Dispatch goes through the class vector from left to right; <code><a href="https://rdrr.io/r/base/UseMethod.html">NextMethod()</a></code> continues; <code>default</code> is last.</li>
+<li>
+<strong>S4</strong>: slots, validity, multiple dispatch. <strong>R6</strong>: <code>object$method()</code>, changes in place, copy with <code>$clone()</code>. <strong>S7</strong>: a new unified system.</li>
+</ul>
+<div class="prep">
+<p><strong>Developing an R package (Lecture 19).</strong> Install <code>devtools</code> and <code>testthat</code>, read “The Whole Game” (Chapter 1 of <em>R Packages</em>), linked on the <a href="https://mmadoliat.github.io/compstat-s27/prep.html">prep page</a>, and be ready to answer:</p>
+<ol type="1">
+<li>What does <code>devtools::document()</code> read, and which files does it write?</li>
+<li>What is the difference between <code>load_all()</code> and <code><a href="https://rdrr.io/r/base/library.html">library()</a></code>?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/compstat-s27/">mmadoliat.github.io/compstat-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MATH 4750 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/compstat-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

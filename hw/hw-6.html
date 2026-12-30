@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -35,6 +70,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
+<link href="../hw/hw-7.html" rel="next">
+<link href="../hw/hw-5.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
@@ -46,9 +83,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-eaeb381c6b7494c50009502241a4985c.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-7cb6cfb36dce185e8b52f514f15eafea.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-b4932a251f80ebdde958473d0d39bbf9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-7cb6cfb36dce185e8b52f514f15eafea.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-e8aa412904464b2b57859f9708c88279.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-833e23285226cde0783173803af7bb80.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-e8aa412904464b2b57859f9708c88279.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -77,12 +114,41 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <meta property="og:title" content="Computational Statistics - HW 6 – MATH 4750 (MSSC 5750)">
-<meta property="og:description" content="Homepage for ‘Computational Statistics’ at Marquette University, Spring 2027.">
+<meta property="og:description" content="Due Friday, April 9, 11:50 pm on D2L">
 <meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
 <meta name="twitter:title" content="Computational Statistics - HW 6 – MATH 4750 (MSSC 5750)">
-<meta name="twitter:description" content="Homepage for ‘Computational Statistics’ at Marquette University, Spring 2027.">
+<meta name="twitter:description" content="Due Friday, April 9, 11:50 pm on D2L">
 <meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/hw/images/twitter-card.png">
 <meta name="twitter:creator" content="@mmadoliat">
 <meta name="twitter:card" content="summary_large_image">
@@ -259,7 +325,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Computational Statistics - HW 6</li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../prep.html">Coursework</a></li><li class="breadcrumb-item"><a href="../hw/hw-6.html">HW 6</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -355,20 +421,20 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/03-regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3. Linear Regression</span></a>
+  <a href="../slides/03-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. MOM, MLE and Bayes</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/04-ridge-lasso.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">4. Ridge and Lasso</span></a>
+  <a href="../slides/04-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Linear Regression</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/05-estimation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5. MOM, MLE and Bayes</span></a>
+  <a href="../slides/05-ridge-lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Ridge and Lasso</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -379,92 +445,140 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/07-clustering.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">7. Clustering</span></a>
+  <a href="../slides/07-rv-mixtures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Mixtures and MVN</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/08-visualization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">8. Visualization</span></a>
+  <a href="../slides/08-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. K-means Clustering</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/09-mc-integration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">9. Monte Carlo Integration</span></a>
+  <a href="../slides/09-hclust.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Hierarchical Clustering</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/10-shiny.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">10. Shiny</span></a>
+  <a href="../slides/10-visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Visualization</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/11-oop.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">11. OOP in R</span></a>
+  <a href="../slides/11-mc-integration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Monte Carlo Integration</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/12-rpkg.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">12. R Packages</span></a>
+  <a href="../slides/12-variance-reduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Variance Reduction</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/13-mc-inference.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">13. MC Methods in Inference</span></a>
+  <a href="../slides/13-importance-sampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Importance Sampling</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/14-bootstrap.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">14. Bootstrap</span></a>
+  <a href="../slides/14-mc-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. MC Methods in Inference</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/15-jackknife.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">15. Jackknife &amp; JaB</span></a>
+  <a href="../slides/15-mc-tests.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. MC Tests and Power</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/16-density.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">16. Density Estimation</span></a>
+  <a href="../slides/16-bootstrap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16. Bootstrap</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/17-numerical.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">17. Numerical Methods</span></a>
+  <a href="../slides/17-shiny.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17. Shiny</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/18-optimization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">18. Optimization</span></a>
+  <a href="../slides/18-oop.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">18. OOP in R</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/19-em.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">19. EM Algorithm</span></a>
+  <a href="../slides/19-rpkg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">19. R Packages</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/20-programming.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">20. Programming Topics</span></a>
+  <a href="../slides/20-jackknife.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">20. Jackknife and JaB</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../slides/21-dlir.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">21. Deep Learning in R</span></a>
+  <a href="../slides/21-density.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">21. Density Estimation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/22-numerical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">22. Computer Arithmetic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/23-root-integration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">23. Roots and Integrals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/24-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">24. Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/25-em.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">25. EM Algorithm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/26-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">26. Programming Topics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/27-nn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">27. Neural Networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/28-fcn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">28. FCN</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/29-cnn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">29. CNN</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -477,17 +591,71 @@ ul.task-list li input[type="checkbox"] {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
- <span class="menu-text">HW</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Coursework</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prep.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Weekly prep</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../project-description.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Project</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../hw/hw-1.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">HW 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-5.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 5</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-6.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">HW 6</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-7.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 7</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../hw/hw-8.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HW 8</span></a>
   </div>
 </li>
       </ul>
@@ -501,6 +669,18 @@ ul.task-list li input[type="checkbox"] {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../compstat-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">CompStat package</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../python-supplement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Python supplement</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../computing/computing-cheatsheets.html" class="sidebar-item-text sidebar-link">
@@ -519,17 +699,23 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#from-textbook" id="toc-from-textbook" class="nav-link active" data-scroll-target="#from-textbook">From Textbook</a></li>
+  <li><a href="#our-own-problems" id="toc-our-own-problems" class="nav-link active" data-scroll-target="#our-own-problems">Our Own Problems</a>
+  <ul class="collapse">
+  <li><a href="#problem-1.-a-class-for-simulated-intervals-35-points" id="toc-problem-1.-a-class-for-simulated-intervals-35-points" class="nav-link" data-scroll-target="#problem-1.-a-class-for-simulated-intervals-35-points">Problem 1. A Class for Simulated Intervals (35 points)</a></li>
+  <li><a href="#problem-2.-the-package-cicover-35-points" id="toc-problem-2.-the-package-cicover-35-points" class="nav-link" data-scroll-target="#problem-2.-the-package-cicover-35-points">Problem 2. The Package <code>cicover</code> (35 points)</a></li>
+  <li><a href="#problem-3.-the-app-30-points-mssc-5750-20-points" id="toc-problem-3.-the-app-30-points-mssc-5750-20-points" class="nav-link" data-scroll-target="#problem-3.-the-app-30-points-mssc-5750-20-points">Problem 3. The App (30 points; MSSC 5750: 20 points)</a></li>
+  </ul></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/mmadoliat/compstat-s27/edit/main/hw/hw-6.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mmadoliat/compstat-s27/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="hw-6.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.com/mmadoliat/compstat-s27/edit/main/hw/hw-6.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mmadoliat/compstat-s27/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 
-<header id="title-block-header" class="quarto-title-block default">
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../prep.html">Coursework</a></li><li class="breadcrumb-item"><a href="../hw/hw-6.html">HW 6</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Computational Statistics - HW 6</h1>
+<p class="subtitle lead">Due Friday, April 9, 11:50 pm on D2L</p>
 </div>
 
 
@@ -546,15 +732,93 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="from-textbook" class="level2">
-<h2 class="anchored" data-anchor-id="from-textbook">From Textbook</h2>
-<p>Questions 8.1, 8.4, 8.5, 8.6, 8.7, 8.8 and 8.9 from the Textbook.</p>
-<ul>
-<li><p>5 out of 7 Questions (for Undergraduate students)</p></li>
-<li><p>6 out of 7 Questions (for Graduate students)</p></li>
-</ul>
+<p><strong>Covers</strong> Lectures 17 to 19 (Shiny, object-oriented programming, R packages). <strong>Total:</strong> 100 points. <strong>Time:</strong> a practical set, about 3 hours for MATH 4750, about 30 minutes more for MSSC 5750.</p>
+<p><strong>Submit on D2L:</strong> (1) your package folder as a zip file <code>cicover-lastname.zip</code>, and (2) one rendered Quarto document (HTML with <code>embed-resources: true</code>, or PDF) with the answers, the output that is asked for, and a screenshot of your app.</p>
+<p><strong>Rules:</strong> Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the <a href="../course-syllabus.html#academic-honesty">syllabus</a>. You may use our package <a href="../compstat-package.html">CompStat</a> (version 0.0.19 or later) to <strong>check</strong> your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 38%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">MATH 4750</th>
+<th style="text-align: left;">MSSC 5750</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Problems 1 and 2</td>
+<td style="text-align: left;"><strong>70</strong></td>
+<td style="text-align: left;"><strong>70</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Problem 3</td>
+<td style="text-align: left;"><strong>30</strong></td>
+<td style="text-align: left;"><strong>20</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MSSC 5750 only</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><strong>10</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>100</strong></td>
+<td style="text-align: left;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+<p>In this homework you build one small product in three steps: an R class, a package that contains it, and an app that uses the package. There are no textbook exercises. The topic is the question of Lecture 14: do 95% confidence intervals keep their promise?</p>
+<section id="our-own-problems" class="level2">
+<h2 class="anchored" data-anchor-id="our-own-problems">Our Own Problems</h2>
+<section id="problem-1.-a-class-for-simulated-intervals-35-points" class="level3">
+<h3 class="anchored" data-anchor-id="problem-1.-a-class-for-simulated-intervals-35-points">Problem 1. A Class for Simulated Intervals (35 points)</h3>
+<ol type="a">
+<li><p>(12 points) Write the function</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ci_sim</span>(<span class="at">n =</span> <span class="dv">10</span>, <span class="at">dist =</span> <span class="fu">c</span>(<span class="st">"normal"</span>, <span class="st">"exponential"</span>), <span class="at">level =</span> <span class="fl">0.95</span>, <span class="at">M =</span> <span class="dv">100</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>It draws <code>M</code> samples of size <code>n</code> from a population with mean 1 (<code>rnorm(n, mean = 1)</code> or <code>rexp(n)</code>), computes the <span class="math inline">\(t\)</span> interval for the mean from each sample, and returns an object of the S3 class <code>"ci_sim"</code>: a list with at least the elements <code>lower</code>, <code>upper</code>, <code>hit</code> (does the interval contain 1?), and the settings. Values of <code>n</code> below 2 and levels outside of <span class="math inline">\((0,1)\)</span> must stop with a helpful message.</p></li>
+<li><p>(8 points) Write a <code>print()</code> method with at most three lines of output: the settings, how many intervals contain the true mean, and the estimated coverage with its standard error.</p></li>
+<li><p>(9 points) Write a <code>plot()</code> method: one horizontal segment for each interval, the misses in another color, and a vertical line at the true mean.</p></li>
+<li><p>(6 points) Show the printed output and the plot for 100 samples of 10 normal values. Then run both populations with <code>n = 10</code> and <code>M = 20000</code>. What do the two coverages mean for somebody who computes a <span class="math inline">\(t\)</span> interval from ten waiting times? Is this acceptable?</p></li>
+</ol>
+</section>
+<section id="problem-2.-the-package-cicover-35-points" class="level3">
+<h3 class="anchored" data-anchor-id="problem-2.-the-package-cicover-35-points">Problem 2. The Package <code>cicover</code> (35 points)</h3>
+<ol type="a">
+<li><p>(12 points) Put your code into a package <code>cicover</code> (for example with <code>usethis::create_package("cicover")</code>). Fill in title, author, description, and license in <code>DESCRIPTION</code>. Write <code>roxygen2</code> comments for <code>ci_sim()</code>: title, all arguments, the returned value, an example that runs, and <code>@export</code>. Do not forget the methods. Include the final <code>NAMESPACE</code> in your report.</p></li>
+<li><p>(14 points) Write at least three tests with <code>testthat</code>: one for wrong input, one for the returned object, and one with a <strong>known answer</strong>. For the last one use a very small sample size, and explain which value you expect. Then sabotage your function: replace the <span class="math inline">\(t\)</span> quantile by the normal quantile (<code>qnorm()</code>, without degrees of freedom) and run the tests again. At least one test must fail. Show both results. (If no test fails, improve your tests, not the sabotage.)</p></li>
+<li><p>(9 points) Run <code>devtools::check()</code> and include the last lines of the output. The goal is 0 errors and 0 warnings. Explain every note that is left.</p></li>
+</ol>
+</section>
+<section id="problem-3.-the-app-30-points-mssc-5750-20-points" class="level3">
+<h3 class="anchored" data-anchor-id="problem-3.-the-app-30-points-mssc-5750-20-points">Problem 3. The App (30 points; MSSC 5750: 20 points)</h3>
+<ol type="a">
+<li><p>(15 points; MSSC 10) Write a Shiny app that uses your package. Inputs: sample size (a slider), population, level, and a button “Draw 100 new samples”. Outputs: the plot and the printed text for the <strong>same</strong> samples. New samples are drawn only when the button is clicked.</p></li>
+<li><p>(8 points; MSSC 5) Use <code>testServer()</code> to check two things: moving the slider for the sample size without a click changes nothing, and a click changes the output.</p></li>
+<li><p>(7 points; MSSC 5) Waiting times are often exponential. From which sample size on would you trust the 95% interval for their mean? Play with the app first. Then support your answer with <code>ci_sim()</code> and a large <code>M</code>, and explain why the app alone is not enough. Three or four sentences.</p></li>
+</ol>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>MSSC 5750 only (10 points): a summary with its own class
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="i">
+<li>(7 points) Add a method <code>summary.ci_sim()</code> that counts the misses on each side (intervals completely below the mean, intervals completely above it) and computes the average length. It returns an object of the class <code>"summary.ci_sim"</code> with its own <code>print()</code> method. Add documentation or an <code>@export</code> tag where it is needed, and one test.</li>
+<li>(3 points) For exponential data nearly all misses are on the same side. On which side, and why? <em>Hint:</em> what do the mean and the standard deviation of a sample without large values look like?</li>
+</ol>
+</div>
+</div>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -971,6 +1235,18 @@ ul.task-list li input[type="checkbox"] {
     }
   });
   </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../hw/hw-5.html" class="pagination-link" aria-label="HW 5">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">HW 5</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../hw/hw-7.html" class="pagination-link" aria-label="HW 7">
+        <span class="nav-page-text">HW 7</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">

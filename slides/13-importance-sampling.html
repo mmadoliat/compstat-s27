@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MATH 4750 (MSSC 5750) – Importance and Stratified Sampling ⚖️</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-609a10311f1219271d90ddab1fb0ca1c.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Importance and Stratified Sampling ⚖️ – MATH 4750 (MSSC 5750)">
+<meta property="og:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta property="og:site_name" content="MATH 4750 (MSSC 5750)">
+<meta name="twitter:title" content="Importance and Stratified Sampling ⚖️ – MATH 4750 (MSSC 5750)">
+<meta name="twitter:description" content="MATH 4750 / MSSC 5750 Computational Statistics">
+<meta name="twitter:image" content="https://mmadoliat.github.io/compstat-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Importance and Stratified Sampling ⚖️</h1>
+  <p class="subtitle">MATH 4750 / MSSC 5750 Computational Statistics</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MATH 4750 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-13-importance-and-stratified-sampling" class="title-slide slide level1 center"><h1>Lecture 13: Importance and Stratified Sampling</h1>
+<h2>
+Rare events: why simple Monte Carlo returns 0
+</h2>
+<h2>
+Importance sampling: draw where it matters, then weight
+</h2>
+<h2>
+Good and bad importance functions
+</h2>
+<h2>
+Stratified sampling, and both ideas together
+</h2>
+
+<aside class="notes"><ul>
+<li>Textbook: Rizzo, Sections 6.6 to 6.8. This finishes Chapter 6. Lecture 14 starts Chapter 7.</li>
+<li>Pacing (Tuesday, 75 min): Quiz 6 ~10 | rare event and goals ~6 | importance sampling and animation ~10 | best importance function, Example 6.11 ~11 | group activity and check ~14 | heavy tails, a better function for the tail ~7 | stratified sampling and animation ~8 | Examples 6.12 and 6.13 ~4 | stratified importance sampling ~4 | wrap-up ~1.</li>
+<li>The plan leaves out “Drawing From the Five Candidates” and “Example 6.12” (code to read at home). If time is still short, state Proposition 6.2 in words, play the animation, and show only the last table of the stratified part.</li>
+<li>“Quiz Practice” is not in the plan. Students solve it at home.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-one-in-30000-event" class="slide level2"><h2>A One-in-30,000 Event</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p>The voltage error <span class="math inline">\(Z\)</span> of a chip is N(0,1). The chip fails if <span class="math inline">\(Z&gt;4\)</span>. We need the failure probability <span class="math inline">\(\theta=\mathrm{P}(Z&gt;4)\)</span>.</p>
+<p>Simple plan: simulate 10,000 chips and count.</p>
+<div class="question">
+<p>How many of the 10,000 simulated chips will fail? What estimate and what standard error will you report?</p>
+</div>
+<ul>
+<li>A factory that makes a million chips per week cares about this number.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 1), mar = c(5, 5, 3.5, 1), pty = &quot;m&quot;); xx <- seq(-4.5, 6.5, .02)&quot;,&quot;plot(xx, dnorm(xx), type = &quot;l&quot;, lwd = 5, col = navy, xlab = &quot;z&quot;, ylab = &quot;density&quot;, cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.8, main = &quot;The failure region is far out in the tail&quot;)&quot;,&quot;rect(4, -.01, 6.5, .06, col = &quot;#e3641433&quot;, border = orange, lwd = 3); text(5.25, .085, &quot;failure: z > 4&quot;, cex = 1.7, col = orange, font = 2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/13-importance-sampling/rare-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Let everybody write down three numbers: hits, estimate, standard error.</li>
+<li>Expected number of hits: 0.32. So the most likely answer is 0 hits (probability about 73%).</li>
+<li>Same type of problem: probability that a bridge fails, that an insurance company goes bankrupt, p-values far below 0.001.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>rewrite an integral with an <strong>importance function</strong> and compute the weighted average;</li>
+<li>explain why the ratio <span class="math inline">\(g/f\)</span> should be <strong>nearly constant</strong>;</li>
+<li>recognize importance functions with <strong>infinite variance</strong>;</li>
+<li>reduce the variance with <strong>strata</strong>, and compute the standard error of a stratified estimate;</li>
+<li>choose among all methods of Chapter 6 for a given integral.</li>
+</ol>
+<div class="alert">
+<p>Lecture 12 combined the same uniform numbers in a better way. Today we change <strong>where</strong> the points fall.</p>
+</div>
+</section><section id="simple-monte-carlo-finds-nothing" class="slide level2"><h2>Simple Monte Carlo Finds Nothing</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750)&quot;,&quot;z <- rnorm(10000)&quot;,&quot;hit <- (z > 4)&quot;,&quot;c(hits = sum(hit), estimate = mean(hit), se = sd(hit) / sqrt(10000), largest.z = max(z))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">10000</span><span class="op">)</span></span>
+<span><span class="va">hit</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">z</span> <span class="op">&gt;</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>hits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">hit</span><span class="op">)</span>, estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">hit</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">hit</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">10000</span><span class="op">)</span>, largest.z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     hits  estimate        se largest.z 
+    0.000     0.000     0.000     3.914 </code></pre>
+</div>
+</div>
+<ul>
+<li>The estimate is 0 <strong>and the standard error is 0</strong>. We would report a wrong answer with perfect confidence.</li>
+<li>The true value is <code>pnorm(4, lower = FALSE)</code> = 3.17e-05, about 1 in 31,600.</li>
+</ul>
+<p>How many points give a <strong>relative</strong> error of 10%? With <span class="math inline">\(\mathrm{se}(\hat\theta)=\sqrt{\theta(1-\theta)/m}\)</span>:</p>
+<p><span class="math display">\[
+\frac{\mathrm{se}(\hat\theta)}{\theta}=\sqrt{\frac{1-\theta}{\theta\,m}}\le 0.1
+\quad\Longleftrightarrow\quad
+m\ge\frac{100\,(1-\theta)}{\theta}\approx 3.2\text{ million}.
+\]</span></p>
+<div class="danger">
+<p>No hits does not mean probability 0. It means that the method did not see the event.</p>
+</div>
+<aside class="notes"><ul>
+<li>With 3.2 million draws we would get about 100 hits, and all the other draws are wasted.</li>
+<li>100 hits always give about 10% relative error, whatever theta is. A good rule of thumb.</li>
+<li>In Lecture 11 the ball in 10 dimensions had the same problem: few hits.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="look-where-it-happens" class="slide level2"><h2>Look Where It Happens</h2>
+<p>Draw from a normal distribution that is <strong>centered at 4</strong>. Then half of the points are in the failure region. But now they come from the wrong distribution, so each hit gets a <strong>weight</strong>. With <span class="math inline">\(p(x)\)</span> = density of N(0,1), the density of N(4,1) is <span class="math inline">\(p(x-4)\)</span>:</p>
+<p><span class="math display">\[
+\mathrm{P}(Z&gt;4)=\int_4^\infty p(x)\,dx=\int_4^\infty\underbrace{\frac{p(x)}{p(x-4)}}_{\text{weight}}\;p(x-4)\,dx .
+\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750)&quot;,&quot;x <- rnorm(10000, mean = 4)                              # density: dnorm(x, 4)&quot;,&quot;y <- (x > 4) * dnorm(x) / dnorm(x, mean = 4)             # hit times weight&quot;,&quot;c(hits = sum(x > 4), estimate = mean(y), se = sd(y) / sqrt(10000), exact = pnorm(-4))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">10000</span>, mean <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>                              <span class="co"># density: dnorm(x, 4)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">x</span> <span class="op">&gt;</span> <span class="fl">4</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">dnorm</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">dnorm</a></span><span class="op">(</span><span class="va">x</span>, mean <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>             <span class="co"># hit times weight</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>hits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">x</span> <span class="op">&gt;</span> <span class="fl">4</span><span class="op">)</span>, estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">10000</span><span class="op">)</span>, exact <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">pnorm</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     hits  estimate        se     exact 
+4.984e+03 3.147e-05 6.682e-07 3.167e-05 </code></pre>
+</div>
+</div>
+<div class="question">
+<p>The estimate is about 0.00003, although half of the points are hits. How is that possible?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: the weights are tiny. At x = 4 the weight is exp(-8) = 0.000335, and it gets smaller further out. The weight is the ratio of the two densities at x: how likely the point is under N(0,1) compared with N(4,1).</li>
+<li>The weight simplifies to exp(8 - 4x). Let the students check it: -x^2/2 + (x - 4)^2/2 = 8 - 4x.</li>
+<li>10,000 points give a relative error of about 2%. Simple Monte Carlo would need about 70 million points for that.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="importance-sampling" class="slide level2"><h2>Importance Sampling</h2>
+<p>Choose a density <span class="math inline">\(f\)</span> with <span class="math inline">\(f(x)&gt;0\)</span> wherever <span class="math inline">\(g(x)\neq0\)</span>. Multiply and divide by it:</p>
+<p><span class="math display">\[
+\theta=\int g(x)\,dx=\int\frac{g(x)}{f(x)}\,f(x)\,dx=\mathrm{E}\left[\frac{g(X)}{f(X)}\right],\qquad X\sim f .
+\]</span></p>
+<div class="algo">
+<p>To estimate <span class="math inline">\(\theta=\int g(x)\,dx\)</span> with the <strong>importance function</strong> <span class="math inline">\(f\)</span>:</p>
+<ol type="1">
+<li>Generate <span class="math inline">\(X_1,\dots,X_m\)</span> from the density <span class="math inline">\(f\)</span> and compute <span class="math inline">\(Y_i=g(X_i)/f(X_i)\)</span>.</li>
+<li>
+<span class="math inline">\(\hat\theta=\overline Y\)</span> and <span class="math inline">\(\widehat{\mathrm{se}}(\hat\theta)=\text{sd}(Y)/\sqrt m\)</span>.</li>
+</ol>
+</div>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 21%">
+<col style="width: 42%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">We want</th>
+<th style="text-align: left;">Draw <span class="math inline">\(X\)</span> from</th>
+<th style="text-align: left;">Average of</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">
+<span class="math inline">\(\int_a^b g(x)\,dx\)</span>, Lecture 11</td>
+<td style="text-align: left;">Uniform<span class="math inline">\((a,b)\)</span>: <span class="math inline">\(f=\frac1{b-a}\)</span>
+</td>
+<td style="text-align: left;"><span class="math inline">\(g(X)/f(X)=(b-a)\,g(X)\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\int g(x)\,dx\)</span></td>
+<td style="text-align: left;">importance function <span class="math inline">\(f\)</span>
+</td>
+<td style="text-align: left;"><span class="math inline">\(g(X)/f(X)\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mathrm{E}_f[g(X)]=\int g(x)f(x)\,dx\)</span></td>
+<td style="text-align: left;">envelope <span class="math inline">\(\phi\)</span>
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(g(X)\,w(X)\)</span> with <strong>weight</strong> <span class="math inline">\(w=f/\phi\)</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="notes"><ul>
+<li>Simple Monte Carlo on (a, b) is importance sampling with the uniform density. Nothing new to learn, only a freer choice of f.</li>
+<li>The textbook uses two notations: f for the importance function when the integral is written as the integral of g, and phi (called the envelope) when we want an expected value under f.&nbsp;Say it explicitly, it confuses many students.</li>
+<li>In the chip example: f = N(0,1) density, g = indicator of x &gt; 4, envelope = N(4,1) density.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="naive-points-and-important-points" class="slide level2"><h2>Naive Points and Important Points</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); M <- 10000; z <- rnorm(M); x <- rnorm(M, 4); w <- (x > 4) * exp(8 - 4 * x)&quot;,&quot;run <- 1e5 * cumsum(w) / 1:M; naive <- 1e5 * cumsum(z > 4) / 1:M; hz <- runif(M, .05, .38); hx <- runif(M, .05, .38)&quot;,&quot;par(mfrow = c(1, 2)); gridx <- seq(-4, 8, .02)&quot;,&quot;for (m in c(5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000)) {&quot;,&quot;  par(mar = c(5, 2, 3.5, 1)); i <- 1:min(m, 400)&quot;,&quot;  plot(NULL, xlim = c(-4, 8), ylim = c(0, 2.1), yaxt = &quot;n&quot;, ylab = &quot;&quot;, xlab = &quot;value of the draw&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5,&quot;,&quot;       main = sprintf(&quot;%d draws each: %d hits above, %d below&quot;, m, sum(z[1:m] > 4), sum(x[1:m] > 4)))&quot;,&quot;  rect(4, -1, 9, 3, col = &quot;#e3641422&quot;, border = NA); abline(v = 4, lwd = 3, col = orange); abline(h = 1.05, col = &quot;grey60&quot;)&quot;,&quot;  lines(gridx, 1.1 + 2.2 * dnorm(gridx), lwd = 3, col = navy); lines(gridx, 2.2 * dnorm(gridx, 4), lwd = 3, col = navy)&quot;,&quot;  points(z[i], 1.1 + hz[i], pch = 21, bg = sky, col = navy, cex = if (m > 200) 1 else 1.5)&quot;,&quot;  out <- i[x[i] <= 4]; hit <- i[x[i] > 4]; points(x[out], hx[out], pch = 4, col = &quot;grey55&quot;, cex = 1.1, lwd = 2)&quot;,&quot;  points(x[hit], hx[hit], pch = 21, bg = gold, col = navy, cex = .5 + 3.2 * sqrt(w[hit] / exp(-8)))&quot;,&quot;  text(-3.9, c(2, .95), c(&quot;N(0,1)&quot;, &quot;N(4,1)&quot;), adj = 0, cex = 1.6, font = 2, col = navy)&quot;,&quot;  par(mar = c(5, 5, 3.5, 1))&quot;,&quot;  plot(NULL, xlim = c(5, M), ylim = c(0, 10), log = &quot;x&quot;, xlab = &quot;number of draws m (log scale)&quot;, ylab = &quot;estimate x 100,000&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5,&quot;,&quot;       main = sprintf(&quot;Naive: %.1f    Importance: %.2f&quot;, naive[m], run[m]))&quot;,&quot;  abline(h = 1e5 * pnorm(-4), lwd = 3, lty = 2, col = navy); lines(5:m, naive[5:m], lwd = 5, col = blue); lines(5:m, run[5:m], lwd = 5, col = orange)&quot;,&quot;  points(m, naive[m], pch = 19, cex = 2, col = blue, xpd = NA); points(m, run[m], pch = 19, cex = 2, col = orange)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1400" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/13-importance-sampling/rare-anim-1.png" class="stepper-frame active" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 1 of 11)"><img src="./images/13-importance-sampling/rare-anim-2.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 2 of 11)"><img src="./images/13-importance-sampling/rare-anim-3.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 3 of 11)"><img src="./images/13-importance-sampling/rare-anim-4.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 4 of 11)"><img src="./images/13-importance-sampling/rare-anim-5.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 5 of 11)"><img src="./images/13-importance-sampling/rare-anim-6.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 6 of 11)"><img src="./images/13-importance-sampling/rare-anim-7.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 7 of 11)"><img src="./images/13-importance-sampling/rare-anim-8.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 8 of 11)"><img src="./images/13-importance-sampling/rare-anim-9.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 9 of 11)"><img src="./images/13-importance-sampling/rare-anim-10.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 10 of 11)"><img src="./images/13-importance-sampling/rare-anim-11.png" class="stepper-frame" alt="Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling (step 11 of 11)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="11" value="1" aria-label="Step"><span class="stepper-count">1 / 11</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Circle size = weight. Points just above 4 carry most of the probability. Crosses have weight 0.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Ask at m = 100: how many naive points are in the orange region? None. And none at m = 10,000 either (these are the same 10,000 draws as before).</li>
+<li>With one lucky hit among 10,000 draws the naive estimate would be 10 on this scale, three times too large. It is either 0 or far too big.</li>
+<li>The importance estimate is close to the dashed line (3.17) after a few hundred draws.</li>
+<li>At most 400 points per distribution are drawn, the estimates use all of them.</li>
+<li>The large circles are the points close to 4. Far out the points have almost no weight, so drawing them is a waste as well. We can do better, see “A Better Function for the Tail”.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="choosing-the-importance-function" class="title-slide slide level1 center"><h1>Choosing the Importance Function</h1>
+
+</section><section id="why-gf-should-be-nearly-constant" class="slide level2"><h2>Why <span class="math inline">\(g/f\)</span> Should Be Nearly Constant</h2>
+<p>The estimate is a sample mean of <span class="math inline">\(Y=g(X)/f(X)\)</span>, so</p>
+<p><span class="math display">\[
+\mathrm{Var}(\hat\theta)=\frac{\mathrm{Var}(Y)}m=\frac1m\left(\int\frac{g(x)^2}{f(x)}\,dx-\theta^2\right).
+\]</span></p>
+<ul>
+<li>If <span class="math inline">\(Y\)</span> takes nearly the <strong>same value everywhere</strong>, its variance is nearly 0.</li>
+<li>
+<strong>Perfect choice</strong> for <span class="math inline">\(g\ge0\)</span>: <span class="math inline">\(\;f^*(x)=g(x)/\theta\)</span>. Then <span class="math inline">\(Y=\theta\)</span> for every draw. But we do not know <span class="math inline">\(\theta\)</span>.</li>
+</ul>
+<div class="fact">
+<p>For any <span class="math inline">\(g\)</span> the best density is <span class="math inline">\(f^*=|g|/\int|g|\)</span>. In practice: look for <strong>the same shape</strong> as <span class="math inline">\(|g|\)</span>.</p>
+</div>
+<p><strong>Checklist</strong> for a good importance function <span class="math inline">\(f\)</span>:</p>
+<ol type="1">
+<li>positive exactly where <span class="math inline">\(g\neq0\)</span>, so that no draws are wasted on zeros;</li>
+<li>the shape of <span class="math inline">\(|g|\)</span>, with tails that are <strong>not lighter</strong> than those of <span class="math inline">\(g\)</span>;</li>
+<li>easy to simulate.</li>
+</ol>
+<aside class="notes"><ul>
+<li>Variance formula: E[Y^2] is the integral of (g/f)^2 f = g^2/f, and E[Y] = theta.</li>
+<li>Show the perfect choice slowly. It is not practical, but it explains the goal.</li>
+<li>If g/f is bounded, the variance is finite. The proof is a homework exercise, so only state it.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-6.11-five-candidates" class="slide level2"><h2>Example 6.11: Five Candidates</h2>
+<p>Estimate <span class="math inline">\(\theta=\displaystyle\int_0^1\frac{e^{-x}}{1+x^2}\,dx\)</span>. All five densities are easy to simulate:</p>
+<div class="midi">
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;"><span class="math inline">\(f_0=1\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(f_1=e^{-x}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(f_2=\frac1{\pi(1+x^2)}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(f_3=\frac{e^{-x}}{1-e^{-1}}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(f_4=\frac4{\pi(1+x^2)}\)</span></th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;"><strong>where</strong></td>
+<td style="text-align: center;"><span class="math inline">\((0,1)\)</span></td>
+<td style="text-align: center;"><span class="math inline">\((0,\infty)\)</span></td>
+<td style="text-align: center;">
+<span class="math inline">\((-\infty,\infty)\)</span>, Cauchy</td>
+<td style="text-align: center;"><span class="math inline">\((0,1)\)</span></td>
+<td style="text-align: center;"><span class="math inline">\((0,1)\)</span></td>
+</tr></tbody>
+</table>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;g <- function(x) exp(-x - log(1 + x^2)) * (x > 0) * (x < 1)&quot;,&quot;xx <- seq(.001, .999, length = 300); co <- c(&quot;grey40&quot;, blue, pink, orange, gold)&quot;,&quot;fs <- list(f0 = function(x) rep(1, length(x)), f1 = function(x) exp(-x), f2 = function(x) dcauchy(x), f3 = function(x) exp(-x) / (1 - exp(-1)), f4 = function(x) 4 / ((1 + x^2) * pi))&quot;,&quot;par(mfrow = c(1, 2), mar = c(5, 4, 3, 1), pty = &quot;m&quot;)&quot;,&quot;plot(xx, g(xx), type = &quot;l&quot;, lwd = 6, col = navy, ylim = c(0, 2), xlab = &quot;x&quot;, ylab = &quot;&quot;, main = &quot;g(x) and the five densities&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6)&quot;,&quot;for (k in 1:5) lines(xx, fs[[k]](xx), lwd = 4, col = co[k], lty = c(3, 2, 4, 1, 1)[k]); legend(&quot;topright&quot;, c(&quot;g&quot;, names(fs)), col = c(navy, co), lwd = 5, lty = c(1, 3, 2, 4, 1, 1), ncol = 3, bty = &quot;n&quot;, cex = 1.4)&quot;,&quot;plot(NULL, xlim = 0:1, ylim = c(0, 3.4), xlab = &quot;x&quot;, ylab = &quot;&quot;, main = &quot;Ratios g(x) / f(x)&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6)&quot;,&quot;for (k in 1:5) lines(xx, g(xx) / fs[[k]](xx), lwd = 5, col = co[k], lty = c(3, 2, 4, 1, 1)[k]); legend(&quot;topright&quot;, names(fs), col = co, lwd = 5, lty = c(3, 2, 4, 1, 1), ncol = 3, bty = &quot;n&quot;, cex = 1.4)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/13-importance-sampling/candidates-1.png" class="quarto-figure quarto-figure-center" style="width:90.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="question">
+<p>Rank the five from best to worst before we run the code. Which two waste many draws?</p>
+</div>
+<aside class="notes"><ul>
+<li>Vote by hand for the best and for the worst.</li>
+<li>The flattest ratio in the right panel is f3, then f4. f1 and f2 look not so bad on (0,1), but the figure hides the draws outside of (0,1), where g is 0.</li>
+<li>f1: P(X &gt; 1) = exp(-1), 37% zeros. f2: a Cauchy variable is in (0,1) with probability 1/4, 75% zeros.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="drawing-from-the-five-candidates" class="slide level2"><h2>Drawing From the Five Candidates</h2>
+<p><span class="math inline">\(f_3\)</span> and <span class="math inline">\(f_4\)</span> live on <span class="math inline">\((0,1)\)</span>. Use the <strong>inverse transform</strong> (Lecture 6):</p>
+<p><span class="math display">\[
+\begin{aligned}
+F_3(x)&amp;=\frac{1-e^{-x}}{1-e^{-1}}=u &amp;&amp;\Rightarrow\quad x=-\log\big(1-u\,(1-e^{-1})\big)\\
+F_4(x)&amp;=\frac4\pi\arctan(x)=u &amp;&amp;\Rightarrow\quad x=\tan(\pi u/4)
+\end{aligned}
+\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;m <- 10000&quot;,&quot;g <- function(x) exp(-x - log(1 + x^2)) * (x > 0) * (x < 1)&quot;,&quot;set.seed(4750)&quot;,&quot;x0 <- runif(m)                                 # f0&quot;,&quot;x1 <- rexp(m, 1)                               # f1&quot;,&quot;x2 <- rcauchy(m)                               # f2&quot;,&quot;x2[x2 < 0 | x2 > 1] <- 2                       # avoid overflow in exp(-x); g(2) = 0&quot;,&quot;x3 <- -log(1 - runif(m) * (1 - exp(-1)))       # f3&quot;,&quot;x4 <- tan(pi * runif(m) / 4)                   # f4&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">10000</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">x</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">x</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">x</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">x0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>                                 <span class="co"># f0</span></span>
+<span><span class="va">x1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">rexp</a></span><span class="op">(</span><span class="va">m</span>, <span class="fl">1</span><span class="op">)</span>                               <span class="co"># f1</span></span>
+<span><span class="va">x2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Cauchy.html">rcauchy</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>                               <span class="co"># f2</span></span>
+<span><span class="va">x2</span><span class="op">[</span><span class="va">x2</span> <span class="op">&lt;</span> <span class="fl">0</span> <span class="op">|</span> <span class="va">x2</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">2</span>                       <span class="co"># avoid overflow in exp(-x); g(2) = 0</span></span>
+<span><span class="va">x3</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>       <span class="co"># f3</span></span>
+<span><span class="va">x4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">tan</a></span><span class="op">(</span><span class="va">pi</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">/</span> <span class="fl">4</span><span class="op">)</span>                   <span class="co"># f4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The line for <code>x2</code> changes nothing in the estimate: those draws contribute 0 anyway.</li>
+</ul>
+<aside class="notes"><ul>
+<li>For a Cauchy draw of -800, exp(800) is Inf and Inf * 0 is NaN. One NaN destroys the mean. This is a typical numerical accident, more in Lecture 22.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-6.11-comparing-the-five-candidates" class="slide level2"><h2>Example 6.11: Comparing the Five Candidates</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;imp <- function(x, f) {&quot;,&quot;  fg <- g(x) / f&quot;,&quot;  c(theta.hat = mean(fg), se = sd(fg) / sqrt(m), zeros = mean(fg == 0))&quot;,&quot;}&quot;,&quot;tab <- rbind(f0 = imp(x0, 1), f1 = imp(x1, exp(-x1)),&quot;,&quot;             f2 = imp(x2, dcauchy(x2)),&quot;,&quot;             f3 = imp(x3, exp(-x3) / (1 - exp(-1))),&quot;,&quot;             f4 = imp(x4, 4 / ((1 + x4^2) * pi)))&quot;,&quot;cbind(tab, percent.reduction = 100 * (1 - tab[, &quot;se&quot;]^2 / tab[&quot;f0&quot;, &quot;se&quot;]^2))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">f</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">fg</span> <span class="op">&lt;-</span> <span class="fu">g</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="va">f</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>theta.hat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">fg</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">fg</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>, zeros <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">fg</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>f0 <span class="op">=</span> <span class="fu">imp</span><span class="op">(</span><span class="va">x0</span>, <span class="fl">1</span><span class="op">)</span>, f1 <span class="op">=</span> <span class="fu">imp</span><span class="op">(</span><span class="va">x1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">x1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>             f2 <span class="op">=</span> <span class="fu">imp</span><span class="op">(</span><span class="va">x2</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Cauchy.html">dcauchy</a></span><span class="op">(</span><span class="va">x2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>             f3 <span class="op">=</span> <span class="fu">imp</span><span class="op">(</span><span class="va">x3</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">x3</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>             f4 <span class="op">=</span> <span class="fu">imp</span><span class="op">(</span><span class="va">x4</span>, <span class="fl">4</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">x4</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">tab</span>, percent.reduction <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">tab</span><span class="op">[</span>, <span class="st">"se"</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="va">tab</span><span class="op">[</span><span class="st">"f0"</span>, <span class="st">"se"</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   theta.hat        se  zeros percent.reduction
+f0    0.5255 0.0024585 0.0000              0.00
+f1    0.5192 0.0041809 0.3724           -189.20
+f2    0.5204 0.0095098 0.7532          -1396.27
+f3    0.5245 0.0009671 0.0000             84.53
+f4    0.5231 0.0014145 0.0000             66.90</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<span class="math inline">\(f_1\)</span> and <span class="math inline">\(f_2\)</span> are <strong>worse</strong> than uniform sampling <span class="math inline">\(f_0\)</span>: they waste 37% and 75% of the draws.</li>
+</ul>
+<div class="question">
+<p><span class="math inline">\(f_1\)</span> and <span class="math inline">\(f_3\)</span> have the same shape on <span class="math inline">\((0,1)\)</span>. Why is <span class="math inline">\(f_3\)</span> so much better?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: f3 is f1 restricted to (0,1). The ratio g/f1 has the same shape there, but f1 mixes these values with 37% zeros, and that mixture has a large variance.</li>
+<li>The textbook prints the standard errors 0.0024, 0.0042, 0.0097, 0.0010, 0.0014 for the same five functions.</li>
+<li>Importance sampling with a bad f is not a small loss: f2 needs about 15 times more points than simple Monte Carlo.</li>
+<li>In the textbook code se is the standard deviation of g/f, and it is divided by sqrt(m) at the end. Here it is the standard error directly.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-choose-the-importance-function" class="slide level2"><h2>Group Activity: Choose the Importance Function</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="activity">
+<p><span class="timer" data-minutes="10"></span> &nbsp; Groups of three. <span class="math inline">\(\;\theta=\int_0^1 x(3-x)\,dx\)</span>, four densities on <span class="math inline">\((0,1)\)</span>:</p>
+<p><span class="math inline">\(f_A=1\)</span>, <span class="math inline">\(\quad f_B=2x\)</span>, <span class="math inline">\(\quad f_C=2(1-x)\)</span>, <span class="math inline">\(\quad f_D=3x^2\)</span>.</p>
+<ol type="1">
+<li>Write down the four ratios <span class="math inline">\(g/f\)</span> and sketch them. Which density is best, which one is worst, and why?</li>
+<li>Five draws from <span class="math inline">\(f_B\)</span>: <span class="math inline">\(x=0.35,\,0.50,\,0.61,\,0.78,\,0.92\)</span>. Compute the five ratios, <span class="math inline">\(\hat\theta\)</span> and <span class="math inline">\(\widehat{\mathrm{se}}(\hat\theta)\)</span>.</li>
+<li>Five draws from <span class="math inline">\(f_A\)</span>: <span class="math inline">\(g(x)=0.35,\,0.69,\,0.97,\,1.46,\,1.83\)</span>. Compute <span class="math inline">\(\hat\theta\)</span> and <span class="math inline">\(\widehat{\mathrm{se}}(\hat\theta)\)</span>.</li>
+<li>On the board: your <strong>ranking</strong> and both estimates <span class="math inline">\(\pm\,\widehat{\mathrm{se}}\)</span>. How many times more points does <span class="math inline">\(f_A\)</span> need?</li>
+</ol>
+</div>
+</div><div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;ga <- function(x) x * (3 - x); fa <- list(A = function(x) rep(1, length(x)), B = function(x) 2 * x, C = function(x) 2 * (1 - x), D = function(x) 3 * x^2); xx <- seq(0, 1, .01)&quot;,&quot;par(mfrow = c(2, 2), mar = c(3, 3, 3, 1), pty = &quot;m&quot;)&quot;,&quot;for (k in names(fa)) { plot(xx, ga(xx), type = &quot;l&quot;, lwd = 5, col = navy, ylim = c(0, 3), xlab = &quot;&quot;, ylab = &quot;&quot;, main = paste0(&quot;g (solid) and f&quot;, k), cex.axis = 1.4, cex.main = 1.7); lines(xx, fa[[k]](xx), lwd = 5, lty = 2, col = orange) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/13-importance-sampling/four-densities-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>One person sketches, one computes task 2, one computes task 3. In pairs: do task 1 together, then split.</li>
+<li>Hint for groups that are stuck: x(3 - x)/(2x) = (3 - x)/2. The algebra is short for all four.</li>
+<li>We can solve this integral by hand (7/6). That is on purpose, so that the groups can judge their estimates.</li>
+<li>Expected wrong answer: D is best, “because it also starts at 0 and increases”. Its ratio (3 - x)/(3x) goes to infinity at 0.</li>
+<li>Collect rankings first, then the numbers. Remind them: the standard error is sd / sqrt(5).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity" class="slide level2"><h2>Checking the Activity</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;u <- c(0.12, 0.25, 0.37, 0.61, 0.85)          # both samples come from these&quot;,&quot;yA <- u * (3 - u)                             # f_A: x = u&quot;,&quot;yB <- (3 - sqrt(u)) / 2                       # f_B: F(x) = x^2, so x = sqrt(u)&quot;,&quot;est <- function(y) c(estimate = mean(y), se = sd(y) / sqrt(5))&quot;,&quot;rbind(A = est(yA), B = est(yB))&quot;,&quot;h <- list(A = function(x) x^2 * (3 - x)^2, B = function(x) x * (3 - x)^2 / 2,&quot;,&quot;          D = function(x) (3 - x)^2 / 3)                     # g^2 / f&quot;,&quot;v <- sapply(h, function(h) integrate(h, 0, 1)$value) - (7/6)^2&quot;,&quot;round(c(v, C = Inf), 4)                                      # exact variances of g / f&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.12</span>, <span class="fl">0.25</span>, <span class="fl">0.37</span>, <span class="fl">0.61</span>, <span class="fl">0.85</span><span class="op">)</span>          <span class="co"># both samples come from these</span></span>
+<span><span class="va">yA</span> <span class="op">&lt;-</span> <span class="va">u</span> <span class="op">*</span> <span class="op">(</span><span class="fl">3</span> <span class="op">-</span> <span class="va">u</span><span class="op">)</span>                             <span class="co"># f_A: x = u</span></span>
+<span><span class="va">yB</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">3</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">u</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>                       <span class="co"># f_B: F(x) = x^2, so x = sqrt(u)</span></span>
+<span><span class="va">est</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fu">est</span><span class="op">(</span><span class="va">yA</span><span class="op">)</span>, B <span class="op">=</span> <span class="fu">est</span><span class="op">(</span><span class="va">yB</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  estimate      se
+A    1.058 0.26496
+B    1.184 0.05072</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>A <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="fl">3</span> <span class="op">-</span> <span class="va">x</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span>, B <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span> <span class="op">*</span> <span class="op">(</span><span class="fl">3</span> <span class="op">-</span> <span class="va">x</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">2</span>,</span>
+<span>          D <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">(</span><span class="fl">3</span> <span class="op">-</span> <span class="va">x</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span>                     <span class="co"># g^2 / f</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">h</span>, <span class="kw">function</span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/integrate.html">integrate</a></span><span class="op">(</span><span class="va">h</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="fl">7</span><span class="op">/</span><span class="fl">6</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">v</span>, C <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>                                      <span class="co"># exact variances of g / f</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     A      B      D      C 
+0.3389 0.0139 0.7500    Inf </code></pre>
+</div>
+</div>
+<ul>
+<li>Ranking: <span class="math inline">\(B\)</span>, <span class="math inline">\(A\)</span>, <span class="math inline">\(D\)</span>, <span class="math inline">\(C\)</span>. <span class="math inline">\(f_A\)</span> needs about 24 times more points than <span class="math inline">\(f_B\)</span>. (True value: <span class="math inline">\(7/6\)</span>.)</li>
+<li>
+<span class="math inline">\(g/f_C\)</span> explodes at <span class="math inline">\(x=1\)</span>, and the variance is <strong>infinite</strong>. <span class="math inline">\(g/f_D\)</span> explodes at 0, but slowly enough for a finite variance.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The ratios: A: x(3 - x), from 0 to 2. B: (3 - x)/2, from 1.5 to 1. C: x(3 - x)/(2(1 - x)), infinite at 1. D: (3 - x)/(3x), infinite at 0.</li>
+<li>The list h contains g^2/f.&nbsp;For C it behaves like 2/(1 - x) near 1, so the integral diverges (logarithm). For D it is (3 - x)^2/3, which is bounded.</li>
+<li>So an unbounded ratio is a warning sign, not a proof. Bounded implies finite variance, the converse is false.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="too-light-tails-infinite-variance" class="slide level2"><h2>Too Light Tails: Infinite Variance</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<p><span class="math inline">\(\theta=\int_0^\infty e^{-x}dx=1\)</span> with <span class="math inline">\(f_\lambda(x)=\lambda e^{-\lambda x}\)</span>. Then</p>
+<p><span class="math display">\[
+\int_0^\infty\!\frac{g^2}{f_\lambda}\,dx=\frac1\lambda\!\int_0^\infty\!\!e^{(\lambda-2)x}dx=
+\begin{cases}\frac1{\lambda(2-\lambda)} &amp; \lambda&lt;2\\[2mm]\infty &amp; \lambda\ge2\end{cases}
+\]</span></p>
+<p>How often does <span class="math inline">\(\hat\theta\pm1.96\,\widehat{\mathrm{se}}\)</span> contain 1, for <span class="math inline">\(\lambda=0.5,\,1.5,\,3\)</span>?</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;covers <- function(lambda, m = 1000) {&quot;,&quot;  x <- rexp(m, lambda)&quot;,&quot;  y <- dexp(x) / dexp(x, lambda)&quot;,&quot;  abs(mean(y) - 1) < 1.96 * sd(y) / sqrt(m)&quot;,&quot;}&quot;,&quot;set.seed(4750)&quot;,&quot;sapply(c(0.5, 1.5, 3), function(la)&quot;,&quot;  mean(replicate(2000, covers(la))))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">covers</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">lambda</span>, <span class="va">m</span> <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">rexp</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">lambda</span><span class="op">)</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">dexp</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">dexp</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">lambda</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="fl">3</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">la</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fu">covers</span><span class="op">(</span><span class="va">la</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.955 0.936 0.762</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:46%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4759); M <- 10000&quot;,&quot;par(mfrow = c(2, 1), mar = c(4.5, 5, 3, 1), pty = &quot;m&quot;)&quot;,&quot;for (la in c(.5, 3)) { plot(NULL, xlim = c(1, M), ylim = c(.6, 1.4), xlab = &quot;m&quot;, ylab = &quot;estimate&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7, main = if (la < 2) &quot;lambda = 0.5: heavier tail, safe&quot; else &quot;lambda = 3: lighter tail, jumps&quot;)&quot;,&quot;  for (r in 1:4) { x <- rexp(M, la); lines(cumsum(dexp(x) / dexp(x, la)) / 1:M, lwd = 3, col = c(navy, blue, orange, gold)[r]) }&quot;,&quot;  abline(h = 1, lwd = 3, lty = 2) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/13-importance-sampling/infinite-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>With lambda = 3 large x values are drawn too rarely. When one finally appears, its weight exp(2x)/3 is huge and the estimate jumps.</li>
+<li>Most of the time, between the jumps, the estimates are too low, and the estimated standard error looks small. The standard error itself is not reliable, because it estimates something infinite. This is why the coverage for lambda = 3 is well below 95%.</li>
+<li>lambda = 1 is the perfect choice: g/f = 1.</li>
+<li>Practical check: look at the largest weight. If one draw contributes several percent of the whole sum, do not trust the result.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-better-function-for-the-tail" class="slide level2"><h2>A Better Function for the Tail</h2>
+<p>Failure probability again: use an <strong>exponential distribution that starts at 4</strong>, <span class="math inline">\(f(x)=4e^{-4(x-4)}\)</span> for <span class="math inline">\(x&gt;4\)</span>. No draw is wasted, and <span class="math inline">\(g/f\)</span> is proportional to <span class="math inline">\(e^{-(x-4)^2/2}\)</span>, which is almost flat near 4.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;mc_importance <- function(g, r_phi, d_phi, m = 10000) {&quot;,&quot;  x <- r_phi(m)                                   # draws from the importance function&quot;,&quot;  y <- g(x) / d_phi(x)&quot;,&quot;  list(estimate = mean(y), se = sd(y) / sqrt(m))&quot;,&quot;}&quot;,&quot;tail4 <- function(x) dnorm(x) * (x > 4)&quot;,&quot;set.seed(4750)&quot;,&quot;a <- mc_importance(tail4, function(m) rnorm(m, 4), function(x) dnorm(x, 4))&quot;,&quot;b <- mc_importance(tail4, function(m) 4 + rexp(m, 4), function(x) dexp(x - 4, 4))&quot;,&quot;rbind(normal.at.4 = unlist(a), exponential = unlist(b), exact = c(pnorm(-4), 0))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mc_importance</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">g</span>, <span class="va">r_phi</span>, <span class="va">d_phi</span>, <span class="va">m</span> <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">r_phi</span><span class="op">(</span><span class="va">m</span><span class="op">)</span>                                   <span class="co"># draws from the importance function</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu">g</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="fu">d_phi</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">tail4</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">dnorm</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">x</span> <span class="op">&gt;</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu">mc_importance</span><span class="op">(</span><span class="va">tail4</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">m</span>, <span class="fl">4</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">dnorm</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu">mc_importance</span><span class="op">(</span><span class="va">tail4</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fl">4</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">rexp</a></span><span class="op">(</span><span class="va">m</span>, <span class="fl">4</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">dexp</a></span><span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>normal.at.4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, exponential <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span>, exact <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">pnorm</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             estimate        se
+normal.at.4 3.147e-05 6.682e-07
+exponential 3.171e-05 3.173e-08
+exact       3.167e-05 0.000e+00</code></pre>
+</div>
+</div>
+<ul>
+<li>The standard error of the second choice is about <strong>20 times</strong> smaller: a relative error of 0.1%.</li>
+</ul>
+<aside class="notes"><ul>
+<li>With the N(0,1) density p(x) we have g(x) = p(x) I(x &gt; 4), so g/f = exp(-8) exp(-(x - 4)^2/2) / (4 sqrt(2 pi)). Derivation: -x^2/2 + 4(x - 4) = -(x - 4)^2/2 - 8.</li>
+<li>Why rate 4? Near 4 the normal density falls like exp(-4(x - 4)), because the derivative of log p(x) at 4 is -4.</li>
+<li>phi in the argument names is the textbook’s name for the importance sampling function (envelope).</li>
+<li>The same idea with rate a works for P(Z &gt; a) for every large a.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="stratified-sampling" class="title-slide slide level1 center"><h1>Stratified Sampling</h1>
+
+</section><section id="divide-the-interval" class="slide level2"><h2>Divide the Interval</h2>
+<p>Split <span class="math inline">\((0,1)\)</span> into <span class="math inline">\(k\)</span> strata of equal length and put <span class="math inline">\(M/k\)</span> uniform points into <strong>each</strong> of them. With <span class="math inline">\(\hat\theta_j\)</span> = average of <span class="math inline">\(g\)</span> in stratum <span class="math inline">\(j\)</span>, and <span class="math inline">\(\theta_j\)</span>, <span class="math inline">\(\sigma_j^2\)</span> the mean and variance of <span class="math inline">\(g(U)\)</span> there:</p>
+<p><span class="math display">\[
+\hat\theta_S=\frac1k\sum_{j=1}^k\hat\theta_j,\qquad
+\mathrm{Var}(\hat\theta_S)=\frac1{k^2}\sum_{j=1}^k\frac{\sigma_j^2}{M/k}=\frac1M\cdot\underbrace{\frac1k\sum_{j=1}^k\sigma_j^2}_{\text{within strata}} .
+\]</span></p>
+<p>Simple Monte Carlo has the <strong>total</strong> variance (conditional variance formula, <span class="math inline">\(J\)</span> = random stratum):</p>
+<p><span class="math display">\[
+\mathrm{Var}(\hat\theta_M)=\frac{\sigma^2}M=\mathrm{Var}(\hat\theta_S)+\frac1M\,\underbrace{\mathrm{Var}(\theta_J)}_{\text{between strata}}\;\ge\;\mathrm{Var}(\hat\theta_S).
+\]</span></p>
+<div class="fact">
+<p><strong>Proposition 6.2.</strong> Stratification removes the variance <strong>between</strong> the strata. It never hurts, and it helps most when the strata means <span class="math inline">\(\theta_j\)</span> are very different, for example for a monotone <span class="math inline">\(g\)</span>.</p>
+</div>
+<aside class="notes"><ul>
+<li>This is the ANOVA decomposition: total = within + between.</li>
+<li>Divide by k^2 because theta-hat-S is an average of k independent estimates, each based on M/k points.</li>
+<li>Equality only if all strata have the same mean of g.</li>
+<li>Survey sampling uses the same idea: a fixed number of students from each class year, instead of hoping for a balanced sample.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="clumps-and-gaps" class="slide level2"><h2>Clumps and Gaps</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4753); M <- 20; S <- 6; xx <- seq(.001, .999, length = 200); th <- integrate(g, 0, 1)$value&quot;,&quot;A <- matrix(runif(M * S), M); B <- matrix((rep(0:3, 5 * S) + runif(M * S)) / 4, M)&quot;,&quot;draw <- function(x, m, s, lab) { x <- x[1:m]&quot;,&quot;  plot(NULL, xlim = 0:1, ylim = c(-.12, 1), xaxs = &quot;i&quot;, xlab = &quot;x&quot;, ylab = &quot;g(x)&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5, main = sprintf(&quot;%s, sample %d: %d points, estimate %.3f&quot;, lab, s, m, mean(g(x))))&quot;,&quot;  rect(c(0, .5), -1, c(.25, .75), 2, col = &quot;#E0E0E077&quot;, border = NA); abline(v = 1:3 / 4, col = &quot;grey60&quot;, lwd = 2); lines(xx, g(xx), lwd = 4, col = navy)&quot;,&quot;  segments(x, 0, x, g(x), lwd = 3, col = &quot;#00336677&quot;); points(x, g(x), pch = 21, bg = gold, col = navy, cex = 2, lwd = 2)&quot;,&quot;  n <- tabulate(ceiling(4 * x), 4); text(1:4 / 4 - .125, -.075, n, cex = 1.8, font = 2, col = ifelse(n == m / 4, navy, orange)) }&quot;,&quot;par(mfrow = c(1, 2))&quot;,&quot;for (f in list(c(4, 1), c(8, 1), c(12, 1), c(16, 1), c(20, 1), c(20, 2), c(20, 3), c(20, 4), c(20, 5), c(20, 6))) { par(mar = c(5, 5, 3.5, 1))&quot;,&quot;  draw(A[, f[2]], f[1], f[2], &quot;Simple&quot;); draw(B[, f[2]], f[1], f[2], &quot;Stratified&quot;) }&quot;,&quot;est <- cbind(replicate(2000, mean(g(runif(M)))), replicate(2000, mean(g((rep(0:3, 5) + runif(M)) / 4))))&quot;,&quot;for (k in 1:2) { hist(est[, k], breaks = seq(.3, .76, .01), col = c(sky, gold)[k], border = &quot;white&quot;, ylim = c(0, 620), yaxt = &quot;n&quot;, ylab = &quot;&quot;, xlab = &quot;estimate&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5,&quot;,&quot;  main = sprintf(&quot;%s: 2000 samples, sd = %.3f&quot;, c(&quot;Simple&quot;, &quot;Stratified&quot;)[k], sd(est[, k]))); abline(v = th, lwd = 3, lty = 2, col = navy) }&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1500" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/13-importance-sampling/strata-anim-1.png" class="stepper-frame active" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 1 of 11)"><img src="./images/13-importance-sampling/strata-anim-2.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 2 of 11)"><img src="./images/13-importance-sampling/strata-anim-3.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 3 of 11)"><img src="./images/13-importance-sampling/strata-anim-4.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 4 of 11)"><img src="./images/13-importance-sampling/strata-anim-5.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 5 of 11)"><img src="./images/13-importance-sampling/strata-anim-6.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 6 of 11)"><img src="./images/13-importance-sampling/strata-anim-7.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 7 of 11)"><img src="./images/13-importance-sampling/strata-anim-8.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 8 of 11)"><img src="./images/13-importance-sampling/strata-anim-9.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 9 of 11)"><img src="./images/13-importance-sampling/strata-anim-10.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 10 of 11)"><img src="./images/13-importance-sampling/strata-anim-11.png" class="stepper-frame" alt="Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates (step 11 of 11)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="11" value="1" aria-label="Step"><span class="stepper-count">1 / 11</span>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>The numbers at the bottom count the points per stratum. Orange: not a quarter of the points.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Ask for each new sample: too many points on the left means that the estimate is too high or too low? Too high, because g is decreasing.</li>
+<li>On the right the counts are always equal, so this kind of error cannot happen. What remains is the random position inside a stratum.</li>
+<li>Last frame: the variance is reduced by about 94%.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-6.12-four-strata-20-points" class="slide level2"><h2>Example 6.12: Four Strata, 20 Points</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;M <- 20; T2 <- numeric(4)                      # M = number of replicates&quot;,&quot;estimates <- matrix(0, 10000, 2)&quot;,&quot;set.seed(4750)&quot;,&quot;for (i in 1:10000) {&quot;,&quot;  estimates[i, 1] <- mean(g(runif(M)))&quot;,&quot;  for (j in 1:4) T2[j] <- mean(g(runif(M / 4, (j - 1) / 4, j / 4)))&quot;,&quot;  estimates[i, 2] <- mean(T2)&quot;,&quot;}&quot;,&quot;colnames(estimates) <- c(&quot;simple&quot;, &quot;stratified&quot;)&quot;,&quot;v <- apply(estimates, 2, var)&quot;,&quot;rbind(mean = colMeans(estimates), var = v, reduction = 100 * (1 - v / v[1]))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">M</span> <span class="op">&lt;-</span> <span class="fl">20</span>; <span class="va">T2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">numeric</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span>                      <span class="co"># M = number of replicates</span></span>
+<span><span class="va">estimates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10000</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10000</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">estimates</span><span class="op">[</span><span class="va">i</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu">g</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">M</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span> <span class="va">T2</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu">g</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">M</span> <span class="op">/</span> <span class="fl">4</span>, <span class="op">(</span><span class="va">j</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">4</span>, <span class="va">j</span> <span class="op">/</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">estimates</span><span class="op">[</span><span class="va">i</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">T2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">estimates</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"simple"</span>, <span class="st">"stratified"</span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">estimates</span>, <span class="fl">2</span>, <span class="va">var</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colMeans</a></span><span class="op">(</span><span class="va">estimates</span><span class="op">)</span>, var <span class="op">=</span> <span class="va">v</span>, reduction <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">v</span> <span class="op">/</span> <span class="va">v</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            simple stratified
+mean      0.524787    0.52488
+var       0.003046    0.00019
+reduction 0.000000   93.76076</code></pre>
+</div>
+</div>
+<ul>
+<li>The textbook repeats this only 10 times and sees a factor of about 10 in the variance. With 10,000 repetitions the factor is about 16.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Theory: 93.7% reduction, a factor of 15.9.</li>
+<li>20 evaluations of g with four strata are as good as about 320 without strata.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-6.13-any-number-of-strata" class="slide level2"><h2>Example 6.13: Any Number of Strata</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;mc_stratified <- function(g, a, b, m = 10000, k = 10) {&quot;,&quot;  r <- m / k                                             # replicates per stratum&quot;,&quot;  left <- rep(a + (b - a) * (0:(k - 1)) / k, each = r)   # left ends of the strata&quot;,&quot;  y <- matrix((b - a) * g(left + runif(m) * (b - a) / k), r, k)&quot;,&quot;  list(estimate = mean(y), se = sqrt(sum(apply(y, 2, var)) / r) / k)&quot;,&quot;}&quot;,&quot;set.seed(4750)&quot;,&quot;se <- sapply(c(k1 = 1, k2 = 2, k5 = 5, k10 = 10, k50 = 50),&quot;,&quot;             function(k) mc_stratified(g, 0, 1, m = 10000, k = k)$se)&quot;,&quot;round(rbind(&quot;1000 x se&quot; = 1000 * se, &quot;reduction (%)&quot; = 100 * (1 - se^2 / se[1]^2)), 3)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mc_stratified</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">g</span>, <span class="va">a</span>, <span class="va">b</span>, <span class="va">m</span> <span class="op">=</span> <span class="fl">10000</span>, <span class="va">k</span> <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">m</span> <span class="op">/</span> <span class="va">k</span>                                             <span class="co"># replicates per stratum</span></span>
+<span>  <span class="va">left</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="va">a</span> <span class="op">+</span> <span class="op">(</span><span class="va">b</span> <span class="op">-</span> <span class="va">a</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="va">k</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">k</span>, each <span class="op">=</span> <span class="va">r</span><span class="op">)</span>   <span class="co"># left ends of the strata</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="op">(</span><span class="va">b</span> <span class="op">-</span> <span class="va">a</span><span class="op">)</span> <span class="op">*</span> <span class="fu">g</span><span class="op">(</span><span class="va">left</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">b</span> <span class="op">-</span> <span class="va">a</span><span class="op">)</span> <span class="op">/</span> <span class="va">k</span><span class="op">)</span>, <span class="va">r</span>, <span class="va">k</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">y</span>, <span class="fl">2</span>, <span class="va">var</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">r</span><span class="op">)</span> <span class="op">/</span> <span class="va">k</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>k1 <span class="op">=</span> <span class="fl">1</span>, k2 <span class="op">=</span> <span class="fl">2</span>, k5 <span class="op">=</span> <span class="fl">5</span>, k10 <span class="op">=</span> <span class="fl">10</span>, k50 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>,</span>
+<span>             <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="fu">mc_stratified</span><span class="op">(</span><span class="va">g</span>, <span class="fl">0</span>, <span class="fl">1</span>, m <span class="op">=</span> <span class="fl">10000</span>, k <span class="op">=</span> <span class="va">k</span><span class="op">)</span><span class="op">$</span><span class="va">se</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="st">"1000 x se"</span> <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">se</span>, <span class="st">"reduction (%)"</span> <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">se</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="va">se</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 k1     k2     k5    k10    k50
+1000 x se     2.458  1.236  0.492  0.247  0.049
+reduction (%) 0.000 74.708 95.993 98.992 99.960</code></pre>
+</div>
+</div>
+<ul>
+<li>The textbook uses <span class="math inline">\(k=10\)</span>: about <strong>99%</strong> reduction. Twice as many strata halve the standard error.</li>
+<li>
+<code>var</code> in <strong>each</strong> stratum needs at least two points per stratum, so <span class="math inline">\(k\le m/2\)</span>.</li>
+</ul>
+<div class="question">
+<p>What would the usual formula <code>sd(y) / sqrt(m)</code> report, and why is it wrong here?</p>
+</div>
+<aside class="notes"><ul>
+<li>y is a matrix with one column per stratum.</li>
+<li>For a smooth g the variance inside a stratum is about (g’(x)/k)^2/12, so the standard error falls like 1/k.</li>
+<li>Answer to the question: sd of all m values contains the variance between the strata, so it reports the standard error of simple Monte Carlo and hides the gain. It is conservative, but useless.</li>
+<li>The extreme case k = m/2 is close to a regular grid with a random shift inside each cell.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="stratified-importance-sampling" class="slide level2"><h2>Stratified Importance Sampling</h2>
+<p>Choose <span class="math inline">\(f\)</span>, then divide the range of <span class="math inline">\(X\)</span> into <span class="math inline">\(k\)</span> intervals with <strong>equal probability</strong> <span class="math inline">\(1/k\)</span> under <span class="math inline">\(f\)</span>.</p>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ol type="1">
+<li><p>End points <span class="math inline">\(a_j=F^{-1}(j/k)\)</span>, <span class="math inline">\(\;j=1,\dots,k-1\)</span>.</p></li>
+<li><p>In <span class="math inline">\(I_j=[a_{j-1},a_j)\)</span> draw from the conditional density <span class="math inline">\(f_j(x)=k\,f(x)\)</span>: take <span class="math inline">\(U\)</span> uniform on <span class="math inline">\(\big(\frac{j-1}k,\frac jk\big)\)</span> and <span class="math inline">\(X=F^{-1}(U)\)</span>.</p></li>
+<li>
+<p><span class="math inline">\(\hat\theta_j\)</span> = average of <span class="math inline">\(\dfrac{g(X)}{k\,f(X)}\)</span> from <span class="math inline">\(r\)</span> draws, and <span class="math display">\[\hat\theta^{SI}=\sum_{j=1}^k\hat\theta_j,\qquad \mathrm{Var}(\hat\theta^{SI})=\frac1r\sum_{j=1}^k\sigma_j^2 .\]</span></p>
+<p>Here <span class="math inline">\(\sigma_j^2\)</span> is the variance of <span class="math inline">\(g(X)/(k\,f(X))\)</span> in <span class="math inline">\(I_j\)</span>.</p>
+</li>
+</ol>
+</div><div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;q3 <- function(p) -log(1 - p * (1 - exp(-1))); f3 <- function(x) exp(-x) / (1 - exp(-1)); ends <- q3(0:5 / 5); xx <- seq(0, 1, .005)&quot;,&quot;par(mfrow = c(1, 1), mar = c(5, 3, 3.5, 1), pty = &quot;m&quot;)&quot;,&quot;plot(NULL, xlim = 0:1, ylim = c(0, 1.65), xaxs = &quot;i&quot;, yaxs = &quot;i&quot;, xlab = &quot;x&quot;, ylab = &quot;&quot;, cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.7, main = &quot;k = 5 strata with area 1/5 under f3&quot;)&quot;,&quot;for (j in 1:5) { s <- seq(ends[j], ends[j + 1], length = 40); polygon(c(s, rev(s)), c(f3(s), 0 * s), col = c(sky, &quot;#FFCC0099&quot;)[1 + j %% 2], border = navy, lwd = 2); text(mean(ends[j + 0:1]), .3, &quot;1/5&quot;, cex = 1.6, font = 2) }&quot;,&quot;lines(xx, f3(xx), lwd = 5, col = orange); text(.3, 1.45, &quot;f3&quot;, cex = 2, col = orange, font = 2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/13-importance-sampling/sis-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="fact">
+<p><strong>Proposition 6.3.</strong> <span class="math inline">\(\;\mathrm{Var}(\hat\theta^{SI})\le\mathrm{Var}(\hat\theta^{I})\)</span> for the same number of draws <span class="math inline">\(M=kr\)</span>.</p>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>The strata are narrow where f is large and wide where f is small.</li>
+<li>theta-hat-SI is a sum, not an average, because theta is the sum of the integrals over the intervals.</li>
+<li>Proposition 6.3 is the same total = within + between argument, applied to g/f.</li>
+<li>For f = uniform we get back the stratified sampling of the previous slides.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="example-6.14-one-integral-every-method" class="slide level2"><h2>Example 6.14: One Integral, Every Method</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;k <- 5; r <- 2000; set.seed(4750)                       # M = k * r = 10000&quot;,&quot;u <- (rep(0:(k - 1), each = r) + runif(k * r)) / k      # r uniforms per stratum&quot;,&quot;x <- -log(1 - u * (1 - exp(-1)))                        # inverse transform for f3&quot;,&quot;fg <- matrix(g(x) / (k * exp(-x) / (1 - exp(-1))), r)   # one column per stratum&quot;,&quot;SI <- c(sum(colMeans(fg)), sqrt(sum(apply(fg, 2, var)) / r))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fl">5</span>; <span class="va">r</span> <span class="op">&lt;-</span> <span class="fl">2000</span>; <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span>                       <span class="co"># M = k * r = 10000</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="va">k</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">r</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">k</span> <span class="op">*</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">k</span>      <span class="co"># r uniforms per stratum</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">u</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>                        <span class="co"># inverse transform for f3</span></span>
+<span><span class="va">fg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu">g</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">k</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">r</span><span class="op">)</span>   <span class="co"># one column per stratum</span></span>
+<span><span class="va">SI</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colMeans</a></span><span class="op">(</span><span class="va">fg</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">fg</span>, <span class="fl">2</span>, <span class="va">var</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4750); u <- runif(10000); h <- exp(-.5) / (1 + u^2); L <- lm(g(u) ~ h); mu <- exp(-.5) * pi / 4; s5 <- mc_stratified(g, 0, 1, k = 5)&quot;,&quot;all <- rbind(&quot;simple Monte Carlo (L11)&quot; = tab[&quot;f0&quot;, 1:2], &quot;control variate, Example 6.8 (L12)&quot; = c(sum(coef(L) * c(1, mu)), summary(L)$sigma / 100),&quot;,&quot;  &quot;importance sampling with f3&quot; = tab[&quot;f3&quot;, 1:2], &quot;stratified, k = 5&quot; = unlist(s5), &quot;stratified importance, f3, k = 5&quot; = SI)&quot;,&quot;out <- data.frame(estimate = sprintf(&quot;%.5f&quot;, all[, 1]), se = sprintf(&quot;%.6f&quot;, all[, 2]), reduction = sprintf(&quot;%.1f%%&quot;, 100 * (1 - all[, 2]^2 / all[1, 2]^2)), row.names = rownames(all)); out&quot;]">
+<div class="cell-output cell-output-stdout">
+<pre><code>                                   estimate       se reduction
+simple Monte Carlo (L11)            0.52554 0.002458      0.0%
+control variate, Example 6.8 (L12)  0.52518 0.000561     94.8%
+importance sampling with f3         0.52455 0.000967     84.5%
+stratified, k = 5                   0.52506 0.000493     96.0%
+stratified importance, f3, k = 5    0.52494 0.000210     99.3%</code></pre>
+</div>
+</div>
+<ul>
+<li>All with <span class="math inline">\(M=10{,}000\)</span> evaluations of <span class="math inline">\(g\)</span>. True value: 0.52480.</li>
+<li>Each of the three methods alone removes 84% to 96%, the combination more than <strong>99%</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>In the textbook, Example 6.14 leaves the implementation as an exercise and describes the strata as five intervals of equal length with density 5 f3 on each. That function is a density only on intervals with probability 1/5 under f3, that is with the end points of the previous slide. We use those.</li>
+<li>In Section 6.8 the printed estimator has a factor 1/k in front of the sum. It does not belong there: the k integrals add up to theta.</li>
+<li>Exact reductions: control variate 94.8%, f3 84.4%, five strata 96.0%, both together 99.3%.</li>
+<li>Antithetic variables also work here, because g is decreasing. That is Exercise 6.10.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="quiz-practice-on-paper" class="slide level2"><h2>Quiz Practice (On Paper)</h2>
+<p>About 8 minutes, no computer.</p>
+<div class="question">
+<ol type="1">
+<li>
+<span class="math inline">\(\theta=\int_0^1 3x^2\,dx\)</span> with importance function <span class="math inline">\(f(x)=2x\)</span>. Compute <span class="math inline">\(\hat\theta\)</span> from the draws <span class="math inline">\(x=0.4,\,0.6,\,0.8,\,1.0\)</span>. Is <span class="math inline">\(f(x)=3x^2\)</span> a better choice?</li>
+<li>For <span class="math inline">\(\int_0^\infty e^{-2x}\,dx\)</span> a student uses <span class="math inline">\(f(x)=5e^{-5x}\)</span>. What is the problem? Name a better choice.</li>
+<li>Two strata of equal length: <span class="math inline">\(\sigma_1^2=1\)</span>, <span class="math inline">\(\sigma_2^2=3\)</span>, <span class="math inline">\(\theta_1=2\)</span>, <span class="math inline">\(\theta_2=6\)</span>. Compute <span class="math inline">\(\sigma^2\)</span> and the percent reduction by stratification.</li>
+</ol>
+</div>
+<div class="grad">
+<ol start="4" type="1">
+<li>Use <span class="math inline">\(\big(\mathrm{E}|Y|\big)^2\le\mathrm{E}[Y^2]\)</span> to show that <span class="math inline">\(f^*(x)=|g(x)|/\int|g|\)</span> has the smallest variance among all importance functions.</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>1: g/f = 1.5x: 0.6, 0.9, 1.2, 1.5, mean 1.05. True value 1. Yes, f = 3x^2 gives g/f = 1 with variance 0.</li>
+<li>2: g^2/f = exp(x)/5, the integral is infinite, so the variance is infinite: the tail of f is too light. Any rate below 4 has finite variance; rate 2 is perfect.</li>
+<li>3: within = (1 + 3)/2 = 2. Between: theta_J is 2 or 6 with probability 1/2, variance 4. sigma^2 = 6, reduction 4/6 = 66.7%.</li>
+<li>4: Y = g(X)/f(X), E|Y| = integral of |g| for every f.&nbsp;So E[Y^2] is at least (integral of |g|)^2, and for f* we have |Y| = integral of |g| always, which gives equality. The term theta^2 does not depend on f.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-compstat-0.0.13" class="slide level2"><h2>Into the Package: <code>CompStat</code> 0.0.13</h2>
+<div class="checkpoint">
+<p>Both functions return <code>list(estimate, se)</code>:</p>
+<ul>
+<li>
+<code>mc_importance(g, r_phi, d_phi, m)</code>: <code>r_phi(m)</code> draws from the importance function, <code>d_phi(x)</code> is its density. Values that are not finite give an error, not a silent <code>NaN</code>.</li>
+<li>
+<code>mc_stratified(g, a, b, m, k)</code>: <span class="math inline">\(k\)</span> strata of equal length on a finite interval</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;# remotes::install_github(&quot;mmadoliat/CompStat@main&quot;)&quot;,&quot;library(CompStat)&quot;,&quot;set.seed(4750)&quot;,&quot;mc_importance(function(x) dnorm(x) * (x > 4),&quot;,&quot;              r_phi = function(m) 4 + rexp(m, 4), d_phi = function(x) dexp(x - 4, 4))&quot;,&quot;mc_stratified(function(x) exp(-x) / (1 + x^2), 0, 1, m = 10000, k = 10)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># remotes::install_github("mmadoliat/CompStat@main")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">CompStat</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4750</span><span class="op">)</span></span>
+<span><span class="fu">mc_importance</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">dnorm</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">x</span> <span class="op">&gt;</span> <span class="fl">4</span><span class="op">)</span>,</span>
+<span>              r_phi <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fl">4</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">rexp</a></span><span class="op">(</span><span class="va">m</span>, <span class="fl">4</span><span class="op">)</span>, d_phi <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">dexp</a></span><span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">mc_stratified</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">1</span>, m <span class="op">=</span> <span class="fl">10000</span>, k <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<aside class="notes"><ul>
+<li>All functions of Chapter 6 are now in the package: mc_integrate, mc_antithetic, mc_control, mc_importance, mc_stratified.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb23-2"><a aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> stats</span>
+<span id="cb23-3"><a aria-hidden="true" tabindex="-1"></a>rng, m <span class="op">=</span> np.random.default_rng(<span class="dv">4750</span>), <span class="dv">10_000</span></span>
+<span id="cb23-4"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="dv">4</span> <span class="op">+</span> rng.exponential(scale<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> <span class="dv">4</span>, size<span class="op">=</span>m)                 <span class="co"># scale = 1 / rate</span></span>
+<span id="cb23-6"><a aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> stats.norm.pdf(x) <span class="op">/</span> stats.expon.pdf(x <span class="op">-</span> <span class="dv">4</span>, scale<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> <span class="dv">4</span>)</span>
+<span id="cb23-7"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"P(Z &gt; 4):"</span>, y.mean(), <span class="st">"se:"</span>, y.std(ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> np.sqrt(m))</span>
+<span id="cb23-8"><a aria-hidden="true" tabindex="-1"></a>k, r <span class="op">=</span> <span class="dv">10</span>, m <span class="op">//</span> <span class="dv">10</span>                                           <span class="co"># 10 strata</span></span>
+<span id="cb23-9"><a aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> (np.arange(k) <span class="op">+</span> rng.uniform(size<span class="op">=</span>(r, k))) <span class="op">/</span> k            <span class="co"># one column per stratum</span></span>
+<span id="cb23-10"><a aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> np.exp(<span class="op">-</span>u) <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> u<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb23-11"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(v.mean(), np.sqrt(v.var(axis<span class="op">=</span><span class="dv">0</span>, ddof<span class="op">=</span><span class="dv">1</span>).<span class="bu">sum</span>() <span class="op">/</span> r) <span class="op">/</span> k)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>
+<code>numpy</code> uses the <strong>scale</strong> <span class="math inline">\(1/\lambda\)</span>, R uses the <strong>rate</strong> <span class="math inline">\(\lambda\)</span>. This is the most common translation error.</li>
+<li>The five candidates of Example 6.11 and the infinite variance: <code>python/13-importance-sampling.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>
+<strong>Importance sampling:</strong> draw from <span class="math inline">\(f\)</span>, average <span class="math inline">\(g/f\)</span>. Good if <span class="math inline">\(g/f\)</span> is nearly constant.</li>
+<li>Bad signs: many zeros, a tail of <span class="math inline">\(f\)</span> that is lighter than the tail of <span class="math inline">\(g\)</span>, one draw with a huge weight.</li>
+<li>
+<strong>Stratified sampling:</strong> fixed numbers per stratum remove the variance <strong>between</strong> strata.</li>
+<li>For every method: report the estimate <strong>and</strong> its standard error.</li>
+</ul>
+<div class="prep">
+<p><strong>Monte Carlo methods in inference (Lecture 14).</strong> Read Rizzo, Section 7.1, Section 7.2 up to Example 7.2, and Example 7.4 (details on the <a href="https://mmadoliat.github.io/compstat-s27/prep.html">prep page</a>), and be ready to answer:</p>
+<ol type="1">
+<li>In Example 7.1, what is <strong>one replicate</strong>, and how many replicates does the book use?</li>
+<li>What is the <strong>mean squared error</strong> of an estimator, and which value must we know to estimate it by simulation?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/compstat-s27/">mmadoliat.github.io/compstat-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MATH 4750 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/compstat-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

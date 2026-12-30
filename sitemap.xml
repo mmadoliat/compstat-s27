@@ -1,147 +1,199 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/course-links.html</loc>
-    <lastmod>2026-10-13T21:19:29.314Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/compstat-package.html</loc>
+    <lastmod>2026-12-30T07:37:28.948Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/about.html</loc>
-    <lastmod>2026-10-13T21:19:29.302Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-1.html</loc>
-    <lastmod>2026-10-13T21:19:29.316Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-5.html</loc>
-    <lastmod>2026-10-13T21:19:29.316Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-4.html</loc>
-    <lastmod>2026-10-13T21:19:29.316Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/computing/computing-cheatsheets.html</loc>
-    <lastmod>2026-10-13T21:19:29.314Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/index.html</loc>
-    <lastmod>2026-10-13T21:19:29.334Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/17-numerical.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/09-mc-integration.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/06-rv-gen.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/20-jackknife.html</loc>
+    <lastmod>2026-12-30T07:37:28.979Z</lastmod>
   </url>
   <url>
     <loc>https://mmadoliat.github.io/compstat-s27/slides/01-intro.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <lastmod>2026-12-30T07:37:28.976Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/20-programming.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/27-nn.html</loc>
+    <lastmod>2026-12-30T07:37:28.981Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/11-oop.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/29-cnn.html</loc>
+    <lastmod>2026-12-30T07:37:28.981Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/04-ridge-lasso.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/12-variance-reduction.html</loc>
+    <lastmod>2026-12-30T07:37:28.978Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/05-estimation.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/23-root-integration.html</loc>
+    <lastmod>2026-12-30T07:37:28.980Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/10-shiny.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/09-hclust.html</loc>
+    <lastmod>2026-12-30T07:37:28.977Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/13-mc-inference.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/21-dlir.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/19-em.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/12-rpkg.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/14-bootstrap.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/03-regression.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/15-jackknife.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/26-programming.html</loc>
+    <lastmod>2026-12-30T07:37:28.980Z</lastmod>
   </url>
   <url>
     <loc>https://mmadoliat.github.io/compstat-s27/slides/99-fdair.html</loc>
-    <lastmod>2026-10-13T21:19:29.339Z</lastmod>
+    <lastmod>2026-12-30T07:37:28.981Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/08-visualization.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/16-bootstrap.html</loc>
+    <lastmod>2026-12-30T07:37:28.978Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/18-optimization.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/11-mc-integration.html</loc>
+    <lastmod>2026-12-30T07:37:28.977Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/07-clustering.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/14-mc-inference.html</loc>
+    <lastmod>2026-12-30T07:37:28.978Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/02-prob-stat.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/04-regression.html</loc>
+    <lastmod>2026-12-30T07:37:28.976Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/16-density.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/25-em.html</loc>
+    <lastmod>2026-12-30T07:37:28.980Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/slides/00-review.html</loc>
-    <lastmod>2026-10-13T21:19:29.338Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/22-numerical.html</loc>
+    <lastmod>2026-12-30T07:37:28.980Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/course-syllabus.html</loc>
-    <lastmod>2026-10-13T21:19:29.314Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/28-fcn.html</loc>
+    <lastmod>2026-12-30T07:37:28.981Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/project-description.html</loc>
+    <lastmod>2026-12-30T07:37:28.972Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/python-supplement.html</loc>
+    <lastmod>2026-12-30T07:37:28.972Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/index.html</loc>
+    <lastmod>2026-12-30T07:37:28.971Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-8.html</loc>
+    <lastmod>2026-12-30T07:37:28.962Z</lastmod>
   </url>
   <url>
     <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-2.html</loc>
-    <lastmod>2026-10-13T21:19:29.316Z</lastmod>
+    <lastmod>2026-12-30T07:37:28.962Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-3.html</loc>
-    <lastmod>2026-10-13T21:19:29.316Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-5.html</loc>
+    <lastmod>2026-12-30T07:37:28.962Z</lastmod>
   </url>
   <url>
-    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-7.html</loc>
-    <lastmod>2026-10-13T21:19:29.316Z</lastmod>
+    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-4.html</loc>
+    <lastmod>2026-12-30T07:37:28.962Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/prep.html</loc>
+    <lastmod>2026-12-30T07:37:28.972Z</lastmod>
   </url>
   <url>
     <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-6.html</loc>
-    <lastmod>2026-10-13T21:19:29.316Z</lastmod>
+    <lastmod>2026-12-30T07:37:28.962Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-3.html</loc>
+    <lastmod>2026-12-30T07:37:28.962Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-1.html</loc>
+    <lastmod>2026-12-30T07:37:28.962Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/hw/hw-7.html</loc>
+    <lastmod>2026-12-30T07:37:28.962Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/course-links.html</loc>
+    <lastmod>2026-12-30T07:37:28.961Z</lastmod>
   </url>
   <url>
     <loc>https://mmadoliat.github.io/compstat-s27/course-overview.html</loc>
-    <lastmod>2026-10-13T21:19:29.314Z</lastmod>
+    <lastmod>2026-12-30T07:37:28.961Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/computing/computing-cheatsheets.html</loc>
+    <lastmod>2026-12-30T07:37:28.961Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/course-syllabus.html</loc>
+    <lastmod>2026-12-30T07:37:28.961Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/03-estimation.html</loc>
+    <lastmod>2026-12-30T07:37:28.976Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/21-density.html</loc>
+    <lastmod>2026-12-30T07:37:28.979Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/05-ridge-lasso.html</loc>
+    <lastmod>2026-12-30T07:37:28.976Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/08-kmeans.html</loc>
+    <lastmod>2026-12-30T07:37:28.977Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/02-prob-stat.html</loc>
+    <lastmod>2026-12-30T07:37:28.976Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/19-rpkg.html</loc>
+    <lastmod>2026-12-30T07:37:28.979Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/13-importance-sampling.html</loc>
+    <lastmod>2026-12-30T07:37:28.978Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/18-oop.html</loc>
+    <lastmod>2026-12-30T07:37:28.979Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/15-mc-tests.html</loc>
+    <lastmod>2026-12-30T07:37:28.978Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/17-shiny.html</loc>
+    <lastmod>2026-12-30T07:37:28.979Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/24-optimization.html</loc>
+    <lastmod>2026-12-30T07:37:28.980Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/10-visualization.html</loc>
+    <lastmod>2026-12-30T07:37:28.977Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/06-rv-gen.html</loc>
+    <lastmod>2026-12-30T07:37:28.976Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/00-review.html</loc>
+    <lastmod>2026-12-30T07:37:28.976Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/slides/07-rv-mixtures.html</loc>
+    <lastmod>2026-12-30T07:37:28.977Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mmadoliat.github.io/compstat-s27/about.html</loc>
+    <lastmod>2026-12-30T07:37:28.946Z</lastmod>
   </url>
 </urlset>
