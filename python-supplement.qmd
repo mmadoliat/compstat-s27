@@ -1,0 +1,65 @@
+---
+title: "Python supplement"
+---
+
+We teach in R. For students who prefer Python, or who want to compare, every lecture has a Python script with the same methods. The scripts are **optional**: quizzes and homework never depend on them.
+
+The scripts need Python 3.10 or later:
+
+```bash
+pip install numpy scipy pandas matplotlib scikit-learn
+python 16-bootstrap.py
+```
+
+| Lecture | Topic | R code from the slides | Python |
+|:-:|:--|:--|:--|
+| 1 | [Introduction to Statistical Computing](slides/01-intro.html) | [`01-intro.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/01-intro.R) | [`01-intro.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/01-intro.py) |
+| 2 | [Probability and Statistics Review](slides/02-prob-stat.html) | [`02-prob-stat.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/02-prob-stat.R) | [`02-prob-stat.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/02-prob-stat.py) |
+| 3 | [Methods of Estimation](slides/03-estimation.html) | [`03-estimation.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/03-estimation.R) | [`03-estimation.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/03-estimation.py) |
+| 4 | [Linear Regression](slides/04-regression.html) | [`04-regression.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/04-regression.R) | [`04-regression.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/04-regression.py) |
+| 5 | [Regularization in Regression](slides/05-ridge-lasso.html) | [`05-ridge-lasso.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/05-ridge-lasso.R) | [`05-ridge-lasso.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/05-ridge-lasso.py) |
+| 6 | [Generating Random Variables](slides/06-rv-gen.html) | [`06-rv-gen.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/06-rv-gen.R) | [`06-rv-gen.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/06-rv-gen.py) |
+| 7 | [Transformations, Mixtures and Multivariate Generators](slides/07-rv-mixtures.html) | [`07-rv-mixtures.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/07-rv-mixtures.R) | [`07-rv-mixtures.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/07-rv-mixtures.py) |
+| 8 | [K-means Clustering](slides/08-kmeans.html) | [`08-kmeans.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/08-kmeans.R) | [`08-kmeans.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/08-kmeans.py) |
+| 9 | [Hierarchical Clustering](slides/09-hclust.html) | [`09-hclust.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/09-hclust.R) | [`09-hclust.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/09-hclust.py) |
+| 10 | [Visualization](slides/10-visualization.html) | [`10-visualization.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/10-visualization.R) | [`10-visualization.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/10-visualization.py) |
+| 11 | [Monte Carlo Integration](slides/11-mc-integration.html) | [`11-mc-integration.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/11-mc-integration.R) | [`11-mc-integration.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/11-mc-integration.py) |
+| 12 | [Variance Reduction](slides/12-variance-reduction.html) | [`12-variance-reduction.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/12-variance-reduction.R) | [`12-variance-reduction.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/12-variance-reduction.py) |
+| 13 | [Importance and Stratified Sampling](slides/13-importance-sampling.html) | [`13-importance-sampling.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/13-importance-sampling.R) | [`13-importance-sampling.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/13-importance-sampling.py) |
+| 14 | [Monte Carlo Methods in Inference](slides/14-mc-inference.html) | [`14-mc-inference.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/14-mc-inference.R) | [`14-mc-inference.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/14-mc-inference.py) |
+| 15 | [Monte Carlo Methods for Hypothesis Tests](slides/15-mc-tests.html) | [`15-mc-tests.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/15-mc-tests.R) | [`15-mc-tests.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/15-mc-tests.py) |
+| 16 | [Bootstrap](slides/16-bootstrap.html) | [`16-bootstrap.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/16-bootstrap.R) | [`16-bootstrap.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/16-bootstrap.py) |
+| 17 | [Developing an Interactive Shiny App](slides/17-shiny.html) | [`17-shiny.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/17-shiny.R) | [`17-shiny.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/17-shiny.py) |
+| 18 | [Object Oriented Programming in R](slides/18-oop.html) | [`18-oop.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/18-oop.R) | [`18-oop.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/18-oop.py) |
+| 19 | [Developing an R Package](slides/19-rpkg.html) | [`19-rpkg.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/19-rpkg.R) | [`19-rpkg.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/19-rpkg.py) |
+| 20 | [The Jackknife and Resampling Applications](slides/20-jackknife.html) | [`20-jackknife.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/20-jackknife.R) | [`20-jackknife.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/20-jackknife.py) |
+| 21 | [Density Estimation](slides/21-density.html) | [`21-density.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/21-density.R) | [`21-density.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/21-density.py) |
+| 22 | [Numerical Methods I: Computer Arithmetic](slides/22-numerical.html) | [`22-numerical.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/22-numerical.R) | [`22-numerical.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/22-numerical.py) |
+| 23 | [Numerical Methods II: Roots, Integrals and MLE](slides/23-root-integration.html) | [`23-root-integration.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/23-root-integration.R) | [`23-root-integration.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/23-root-integration.py) |
+| 24 | [Optimization in R](slides/24-optimization.html) | [`24-optimization.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/24-optimization.R) | [`24-optimization.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/24-optimization.py) |
+| 25 | [Expectation-Maximization Algorithm](slides/25-em.html) | [`25-em.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/25-em.R) | [`25-em.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/25-em.py) |
+| 26 | [Programming Topics](slides/26-programming.html) | [`26-programming.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/26-programming.R) | [`26-programming.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/26-programming.py) |
+| 27 | [Neural Network Fundamentals](slides/27-nn.html) | [`27-nn.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/27-nn.R) | [`27-nn.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/27-nn.py) |
+| 28 | [Fully Connected Networks (FCN)](slides/28-fcn.html) | [`28-fcn.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/28-fcn.R) | [`28-fcn.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/28-fcn.py) |
+| 29 | [Convolutional Neural Nets (CNN)](slides/29-cnn.html) | [`29-cnn.R`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/code/29-cnn.R) | [`29-cnn.py`](https://raw.githubusercontent.com/mmadoliat/compstat-s27/refs/heads/main/python/29-cnn.py) |
+
+The scripts for Lectures 28 and 29 also show the same networks in [Keras](https://keras.io/) (`pip install tensorflow`).
+
+## R and Python side by side
+
+| Idea | R | Python |
+|:--|:--|:--|
+| First element | `x[1]` | `x[0]` |
+| Last element | `x[length(x)]` | `x[-1]` |
+| Drop the first element | `x[-1]` | `x[1:]` |
+| Standard deviation | `sd(x)` (divides by $n-1$) | `np.std(x, ddof=1)` |
+| Set the seed | `set.seed(4750)` | `rng = np.random.default_rng(4750)` |
+| 100 standard normals | `rnorm(100)` | `rng.normal(size=100)` |
+| Normal cdf, quantile | `pnorm(1.96)`, `qnorm(0.975)` | `norm.cdf(1.96)`, `norm.ppf(0.975)` |
+| Resample with replacement | `sample(x, replace = TRUE)` | `rng.choice(x, size=len(x))` |
+| Repeat a simulation | `replicate(1000, f())` | `np.array([f() for _ in range(1000)])` |
+| Matrix product | `A %*% B` | `A @ B` |
+| Matrix filled | by column | by row |
+| Assignment `y <- x`, then change `y` | `x` is unchanged | `x` changes too if it is a list or an array |
+
+`norm` comes from `scipy.stats`. The same seed gives different random numbers in R and Python, so simulation results agree only up to Monte Carlo error.

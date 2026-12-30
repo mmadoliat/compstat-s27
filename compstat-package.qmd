@@ -1,0 +1,66 @@
+---
+title: "The CompStat package"
+---
+
+**CompStat** is the R package of our course. It contains the methods of the lectures as small, readable functions with input checks, help pages, and tests. Use it to check your homework, to look up how a method works, and as an example of a package in [Lecture 19](slides/19-rpkg.html).
+
+Source code: <https://github.com/mmadoliat/CompStat/tree/main>
+
+## Install or update
+
+```{r}
+#| eval: false
+# install.packages("remotes")
+remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+help(package = "CompStat")           # list of all functions
+```
+
+The part `@main` is important: the `master` branch of the same repository contains the R code of the textbook, not the package. The package is written in R only, so you do not need a compiler.
+
+The version number tells you the lecture: version 0.0.*N* contains everything up to Lecture *N*. The current version contains all lectures. There is [one commit for each lecture](https://github.com/mmadoliat/CompStat/commits/main). To see the package as it was after Lecture 16, install that commit:
+
+```{r}
+#| eval: false
+remotes::install_github("mmadoliat/CompStat@4a21d1f")       # after Lecture 16
+```
+
+## What is inside
+
+<!-- FUNCTION TABLE -->
+
+| Lecture | Topic | Functions |
+|:-:|:--|:--|
+| 1 | [Introduction to Statistical Computing](slides/01-intro.html) | `mc_prob()` |
+| 2 | [Probability and Statistics Review](slides/02-prob-stat.html) | `mc_summary()`, `markov_chain()`, `stationary()` |
+| 3 | [Methods of Estimation](slides/03-estimation.html) | `gamma_mom()`, `gamma_mle()`, `binom_bayes()` |
+| 4 | [Linear Regression](slides/04-regression.html) | `ols()`, `vif()`, `knn_reg()` |
+| 5 | [Regularization in Regression](slides/05-ridge-lasso.html) | `soft_threshold()`, `ridge()`, `lasso_cd()`, `cv_lambda()` |
+| 6 | [Methods of Generating Random Vars.](slides/06-rv-gen.html) | `r_inverse()`, `r_discrete()`, `r_logarithmic()`, `accept_reject()` |
+| 7 | [More on Generating RV's](slides/07-rv-mixtures.html) | `r_norm_mix()`, `r_mvn()`, `r_sphere()` |
+| 8 | [K-means Clustering](slides/08-kmeans.html) | `wcss()`, `kmeans_lloyd()` |
+| 9 | [Hierarchical Clustering](slides/09-hclust.html) | `hclust_simple()`, `ch_index()` |
+| 10 | [Visualization](slides/10-visualization.html) | `andrews_curve()`, `plot_andrews()`, `pca_svd()` |
+| 11 | [Monte Carlo Integration](slides/11-mc-integration.html) | `mc_integrate()` |
+| 12 | [Variance Reduction](slides/12-variance-reduction.html) | `mc_antithetic()`, `mc_control()` |
+| 13 | [Importance Sampling and Var. Red.](slides/13-importance-sampling.html) | `mc_importance()`, `mc_stratified()` |
+| 14 | [Monte Carlo Methods in Inference](slides/14-mc-inference.html) | `mc_mse()`, `mc_coverage()` |
+| 15 | [More on Monte Carlo Methods <br> Hypothesis Testing and Power](slides/15-mc-tests.html) | `mc_power()`, `count_five()` |
+| 16 | [Bootstrap](slides/16-bootstrap.html) | `boot_se()`, `boot_ci()`, `loocv()` |
+| 17 | [Developing an Interactive Shiny App](slides/17-shiny.html) | `run_app("geyser")`, `run_app("knn-explorer")` |
+| 18 | [Object Oriented Programming in R](slides/18-oop.html) | `knnreg()` with `print()`, `summary()`, `predict()`, and `plot()` methods |
+| 19 | [Developing an R Package](slides/19-rpkg.html) | data sets `law`, `patch`, and `iron`; the tests in `tests/testthat/` |
+| 20 | [Jackknife and Jackknife-after-Bootstrap](slides/20-jackknife.html) | `jackknife()`, `jack_after_boot()`, `boot_lm()` |
+| 21 | [Density Estimation](slides/21-density.html) | `hist_bins()`, `kde()`, `bw_lcv()` |
+| 22 | [Numerical Methods in R](slides/22-numerical.html) | `log_sum_exp()`, `num_deriv()`, `var_online()` |
+| 23 | [More on Numerical Methods](slides/23-root-integration.html) | `bisection()`, `trapezoid()`, `simpson()` |
+| 24 | [Optimization in R](slides/24-optimization.html) | `golden_section()`, `newton_opt()`, `grad_descent()` |
+| 25 | [Expectation-Maximization Algorithm](slides/25-em.html) | `em_normal_mix()`, `em_linkage()` |
+| 26 | [Programming Topics](slides/26-programming.html) | `time_exprs()`, `sim_replicate()` |
+| 27 | [Deep Learning in R <br> Neural Network Fundamentals](slides/27-nn.html) | `nn_fit()`, `nn_predict()` |
+| 28 | [Fully Connected Networks (FCN)](slides/28-fcn.html) | `one_hot()`, `softmax()`, `cross_entropy()`, `confusion()` |
+| 29 | [Convolutional Neural Nets (CNN)](slides/29-cnn.html) | `conv_size()`, `conv2d()`, `max_pool()` |
+
+: {tbl-colwidths="[12,38,50]"}
+
+The functions favor clarity over speed. For real work, use the established packages (`boot`, `glmnet`, `cluster`, `keras3`, ...); to learn how the methods work, read the files in `R/` and `tests/`.
