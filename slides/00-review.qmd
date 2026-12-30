@@ -117,66 +117,77 @@ knitr::knit_hooks$set(output = function(x, options) {
   hook_output(x, options)
 })
 ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ```
 
-# Probability Review
+# Probability Review {style="text-align: left;"}
 
 <h2> Populations, samples, and types of variables </h2>
 <h2> Counting and probability rules </h2>
 <h2> Random variables, distributions, and expectation </h2>
-<h2> Multivariate distributions, independence, covariance </h2>
+<h2> Joint distributions, independence, covariance </h2>
 <h2> Common distributions and functions of random variables </h2>
 
 ::: notes
-- This is a self-study review deck that accompanies HW 0. Every theorem on these slides is checked by a quick simulation so you can see the theory and the computation side by side.
+- Self-study before Lecture 2, about 75 minutes. No class time is planned for this deck.
+- Source: our own "Probability Review" slides. Textbook: Rizzo, Sections 2.1 to 2.4.
+- How to use it: read a slide, answer the question in the blue box on paper, then press S to open the speaker notes. The answers are there.
+- Every rule is checked by a short computation. Change the numbers and run the code again.
 :::
 
-# What is Statistics?
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"; grey <- "#E0E0E0"
+```
+
+# What Is Statistics?
 
 ## Two Branches of Statistics
 
-- **Descriptive statistics**: collection, presentation, and description of *sample* data (tables, graphs, summaries).
-
-- **Inferential statistics**: interpreting descriptive results to make decisions and draw conclusions about the *population*.
+- **Descriptive statistics:** collect, present and describe **sample** data (tables, graphs, summaries).
+- **Inferential statistics:** use the sample to make decisions and draw conclusions about the **population**.
 
 :::: {.columns}
-::: {.column width="50%"}
-- **Population**: the entire group of interest
-- **Sample**: a part of the population selected to draw conclusions about the entire population
+::: {.column width="46%"}
+- **Population:** the entire group of interest
+- **Sample:** a part of the population, selected to learn something about the whole
+
+::: question
+You ask 200 Marquette students how long they slept last night. What is the sample, and what is the population?
 :::
-::: {.column width="50%"}
+:::
+::: {.column width="54%"}
 ```{r}
+#| label: population
 #| echo: false
-#| fig-asp: 0.6
-par(mar = c(0, 0, 0, 0))
-plot(NA, xlim = c(0, 10), ylim = c(0, 6), axes = FALSE, xlab = "", ylab = "")
-symbols(4, 3, circles = 2.8, inches = FALSE, add = TRUE, bg = "#88A0C8")
-symbols(8, 2, circles = 1.3, inches = FALSE, add = TRUE, bg = "#FFCC00")
-arrows(4.6, 3.3, 7.2, 2.3, lwd = 2, length = 0.15)
-arrows(4.3, 2.6, 7.1, 1.8, lwd = 2, length = 0.15)
-text(4, 3.2, "Population\nparameters\n\u03bc, \u03c3", cex = 1.6)
-text(8, 2, "Sample\nstatistics\nx\u0304, s", cex = 1.4)
+#| fig-width: 10
+#| fig-asp: 0.55
+par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(0, 11), ylim = c(0, 6), axes = FALSE, xlab = "", ylab = "", asp = 1)
+symbols(3, 3, circles = 2.8, inches = FALSE, add = TRUE, bg = sky, fg = navy, lwd = 2); symbols(9.2, 3, circles = 1.6, inches = FALSE, add = TRUE, bg = gold, fg = navy, lwd = 2)
+arrows(6, 3.6, 7.4, 3.6, lwd = 4, length = 0.15, col = navy); text(6.7, 4.05, "sampling", cex = 1.6, col = navy); arrows(7.4, 2.4, 6, 2.4, lwd = 4, length = 0.15, col = orange); text(6.7, 1.9, "inference", cex = 1.6, col = orange)
+text(3, 3.2, "Population\nparameters\n\u03bc, \u03c3, p", cex = 2); text(9.2, 3.1, "Sample\nstatistics", cex = 1.8)
 ```
 :::
 ::::
 
-## Parameters vs. Statistics
+::: notes
+- Sample: the 200 students. Population: all Marquette students (if the 200 were chosen at random among them). If you asked only people in the library at 11 pm, the population that you really describe is a different one.
+:::
+
+## Parameters and Statistics
 
 :::: {.columns}
 ::: {.column width="50%"}
-**Describing a population**
+**Describing a population: parameters**
 
-- Use Greek letters
-- Mean $\mu$, standard deviation $\sigma$, variance $\sigma^2$, proportion $p$
-- For a given population there is only [**one**]{.red} true value of each
-- These fixed (unknown) values are **parameters**
+- Greek letters: mean $\mu$, standard deviation $\sigma$, variance $\sigma^2$; also the proportion $p$
+- For one population there is only **one** value of each. It is fixed, and usually unknown.
 :::
 ::: {.column width="50%"}
-**Describing a sample**
+**Describing a sample: statistics**
 
-- Sample mean $\bar{x}$, standard deviation $s$, variance $s^2$, proportion $\hat p$
-- Different samples give [**different**]{.red} values
-- These random quantities are **statistics**
+- Mean $\bar x$, standard deviation $s$, variance $s^2$, proportion $\hat p$
+- **Different** samples give **different** values. A statistic is a random quantity.
 :::
 ::::
 
@@ -184,315 +195,587 @@ text(8, 2, "Sample\nstatistics\nx\u0304, s", cex = 1.4)
 set.seed(4750)
 population <- rgamma(1e5, shape = 2, rate = 0.5)       # a "population"
 c(mu = mean(population), sigma = sd(population))
-replicate(5, mean(sample(population, 30)))           # five different sample means
+replicate(5, mean(sample(population, 30)))             # five samples, five means
 ```
+
+::: question
+How large is the standard deviation of the mean of 30 values from this population?
+:::
+
+::: notes
+- Answer: sigma / sqrt(30), about 2.82 / 5.48 = 0.52. The five sample means differ from mu by amounts of this size.
+:::
 
 ## Types of Variables
 
 :::: {.columns}
-::: {.column width="50%"}
+::: {.column width="46%"}
 - **Qualitative (categorical)**
-  + *Nominal*: no ordering (major, zip code)
-  + *Ordinal*: ordered categories (letter grade, rank)
+  + *Nominal*: no order (major)
+  + *Ordinal*: ordered categories (letter grade)
 - **Quantitative (numerical)**
-  + *Discrete*: countable values with gaps (hours enrolled)
-  + *Continuous*: a continuum (weight)
+  + *Discrete*: separate values, usually counts
+  + *Continuous*: any value in an interval
 :::
-::: {.column width="50%"}
-```{r}
-#| echo: false
-vt <- data.frame(Variable = c("Weight", "Hours enrolled", "Major", "Zip code", "Letter grade"),
-                 Type = c("Numeric - continuous", "Numeric - discrete", "Categorical - nominal",
-                          "Categorical - nominal", "Categorical - ordinal"),
-                 R = c("`numeric`", "`integer`", "`factor`", "`character`/`factor`", "`ordered`"))
-knitr::kable(vt)
-```
+::: {.column width="54%"}
+::: midi
+| Variable | Type | R type |
+|:--|:--|:--|
+| Weight | numerical, continuous | `numeric` |
+| Hours enrolled | numerical, discrete | `integer` |
+| Major | categorical, nominal | `factor` |
+| Zip code | categorical, nominal | `character` or `factor` |
+| Letter grade | categorical, ordinal | `ordered` |
+:::
 :::
 ::::
 
 ::: question
-Why is a zip code categorical even though it is written with digits?
+Why is a zip code categorical, although it is written with digits?
 :::
 
-# Counting
-
-## Combinatorial Methods
-
-::: fact
-**Multiplication rule.** If an operation consists of $k$ steps that can be done in $n_1, n_2, \dots, n_k$ ways, the whole operation can be done in $n_1 \cdot n_2 \cdots n_k$ ways.
+::: notes
+- Arithmetic with zip codes has no meaning: the mean of 53233 and 60614 is not a place. Store them as character, otherwise R drops the leading zero of 02139.
 :::
 
-- Permutations of $n$ distinct objects: $n!$
-- Permutations of $n$ objects taken $r$ at a time: ${}_nP_r = \dfrac{n!}{(n-r)!}$
-- Permutations with $n_1, \dots, n_k$ objects of $k$ kinds: $\dfrac{n!}{n_1!\, n_2! \cdots n_k!}$
-- Combinations: $\dbinom{n}{r} = \dfrac{n!}{r!(n-r)!}$, and the binomial theorem $(x+y)^n = \sum_{r=0}^n \binom{n}{r} x^{n-r} y^r$
+# Counting and Probability
+
+## Counting
+
+If a task has $k$ steps that can be done in $n_1,n_2,\dots,n_k$ ways, the whole task can be done in $n_1\cdot n_2\cdots n_k$ ways (**multiplication rule**).
+
+::: midi
+| How many ... | Formula | Example |
+|:--|:-:|:--|
+| orders of $n$ distinct objects | $n!$ | `factorial(5)` = `r factorial(5)` |
+| ordered choices of $r$ out of $n$ | $\dfrac{n!}{(n-r)!}$ | `factorial(10) / factorial(7)` = `r factorial(10) / factorial(7)` |
+| unordered choices of $r$ out of $n$ | $\dbinom nr=\dfrac{n!}{r!\,(n-r)!}$ | `choose(10, 3)` = `r choose(10, 3)` |
+| orders of $n$ objects of $k$ kinds | $\dfrac{n!}{n_1!\,n_2!\cdots n_k!}$ | letters of MISSISSIPPI, see below |
+:::
 
 ```{r}
-factorial(5); factorial(10) / factorial(7); choose(10, 3)
-factorial(11) / (factorial(4) * factorial(4) * factorial(2))   # MISSISSIPPI
-nrow(expand.grid(1:6, 1:6))    # two dice: 6 * 6 outcomes
+factorial(11) / (factorial(4) * factorial(4) * factorial(2))    # 4 I, 4 S, 2 P, 1 M
 ```
 
-# Probability
+- Binomial theorem: $(x+y)^n=\sum_{r=0}^{n}\binom nr x^{n-r}y^r$.
+
+::: question
+A group activity needs a group of 3 out of 24 students. How many different groups are possible?
+:::
+
+::: notes
+- choose(24, 3) = `r choose(24, 3)`. The order inside the group does not matter.
+- Setting x = y = 1 in the binomial theorem: the number of subsets of n objects is 2^n.
+:::
 
 ## Sample Spaces and Events
 
-- **Sample space** $S$: set of all possible outcomes; each outcome is a *sample point*.
-- Events are subsets of $S$; use union $A\cup B$, intersection $A\cap B$, complement $A'$.
+:::: {.columns}
+::: {.column width="54%"}
+- **Sample space** $S$: the set of all possible outcomes.
+- An **event** is a subset of $S$: union $A\cup B$, intersection $A\cap B$, complement $A'$.
 
 ```{r}
-#| fig-asp: 0.45
 S <- expand.grid(red = 1:6, green = 1:6)
-A <- with(S, red + green == 7)          # event: the sum is 7
-plot(S, pch = 19, col = ifelse(A, "red", "gray60"), cex = 2, asp = 1,
-     main = "Two dice: the event {sum = 7}")
-mean(A)                                 # P(A) = 6/36
+nrow(S)
+A <- S$red + S$green == 7      # sum is 7
+B <- S$red == 6                # red is 6
+c(A = mean(A), B = mean(B),
+  both = mean(A & B),
+  either = mean(A | B))
 ```
-
-## Axioms and Basic Rules
-
-::: fact
-**Postulates.** $P(A) \ge 0$; $P(S)=1$; for mutually exclusive $A_1, A_2,\dots$, $P(A_1\cup A_2\cup\cdots) = \sum_i P(A_i)$.
-:::
-
-- $P(A') = 1 - P(A)$, $\quad P(\varnothing) = 0$
-- $P(A\cup B) = P(A) + P(B) - P(A\cap B)$
-- $P(A\cup B\cup C) = P(A)+P(B)+P(C) - P(A\cap B) - P(A\cap C) - P(B\cap C) + P(A\cap B\cap C)$
-
-```{r}
-B <- with(S, red == 6)
-c(lhs = mean(A | B), rhs = mean(A) + mean(B) - mean(A & B))
-```
-
-## Conditional Probability, Independence, Bayes' Rule
-
-- $P(B\mid A) = \dfrac{P(A\cap B)}{P(A)}$, $\quad$ $A$ and $B$ independent iff $P(A\cap B) = P(A)P(B)$.
-- **Total probability:** if $B_1,\dots,B_k$ partition $S$, $P(A) = \sum_i P(B_i)P(A\mid B_i)$.
-- **Bayes' rule:** $P(B_r\mid A) = \dfrac{P(B_r)P(A\mid B_r)}{\sum_i P(B_i)P(A\mid B_i)}$.
 
 ::: question
-A test is 95% sensitive and 90% specific; prevalence is 2%. What is $P(\text{disease}\mid +)$?
+Are $A$ and $B$ independent?
+:::
+:::
+::: {.column width="46%"}
+```{r}
+#| label: two-dice
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.92
+par(mar = c(5, 5, 3, 1)); plot(S, pch = 21, bg = ifelse(A, gold, "grey88"), col = navy, cex = 5, lwd = 2, asp = 1, main = "Gold: the sum is 7", cex.main = 1.8, cex.lab = 1.7, cex.axis = 1.5, xlim = c(.6, 6.4), ylim = c(.6, 6.4))
+rect(5.55, .55, 6.45, 6.45, border = orange, lwd = 5); text(5.15, 6.4, "B", cex = 2, col = orange, font = 2)
+```
+:::
+::::
+
+::: notes
+- With equally likely outcomes, a probability is the proportion of outcomes: mean() of a logical vector.
+- P(A and B) = 1/36 = (1/6)(1/6) = P(A) P(B). So they are independent, although both use the red die. For "sum is 8" instead of 7 they are not independent. Check it.
+:::
+
+## Basic Rules
+
+::: fact
+**Axioms.** $\P(A)\ge 0$; $\P(S)=1$; if $A_1,A_2,\dots$ are mutually exclusive, then $\P(A_1\cup A_2\cup\cdots)=\sum_i\P(A_i)$.
+:::
+
+- $\P(A')=1-\P(A)$ and $\P(\varnothing)=0$
+- $\P(A\cup B)=\P(A)+\P(B)-\P(A\cap B)$
+- $\P(A\cup B\cup C)=\P(A)+\P(B)+\P(C)-\P(A\cap B)-\P(A\cap C)-\P(B\cap C)+\P(A\cap B\cap C)$
+
+```{r}
+c(left = mean(A | B), right = mean(A) + mean(B) - mean(A & B))
+```
+
+::: question
+$\P(\text{rain on Saturday})=0.5$ and $\P(\text{rain on Sunday})=0.5$. Is the probability of rain on the weekend equal to 1?
+:::
+
+::: notes
+- No: we counted "rain on both days" twice. With independence it is 0.5 + 0.5 - 0.25 = 0.75. In reality the two days are dependent, so we need P(both).
+:::
+
+## Conditional Probability and Bayes' Rule
+
+- **Conditional probability:** $\P(B\mid A)=\dfrac{\P(A\cap B)}{\P(A)}$. $\;A$ and $B$ are **independent** if $\P(A\cap B)=\P(A)\P(B)$.
+- **Total probability:** if $B_1,\dots,B_k$ are a partition of $S$, then $\P(A)=\sum_i\P(B_i)\,\P(A\mid B_i)$.
+- **Bayes' rule:** $\P(B_r\mid A)=\dfrac{\P(B_r)\,\P(A\mid B_r)}{\sum_i\P(B_i)\,\P(A\mid B_i)}$.
+
+::: question
+2% of the people have a disease. The test is positive for 95% of the sick and for 10% of the healthy. Your test is positive. How likely is it that you are sick? **Guess** before you continue.
 :::
 
 . . .
 
 ```{r}
-prior <- 0.02; sens <- 0.95; spec <- 0.90
-(prior * sens) / (prior * sens + (1 - prior) * (1 - spec))
-set.seed(1); n <- 1e6
-D <- runif(n) < prior; pos <- ifelse(D, runif(n) < sens, runif(n) > spec)
-mean(D[pos])          # simulation agrees
+prior <- 0.02; sens <- 0.95; false.pos <- 0.10
+prior * sens / (prior * sens + (1 - prior) * false.pos)
 ```
+
+::: notes
+- Most people guess a number near 90%. They confuse P(positive | sick) with P(sick | positive).
+- The next slide shows why the answer is so small.
+:::
+
+## Why Is the Answer So Small?
+
+```{r}
+#| label: bayes-anim
+#| opts.label: anim
+#| interval: 2.2
+#| fig-asp: 0.44
+#| fig-alt: One thousand people as dots. Twenty are sick and nineteen of them test positive, but ninety-eight healthy people test positive too
+g <- expand.grid(y = 1:20, x = 1:50); sick <- seq_len(1000) <= 20
+set.seed(4750); pos <- logical(1000); pos[1:19] <- TRUE; pos[20 + sample(980, 98)] <- TRUE; ord <- order(!pos, !sick)
+draw <- function(main, bg, col = "grey60", cex = 1.75, xy = g, lab = NULL) { par(mar = c(1, 1, 3.6, 1)); plot(xy$x, 21 - xy$y, pch = 21, bg = bg, col = col, cex = cex, axes = FALSE, xlab = "", ylab = "", main = main, cex.main = 1.8, xlim = c(0, 51), ylim = c(0, 21)) }
+draw("1000 people", "white")
+draw("2% are sick: 20 people (orange)", ifelse(sick, orange, "white"))
+draw("The test finds 95% of the sick: 19 are positive (blue ring), 1 is missed", ifelse(sick, orange, "white"), ifelse(sick & pos, "blue", "grey60"), ifelse(sick & pos, 2.3, 1.75))
+draw("But 10% of the 980 healthy people are positive too: 98 false alarms", ifelse(sick, orange, "white"), ifelse(pos, "blue", "grey60"), ifelse(pos, 2.3, 1.75))
+draw("Your test is positive: you are one of the people with a blue ring", ifelse(!pos, "grey96", ifelse(sick, orange, "white")), ifelse(pos, "blue", "grey92"), ifelse(pos, 2.3, 1.75))
+h <- g[seq_along(ord), ]; h$x[118:1000] <- h$x[118:1000] + 1; draw(sprintf("117 positive people, 19 of them are sick: 19 / 117 = %.3f", 19 / 117), ifelse(pos, ifelse(sick, orange, "white"), "grey96")[ord], ifelse(pos, "blue", "grey92")[ord], ifelse(pos, 2.3, 1.75)[ord], h)
+```
+
+- The disease is rare, so the few false alarms among **many** healthy people outnumber the true positives.
+
+::: notes
+- The six frames are Bayes' rule with counts. Numerator: 1000 x 0.02 x 0.95 = 19. Denominator: 19 + 1000 x 0.98 x 0.10 = 117.
+- Check yourself: what is the probability after a second positive test? (Given your health, the two results are independent.) Use 0.162 as the new prior: 0.162 x 0.95 / (0.162 x 0.95 + 0.838 x 0.10) = 0.65.
+- Bayes' rule with a parameter in the place of the disease is the topic of Lecture 3.
+:::
 
 # Random Variables
 
 ## Discrete Random Variables
 
-- A **random variable** $X$ is a real-valued function on $S$.
-- **pmf** $f(x) = P(X=x)$ with $f(x)\ge 0$ and $\sum_x f(x) = 1$.
-- **cdf** $F(x) = P(X\le x) = \sum_{t\le x} f(t)$, a non-decreasing step function.
+- A **random variable** $X$ assigns a number to every outcome in $S$.
+- **Probability mass function (pmf):** $f(x)=\P(X=x)$, with $f(x)\ge 0$ and $\sum_x f(x)=1$
+- **Cumulative distribution function (cdf):** $F(x)=\P(X\le x)=\sum_{t\le x}f(t)$, a step function
 
 ```{r}
-#| fig-asp: 0.35
-par(mfrow = c(1, 2))
-x <- 0:10
-plot(x, dbinom(x, 10, 0.3), type = "h", lwd = 4, col = "#003366", ylab = "f(x)", main = "pmf: Bin(10, 0.3)")
-plot(stepfun(x, c(0, pbinom(x, 10, 0.3))), verticals = FALSE, pch = 19, main = "cdf", ylab = "F(x)")
+#| label: pmf-cdf
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.225
+#| out-width: 84%
+par(mfrow = c(1, 2), mar = c(4.5, 5, 3, 1)); x <- 0:10
+plot(x, dbinom(x, 10, 0.3), type = "h", lwd = 9, col = navy, lend = 1, ylab = "f(x)", main = "pmf of Binomial(10, 0.3)", cex.main = 1.8, cex.lab = 1.6, cex.axis = 1.5)
+plot(stepfun(x, c(0, pbinom(x, 10, 0.3))), verticals = FALSE, pch = 19, lwd = 4, col = navy, main = "cdf", ylab = "F(x)", xlab = "x", cex.main = 1.8, cex.lab = 1.6, cex.axis = 1.5)
 ```
+
+```{r}
+c(dbinom(3, 10, 0.3), pbinom(3, 10, 0.3), sum(dbinom(0:3, 10, 0.3)))
+```
+
+::: question
+How do you get $\P(X\ge 4)$ from `pbinom()`?
+:::
+
+::: notes
+- P(X >= 4) = 1 - P(X <= 3) = 1 - pbinom(3, 10, 0.3) = `r round(1 - pbinom(3, 10, 0.3), 3)`. A common mistake is 1 - pbinom(4, ...), which is P(X >= 5).
+- In R: d = pmf or density, p = cdf, q = quantile, r = random values.
+:::
 
 ## Continuous Random Variables
 
-- **pdf** $f(x)\ge 0$ with $\int_{-\infty}^{\infty} f(x)\,dx = 1$ and $P(a\le X\le b) = \int_a^b f(x)\,dx$.
-- For continuous $X$: $P(a\le X\le b) = P(a< X< b)$ since $P(X=a)=0$.
-- **cdf** $F(x) = \int_{-\infty}^x f(t)\,dt$ and $f(x) = F'(x)$.
+:::: {.columns}
+::: {.column width="54%"}
+- **Density (pdf)** $f(x)\ge 0$ with $\int_{-\infty}^{\infty}f(x)\,dx=1$
+- Probabilities are **areas**: $\P(a\le X\le b)=\int_a^b f(x)\,dx$
+- $\P(X=a)=0$, so $\le$ and $<$ give the same
+- **cdf:** $F(x)=\int_{-\infty}^x f(t)\,dt$ and $f(x)=F'(x)$
 
 ```{r}
-integrate(dgamma, lower = 1, upper = 3, shape = 2, rate = 1)$value
-pgamma(3, 2, 1) - pgamma(1, 2, 1)
+integrate(dgamma, 1, 3, shape = 2)$value
+# the same with the cdf:
+pgamma(3, 2) - pgamma(1, 2)
 ```
+
+::: question
+Can a density be larger than 1?
+:::
+:::
+::: {.column width="46%"}
+```{r}
+#| label: density-area
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.8
+par(mar = c(5, 5, 3, 1)); xx <- seq(0, 8, length.out = 400); plot(xx, dgamma(xx, 2, 1), type = "n", xlab = "x", ylab = "f(x)", main = "Gamma(2, 1): the area is P(1 < X < 3)", cex.main = 1.7, cex.lab = 1.7, cex.axis = 1.5)
+z <- seq(1, 3, length.out = 100); polygon(c(1, z, 3), c(0, dgamma(z, 2, 1), 0), col = gold, border = NA); lines(xx, dgamma(xx, 2, 1), lwd = 6, col = navy); text(2, .1, sprintf("%.3f", diff(pgamma(c(1, 3), 2, 1))), cex = 2.2, font = 2)
+```
+:::
+::::
+
+::: notes
+- Yes. Uniform(0, 0.5) has density 2. Only the total area must be 1. A density is not a probability.
+:::
 
 ## Joint, Marginal, and Conditional Distributions
 
-- Joint pmf/pdf $f(x,y)$: $P\big((X,Y)\in A\big) = \iint_A f(x,y)\,dx\,dy$
-- Marginal: $g(x) = \sum_y f(x,y)$ or $\int f(x,y)\,dy$
-- Conditional: $f(x\mid y) = f(x,y)/h(y)$, $h(y) \neq 0$
-- $X_1, \dots, X_n$ **independent** iff $f(x_1,\dots,x_n) = f_1(x_1)\cdots f_n(x_n)$
+:::: {.columns}
+::: {.column width="48%"}
+- **Joint:** $f(x,y)=\P(X=x,\,Y=y)$, or a density with $\P\big((X,Y)\in A\big)=\iint_A f(x,y)\,dx\,dy$
+- **Marginal:** $g(x)=\sum_y f(x,y)$ or $\int f(x,y)\,dy$
+- **Conditional:** $f(x\mid y)=\dfrac{f(x,y)}{h(y)}$, where $h$ is the marginal of $Y$
+- **Independent:** $f(x,y)=g(x)\,h(y)$ for all $x,y$
+:::
+::: {.column width="52%"}
+Two dice: $X$ = red die, $Y$ = larger number.
 
 ```{r}
-# joint pmf of (X, Y) = (first die, max of two dice)
-joint <- table(S$red, pmax(S$red, S$green)) / 36
-round(joint, 3)
-rowSums(joint)                      # marginal of X
-round(joint[, 6] / sum(joint[, 6]), 3)   # conditional of X given max = 6
+X <- S$red; Y <- pmax(S$red, S$green)
+joint <- table(X, Y); joint    # out of 36
 ```
+:::
+::::
+
+```{r}
+round(rbind(marginal.X = rowSums(joint) / 36, given.Y.is.6 = joint[, 6] / 11), 3)
+```
+
+::: question
+Are $X$ and $Y$ independent? Give a reason with **one** cell of the table.
+:::
+
+::: notes
+- No. The cell X = 6, Y = 1 has probability 0, but P(X = 6) P(Y = 1) = (1/6)(1/36) is not 0. One such cell is enough.
+- Given that the larger number is 6, the red die shows a 6 with probability 6/11.
+:::
 
 # Expectation
 
-## Expected Value and Moments
+## Expected Value and Variance
 
-- $\E[X] = \sum_x x f(x)$ or $\int x f(x)\,dx$; $\quad\E[g(X)] = \sum_x g(x)f(x)$ or $\int g(x) f(x)\,dx$
-- $\E[aX+b] = a\E[X]+b$
-- $r$th moment about the origin $\mu_r' = \E[X^r]$; about the mean $\mu_r = \E[(X-\mu)^r]$
-- $\sigma^2 = \var(X) = \mu_2 = \mu_2' - \mu^2$, $\quad \var(aX+b) = a^2\sigma^2$
+- $\E[X]=\sum_x x f(x)$ or $\int x f(x)\,dx$, and $\E[g(X)]=\sum_x g(x)f(x)$ or $\int g(x)f(x)\,dx$
+- $\var(X)=\E[(X-\mu)^2]=\E[X^2]-\mu^2$
+- $\E[aX+b]=a\,\E[X]+b$ and $\var(aX+b)=a^2\,\var(X)$
+- $r$th moment: $\mu_r'=\E[X^r]$ (about 0) and $\mu_r=\E[(X-\mu)^r]$ (about the mean)
 
 ```{r}
 x <- 0:10; f <- dbinom(x, 10, 0.3)
 EX <- sum(x * f); EX2 <- sum(x^2 * f)
 c(EX = EX, VarX = EX2 - EX^2, theory = 10 * 0.3 * 0.7)
-integrate(function(x) x^2 * dexp(x, 2), 0, Inf)$value - 0.5^2   # Var of Exp(2)
+integrate(function(x) x^2 * dexp(x, 2), 0, Inf)$value - 0.5^2     # Var of Exp(rate 2)
 ```
+
+::: question
+A temperature in Celsius has mean 10 and standard deviation 5. Find the mean and the standard deviation in Fahrenheit ($F=1.8\,C+32$).
+:::
+
+::: notes
+- Mean 1.8 x 10 + 32 = 50. Standard deviation 1.8 x 5 = 9. The constant 32 does not change the spread. The variance is multiplied by 1.8 squared.
+:::
 
 ## Chebyshev's Theorem and the MGF
 
 ::: fact
-**Chebyshev.** For any $k>0$, $P(|X-\mu| < k\sigma) \ge 1 - \dfrac{1}{k^2}$.
+**Chebyshev.** For any $k>0$: $\;\P(|X-\mu|<k\sigma)\ge 1-\dfrac{1}{k^2}$, for **every** distribution with a finite variance.
 :::
 
 ```{r}
-set.seed(4750); x <- rexp(1e5, 1)       # mu = sigma = 1
+set.seed(4750); x <- rexp(1e5, 1)                 # mu = sigma = 1
 k <- c(1.5, 2, 3)
-rbind(observed = sapply(k, function(k) mean(abs(x - 1) < k)), bound = 1 - 1/k^2)
+P <- rbind(observed = sapply(k, function(k) mean(abs(x - 1) < k)), bound = 1 - 1 / k^2)
+colnames(P) <- paste("k =", k); round(P, 3)
 ```
 
-- **Moment generating function** $M_X(t) = \E[e^{tX}]$, with $\left.\dfrac{d^r M_X(t)}{dt^r}\right|_{t=0} = \mu_r'$.
-- If $X_1, \dots, X_n$ are independent and $Y = \sum X_i$, then $M_Y(t) = \prod_i M_{X_i}(t)$.
+- **Moment generating function (MGF):** $M_X(t)=\E[e^{tX}]$. Its $r$th derivative at $t=0$ is $\E[X^r]$.
+- For independent $X_1,\dots,X_n$: $\;M_{X_1+\cdots+X_n}(t)=\prod_i M_{X_i}(t)$.
 
-## Independence, Covariance, and Linear Combinations
+::: question
+What does Chebyshev say for $k=1$? Is that useful?
+:::
 
-- $\cov(X,Y) = \E[(X-\mu_X)(Y-\mu_Y)] = \E[XY] - \E[X]\E[Y]$
-- If $X$ and $Y$ are independent, $\E[XY] = \E[X]\E[Y]$ and $\sigma_{XY} = 0$ (the converse is false!)
-- $\var(aX \pm bY) = a^2\var(X) + b^2\var(Y) \pm 2ab\,\cov(X,Y)$
-- For $Y = \sum a_i X_i$: $\;\E[Y] = \sum a_i\E[X_i]$, $\;\var(Y) = \sum a_i^2\var(X_i) + 2\sum\sum_{i<j} a_ia_j\cov(X_i,X_j)$
+::: notes
+- The bound is 0, which says nothing. Chebyshev is safe but not sharp: here the true probabilities are much larger than the bound.
+- Apply the theorem to the mean of n values, with standard deviation sigma / sqrt(n): P(|mean - mu| < eps) is at least 1 - sigma^2 / (n eps^2), which goes to 1. This is the law of large numbers, the reason why simulation works.
+:::
+
+## Covariance and Linear Combinations
+
+- $\cov(X,Y)=\E[(X-\mu_X)(Y-\mu_Y)]=\E[XY]-\E[X]\,\E[Y]$
+- $\E\big[\sum_i a_iX_i\big]=\sum_i a_i\,\E[X_i]$, always, also for dependent variables
+- Independent $\Rightarrow\E[XY]=\E[X]\,\E[Y]$, so the covariance is 0. The converse is **false**.
+- $\var(aX\pm bY)=a^2\var(X)+b^2\var(Y)\pm 2ab\,\cov(X,Y)$
+- $\var\big(\sum_i a_iX_i\big)=\sum_i a_i^2\,\var(X_i)+2\sum_{i<j}a_ia_j\,\cov(X_i,X_j)$
 
 ```{r}
 set.seed(2027)
-x <- rnorm(1e5); y <- x^2                 # dependent but uncorrelated
-cor(x, y)
-z <- 0.6 * x + rnorm(1e5, sd = 0.8)
-c(simulated = var(2 * x - 3 * z), theory = 4 * 1 + 9 * 1 - 12 * 0.6)
+x <- rnorm(1e5)
+cor(x, x^2)                                       # x^2 depends on x, but no correlation
+z <- 0.6 * x + rnorm(1e5, sd = 0.8)               # Var(z) = 1, Cov(x, z) = 0.6
+c(simulated = var(2 * x - 3 * z), theory = 4 + 9 - 12 * 0.6)
 ```
+
+::: question
+$X_1,\dots,X_n$ are independent with variance $\sigma^2$. Use the last formula to find $\var(\bar X)$.
+:::
+
+::: notes
+- a_i = 1/n and all covariances are 0: n x (1/n^2) sigma^2 = sigma^2 / n. This is the most important formula of the course: every Monte Carlo error comes from it.
+- Why is cor(x, x^2) = 0? E[X^3] = 0 for a symmetric distribution.
+:::
 
 ## Conditional Expectation
 
-- $\E[u(X)\mid y] = \sum_x u(x) f(x\mid y)$ or $\int u(x) f(x\mid y)\,dx$
-- **Iterated expectation** $\E[X] = \E\big[\E[X\mid Y]\big]$ and **conditional variance** $\var(X) = \E[\var(X\mid Y)] + \var(\E[X\mid Y])$ (Rizzo eqs. 2.1-2.2)
+- $\E[u(X)\mid Y=y]=\sum_x u(x)f(x\mid y)$ or $\int u(x)f(x\mid y)\,dx$
+- **Averaging over $Y$:** $\;\E[X]=\E\big[\E[X\mid Y]\big]$
+- **Two parts of the variance:** $\;\var(X)=\E[\var(X\mid Y)]+\var(\E[X\mid Y])$
+
+**Example.** The number of customers is $N\sim\text{Poisson}(10)$. Each buys something with probability 0.3, so $X\mid N\sim\text{Binomial}(N,0.3)$.
 
 ```{r}
-# X | N ~ Bin(N, 0.3),  N ~ Poisson(10):  E[X] = 3, Var(X) = 3
 set.seed(4750)
 N <- rpois(1e5, 10); X <- rbinom(1e5, size = N, prob = 0.3)
 c(mean = mean(X), var = var(X))
 ```
 
+::: question
+Compute $\E[X]$ and $\var(X)$ with the two formulas and compare with the simulation.
+:::
+
+::: notes
+- E[X | N] = 0.3 N, so E[X] = 0.3 x 10 = 3.
+- Var(X | N) = 0.21 N, with mean 2.1. Var(0.3 N) = 0.09 x 10 = 0.9. Sum: 3. (X is Poisson(3).)
+- These are formulas (2.1) and (2.2) in the textbook.
+:::
+
 # Common Distributions
 
 ## Discrete Families
 
-```{r}
-#| echo: false
-dd <- data.frame(
-  Distribution = c("Discrete uniform", "Bernoulli(p)", "Binomial(n, p)", "Geometric(p)", "Negative binomial(r, p)",
-                   "Hypergeometric(N, M, n)", "Poisson(\u03bb)", "Multinomial(n; p\u2081,...,p\u2096)"),
-  `R name` = c("`sample()`", "`binom`, size = 1", "`binom`", "`geom` (failures)", "`nbinom`", "`hyper`", "`pois`", "`multinom`"),
-  Mean = c("(k+1)/2", "p", "np", "(1-p)/p", "r(1-p)/p", "nM/N", "\u03bb", "np\u1d62"),
-  Variance = c("(k\u00b2-1)/12", "p(1-p)", "np(1-p)", "(1-p)/p\u00b2", "r(1-p)/p\u00b2", "nM(N-M)(N-n)/(N\u00b2(N-1))", "\u03bb", "np\u1d62(1-p\u1d62)"),
-  check.names = FALSE)
-knitr::kable(dd)
-```
+::: midi
+| Distribution | R name | Mean | Variance |
+|:--|:--|:-:|:-:|
+| Discrete uniform on $1,\dots,k$ | `sample()` | $(k+1)/2$ | $(k^2-1)/12$ |
+| Bernoulli$(p)$ | `binom`, size = 1 | $p$ | $p(1-p)$ |
+| Binomial$(n,p)$ | `binom` | $np$ | $np(1-p)$ |
+| Geometric$(p)$, failures | `geom` | $(1-p)/p$ | $(1-p)/p^2$ |
+| Negative binomial$(r,p)$, failures | `nbinom` | $r(1-p)/p$ | $r(1-p)/p^2$ |
+| Hypergeometric, $M$ of $N$ special, $n$ drawn | `hyper` | $nM/N$ | $n\frac MN\big(1-\frac MN\big)\frac{N-n}{N-1}$ |
+| Poisson$(\lambda)$ | `pois` | $\lambda$ | $\lambda$ |
+| Multinomial$(n;p_1,\dots,p_k)$, count $i$ | `multinom` | $np_i$ | $np_i(1-p_i)$ |
+:::
 
 ::: alert
-R's geometric and negative binomial count **failures** before the first (or $r$th) success; some textbooks count trials.
+R counts **failures** before the first (or $r$th) success. Some textbooks count all trials.
+:::
+
+::: question
+A die is rolled until the first six. What are the expected number of failures and the expected number of rolls?
+:::
+
+::: notes
+- p = 1/6: (1 - p)/p = 5 failures, so 6 rolls. rgeom() returns the 5, not the 6.
 :::
 
 ## Continuous Families
 
-```{r}
-#| echo: false
-cd <- data.frame(
-  Distribution = c("Uniform(a, b)", "Exponential(\u03bb)", "Gamma(r, \u03bb)", "Beta(\u03b1, \u03b2)", "Normal(\u03bc, \u03c3\u00b2)",
-                   "Weibull", "Cauchy", "t(\u03bd)", "Chi-square(\u03bd)", "F(\u03bd\u2081, \u03bd\u2082)", "Lognormal"),
-  `R name` = c("`unif`", "`exp`", "`gamma`", "`beta`", "`norm`", "`weibull`", "`cauchy`", "`t`", "`chisq`", "`f`", "`lnorm`"),
-  Mean = c("(a+b)/2", "1/\u03bb", "r/\u03bb", "\u03b1/(\u03b1+\u03b2)", "\u03bc", "--", "does not exist", "0 (\u03bd>1)", "\u03bd", "\u03bd\u2082/(\u03bd\u2082-2)", "--"),
-  Variance = c("(b-a)\u00b2/12", "1/\u03bb\u00b2", "r/\u03bb\u00b2", "\u03b1\u03b2/((\u03b1+\u03b2)\u00b2(\u03b1+\u03b2+1))", "\u03c3\u00b2", "--",
-               "does not exist", "\u03bd/(\u03bd-2)", "2\u03bd", "--", "--"),
-  check.names = FALSE)
-knitr::kable(cd)
-```
+::: midi
+| Distribution | R name | Mean | Variance |
+|:--|:--|:-:|:-:|
+| Uniform$(a,b)$ | `unif` | $(a+b)/2$ | $(b-a)^2/12$ |
+| Exponential, rate $\lambda$ | `exp` | $1/\lambda$ | $1/\lambda^2$ |
+| Gamma, shape $r$, rate $\lambda$ | `gamma` | $r/\lambda$ | $r/\lambda^2$ |
+| Beta$(\alpha,\beta)$ | `beta` | $\alpha/(\alpha+\beta)$ | $\alpha\beta/\big((\alpha+\beta)^2(\alpha+\beta+1)\big)$ |
+| Normal$(\mu,\sigma^2)$ | `norm` | $\mu$ | $\sigma^2$ |
+| Lognormal$(\mu,\sigma^2)$ | `lnorm` | $e^{\mu+\sigma^2/2}$ | $e^{2\mu+\sigma^2}\big(e^{\sigma^2}-1\big)$ |
+| Weibull, shape $a$, scale $b$ | `weibull` | $b\,\Gamma(1+\frac1a)$ | $b^2\big[\Gamma(1+\frac2a)-\Gamma(1+\frac1a)^2\big]$ |
+| Student $t_\nu$ | `t` | $0\;(\nu>1)$ | $\nu/(\nu-2)\;(\nu>2)$ |
+| Chi-square $\chi^2_\nu$ | `chisq` | $\nu$ | $2\nu$ |
+| $F_{\nu_1,\nu_2}$ | `f` | $\nu_2/(\nu_2-2)\;(\nu_2>2)$ | $\dfrac{2\nu_2^2(\nu_1+\nu_2-2)}{\nu_1(\nu_2-2)^2(\nu_2-4)}\;(\nu_2>4)$ |
+| Cauchy | `cauchy` | does not exist | does not exist |
+:::
+
+::: danger
+`rnorm()` takes the **standard deviation**. `rexp()` and `rgamma()` take the **rate** by default, not the scale.
+:::
+
+::: notes
+- Check yourself: rnorm(5, 0, 4) draws from which normal distribution? Mean 0 and variance 16.
+- Which family contains the exponential distribution? Gamma with shape 1, Weibull with shape 1, and chi-square with 2 degrees of freedom is an exponential with rate 1/2.
+:::
 
 ## Seeing the Families
 
 ```{r}
-#| fig-asp: 0.4
-x <- seq(-4, 4, length = 400)
-par(mfrow = c(1, 3))
-plot(x, dnorm(x), type = "l", lwd = 3, ylab = "density", main = "Normal vs t vs Cauchy")
-lines(x, dt(x, 3), lwd = 3, col = "red"); lines(x, dcauchy(x), lwd = 3, col = "blue")
-legend("topright", c("N(0,1)", "t(3)", "Cauchy"), col = c(1, 2, 4), lwd = 3, bty = "n")
-x <- seq(0, 10, length = 400)
-plot(x, dgamma(x, 1, 1), type = "l", lwd = 3, ylab = "density", main = "Gamma(r, 1)")
-for (r in 2:4) lines(x, dgamma(x, r, 1), lwd = 3, col = r)
-x <- seq(0, 1, length = 400)
-plot(x, dbeta(x, 2, 5), type = "l", lwd = 3, ylab = "density", main = "Beta(\u03b1, \u03b2)", ylim = c(0, 3))
-lines(x, dbeta(x, 5, 2), lwd = 3, col = 2); lines(x, dbeta(x, .5, .5), lwd = 3, col = 4)
+#| label: families
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.32
+#| out-width: 90%
+par(mfrow = c(1, 3), mar = c(5, 5, 3, 1)); pal <- c(navy, orange, gold, pink)
+sh <- function(x, D, main, leg, pos, ...) { matplot(x, D, type = "l", lty = 1, lwd = 5, col = pal, xlab = "x", ylab = "density", main = main, cex.main = 2, cex.lab = 1.8, cex.axis = 1.5, ...); legend(pos, leg, col = pal[seq_along(leg)], lwd = 5, bty = "n", cex = 1.7) }
+x <- seq(-5, 5, length.out = 400); sh(x, cbind(dnorm(x), dt(x, 3), dcauchy(x)), "same center, different tails", c("N(0, 1)", "t, 3 df", "Cauchy"), "topright")
+x <- seq(0, 10, length.out = 400); sh(x, sapply(1:4, function(r) dgamma(x, r, 1)), "Gamma(r, 1)", paste("r =", 1:4), "topright")
+x <- seq(.005, .995, length.out = 400); sh(x, cbind(dbeta(x, 2, 5), dbeta(x, 5, 2), dbeta(x, .5, .5)), "Beta(a, b)", c("(2, 5)", "(5, 2)", "(0.5, 0.5)"), "top", ylim = c(0, 3.6))
 ```
+
+```{r}
+2 * c(normal = pnorm(-5), t3 = pt(-5, 3), cauchy = pcauchy(-5))      # P(|X| > 5)
+```
+
+::: question
+Which of the gamma curves is the exponential distribution?
+:::
+
+::: notes
+- Heavy tails: a Cauchy value beyond 5 is not rare.
+- r = 1, the curve that starts at 1 and only decreases.
+- Under the normal distribution a value beyond 5 happens about once in 1.7 million draws, under the Cauchy distribution about once in 8 draws.
+:::
 
 # Functions of Random Variables
 
-## Distribution Function Technique
+## From the cdf
 
-- To find the distribution of $Y = u(X_1,\dots,X_n)$, compute $F(y) = P(Y\le y) = P[u(X_1,\dots,X_n) \le y]$ and differentiate.
+To find the distribution of $Y=u(X_1,\dots,X_n)$: compute $F(y)=\P(Y\le y)$, then differentiate.
 
-**Example.** $X_1,\dots,X_n \iid \text{Uniform}(0,1)$, $Y = \max X_i$: $F_Y(y) = y^n$, $f_Y(y) = n y^{n-1}$.
+**Example.** $X_1,\dots,X_n\iid\text{Uniform}(0,1)$ and $Y=\max X_i$. All $X_i$ must be at most $y$, so $F(y)=y^n$ and $f(y)=n\,y^{n-1}$.
 
 ```{r}
-#| fig-asp: 0.35
-set.seed(4750); n <- 5
-y <- replicate(1e4, max(runif(n)))
-hist(y, prob = TRUE, breaks = 40, col = "#FFCC00", main = "max of 5 uniforms")
-curve(n * x^(n - 1), add = TRUE, lwd = 3, col = "#003366")
+#| eval: false
+n <- 5; y <- replicate(1e4, max(runif(n)))
+hist(y, prob = TRUE, breaks = 40); curve(n * x^(n - 1), add = TRUE)
 ```
 
-## Transformation Technique
+```{r}
+#| label: max-unif
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.27
+#| out-width: 84%
+set.seed(4750); n <- 5; y <- replicate(1e4, max(runif(n))); par(mar = c(4.5, 5, 2.5, 1))
+hist(y, prob = TRUE, breaks = 40, ylim = c(0, 5), col = gold, border = "white", main = "maximum of 5 uniforms", cex.main = 1.7, cex.lab = 1.6, cex.axis = 1.4); curve(n * x^(n - 1), add = TRUE, lwd = 5, col = navy)
+```
+
+::: question
+What is the cdf of the **minimum** of $X_1,\dots,X_n$?
+:::
+
+::: notes
+- P(min <= y) = 1 - P(all X_i > y) = 1 - (1 - y)^n.
+:::
+
+## Change of Variables
 
 ::: fact
-**One variable.** If $y = u(x)$ is monotone with inverse $x = w(y)$, then $g(y) = f\big(w(y)\big)\,|w'(y)|$.
+**One variable.** If $y=u(x)$ is increasing or decreasing, with inverse $x=w(y)$, then $\;g(y)=f\big(w(y)\big)\,|w'(y)|$.
 :::
 
-::: fact
-**Several variables.** If $(y_1,y_2) = (u_1(x_1,x_2), u_2(x_1,x_2))$ is one-to-one with inverse $(w_1, w_2)$, then $g(y_1,y_2) = f\big(w_1(y_1,y_2), w_2(y_1,y_2)\big)\,|J|$, where $J = \det\begin{bmatrix}\partial x_1/\partial y_1 & \partial x_1/\partial y_2\\ \partial x_2/\partial y_1 & \partial x_2/\partial y_2\end{bmatrix}$.
-:::
-
-**Example.** $X\sim\text{Uniform}(0,1)$, $Y = -\log X$ has $g(y) = 1\cdot|{-e^{-y}}| = e^{-y}$: $Y\sim\text{Exp}(1)$. This is the **inverse transform method** we use in Chapter 3!
+**Example.** $X\sim\text{Uniform}(0,1)$ and $Y=-\log X$. Then $w(y)=e^{-y}$, so $g(y)=1\cdot|-e^{-y}|=e^{-y}$: $Y$ is exponential with rate 1. This is the **inverse transform method** of Lecture 6.
 
 ```{r}
-set.seed(1); y <- -log(runif(1e5)); c(mean(y), var(y))
+set.seed(4750); y <- -log(runif(1e5)); c(mean = mean(y), var = var(y))
 ```
 
-## Moment-Generating Function Technique
+- **Two variables:** for a one-to-one map with inverse $x_1=w_1(y_1,y_2)$, $x_2=w_2(y_1,y_2)$,
+$$
+g(y_1,y_2)=f\big(w_1(y_1,y_2),\,w_2(y_1,y_2)\big)\,|J|,\qquad J=\det\begin{pmatrix}\partial x_1/\partial y_1&\partial x_1/\partial y_2\\ \partial x_2/\partial y_1&\partial x_2/\partial y_2\end{pmatrix}.
+$$
 
-- If $X_i$ are independent, $M_{\sum X_i}(t) = \prod_i M_{X_i}(t)$, and the MGF uniquely identifies the distribution.
+::: question
+$X$ has density $f$. What is the density of $Y=2X$? Why do we need the factor?
+:::
 
-**Example.** $X_i \iid \text{Exp}(\lambda)$ with $M(t) = \lambda/(\lambda - t)$, so $\sum_{i=1}^r X_i$ has MGF $\big(\lambda/(\lambda-t)\big)^r$: **Gamma$(r,\lambda)$**.
+::: notes
+- g(y) = f(y/2) x 1/2. The values are spread over twice the length, so the curve must be half as high to keep the area 1.
+- J is called the Jacobian.
+:::
+
+## With the MGF
+
+If two random variables have the same MGF (in an interval around 0), they have the same distribution.
+
+**Example.** $X_i\iid\text{Exponential}(\lambda)$ with $M(t)=\dfrac{\lambda}{\lambda-t}$. The sum of $r$ of them has the MGF $\Big(\dfrac{\lambda}{\lambda-t}\Big)^r$. That is the MGF of a **Gamma$(r,\lambda)$** distribution.
 
 ```{r}
-#| fig-asp: 0.35
-set.seed(4750); r <- 4; lambda <- 2
-s <- colSums(matrix(rexp(r * 1e4, lambda), nrow = r))
-hist(s, prob = TRUE, breaks = 50, col = "#88A0C8", main = "Sum of 4 Exp(2) = Gamma(4, 2)")
-curve(dgamma(x, shape = r, rate = lambda), add = TRUE, lwd = 3, col = "red")
+#| label: gamma-sum
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.26
+#| out-width: 80%
+set.seed(4750); r <- 4; lambda <- 2; s <- colSums(matrix(rexp(r * 1e4, lambda), nrow = r)); par(mar = c(4.5, 5, 2.5, 1))
+hist(s, prob = TRUE, breaks = 50, col = sky, border = "white", main = "sum of 4 Exponential(2) values and the Gamma(4, 2) density", xlab = "s", cex.main = 1.7, cex.lab = 1.6, cex.axis = 1.4); curve(dgamma(x, shape = r, rate = lambda), add = TRUE, lwd = 5, col = orange)
 ```
 
-## Summary and Next Steps
-
-::: instructions
-- Parameters describe populations; statistics describe samples and vary from sample to sample.
-- Probability rules, conditional probability and Bayes' rule.
-- pmf/pdf, cdf, expectation, variance, covariance, MGF.
-- Know the common discrete and continuous families and their R names.
-- Functions of random variables: cdf, transformation (Jacobian), and MGF techniques.
+::: question
+Use the MGF $e^{\lambda(e^t-1)}$ of a Poisson$(\lambda)$ variable. What is the distribution of the sum of two independent Poisson variables with means 2 and 3?
 :::
+
+::: notes
+- The product of the MGFs is exp(2(e^t - 1)) exp(3(e^t - 1)) = exp(5(e^t - 1)): Poisson(5).
+:::
+
+## Check Yourself
+
+About 15 minutes, on paper. Then compare with the speaker notes (press **S**).
+
+::: question
+1. $\P(A)=0.4$, $\P(B)=0.5$, and $A$, $B$ are independent. Find $\P(A\cup B)$ and $\P(A\mid B)$.
+2. $X$ takes the values 0, 1, 4 with probabilities 0.5, 0.3, 0.2. Find $\E[X]$, $\var(X)$ and $\E[\sqrt X]$.
+3. $\var(X)=4$, $\var(Y)=9$, $\cov(X,Y)=-2$. Find $\var(X+Y)$, $\var(X-Y)$ and the correlation.
+4. $X_1,\dots,X_{25}$ are independent with mean 10 and standard deviation 5. Find the mean and the standard deviation of $\bar X$.
+5. Write R code that estimates $\P(X+Y>1)$ for independent $X\sim\text{Uniform}(0,1)$ and $Y\sim\text{Exponential}(1)$ by simulation.
+:::
+
+- Three or more correct: you are ready for Lecture 2. Fewer: go back to the slide of the topic, or come to the office hours.
+
+::: notes
+- 1: 0.4 + 0.5 - 0.2 = 0.7, and P(A | B) = 0.4.
+- 2: E[X] = 0.3 + 0.8 = 1.1. E[X^2] = 0.3 + 3.2 = 3.5, so Var(X) = 3.5 - 1.21 = 2.29. E[sqrt(X)] = 0.3 + 0.4 = 0.7, which is not sqrt(1.1).
+- 3: 4 + 9 - 4 = 9; 4 + 9 + 4 = 17; -2 / (2 x 3) = -1/3.
+- 4: mean 10, standard deviation 5 / sqrt(25) = 1.
+- 5: mean(runif(1e5) + rexp(1e5) > 1). Exact: the integral of exp(-(1 - x)) for x from 0 to 1, which is 1 - exp(-1) = 0.632.
+:::
+
+## Summary
+
+- Parameters describe populations. Statistics describe samples and change from sample to sample.
+- Conditional probability has a direction: $\P(A\mid B)$ is not $\P(B\mid A)$.
+- pmf, density and cdf describe a distribution; mean, variance and covariance summarize it.
+- $\var(\bar X)=\sigma^2/n$ for independent observations.
+- R: `d` (density), `p` (cdf), `q` (quantile), `r` (random values) + the name of the distribution.
 
 ::: your-turn
-- For each theorem on these slides, change the parameters in the code and confirm the simulation still matches the theory.
-- Review: [Introduction to Statistics ebook](https://chenghanyu-introstatsbook.netlify.app/)
+- Change the parameters in the code of three slides. Does the simulation still agree with the formula?
+- Read more: [Introduction to Statistics ebook](https://chenghanyu-introstatsbook.netlify.app/), and Sections 2.1 to 2.4 of the textbook.
+:::
+
+::: notes
+- Next: Lecture 2 uses these facts for the law of large numbers, the central limit theorem and Markov chains.
 :::

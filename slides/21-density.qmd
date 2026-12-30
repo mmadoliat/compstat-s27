@@ -1,0 +1,975 @@
+---
+title: "Density Estimation 🏔️"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/21-density/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 21: Density Estimation
+
+<h2> Histograms: how wide should the bins be? </h2>
+<h2> Frequency polygons and averaged shifted histograms </h2>
+<h2> Kernel density estimation: one bump per observation </h2>
+<h2> Choosing the bandwidth: bias against variance </h2>
+<h2> Boundaries, two dimensions, and the curse of dimensionality </h2>
+
+::: notes
+- Textbook: Rizzo, Chapter 12 (12.1 histogram, frequency polygon, ASH; 12.2 kernel density estimation; 12.3 bivariate).
+- Pacing (75 min, Thursday, no quiz): opening ~5 | histograms and bin rules ~12 | frequency polygon and ASH ~7 | from bins to bumps, animation ~8 | group activity and check ~16 | kernels ~2 | bandwidth animation and AMISE ~10 | rules and cross-validation ~7 | boundaries ~4 | two dimensions and the curse ~3 | wrap-up ~1.
+- If time is short, skip "Example 12.3" (say the result), "Examples 12.8 - 12.9" and "Examples 12.12 - 12.13" (code to read at home).
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+library(MASS)
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+P <- function(...) par(cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6, ...)
+```
+
+## Same Data, Three Stories
+
+The Old Faithful geyser: **299 waiting times** (minutes) from one eruption to the next, `geyser` in `MASS`.
+
+```{r}
+#| label: three-stories
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.29
+#| out-width: 92%
+waiting <- geyser$waiting; n <- length(waiting)
+P(mfrow = c(1, 3), mar = c(5, 1, 3, 1))
+for (h in c(1, 8, 24)) hist(waiting, breaks = seq(40, 112, by = h), prob = TRUE, col = gold, border = "white", yaxt = "n", ylab = "", xlab = "waiting time (minutes)", main = paste("bin width", h))
+```
+
+::: question
+You arrive just after an eruption. Is there **one** typical waiting time, or more? Write down your answer, and which of the three pictures you used.
+:::
+
+- We only changed **one number**, the bin width. What is its best value? Can we do better than bars?
+
+::: notes
+- Let them vote: left, middle, right. Most choose the middle one. Ask why: the left shows noise as if it were structure, the right hides the second group.
+- The answer is two typical times, near 55 and near 80 minutes. The right picture cannot show them.
+- Keep the vote. At the end of the lecture we choose the width with a formula and with cross-validation.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. compute a **density estimate** at a point from a histogram, and choose a bin width by three rules;
+2. draw a **kernel density estimate** by hand and explain every part of its formula;
+3. explain how the **bandwidth** trades bias against variance;
+4. choose a bandwidth with a rule of thumb, `bw.SJ()`, or **cross-validation**;
+5. recognize two situations where the estimate is misleading: a **boundary** and **high dimension**.
+
+::: alert
+We estimate a whole **function** $f(x)$, without assuming normal, gamma or any other family. This is called **nonparametric** density estimation.
+:::
+
+::: notes
+- Compare with Lecture 3: there we assumed a family and estimated two or three numbers. Here the family is unknown, so we pay with a slower rate of convergence.
+- We already used density estimates informally: every histogram of Monte Carlo replicates since Lecture 6.
+:::
+
+## The Histogram as a Density Estimate
+
+With bins $[t_k,t_{k+1})$ of width $h$, and $\nu_k$ of the $n$ observations in bin $k$,
+
+$$\hat f(x)=\frac{\nu_k}{nh},\qquad t_k\le x<t_{k+1}.$$
+
+**Examples 12.1 - 12.2:** the density at $x_0=0.1$ from 1000 standard normal values, Sturges' bins.
+
+```{r}
+set.seed(4750); n <- 1000; x <- rnorm(n); x0 <- .1
+nclass <- ceiling(1 + log2(n))                       # Sturges' rule
+cwidth <- diff(range(x)) / nclass                    # bin width h
+breaks <- min(x) + cwidth * 0:nclass
+h.sturges <- hist(x, breaks = breaks, plot = FALSE)
+b <- which.min(h.sturges$breaks <= x0) - 1           # the bin that contains x0
+fhat <- h.sturges$counts[b] / (n * cwidth)
+c(bin = b, count = h.sturges$counts[b], fhat = fhat, true = dnorm(x0))
+```
+
+::: question
+Why do we divide by $nh$ and not only by $n$?
+:::
+
+::: notes
+- Answer: the relative frequency nu/n is a probability, and a density is probability per unit of x. With the division by h the total area of the bars is 1, so we can compare with dnorm().
+- which.min on a logical vector finds the first FALSE, that is, the first break to the right of x0.
+- hist() itself treats "Sturges" only as a suggestion and moves the breaks to round numbers with pretty().
+:::
+
+## How Wrong Is a Histogram?
+
+At one point: $\;\mse(\hat f(x))=\var(\hat f(x))+\bias^2(\hat f(x))$. Over all $x$ we add up the MSE (**MISE**, mean integrated squared error):
+
+$$
+\text{MISE}=\E\int\big(\hat f(x)-f(x)\big)^2dx\;\approx\;
+\underbrace{\frac{1}{nh}}_{\text{variance}}+\underbrace{\frac{h^2}{12}\int f'(x)^2dx}_{\text{bias}^2}
+\quad\Rightarrow\quad
+h^*_n=\left(\frac{6}{n\int f'(x)^2dx}\right)^{1/3}.
+$$
+
+- **Narrow** bins contain few observations, so the heights are noisy: large **variance**.
+- **Wide** bins use a flat bar where $f$ is steep: large **bias**. That is why $f'$ appears.
+- The best width shrinks slowly, like $n^{-1/3}$, and the best MISE like $n^{-2/3}$.
+
+::: question
+We collect **8 times** more data. How should the bin width change? How many bins do we have then?
+:::
+
+::: notes
+- Answer: 8^(1/3) = 2, so the width is halved and the number of bins doubles.
+- Derivation for the board (30 seconds): the derivative of 1/(nh) + c h^2 is -1/(nh^2) + 2ch. Set it to zero.
+- We cannot use the formula directly, because f' is unknown. The rules on the next slide replace f by a guess.
+:::
+
+## Three Rules for the Bin Width
+
+::: midi
+| Rule | Formula | Idea |
+|:--|:--|:--|
+| **Sturges** | $1+\log_2 n$ classes, rounded up | bins like a Binomial$(k,\frac12)$ with $n=2^k$; default in R |
+| **Scott** | $\hat h=3.49\,\hat\sigma\,n^{-1/3}$ | $h^*_n$ if $f$ is **normal** ("normal reference") |
+| **Freedman-Diaconis** | $\hat h=2\,\text{IQR}\,n^{-1/3}$ | same rate, but outliers do not change the IQR |
+:::
+
+The number of classes for one normal sample of each size (compare Table 12.1):
+
+```{r}
+set.seed(4750)
+N <- c(n20 = 20, n100 = 100, n1000 = 1000, n10000 = 10000)
+rules <- function(x)
+  c(Sturges = nclass.Sturges(x), Scott = nclass.scott(x), FD = nclass.FD(x))
+sapply(N, function(m) rules(rnorm(m)))
+```
+
+- For large $n$ **Sturges uses far too few bins**. Write `hist(x, "scott")` or `hist(x, "FD")`.
+
+::: notes
+- Ask: what does Sturges ignore? It uses only n, not the spread or the shape of the data.
+- The constant 3.49 is 2 * 3^(1/3) * pi^(1/6). The function nclass.scott uses 3.5.
+- Scott's constant assumes a normal density. For skewed data or data with two groups the bins tend to be too wide. Doane's correction in the textbook (12.2) adds classes to Sturges' rule for skewed data.
+:::
+
+## Example 12.3: Old Faithful With Scott's Rule
+
+:::: {.columns}
+::: {.column width="56%"}
+```{r}
+#| label: scott-geyser
+#| fig-show: hide
+waiting <- geyser$waiting      # library(MASS)
+n <- length(waiting)
+h <- 3.5 * sd(waiting) * n^(-1/3)
+m <- min(waiting)
+M <- max(waiting)
+nclass <- ceiling((M - m) / h)
+breaks <- m + h * 0:nclass
+h.scott <- hist(waiting, breaks, freq = FALSE)
+h.auto <- hist(waiting, "scott", freq = FALSE)
+c(h = h, nclass = nclass,
+  used.by.hist = length(h.auto$counts))
+```
+:::
+::: {.column width="44%"}
+```{r}
+#| label: scott-geyser-plot
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.92
+P(mfrow = c(2, 1), mar = c(4.5, 5, 2.6, 1))
+plot(h.scott, freq = FALSE, col = gold, border = "white", main = "our breaks: width 7.27", xlab = "waiting", xlim = c(40, 112))
+plot(h.auto, freq = FALSE, col = sky, border = "white", main = 'breaks = "scott": width 10', xlab = "waiting", xlim = c(40, 112))
+```
+:::
+::::
+
+- `hist()` moves the breaks to "pretty" numbers. Give it the vector `breaks` if the exact width matters.
+
+::: notes
+- The book has the same numbers: h = 7.27037 and 9 classes, but only 7 bins after pretty().
+- The data suggest two modes. The right picture still shows them, but less clearly.
+:::
+
+## Example 12.4: Frequency Polygon
+
+Connect the midpoints of the bars. The estimate is continuous, its bias depends on $f''$ instead of $f'$, and the best width is larger: $\hat h=2.15\,\hat\sigma\,n^{-1/5}$ (normal reference).
+
+:::: {.columns}
+::: {.column width="58%"}
+```{r}
+#| label: freq-poly
+#| fig-show: hide
+h <- 2.15 * sqrt(var(waiting)) * n^(-1/5)
+br <- pretty(waiting, diff(range(waiting)) / h)
+histg <- hist(waiting, br, freq = FALSE)
+vx <- histg$mids; vy <- histg$density
+delta <- diff(vx)[1]         # h after pretty()
+vx <- c(vx[1] - delta, vx, max(vx) + delta)
+vy <- c(0, vy, 0)            # close the ends
+polygon(vx, vy)
+fpoly <- approxfun(vx, vy)   # fhat, a function
+integrate(fpoly, min(vx), max(vx))
+```
+:::
+::: {.column width="42%"}
+```{r}
+#| label: freq-poly-plot
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.8
+P(mar = c(4.8, 5, 0.5, 1))
+hist(waiting, breaks = br, freq = FALSE, col = "grey88", border = "white", main = "", xlim = range(vx))
+lines(vx, vy, lwd = 5, col = navy); points(vx, vy, pch = 21, bg = gold, cex = 2)
+```
+:::
+::::
+
+- Normal reference width: `r round(2.15 * sd(waiting) * n^(-1/5), 2)` minutes, wider than Scott's 7.27 for the bars.
+
+::: notes
+- The area is 1, so it is a density. Each bar loses a triangle on one side and its neighbor gains the same triangle.
+- In ggplot2: ggplot(geyser, aes(waiting)) + geom_freqpoly(binwidth = h). The book prints geom_frepoly(binsize = h), which does not run.
+:::
+
+## Where Do the Bins Start?
+
+The width is fixed (7.27 minutes), only the **starting point** moves by a quarter of a bin:
+
+```{r}
+#| label: bin-origins
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.18
+#| out-width: 92%
+P(mfrow = c(1, 4), mar = c(4.8, 1, 2.6, 0.5))
+for (s in 0:3) hist(waiting, breaks = seq(34 + s * 7.27 / 4, by = 7.27, length = 12), freq = FALSE, col = if (s %% 2) sky else gold, border = "white", ylim = c(0, .036), ylab = "", yaxt = "n", xlab = "waiting", main = paste("shift", s, "/ 4"))
+```
+
+- Four different estimates from the same data and the same width. Do not choose one, **average** them: with $m$ shifts this is the **averaged shifted histogram** (ASH).
+
+**Example 12.5.** Four histograms of $n=100$ values with $h=1$ have 38, 23, 23 and 30 observations in the bin that contains $x=0.2$:
+$\quad\hat f_{\text{ASH}}(0.2)=\dfrac14\cdot\dfrac{38+23+23+30}{100\cdot 1}=0.285 .$
+
+- Faster: count once on a fine grid with cells of width $h/m$. A cell at distance $j$ from the cell of $x$ shares a bin with $x$ in $m-|j|$ of the $m$ histograms, so its **weight** is $1-|j|/m$.
+
+::: notes
+- Ask first: which of the four histograms is right? None and all. The starting point carries no information, so averaging over it is a natural idea.
+- Formula (12.10): fhat(x) = sum over j of (1 - |j|/m) * nu_(k+j), divided by nh. The next slide has the code.
+:::
+
+## Example 12.6: ASH for Old Faithful
+
+:::: {.columns}
+::: {.column width="55%"}
+```{r}
+m <- 20; h <- 7.27037
+a <- min(waiting) - .5; b <- max(waiting) + .5
+delta <- h / m                   # fine grid
+br <- seq(a - delta*m, b + 2*delta*m, delta)
+nk <- hist(waiting, br, plot = FALSE)$counts
+K <- abs((1 - m):(m - 1))
+fhat <- function(x) {
+  i <- max(which(x > br))        # cell of x
+  k <- (i - m + 1):(i + m - 1)   # neighbors
+  sum((1 - K / m) * nk[k]) / (n * h)
+}
+```
+:::
+::: {.column width="45%"}
+```{r}
+#| label: ash-plot
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.78
+P(mar = c(5, 5, 1, 1))
+z <- seq(a, b + h, .1); f.ash <- sapply(z, fhat)
+hist(waiting, breaks = seq(a, b + h, h), freq = FALSE, col = "grey90", border = "white", main = "", ylim = c(0, max(f.ash)))
+lines(z, f.ash, lwd = 5, col = navy)
+```
+:::
+::::
+
+- The bars have disappeared, but the **width** $h$ is still our choice.
+- When $m\to\infty$, the weights $1-|j|/m$ become the triangular function $K(t)=1-|t|$. This leads to the next idea: forget the bins and give every **observation** its own triangle.
+
+::: notes
+- The package ash (Scott) has fast versions: ash1() and ash2().
+- The textbook says at one place that the ASH converges to the triangular kernel estimate "as n goes to infinity". It is m, the number of shifts.
+:::
+
+# Kernel Density Estimation
+
+## From Bins to Bumps
+
+**Naive estimator:** count the observations closer than $h$ to $x$. The window follows $x$, there are no bins.
+
+$$
+\hat f(x)=\frac{\#\{i:\;|x-x_i|<h\}}{2hn}=\frac1n\sum_{i=1}^n\frac1h\,w\!\left(\frac{x-x_i}{h}\right),\qquad w(t)=\tfrac12\ \text{ for } |t|<1 .
+$$
+
+**Kernel density estimator (KDE):** replace the box $w$ by any symmetric density $K$, the **kernel**:
+
+$$
+\hat f_K(x)=\frac1n\sum_{i=1}^n\frac1h\,K\!\left(\frac{x-x_i}{h}\right).
+$$
+
+- $\frac1hK\big(\frac{x-x_i}{h}\big)$ is a density centered at $x_i$ with spread $h$. Each observation contributes a bump with area $1/n$.
+- The sum has area 1 and is as smooth as $K$. The number $h$ is called the **bandwidth**.
+
+::: question
+Which two things do we have to choose? Which one do you think is more important?
+:::
+
+::: notes
+- Answer: the kernel K and the bandwidth h. Collect votes; the slides after the activity show that h is what matters.
+- Two ways to read the formula. Fix x: a weighted count of the observations near x. Fix i: a bump sitting on x_i. The animation uses the second one.
+:::
+
+## One Bump per Observation, Step by Step
+
+```{r}
+#| label: bumps-anim
+#| opts.label: anim
+#| interval: 1.4
+#| fig-asp: 0.43
+#| fig-alt: One Gaussian kernel per observation is added until the sum of the bumps is the kernel density estimate, then the sample grows and the estimate approaches the true density
+y <- c(-0.77, -0.60, -0.25, 0.14, 0.45, 0.64, 0.65, 1.19, 1.71, 1.74)     # the 10 points of Figure 12.6
+ord <- c(4, 9, 1, 6, 2, 10, 3, 7, 8, 5); set.seed(4750); more <- rnorm(990)
+g <- seq(-4, 4, length = 401); h <- 0.4
+frame <- function(x, h, main, bumps = TRUE, new = NULL, truth = FALSE, total = length(x), ymax = .5) {
+  P(mar = c(4.5, 1, 3.5, 1))
+  plot(NULL, xlim = c(-3.5, 4), ylim = c(0, ymax), xlab = "x", ylab = "", yaxt = "n", main = main)
+  if (truth) lines(g, dnorm(g), lwd = 4, lty = 2, col = orange)
+  if (length(x)) {
+    B <- sapply(x, function(a) dnorm((g - a) / h) / (total * h))
+    if (bumps) matlines(g, B, lty = 1, lwd = if (length(x) > 60) 0.6 else 2.5, col = if (length(x) > 60) "#A7D5E888" else sky)
+    lines(g, rowSums(B), lwd = 6, col = navy)
+    if (!is.null(new)) { polygon(g, B[, new], col = "#FFCC0099", border = gold); segments(x[new], 0, x[new], dnorm(0) / (total * h), lty = 3, lwd = 2) }
+    if (length(x) <= 60) points(x, rep(0, length(x)), pch = 21, bg = gold, cex = 2, lwd = 2, xpd = NA)
+  }
+}
+frame(numeric(0), h, "Ten observations, bandwidth h = 0.4"); points(y, rep(0, 10), pch = 21, bg = gold, cex = 2.4, lwd = 2, xpd = NA)
+for (k in 1:10) { frame(y[ord[1:k]], h, sprintf("Observation %d: add a bump with area 1/10. Area under the sum: %d/10", k, k), new = k, total = 10)
+  points(y, rep(0, 10), pch = 21, bg = ifelse(1:10 %in% ord[1:k], gold, "white"), cex = 2.4, lwd = 2, xpd = NA) }
+frame(y, h, "All 10 bumps are placed: their sum is the estimate. Where bumps overlap, it is high")
+for (N in c(50, 200, 1000)) { x <- c(y, more)[1:N]; frame(x, 1.06 * N^(-1/5), sprintf("%d observations, h = %.2f: many low bumps. The sum approaches f (dashed)", N, 1.06 * N^(-1/5)), truth = TRUE) }
+```
+
+::: notes
+- Step by hand for the first four or five observations. Before each click ask: where does the next bump go, and how high is it at its center? The height is K(0)/(nh) = 0.399/(10 * 0.4), about 0.1.
+- Point at the two points near 0.65: two bumps on almost the same place double the height.
+- Last three frames: the sample grows and h shrinks slowly, like n^(-1/5). One bump becomes unimportant, only the number of bumps in a region matters, and by the law of large numbers this number follows the true density. That is why the method works for every continuous density.
+- These are the 10 points of Figure 12.6 in the textbook, in a random order.
+:::
+
+## Group Activity: A Density by Hand
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three, with **squared paper**. Five buses were late by **2, 3, 5, 6, 10** minutes. Use the triangular kernel $K(t)=1-|t|$ for $|t|<1$.
+
+Each observation gets a triangle from $x_i-h$ to $x_i+h$ with height $\dfrac1{nh}$.
+
+1. Horizontal axis: $-2$ to 14, one box = 1 minute. Vertical axis: 0 to 0.15, one box = 0.025. Person A draws the five triangles for $h=2$, person B for $h=4$.
+2. Add the heights at **every whole minute**, mark the sums, and connect them with straight lines.
+3. Person C computes $\hat f(4)$, $\hat f(6)$, $\hat f(8)$ for both bandwidths **from the formula**. Do the drawings agree?
+4. On the board: the three values and the **number of peaks** for each $h$. Which picture would you show the bus company?
+:::
+
+::: notes
+- Heights: 1/(5 * 2) = 0.1 (4 boxes) for h = 2, and 1/(5 * 4) = 0.05 (2 boxes) for h = 4. Write these on the board after 2 minutes if a group is stuck.
+- Straight lines between whole minutes are exact here: all corners of the triangles are at whole minutes.
+- Values: h = 2 gives 0.10, 0.15, 0; h = 4 gives 0.125, 0.10, 0.0625. Peaks: three for h = 2, one for h = 4 with a long right tail.
+- Common mistakes: the base is 2h wide, not h; forgetting the factor 1/(nh); giving every triangle the height 1. For h = 4 the first triangle starts at -2, a negative delay. That is not a mistake, we discuss it on the next slide.
+- If time is short, B draws only the sums (from the formula) and no triangles.
+- In pairs: A and B draw, and both do task 3 for the other person's bandwidth.
+- Question 4 has no correct answer. With h = 2 the estimate says that a delay of 8 minutes is impossible, which nobody believes from five buses.
+:::
+
+## Checking the Activity
+
+```{r}
+x <- c(2, 3, 5, 6, 10)
+K <- function(t) pmax(0, 1 - abs(t))                          # triangular kernel
+fhat <- function(at, h) sapply(at, function(a) mean(K((a - x) / h)) / h)
+rbind(x = c(4, 6, 8), h2 = fhat(c(4, 6, 8), h = 2), h4 = fhat(c(4, 6, 8), h = 4))
+```
+
+```{r}
+#| label: activity-check
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.19
+#| out-width: 88%
+P(mfrow = c(1, 2), mar = c(4.8, 5, 2.6, 1))
+for (h in c(2, 4)) {
+  plot(NULL, xlim = c(-2, 14), ylim = c(0, .16), xlab = "minutes late", ylab = "", main = sprintf("h = %d", h), las = 1)
+  abline(h = seq(0, .175, .025), v = -2:14, col = "grey92")
+  for (a in x) polygon(c(a - h, a, a + h), c(0, 1 / (5 * h), 0), col = "#FFCC0055", border = gold, lwd = 2)
+  lines(-2:14, fhat(-2:14, h), lwd = 5, col = navy); points(c(4, 6, 8), fhat(c(4, 6, 8), h), pch = 21, bg = orange, cex = 2.2, lwd = 2)
+}
+```
+
+- In `density()`, `bw` is the **standard deviation** of the kernel, here $h/\sqrt6$: write `density(x, bw = 2 / sqrt(6), kernel = "triangular")` for our $h=2$.
+
+::: notes
+- For h = 4 the estimate is positive for negative delays: fhat(0) = 0.0375. Buses can leave early, so this may be fine. For waiting times or prices it would be nonsense; we return to this at "boundaries".
+:::
+
+## The Kernel Matters Little
+
+:::: {.columns}
+::: {.column width="46%"}
+::: midi
+| Kernel | $K(t)$, for $\lvert t\rvert<1$ | $\sigma_K^2$ | Efficiency |
+|:--|:--|:-:|:-:|
+| Gaussian | $\frac1{\sqrt{2\pi}}e^{-t^2/2}$, all $t$ | 1 | 1.051 |
+| Epanechnikov | $\frac34(1-t^2)$ | 1/5 | 1 |
+| Rectangular | $\frac12$ | 1/3 | 1.076 |
+| Triangular | $1-\lvert t\rvert$ | 1/6 | 1.014 |
+| Biweight | $\frac{15}{16}(1-t^2)^2$ | 1/7 | 1.006 |
+:::
+
+- Efficiency (Table 12.2): with the rectangular kernel we need about 7.6% more data than with the best one. That is all.
+:::
+::: {.column width="54%"}
+```{r}
+#| label: kernels-plot
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.66
+P(mar = c(5, 1, 3, 1))
+k <- c("gaussian", "epanechnikov", "rectangular", "triangular", "biweight"); kc <- c(navy, orange, "grey50", pink, "#2a9d8f")
+plot(NULL, xlim = c(35, 115), ylim = c(0, .036), xlab = "waiting", ylab = "", yaxt = "n", main = "Old Faithful: five kernels, the same bw")
+for (j in 1:5) lines(density(waiting, bw = 4, kernel = k[j]), col = kc[j], lwd = 4)
+legend("topleft", k, col = kc, lwd = 4, bty = "n", cex = 1.4)
+```
+:::
+::::
+
+::: tip
+Use the Gaussian or the Epanechnikov kernel and spend your time on the **bandwidth**.
+:::
+
+::: notes
+- To compare kernels fairly, all five have the same standard deviation (bw = 4). With the same h they would look different, because the kernels have different widths.
+- Efficiency in the textbook is the ratio of the sample sizes needed for the same asymptotic MISE. Many other books print the reciprocal, for example 0.930 for the rectangular kernel.
+:::
+
+# Choosing the Bandwidth
+
+## Bandwidth: From Too Small to Too Large
+
+```{r}
+#| label: bandwidth-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.43
+#| fig-alt: Density estimates from many samples for growing bandwidth on the left, and the integrated variance and squared bias on the right
+f <- function(x) .35 * dnorm(x, 54, 6) + .65 * dnorm(x, 80, 8)
+g <- seq(25, 115, length = 181); dx <- g[2] - g[1]; M <- 100; N <- 100
+set.seed(4750); S <- replicate(M, { z <- runif(N) < .35; ifelse(z, rnorm(N, 54, 6), rnorm(N, 80, 8)) })
+hh <- c(.5, .75, 1, 1.5, 2, 3, 4, 5, 6.5, 8, 10, 12.5, 16)
+E <- lapply(hh, function(h) apply(S, 2, function(s) density(s, bw = h, from = 25, to = 115, n = 181)$y))
+v <- sapply(E, function(e) sum(apply(e, 1, var)) * dx); b2 <- sapply(E, function(e) sum((rowMeans(e) - f(g))^2) * dx)
+for (j in seq_along(hh)) {
+  P(mfrow = c(1, 2), mar = c(5, 1, 3.5, 1.5))
+  word <- if (v[j] > 2 * b2[j]) "the samples disagree (variance)" else if (b2[j] > 2 * v[j]) "all wrong in the same way (bias)" else "a good compromise"
+  plot(NULL, xlim = c(30, 110), ylim = c(0, .088), xlab = "waiting time", ylab = "", yaxt = "n", main = sprintf("h = %g: %s", hh[j], word))
+  matlines(g, E[[j]][, 1:25], lty = 1, lwd = 1.5, col = "#A7D5E8"); lines(g, rowMeans(E[[j]]), lwd = 6, col = navy); lines(g, f(g), lwd = 5, lty = 2, col = orange)
+  legend("topleft", c("25 samples", "average estimate", "true f"), col = c(sky, navy, orange), lwd = c(3, 6, 5), lty = c(1, 1, 2), bty = "n", cex = 1.3)
+  par(mar = c(5, 1.5, 3.5, 1)); i <- 1:j
+  plot(NULL, xlim = range(hh), ylim = c(0, .0062), log = "x", xlab = "bandwidth h (log scale)", ylab = "", yaxt = "n", main = sprintf("1000 x MISE = %.1f (variance) + %.1f (bias squared)", 1000 * v[j], 1000 * b2[j]))
+  lines(hh[i], v[i], type = "b", lwd = 4, pch = 19, col = sky); lines(hh[i], b2[i], type = "b", lwd = 4, pch = 19, col = orange); lines(hh[i], (v + b2)[i], type = "b", lwd = 5, pch = 19, col = navy)
+  legend("top", c("variance", "bias squared", "sum = MISE"), col = c(sky, orange, navy), lwd = 5, bty = "n", cex = 1.3)
+}
+```
+
+::: notes
+- Setup: we know the truth (dashed, a mixture that looks like Old Faithful). We draw many samples of size 100 and compute one estimate from each.
+- Small h: the light curves disagree strongly, but their average is on the dashed curve. No bias, large variance.
+- Large h: all curves agree with each other, and all are wrong. The valley between the two groups is filled and the peaks are too low.
+- Ask at h = 1.5: is the right curve still going down? Where will it turn? The minimum is near h = 3 or 4.
+- With real data we have only one light curve and no dashed curve. That is the difficulty of the next slides.
+:::
+
+## Bias, Variance and the Best Bandwidth
+
+For small $h$ and large $nh$, with $\sigma_K^2=\int t^2K(t)dt$ and $R(g)=\int g(x)^2dx$:
+
+$$
+\bias(\hat f(x))\approx\frac{h^2}{2}\sigma_K^2\,f''(x),\qquad
+\var(\hat f(x))\approx\frac{f(x)\,R(K)}{nh}
+$$
+
+$$
+\text{AMISE}(h)=\underbrace{\frac{R(K)}{nh}}_{\text{variance}}+\underbrace{\frac{h^4}{4}\sigma_K^4R(f'')}_{\text{bias}^2}
+\quad\Rightarrow\quad
+h^*=\left(\frac{R(K)}{\sigma_K^4\,R(f'')\,n}\right)^{1/5}
+$$
+
+- **Peaks** ($f''<0$) are estimated too low, **valleys** ($f''>0$) too high. We saw both in the animation.
+- A density with many bumps has a large $R(f'')$ and needs a **small** $h$.
+- The error decreases like $n^{-4/5}$, faster than $n^{-2/3}$ for the histogram.
+
+::: question
+We have 100 observations and use $h=4$. With 3200 observations, which $h$ would you use?
+:::
+
+::: notes
+- AMISE = asymptotic MISE: only the leading terms. The textbook gives the result for the Gaussian kernel (12.13); the general formula is in Scott and Silverman.
+- Answer to the question: 3200/100 = 32 and 32^(1/5) = 2, so h = 2.
+- Where does f'' come from? The estimate at x is an average of f over a window around x. An average over a symmetric window equals f(x) if f is a straight line, so the first error term is the curvature.
+- Factor 2 in h: the bias squared grows 16 times, the variance is halved. So oversmoothing by a factor of 2 is more expensive than undersmoothing, but undersmoothing looks worse.
+:::
+
+## Example 12.7: Rules of Thumb
+
+For a **normal** $f$ and the Gaussian kernel, $h^*=(4/3)^{1/5}\sigma n^{-1/5}=1.06\,\sigma n^{-1/5}$. Silverman's version is a little smaller and robust: $h=0.9\min(S,\text{IQR}/1.34)\,n^{-1/5}$.
+
+```{r}
+h1 <- 1.06 * sd(waiting) * n^(-1/5)
+h2 <- .9 * min(c(IQR(waiting) / 1.34, sd(waiting))) * n^(-1/5)
+c(h1 = h1, h2 = h2, nrd = bw.nrd(waiting), nrd0 = bw.nrd0(waiting), SJ = bw.SJ(waiting))
+```
+
+```{r}
+#| label: geyser-bw
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.19
+#| out-width: 88%
+P(mfrow = c(1, 4), mar = c(4.8, 1, 2.8, 0.5))
+for (bw in list(1, "SJ", "nrd0", 10)) { d <- density(waiting, bw = bw)
+  plot(d, lwd = 4, col = navy, ylab = "", yaxt = "n", xlab = "waiting", ylim = c(0, .045), main = sprintf("%sbw = %.2f", if (is.character(bw)) paste0(bw, ": ") else "", d$bw)); rug(waiting, col = orange) }
+```
+
+- `density()` uses `bw.nrd0` by default. For two groups, a **normal** reference tends to be too smooth.
+- `bw.SJ` (Sheather-Jones) estimates $R(f'')$ from the data. The help page suggests it.
+
+::: notes
+- The book's numbers: h1 = 4.7085, h2 = 3.9978.
+- Why too smooth: for a bimodal density the overall standard deviation (13.9) is large because the groups are apart, not because the groups are wide.
+:::
+
+## Cross-Validation: Let the Data Choose
+
+A good $h$ gives a high density to observations that were **not used**. Leave out $x_i$, estimate $f$ from the others, evaluate at $x_i$:
+$\quad\text{LCV}(h)=\sum_{i=1}^n\log\hat f_{h,(-i)}(x_i)$.
+
+:::: {.columns}
+::: {.column width="58%"}
+```{r}
+lcv <- function(h, x) {
+  n <- length(x)
+  D <- dnorm(outer(x, x, "-") / h) / h
+  loo <- (rowSums(D) - diag(D)) / (n - 1)
+  sum(log(loo))
+}
+h <- seq(1.5, 8, by = 0.25)
+score <- sapply(h, lcv, x = waiting)
+c(lcv = h[which.max(score)], ucv = bw.ucv(waiting))
+```
+
+- `bw.ucv()` minimizes an estimate of the squared error instead (the textbook uses `ucv()` in Example 12.15).
+:::
+::: {.column width="42%"}
+```{r}
+#| label: lcv-plot
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.66
+P(mar = c(5, 5, 1, 1))
+plot(h, score, type = "b", pch = 19, lwd = 3, col = navy, xlab = "h", ylab = "LCV(h)", yaxt = "n"); axis(2, c(-1190, -1180, -1170), cex.axis = 1.4); abline(v = h[which.max(score)], lwd = 3, lty = 2, col = orange)
+```
+:::
+::::
+
+::: question
+What would happen without `- diag(D)`, that is, if $x_i$ helps to predict itself?
+:::
+
+::: notes
+- Answer: the bump of x_i at x_i has height K(0)/(nh), which goes to infinity when h goes to 0. The best h would be 0: one spike on each observation. It is the same mistake as choosing a regression model by its residual sum of squares (Lecture 16).
+- The answers of the four methods here: about 2.2 (ucv), 2.6 (SJ), 3.25 (likelihood CV), 4.0 (default). All four show the two groups. Choosing between 2.5 and 3.5 is not important.
+- Go back to the vote at the beginning: 1 minute and 24 minutes are both far from these values.
+- Cross-validation can go wrong for rounded data with many ties. Always look at the score curve.
+:::
+
+## Examples 12.8 - 12.9: Precipitation in 70 Cities
+
+```{r}
+d <- density(precip)                        # default: bw.nrd0
+fhat <- approxfun(d$x, d$y)                 # linear interpolation: a function of x
+xnew <- seq(0, 70, 10)
+round(setNames(fhat(xnew), xnew), 4)
+```
+
+```{r}
+#| label: precip-plot
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.2
+#| out-width: 88%
+P(mfrow = c(1, 3), mar = c(4.8, 1, 2.8, 0.5))
+for (bw in list("nrd0", 1.06 * sd(precip) * 70^(-1/5), bw.ucv(as.numeric(precip)))) { e <- density(precip, bw = bw)
+  plot(e, lwd = 4, col = navy, ylab = "", yaxt = "n", xlab = "inches per year", ylim = c(0, .037), main = sprintf("bw = %.2f", e$bw)); rug(precip, col = orange); abline(v = 0, lty = 2, lwd = 2) }
+```
+
+- `density()` returns 512 points. `approxfun()` makes a function that you can evaluate and integrate.
+
+::: question
+Look at the dashed line at 0. What is wrong with these estimates?
+:::
+
+::: notes
+- Answer: all three give a positive density to negative precipitation. The next slide shows a repair on simulated data, where we know the true density.
+- Bandwidths from left to right: default 3.85, normal reference 6.21, cross-validation 4.86. The first two are in Example 12.8.
+- Compared with the book, the density values differ a little in the third digit, because density() was improved in R 4.4.
+:::
+
+## Examples 12.10 - 12.11: The Boundary Problem
+
+:::: {.columns}
+::: {.column width="52%"}
+```{r}
+set.seed(4750)
+x <- rexp(1000, 1)
+d <- density(x)                     # ordinary
+xx <- c(x, -x)                      # reflect
+g <- density(xx, bw = bw.nrd0(x))
+ghat <- approx(g$x, g$y, xout = 0)$y
+c(ordinary = approx(d$x, d$y, xout = 0)$y,
+  reflected = 2 * ghat, true = dexp(0))
+```
+
+- Near 0, half of every bump falls on the **impossible** side, so $\hat f(0)\approx\frac12f(0)$.
+- **Reflection:** add the mirror points $-x_i$, estimate $\hat g$, and use $\hat f(x)=2\hat g(x)$ for $x\ge0$.
+:::
+::: {.column width="48%"}
+```{r}
+#| label: boundary-plot
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.75
+P(mar = c(5, 5, 1, 1))
+plot(NULL, xlim = c(-1, 4), ylim = c(0, 1), xlab = "x", ylab = "density"); rect(-2, -1, 0, 2, col = "grey92", border = NA)
+u <- seq(0, 4, .01); lines(u, dexp(u), lwd = 4, lty = 2, col = orange); lines(d, lwd = 5, col = sky); lines(g$x[g$x >= 0], 2 * g$y[g$x >= 0], lwd = 5, col = navy)
+legend("topright", c("ordinary", "reflected", "true f"), col = c(sky, navy, orange), lwd = 5, lty = c(1, 1, 2), bty = "n", cex = 1.6)
+```
+:::
+::::
+
+::: danger
+Waiting times, prices, p-values: if the data have a hard limit, check the estimate near that limit.
+:::
+
+::: notes
+- The bandwidth is chosen from the n original points, not from the 2n points.
+- The reflected estimate has slope 0 at x = 0, because the reflected sample is symmetric. That is why it is still too low at 0 for the exponential density: the true slope is -1. Boundary kernels (Scott) do better.
+- Another option is to estimate the density of log(x) and transform back.
+:::
+
+## Examples 12.12 - 12.13: Binning in Two Dimensions
+
+:::: {.columns}
+::: {.column width="56%"}
+```{r}
+bin2d <- function(x, rule = "Sturges") {
+  h1 <- hist(x[, 1], rule, plot = FALSE)
+  h2 <- hist(x[, 2], rule, plot = FALSE)
+  freq <- table(cut(x[, 1], h1$breaks),
+                cut(x[, 2], h2$breaks))
+  area <- outer(diff(h1$breaks),
+                diff(h2$breaks))
+  list(freq = freq, mids1 = h1$mids,
+       mids2 = h2$mids,
+       fhat = freq / (nrow(x) * area))
+}
+```
+:::
+::: {.column width="44%"}
+```{r}
+#| label: bin2d-plot
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.8
+set.seed(4750); x <- matrix(rnorm(4000), 2000, 2); b <- bin2d(x)
+par(mar = c(1, 1, 0, 1))
+persp(b$mids1, b$mids2, unclass(b$fhat), shade = .4, col = gold, theta = 45, phi = 30, ltheta = 60, xlab = "X", ylab = "Y", zlab = "density", cex.lab = 1.4)
+```
+:::
+::::
+
+- As before, $\hat f=\text{count}/(n\times\text{bin area})$. The figure joins the heights at the bin midpoints for 2000 standard bivariate normal points: a **density polygon**.
+- Try `bin2d(iris[1:50, 1:2])$freq` (Example 12.12).
+
+::: notes
+- Code to read at home. The only new line is the area of a bin.
+- The function in the textbook returns the breaks and midpoints and computes the density outside.
+:::
+
+## Examples 12.14 - 12.15: Smooth Surfaces
+
+**Product kernel:** a bump in every direction, with one bandwidth per variable (here $d=2$):
+$\displaystyle\;\hat f(\bx)=\frac{1}{nh_1h_2}\sum_{i=1}^nK\Big(\frac{x_1-x_{i1}}{h_1}\Big)K\Big(\frac{x_2-x_{i2}}{h_2}\Big)$
+
+```{r}
+#| include: false
+set.seed(4750)
+Sig <- matrix(c(1, .9, .9, 1), 2); Z <- mvrnorm(2000, c(0, 0), Sig)
+mu <- matrix(c(0, 1, 4, 0, 3, -1), 3, 2); i <- sample(1:3, 2000, replace = TRUE, prob = c(.2, .3, .5))
+X <- mu[i, ] + matrix(rnorm(4000), 2000)
+x <- X[, 1]; y <- X[, 2]
+est <- ash::ash2(ash::bin2(Z, nbin = c(30, 30)), m = c(5, 5), kopt = c(1, 0))$z   # bivariate ASH
+```
+
+```{r}
+fhat <- kde2d(x, y, n = 60)                              # normal reference bandwidths
+fhat.cv <- kde2d(x, y, h = c(ucv(x), ucv(y)), n = 60)    # bandwidths by cross-validation
+```
+
+```{r}
+#| label: surfaces
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.25
+#| out-width: 86%
+P(mfrow = c(1, 3), mar = c(3, 3, 2.8, 1))
+r <- apply(Z, 2, range); s <- function(k) seq(r[1, k], r[2, k], length = 30)
+contour(s(1), s(2), est, main = "ASH, normal, rho = 0.9", col = navy, lwd = 2, drawlabels = FALSE)
+contour(fhat, main = "Mixture: normal reference", col = navy, lwd = 2, drawlabels = FALSE); points(mu, pch = 17, col = orange, cex = 2.5)
+contour(fhat.cv, main = "Mixture: cross-validation", col = navy, lwd = 2, drawlabels = FALSE); points(mu, pch = 17, col = orange, cex = 2.5)
+```
+
+- The ASH (left) is too smooth: it makes the narrow ridge of $\rho=0.9$ too wide. For the three groups (centers: triangles), cross-validation gives a rougher surface than the normal reference.
+
+::: notes
+- The ASH uses the settings of the book (30 x 30 bins, m = 5). The density that it shows has a correlation of about 0.64 instead of 0.9: smoothing adds the same spread in every direction, and the narrow direction suffers most.
+- Mixture weights 0.2, 0.3, 0.5; centers (0,0), (1,3), (4,-1).
+- kde2d and ucv are in MASS; n = 60 is the number of grid points in each direction (default 25).
+- kde2d wants bandwidths on the scale of bandwidth.nrd(), which is 4 times the usual h of a Gaussian kernel. The help page says so in one line, and many people miss it.
+- The package ks fits a full bandwidth matrix, so that the bumps can be tilted.
+:::
+
+## The Curse of Dimensionality
+
+```{r}
+d <- c(1, 2, 3, 5, 10)
+data.frame(d = d,
+           rate = sprintf("n^(-%.2f)", 4 / (4 + d)),    # of the best AMISE
+           n.needed = round(100^((4 + d) / 5)),         # to match n = 100, d = 1
+           side = round(0.10^(1 / d), 2))               # cube with 10% of the data
+```
+
+- **Rate:** the best bandwidth is $h_j\propto n^{-1/(4+d)}$, and the error decreases only like $n^{-4/(4+d)}$.
+- **Why:** a neighborhood in 10 dimensions is not local. A cube that catches 10% of uniform data has side 0.79, that is 79% of the range of every variable.
+
+::: alert
+Density estimation works well for $d=1$ or 2. For more variables, reduce the dimension first (PCA, Lecture 10) or use a model such as a normal mixture (EM, Lecture 25).
+:::
+
+::: notes
+- n.needed uses only the rate and ignores the constants, so read it as an order of magnitude: about 400,000 observations in 10 dimensions for what 100 give in one.
+- The same argument explains why k nearest neighbors (Lecture 4) gets worse with many predictors.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, a pocket calculator is enough.
+
+::: question
+1. Data: 1, 4, 6. Rectangular kernel $K(t)=\frac12$ for $|t|<1$, bandwidth $h=2$. Compute $\hat f(3.5)$ and $\hat f(5)$.
+2. $n=1000$, standard deviation 5, IQR 6, range 40. How many classes do Sturges, Scott and Freedman-Diaconis suggest?
+3. A program uses **twice** the optimal bandwidth. By which factors do the squared bias and the variance change?
+:::
+
+::: grad
+4. Minimize $\text{AMISE}(h)$ and derive $h^*$. Then show that a Gaussian kernel and a normal $f$ give $h^*=1.06\,\sigma n^{-1/5}$. Use $R(K)=\frac{1}{2\sqrt\pi}$ and $R(f'')=\frac{3}{8\sqrt\pi\,\sigma^5}$.
+:::
+
+::: notes
+- 1: only 4 is within 2 of 3.5: (1/(3 * 2)) * (1/2) = 1/12 = 0.083. For 5: both 4 and 6 count, so 1/6 = 0.167.
+- 2: Sturges ceiling(1 + 9.97) = 11; Scott h = 3.49 * 5 * 0.1 = 1.745, 40/1.745 = 22.9, so 23; FD h = 2 * 6 * 0.1 = 1.2, 33.3, so 34.
+- 3: squared bias times 16, variance times 1/2.
+- 4: -R(K)/(nh^2) + h^3 sigma_K^4 R(f'') = 0. The ratio R(K)/R(f'') = (4/3) sigma^5.
+:::
+
+## Into the Package: `CompStat` 0.0.21
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `hist_bins(x, rule)`: number of classes, bin width and breaks by the rule of Sturges, Scott or Freedman-Diaconis
+- `kde(x, at, h, kernel)`: the kernel density estimate at the points `at`, for five kernels
+- `bw_lcv(x, h)`: leave-one-out likelihood cross-validation over a grid of bandwidths
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+kde(c(2, 3, 5, 6, 10), at = c(4, 6, 8), h = 2, kernel = "triangular")     # the activity
+best <- bw_lcv(MASS::geyser$waiting, h = seq(1.5, 8, by = 0.25))
+best$h
+```
+
+- `kde()` uses $h$ exactly as in the formula of this lecture, not the standard deviation of the kernel. For the Gaussian kernel both are the same.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+from scipy.stats import gaussian_kde
+
+def kde(x, at, h):                                # Gaussian kernel
+    t = (np.asarray(at)[:, None] - np.asarray(x)[None, :]) / h
+    return np.exp(-t**2 / 2).sum(axis=1) / (len(x) * h * np.sqrt(2 * np.pi))
+
+rng = np.random.default_rng(4750)
+x = np.concatenate([rng.normal(54, 6, 100), rng.normal(80, 8, 200)])
+at = np.array([50.0, 65.0, 80.0])
+
+ours  = kde(x, at, h=4.0)
+scipy = gaussian_kde(x, bw_method=4.0 / x.std(ddof=1))(at)     # a factor, not h
+print(np.allclose(ours, scipy))                               # True
+```
+:::
+
+- `gaussian_kde` wants the bandwidth as a **multiple of the standard deviation**. Every program has its own convention, so always test with one bump.
+- The full script has bin rules, cross-validation and reflection: `python/21-density.py`.
+
+## Summary
+
+- **Histogram:** $\hat f=\nu_k/(nh)$. Use Scott or Freedman-Diaconis; Sturges has too few bins for large $n$.
+- **ASH** averages over the starting point of the bins and leads to the triangular kernel.
+- **KDE:** one bump with area $1/n$ per observation. The kernel matters little, the **bandwidth** matters a lot.
+- Small $h$: variance. Large $h$: bias. Best $h\propto n^{-1/5}$; in practice `bw.SJ()` or cross-validation.
+- Take care at **boundaries** (reflection), and do not expect much for $d>2$.
+
+::: prep
+**Computer arithmetic (Lecture 22, starts with Quiz 9).** Read Rizzo 13.1 up to Example 13.2 (about 5 pages), see the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html), and be ready to answer:
+
+1. Why is `.3 - .1 == .2` FALSE in R, and what should you write instead?
+2. $\Gamma(199.5)/\Gamma(199)$ is about 14. Why does `gamma(199.5) / gamma(199)` give `NaN`, and how do you compute the ratio?
+:::

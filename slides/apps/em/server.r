@@ -23,12 +23,12 @@ shinyServer(function(input, output, clientData, session) {
     
     p.hat <- matrix(0, nr=n, nc=B);
     while (ans==1 & k < iter.max) {
-      for (j in 1:B) {p.hat[,j] <- dnorm(data,mean = par$mu[[k]][j], sd=sqrt(par$sigma2[[k]][j]))}
+      for (j in 1:B) {p.hat[,j] <- par$pi[[k]][j]*dnorm(data,mean = par$mu[[k]][j], sd=sqrt(par$sigma2[[k]][j]))} # E-step: prior weight times density
       p.hat <- p.hat/apply(p.hat,1,sum); k <- k + 1; if (sum(is.nan(p.hat))>0) p.hat[is.nan(p.hat)] <- 0;
       par$pi[[k]] <- apply(p.hat,2,mean);
       if (input$fixms!=TRUE) {
         par$mu[[k]] <- apply(p.hat*data,2,sum)/(n*par$pi[[k]]);
-        par$sigma2[[k]] <- apply(p.hat*outer(data,par$mu[[k]],"-")^2,2,sum)/(n*par$pi[[k]])
+        par$sigma2[[k]] <- pmax(apply(p.hat*outer(data,par$mu[[k]],"-")^2,2,sum)/(n*par$pi[[k]]), var(data)/400) # lower limit: no component may collapse
       } else {
         par$mu[[k]] <- par$mu[[k-1]]; par$sigma2[[k]] <- par$sigma2[[k-1]]
       }
@@ -51,7 +51,7 @@ shinyServer(function(input, output, clientData, session) {
     inData <- as.vector(na.exclude(inData[,input$column]));
     bins <- seq(min(inData), max(inData), length.out = input$bins + 1)
     result <- EM(data=inData, B=input$modes); K <- length(result$pi);
-    rData <- range(hist(inData, breaks = bins, probability = TRUE, plot = FALSE)$density)*1.25
+    rData <- range(hist(inData, breaks = bins, plot = FALSE)$density)*1.25
     hist(inData, breaks = bins, col = 'darkgray', border = 'white', probability = TRUE, xlab="Data", main = "Histogram and GMM fits", ylim=c(0,max(rData)))
     if ("init" %in% input$show) {
       pars <- list(pi=result$pi[[1]],mu=result$mu[[1]],sigma2=result$sigma2[[1]]);
@@ -77,9 +77,10 @@ shinyServer(function(input, output, clientData, session) {
     for (B in 1:m) {
       result[[B]] <- EM(data=inData, B=B); K[B] <- length(result[[B]]$pi);
         pars[[B]] <- list(pi=result[[B]]$pi[[K[B]]],mu=result[[B]]$mu[[K[B]]],sigma2=result[[B]]$sigma2[[K[B]]])
-        logL[B] <- sum(log(dmnorm(inData,pars[[B]]))); AIC[B] <- 2*3*B-2*logL[B]; BIC[B] <- 3*B*log(n)-2*logL[B]
+        npar <- ifelse(input$fixms==TRUE, B-1, 3*B-1) # free parameters: the B probabilities add to 1
+        logL[B] <- sum(log(dmnorm(inData,pars[[B]]))); AIC[B] <- 2*npar-2*logL[B]; BIC[B] <- npar*log(n)-2*logL[B]
     }
-    plot(AIC, type="b", log="y", axes=FALSE, xlab="# of Modes", ylab="AIC/BIC", main = "Information Criterion", ylim=range(c(AIC,BIC),na.rm=TRUE))
+    plot(AIC, type="b", axes=FALSE, xlab="# of Modes", ylab="AIC/BIC", main = "Information Criterion", ylim=range(c(AIC,BIC),na.rm=TRUE))
     points(BIC, col=2, pch=20, type="b"); vAIC <- which(AIC==min(AIC,na.rm=TRUE)); vBIC <- which(BIC==min(BIC,na.rm=TRUE))
     abline(v=vAIC,lty=2); abline(v=vBIC,lty=3,col=2); 
     axis(1,at=c(1,vAIC,vBIC,m),labels=c(as.character(c(1,vAIC,vBIC,m)))); axis(2)
@@ -95,6 +96,6 @@ shinyServer(function(input, output, clientData, session) {
     result <- EM(data=inData, B=input$modes);
     tab <- cbind(t(matrix(unlist(result$pi),nr=input$modes)),t(matrix(unlist(result$mu),nr=input$modes)),t(matrix(unlist(result$sigma2),nr=input$modes)))
     colnames(tab) <- paste(rep(c("pi","mu","s2"),each=input$modes),rep(1:input$modes,3),sep=".")
-    ifelse(input$fixms==TRUE,return(data.frame(tab[2,1:(ncol(tab)/3)])),return(data.frame(tab[,1:min(ncol(tab),100)])))
+    ifelse(input$fixms==TRUE,return(data.frame(pi=tab[nrow(tab),1:(ncol(tab)/3)])),return(data.frame(tab[,1:min(ncol(tab),100)])))
   })
 })

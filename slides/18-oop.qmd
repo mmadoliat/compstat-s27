@@ -1,0 +1,1040 @@
+---
+title: "Object-Oriented<br>Programming in R 🧱"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/18-oop/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+
+# Lecture 18: Object-Oriented Programming in R
+
+<h2> One function name, many behaviors </h2>
+<h2> S3: classes, generics, methods, inheritance </h2>
+<h2> S4: formal classes with slots </h2>
+<h2> R6: objects that change in place </h2>
+<h2> S7, and which system to choose </h2>
+
+::: notes
+- Source: our short course SCoRT (OOP in R) and the 2025 scripts S3.R, S4.R, R6.R, OO-vs-Base.R. Reference: Wickham, Advanced R (2nd ed.), Chapters 12 to 16.
+- Pacing (75 min, no quiz): warm-up ~5 | opening, goals, two styles, base types ~9 | S3 class, generics, methods ~15 | new generic, inheritance, dispatch animation ~11 | group activity and check ~14 | S4 ~7 | R6 with animation ~10 | S7 and choice ~3 | wrap-up ~1. S3 takes about half of the time.
+- If time is short, skip "A New Generic: `cv_error()`" and "An Online Learner in R6: Mean and Variance in Batches" (code to read at home).
+- "Quiz Practice" is not in the plan. Students solve it at home.
+- Before class: open the shared class document (Lecture 17) and add a section for the warm-up and one per group.
+- Running example: k-nearest-neighbor regression (Lecture 4 and the app of Lecture 17) becomes a class "knnreg".
+:::
+
+```{r}
+#| include: false
+library(R6)
+library(S7)
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"
+```
+
+## Welcome Back: Four Quick Questions
+
+Type your four answers into the shared class document. You have two minutes.
+
+::: question
+1. We bootstrap the correlation of 15 law schools. How many **rows** does each bootstrap sample have?
+2. In a Shiny server, `d <- reactive(rexp(input$n))`. How do you compute the mean of the sample?
+3. After these three lines, what is `x`?
+:::
+
+```{r}
+x <- c(1, 2, 3)
+y <- x
+y[1] <- 99
+```
+
+::: question
+4. What does `class(lm(mpg ~ wt, data = mtcars))` return?
+:::
+
+- Questions 3 and 4 are the start of today's lecture.
+
+::: notes
+- 1: 15 rows, drawn with replacement; 2: mean(d()), with parentheses; 3: x is still 1 2 3, because R copies when y is modified; 4: "lm".
+- Question 3 returns in the R6 part, where the answer is different.
+- Use the answers to see what needs a one-minute review. Do not spend more than 5 minutes here.
+:::
+
+## One Function, Three Pictures
+
+```{r}
+#| label: three-plots
+#| fig-width: 15
+#| fig-asp: 0.22
+#| out-width: 86%
+#| echo: !expr 3:5
+par(mfrow = c(1, 3), mar = c(5, 5, 3, 1), cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.7, pch = 19, col = navy)
+fit <- lm(mpg ~ wt, data = mtcars)
+plot(mtcars$wt)                    # a numeric vector
+plot(iris$Species, col = sky)      # a factor
+plot(lm(mpg ~ wt, data = mtcars), which = 1)     # a fitted model
+```
+
+::: question
+How does `plot()` know what to draw? How many **versions** of `plot()` does R have now: 3, 30, or 300?
+:::
+
+::: fragment
+```{r}
+length(methods("plot"))
+```
+
+- One name, a different behavior for each **class** of the argument: **polymorphism**.
+:::
+
+::: notes
+- The number depends on the loaded packages. Let one student run length(methods("plot")) and another one length(methods("print")).
+- First idea of many students: one big function with if (is.factor(x)) ... else if ... That would need the authors of base R to know every class that anybody will ever invent.
+- print(), summary(), predict() work in the same way for lm, glm, boot, density, hclust objects.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. explain what a **class**, a **generic** and a **method** are;
+2. write an S3 class with a **constructor**, a **validator** and a **helper**;
+3. predict which method runs, also with **inheritance** and `NextMethod()`;
+4. read S4 code with slots, generics and `setMethod()`;
+5. say when an object should **change in place**, and use R6 for it.
+
+::: alert
+Why in a statistics course? If your estimator returns an object with `print()`, `summary()` and `predict()` methods, other people can use it without reading a manual.
+:::
+
+## Two Styles of Object-Oriented Programming
+
+:::: {.columns}
+::: {.column width="50%"}
+**Functional** (S3, S4, S7)
+
+- Methods belong to **functions** (generics).
+- Call: `generic(object, ...)`
+
+```{.r}
+summary(fit)
+predict(fit, newdata)
+```
+
+- Objects are **copied** when you modify them.
+:::
+::: {.column width="50%"}
+**Encapsulated** (R6, reference classes)
+
+- Methods belong to **objects**.
+- Call: `object$method(...)`
+
+```{.r}
+session$setInputs(n = 50)
+learner$train(task)
+```
+
+- Objects are **changed in place**.
+:::
+::::
+
+- `session` in a Shiny app (Lecture 17) is an R6 object. Packages for machine learning such as `mlr3` use the same style. In Python, almost everything is encapsulated.
+
+::: question
+You already used both styles. Which style is `x()` for a reactive expression, and which one is `anova(fit1, fit2)`?
+:::
+
+::: notes
+- anova() is functional: a generic with a method for lm. x() is neither: a reactive expression is just a function. It is a trick question that shows that not everything is object-oriented.
+- Learner and task are from mlr3: learner$train(task) changes the learner.
+:::
+
+## Base Types and Objects with a Class
+
+:::: {.columns}
+::: {.column width="60%"}
+```{r}
+f <- factor(c("low", "high", "low"))
+c(is.object(1:3), is.object(f))
+typeof(f)
+attributes(f)
+```
+:::
+::: {.column width="40%"}
+![](images/oop/oo-venn.png){width="90%" fig-alt="Everything in R is an object; some are base objects, some are OO objects"}
+
+- Everything in R is an object with a **base type**: `"double"`, `"integer"`, `"list"`, `"closure"`, ...
+- Only some objects have a **class attribute**. These are the "OO objects".
+:::
+::::
+
+- A factor is an **integer** vector, here `r paste(unclass(f), collapse = ", ")`, with two attributes. `unclass(f)` shows it.
+
+::: notes
+- Ask: what is typeof(mtcars)? A list. And typeof(mean)? A closure.
+- The function sloop::otype() tells which system an object belongs to: "base", "S3", "S4", "R6".
+- The picture is from Advanced R, Chapter 12.
+:::
+
+# S3: Informal Classes
+
+## An S3 Object Is a Base Type with a Class
+
+```{r}
+obj <- list(x = 1:3, y = c(2, 4, 6))
+class(obj) <- "my_class"                        # that is all
+inherits(obj, "my_class")
+```
+
+- No definition, no registration, and **no check**:
+
+```{r}
+fit <- lm(log(mpg) ~ log(disp), data = mtcars)
+class(fit) <- "Date"                            # turn a regression into a date?
+try(print(fit))
+```
+
+::: danger
+R does not stop you from giving an object the wrong class. Safety comes from the way in which **you** create objects, and that is the topic of the next slides.
+:::
+
+::: notes
+- This answers the first preparation question: a class attribute turns a list into an S3 object.
+- The error comes late and is not helpful: print.Date() was called with a list of regression results.
+- Use inherits(x, "my_class") for a test, not class(x) == "my_class". The class can be a vector with several names.
+:::
+
+## Three Functions for a Good S3 Class
+
+::: algo
+1. **Constructor** `new_knnreg()`: puts the object together. Fast, assumes good input, for developers.
+2. **Validator** `validate_knnreg()`: checks the values and gives helpful errors.
+3. **Helper** `knnreg()`: for users. Converts the input, then calls 1 and 2.
+:::
+
+```{r}
+new_knnreg <- function(x, y, k) {
+  stopifnot(is.matrix(x), is.numeric(y), is.integer(k))
+  structure(
+    list(x = x, y = y, k = k, center = colMeans(x), scale = apply(x, 2, sd)),
+    class = "knnreg")
+}
+```
+
+::: question
+k-NN regression has no coefficients. What does the object have to **store**, so that we can predict later?
+:::
+
+::: notes
+- Answer: the training data, k, and the center and scale of the training predictors. "Fitting" a k-NN model means remembering the data.
+- structure() returns its first argument with the additional attributes; it sets the class in one step.
+:::
+
+## The Validator and the Helper
+
+```{r}
+validate_knnreg <- function(obj) {
+  n <- nrow(obj$x)
+  if (n != length(obj$y)) stop("`x` and `y` need the same number of rows", call. = FALSE)
+  if (obj$k < 1 || obj$k > n) stop("`k` must be between 1 and n", call. = FALSE)
+  obj                                              # return the object
+}
+knnreg <- function(x, y, k = 5) {
+  validate_knnreg(new_knnreg(as.matrix(x), as.numeric(y), as.integer(k)))
+}
+```
+
+```{r}
+X <- mtcars[, c("wt", "qsec")]
+fit <- knnreg(X, mtcars$mpg, k = 5)
+try(knnreg(X, mtcars$mpg, k = 100))
+```
+
+- The user sees one function and an error message that says **what to change**.
+
+::: notes
+- Ask: why not put everything into one function? Because the constructor is also used inside other functions, where the expensive checks are not needed.
+- The package version has more checks, for example for a column with standard deviation 0.
+:::
+
+## A Generic Does Almost Nothing
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| output.lines: 2
+print
+```
+
+```{r}
+sloop::s3_dispatch(print(ordered("low")))
+```
+:::
+::: {.column width="50%"}
+`UseMethod("print")` looks at the class of the **first argument** and searches for a function with the name
+
+$$\texttt{generic.class}$$
+
+1. for each entry of `class(x)`, from left to right;
+2. then `print.default`;
+3. if nothing is found: an error.
+:::
+::::
+
+- `class(ordered("low"))` is `c("ordered", "factor")`. There is no `print.ordered()`, so `print.factor()` runs (`=>`). `print.default()` also exists (`*`), but it is not used.
+- `methods(class = "density")` lists what you can do with an object, here among others `plot` and `print`.
+
+::: notes
+- This answers the second preparation question.
+- An object without a class attribute is also dispatched: for the matrix matrix(1:4, 2) R tries print.matrix, print.integer, print.numeric and then print.default.
+- The package sloop is only a tool for learning; you do not need it to write classes.
+- To read a method that is not exported: getS3method("print", "density") or `stats:::print.density`.
+- A dot in a name does not make a method: t.test() is a generic of its own, not the method of t() for the class "test".
+:::
+
+## Methods for `knnreg`: `print()` and `predict()`
+
+```{r}
+print.knnreg <- function(x, ...) {
+  cat("k-NN regression with k =", x$k, "on n =", nrow(x$x), "observations\n")
+  invisible(x)
+}
+predict.knnreg <- function(object, newdata = object$x, k = object$k, ...) {
+  train <- t(scale(object$x, object$center, object$scale))
+  new <- scale(as.matrix(newdata), object$center, object$scale)
+  apply(new, 1, function(x0) mean(object$y[order(colSums((train - x0)^2))[1:k]]))
+}
+```
+
+```{r}
+fit                                                # calls print(fit)
+predict(fit, newdata = data.frame(wt = c(2, 3.5), qsec = c(20, 17)))
+```
+
+- A method has the **same arguments** as its generic: `print(x, ...)`, `predict(object, ...)`. It may add its own, like `newdata`.
+- `print` methods return the object with `invisible()`, so that `y <- print(fit)` works.
+
+::: notes
+- Look at the generic first (args(predict)) and copy its arguments. R CMD check compares them (Lecture 19).
+- The new points are scaled with the center and scale of the training data, not with their own.
+- Ask: which function runs when I only type fit and press Enter? print(), and then print.knnreg().
+:::
+
+## Methods for `knnreg`: `summary()` and `plot()`
+
+:::: {.columns}
+::: {.column width="54%"}
+```{r}
+#| label: knn-plot
+#| fig-show: hide
+summary.knnreg <- function(object, ...) {
+  y <- object$y; e <- y - predict(object)
+  c(k = object$k, rmse = sqrt(mean(e^2)),
+    r2 = 1 - sum(e^2) / sum((y - mean(y))^2))
+}
+plot.knnreg <- function(x, ...) {
+  plot(predict(x), x$y, xlab = "fitted",
+       ylab = "observed", ...)
+  abline(0, 1, lty = 2)
+}
+summary(fit)
+plot(fit, pch = 19, main = "k = 5")
+```
+
+- `plot(fit)` calls **our** method. Inside it, `plot()` with two numeric vectors goes to `plot.default()`.
+:::
+::: {.column width="46%"}
+```{r}
+#| label: knn-plot2
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.85
+par(mar = c(5, 5, 3, 1)); plot(fit, pch = 19, main = "k = 5", col = navy, cex = 1.8, cex.lab = 1.6, cex.axis = 1.5, cex.main = 1.7)
+```
+:::
+::::
+
+::: notes
+- Look at the extremes: the two cars with the highest mpg (32.4 and 33.9) are above the line and the two with the lowest (both 10.4) are below it. An average of neighbors pulls extreme values toward the middle.
+- In the package, summary() returns an object of class "summary.knnreg" with its own print method. That is the usual convention: summary.lm works like this.
+- The dots pass main, pch and other graphical parameters to plot.default().
+:::
+
+## A New Generic: `cv_error()`
+
+:::: {.columns}
+::: {.column width="58%"}
+```{r}
+cv_error <- function(object, ...)
+  UseMethod("cv_error")          # the generic
+cv_error.knnreg <- function(object, ks, ...) {
+  n <- nrow(object$x)
+  sapply(ks, function(k) mean(sapply(1:n,
+    function(i) {                # leave out i
+      f <- knnreg(object$x[-i, ], object$y[-i], k)
+      new <- object$x[i, , drop = FALSE]
+      (object$y[i] - predict(f, new))^2
+    })))
+}
+```
+:::
+::: {.column width="42%"}
+```{r}
+#| label: cv-plot
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.72
+ks <- 1:15; cv <- cv_error(fit, ks); par(mar = c(5, 5, 1, 1))
+plot(ks, cv, type = "b", pch = 19, lwd = 3, col = navy, cex = 1.6, xlab = "k", ylab = "LOOCV error", cex.lab = 1.6, cex.axis = 1.4)
+points(which.min(cv), min(cv), cex = 3.4, lwd = 4, col = orange)
+```
+:::
+::::
+
+- This is the **leave-one-out** cross-validation of Lecture 16. It chooses $k=$ `r which.min(cv)` for these data.
+- One line creates the generic. Later somebody can add `cv_error.lm()` without touching our code.
+
+::: question
+What happens now with `cv_error(lm(mpg ~ wt, mtcars))`?
+:::
+
+::: notes
+- Skippable.
+- Answer: an error, "no applicable method for 'cv_error' applied to an object of class "lm"". We did not write cv_error.lm or cv_error.default.
+- Ask for the formula of cv_error.lm: mean((e_i / (1 - h_ii))^2), the shortcut with the leverages.
+:::
+
+## Inheritance: A Weighted Version
+
+A **weighted** k-NN gives closer neighbors a larger weight. Everything else stays the same.
+
+```{r}
+wknnreg <- function(x, y, k = 5) {
+  obj <- knnreg(x, y, k)
+  class(obj) <- c("wknnreg", class(obj))           # the new class comes first
+  obj
+}
+print.wknnreg <- function(x, ...) {
+  cat("distance-weighted ")
+  NextMethod()                                     # continue with print.knnreg
+}
+wfit <- wknnreg(X, mtcars$mpg, k = 5)
+wfit
+```
+
+- `wknnreg` is a **subclass** of `knnreg`; `class(wfit)` is `c("wknnreg", "knnreg")`.
+
+::: question
+We have not written `predict.wknnreg()` or `coef.knnreg()`. What do `predict(wfit)` and `coef(wfit)` do?
+:::
+
+::: notes
+- Let the students write their prediction into the shared document before you start the animation on the next slide.
+- NextMethod() keeps the arguments and continues the search to the right of the current class.
+- A common wrong answer for coef(): "an error". There is a coef.default(), which looks for an element called coefficients and returns NULL.
+:::
+
+## Method Dispatch, Step by Step
+
+```{r}
+#| label: dispatch-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.42
+#| fig-alt: For three calls the search goes through the class vector from left to right, shows which method exists, and which one runs.
+search_steps <- function(generic, obj) {           # the search of UseMethod(), with a record
+  steps <- list(); cls <- c(class(obj), "default"); found <- FALSE
+  for (i in seq_along(cls)) {
+    ok <- !is.null(getS3method(generic, cls[i], optional = TRUE))
+    steps[[length(steps) + 1]] <- list(i = i, what = if (ok) "found" else "missing")
+    if (ok) { steps[[length(steps) + 1]] <- list(i = i, what = "run")
+      body.text <- deparse(getS3method(generic, cls[i])); if (!any(grepl("NextMethod", body.text))) break
+      steps[[length(steps) + 1]] <- list(i = i, what = "next") }
+  }
+  steps
+}
+result <- list(print = c("distance-weighted ", "k-NN regression with k = 5 on n = 32 observations"),
+               predict = sprintf("%s ...", paste(sprintf("%.2f", predict(wfit)[1:5]), collapse = "  ")), coef = "NULL")
+stopifnot(identical(paste0(result$print, collapse = ""), capture.output(print(wfit))), is.null(coef(wfit)))
+draw_d <- function(g, state, msg, out, arrow = 0) {
+  cls <- c(class(wfit), "default"); y <- c(3.1, 2.1, 1.1)
+  par(mar = c(0, 0, 3, 0)); plot(NULL, xlim = c(0, 13), ylim = c(-.35, 4.1), axes = FALSE, xlab = "", ylab = "", main = msg, cex.main = 1.7, col.main = navy)
+  text(.1, 3.85, "class(wfit)", adj = 0, cex = 1.6, font = 2, col = navy); text(4.1, 3.85, sprintf("methods of %s()", g), adj = 0, cex = 1.6, font = 2, col = navy)
+  text(9.1, 3.85, "status", adj = 0, cex = 1.6, font = 2, col = navy)
+  for (i in 1:3) {
+    rect(.1, y[i] - .38, 3.2, y[i] + .38, col = if (i < 3) sky else "white", border = navy, lwd = 2, lty = if (i < 3) 1 else 2)
+    text(1.65, y[i], if (i < 3) sprintf('"%s"', cls[i]) else "(default)", cex = 1.55)
+    rect(4.1, y[i] - .38, 8.6, y[i] + .38, col = c(wait = "white", missing = "grey88", found = "white", run = gold, done = "#FFF3C4")[state[i]],
+         border = if (state[i] %in% c("found", "run")) orange else navy, lwd = if (state[i] %in% c("found", "run")) 5 else 2)
+    text(6.35, y[i], sprintf("%s.%s()", g, cls[i]), cex = 1.55, font = if (state[i] == "run") 2 else 1, col = if (state[i] == "missing") "grey55" else "black")
+    text(9.1, y[i], c(wait = "", missing = "does not exist", found = "exists", run = "RUNS", done = "has started")[state[i]], adj = 0, cex = 1.6, font = 2, col = if (state[i] == "missing") "grey50" else orange)
+  }
+  if (arrow > 0) { arrows(12.2, y[arrow], 12.2, y[arrow + 1], lwd = 5, col = orange, length = .15); text(12, mean(y[arrow + 0:1]), "NextMethod()", adj = 1, cex = 1.5, col = orange, font = 2) }
+  text(.1, -.05, paste0("output:  ", out), adj = 0, cex = 1.55, family = "mono")
+}
+for (g in c("print", "predict", "coef")) {
+  state <- rep("wait", 3); out <- ""; nrun <- 0; nm <- c(class(wfit), "default")
+  draw_d(g, state, sprintf("The call %s(wfit): start with the first class", g), out)
+  for (s in search_steps(g, wfit)) {
+    if (s$what == "next") { state[s$i] <- "done"; draw_d(g, state, "NextMethod(): continue the search one class further", out, arrow = s$i); next }
+    state[s$i] <- s$what; m <- sprintf("%s.%s()", g, nm[s$i])
+    if (s$what == "run") { nrun <- nrun + 1; out <- paste0(out, result[[g]][nrun]) }
+    draw_d(g, state, switch(s$what, missing = sprintf("There is no %s: go on to the next class", m), found = sprintf("%s exists: the search stops here", m), run = sprintf("%s runs", m)), out)
+  }
+}
+```
+
+- The search goes from the special class to the general one and stops at the **first** method that exists.
+
+::: notes
+- Compare each call with the predictions of the students before you press Play.
+- The status comes from getS3method(), so the frames show what R really finds for the object wfit.
+- print: two methods run, because the first one calls NextMethod(). predict: the parent method runs. coef: only the default exists and returns NULL.
+- The order of the class vector matters. With class c("knnreg", "wknnreg") the weighted print method would never be found.
+:::
+
+## Override One Method, Keep the Rest
+
+```{r}
+predict.wknnreg <- function(object, newdata = object$x, k = object$k, ...) {
+  train <- t(scale(object$x, object$center, object$scale))
+  new <- scale(as.matrix(newdata), object$center, object$scale)
+  apply(new, 1, function(x0) {
+    d <- sqrt(colSums((train - x0)^2)); id <- order(d)[1:k]
+    weighted.mean(object$y[id], w = 1 / (d[id] + 0.01))
+  })
+}
+sapply(list(knnreg = fit, wknnreg = wfit), predict, data.frame(wt = 3.5, qsec = 17))
+rbind(knnreg = summary(fit), wknnreg = summary(wfit))
+```
+
+- We wrote no new `summary()`. The old one calls `predict(object)` and finds the **new** method.
+
+::: question
+The weighted version has a much smaller training error. Is it the better model?
+:::
+
+::: notes
+- Answer: we cannot say from the training error. A training point is its own nearest neighbor with distance 0 and gets almost all the weight. We need cross-validation. The leave-one-out errors (MSE, k = 5) are 9.81 for the plain and 9.30 for the weighted version: better, but only a little.
+- The small constant 0.01 avoids a division by zero.
+- This is the gain of inheritance: one changed method, and summary() and plot() work with it.
+:::
+
+## Group Activity: A Class for Monte Carlo Results
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three, each with a laptop, **one** shared document. In a group of two, one person writes a and b.
+
+`mc_result(draws)` gets simulated values $g(X_1),\dots,g(X_m)$ and returns an object of class `"mc_result"`.
+
+1. **Together (2 min):** which elements does the list have, and what are their **names**? Write the names down first.
+2. **Alone (6 min):** each person writes one function and does not look at the others.
+    a. `mc_result(draws)`: checks the input, computes estimate and standard error, sets the class
+    b. `print.mc_result(x, ...)`: one line with estimate, standard error, 95% interval
+    c. `plot.mc_result(x, ...)`: running mean of the draws with a horizontal line at the estimate
+3. **Together (4 min):** paste the three functions into **one** script. Does this run without a change?
+
+```{.r}
+r <- mc_result(exp(-runif(10000)));  r;  plot(r)
+```
+:::
+
+::: notes
+- The point: the names of the list elements are the contract between the three functions. Groups that agree on the names can work in parallel.
+- Persons b and c need an object before a is ready. Tell them to build one by hand: structure(list(...), class = "mc_result").
+- Typical problems: x$se in one function and x$SE in the other (the result is NULL and cat() prints nothing); print() inside print.mc_result() on the whole object (infinite recursion); forgetting invisible(x).
+- The estimate must be near 1 - exp(-1), about 0.632.
+- Early finishers: add a subclass or a summary method with the relative error.
+- Deliverable: the common script in the shared class document. If R reports "unexpected input" after pasting, the quotes in the document are curly: replace them.
+:::
+
+## Checking the Activity
+
+:::: {.columns}
+::: {.column width="57%"}
+```{r}
+mc_result <- function(draws) {
+  stopifnot(is.numeric(draws), length(draws) > 1)
+  structure(list(draws = draws, est = mean(draws),
+    se = sd(draws) / sqrt(length(draws))),
+    class = "mc_result")
+}
+print.mc_result <- function(x, ...) {
+  ci <- x$est + c(-1.96, 1.96) * x$se
+  cat("est", x$est, " se", x$se, " CI", ci, "\n")
+  invisible(x)
+}
+```
+:::
+::: {.column width="43%"}
+```{r}
+plot.mc_result <- function(x, ...) {
+  m <- seq_along(x$draws)
+  plot(m, cumsum(x$draws) / m,
+       type = "l", ...)
+  abline(h = x$est, lty = 2)
+}
+```
+
+```{r}
+#| label: mc-plot
+#| fig-width: 8
+#| fig-asp: 0.36
+#| echo: false
+par(mar = c(4.5, 5, 1, 1), cex.lab = 1.5, cex.axis = 1.4)
+set.seed(4750); r <- mc_result(exp(-runif(10000)))
+plot(r, ylab = "running mean", ylim = c(0.61, 0.66), lwd = 3, col = navy)
+```
+:::
+::::
+
+```{r}
+set.seed(4750); r <- mc_result(exp(-runif(10000))); r
+```
+
+::: question
+The true value is $1-e^{-1}=$ `r round(1 - exp(-1), 4)`. Now somebody types `r$est <- 5` and then `r`. What is printed? What could prevent it?
+:::
+
+::: notes
+- The estimated integral is that of exp(-x) from 0 to 1.
+- After the change it prints an estimate of 5 with an interval around 5. S3 does not check anything after the construction. S4, S7 and private fields in R6 give more protection.
+- In CompStat the Monte Carlo functions return plain lists. A class with these methods would be a good small project component.
+:::
+
+# Beyond S3
+
+## S4: Classes with Slots
+
+```{r}
+setClass("KNNReg",
+  slots = c(x = "matrix", y = "numeric", k = "integer"),
+  validity = function(object) {
+    if (nrow(object@x) != length(object@y)) return("x and y have different sizes")
+    if (object@k < 1L) return("k must be positive")
+    TRUE
+  })
+m4 <- new("KNNReg", x = as.matrix(X), y = mtcars$mpg, k = 5L)
+m4@k                                                # a slot, with @ and not $
+try(new("KNNReg", x = as.matrix(X), y = 1:3, k = 1L))
+```
+
+- A **formal** definition: names and types of the slots, plus a validity check that runs in `new()`.
+- Used in Bioconductor, in `Matrix`, and in `stats4::mle()`.
+
+::: question
+In S3 we wrote three functions for this. Where are the constructor and the validator now?
+:::
+
+::: notes
+- new() is the constructor, the validity function is the validator. A helper function KNNReg() is still a good idea.
+- m4@k <- "five" is an error (wrong type). m4@k <- -1L is accepted until somebody calls validObject(m4).
+:::
+
+## S4: Generics, Methods, Two Arguments
+
+```{r}
+#| results: hide
+setGeneric("rmse", function(object) standardGeneric("rmse"))
+setMethod("rmse", "KNNReg", function(object)
+  sqrt(mean((object@y - predict(knnreg(object@x, object@y, object@k)))^2)))
+
+setGeneric("compare", function(a, b) standardGeneric("compare"))
+setMethod("compare", c("KNNReg", "KNNReg"), function(a, b) rmse(a) - rmse(b))
+setMethod("compare", c("KNNReg", "numeric"), function(a, b) rmse(a) - b)
+```
+
+```{r}
+m1 <- new("KNNReg", x = as.matrix(X), y = mtcars$mpg, k = 1L)
+c(with.model = compare(m4, m1), with.number = compare(m4, sd(mtcars$mpg)))
+```
+
+- Same idea as S3, but **registered**: `setGeneric()` instead of `UseMethod()`, `setMethod()` instead of a name with a dot.
+- **Multiple dispatch:** the classes of *both* arguments decide which method runs.
+- Inheritance: `contains = "KNNReg"` in `setClass()`, and `callNextMethod()`. Instead of `print()`: `show()`.
+
+::: notes
+- With k = 1 the training RMSE is 0, so the first number is the RMSE of m4. The second number is negative: m4 is better than predicting everything by the mean.
+- Multiple dispatch is natural for matrix products: sparse times dense, dense times sparse, diagonal times anything.
+- setGeneric() prints the name of the new generic. The output is hidden on the slide.
+:::
+
+## R6: Methods Live in the Object
+
+:::: {.columns}
+::: {.column width="55%"}
+```{r}
+Accumulator <- R6Class("Accumulator",
+  public = list(
+    sum = 0,
+    add = function(x = 1) {
+      self$sum <- self$sum + x
+      invisible(self)         # allows chaining
+    }))
+a <- Accumulator$new()
+a$add(4)
+a$add(10)$add(10)$sum
+```
+
+- `Accumulator$new()` makes an object; `self` is the object itself.
+- We never wrote `a <- a$add(4)`. The object **changes in place**.
+:::
+::: {.column width="45%"}
+![](images/oop/R6_Features.png){width="100%" fig-alt="R6 class design with public, private and active parts"}
+:::
+::::
+
+::: question
+Warm-up question 3, now with R6: `b <- a; b$add(100)`. What is `a$sum`?
+:::
+
+::: notes
+- Collect the answers. The animation on the next slide compares a list with an R6 object.
+- public: visible to the user; private: only methods can use it; active: looks like a field, but a function computes it.
+- Inheritance: R6Class("Child", inherit = Parent), and super$add() for the method of the parent.
+:::
+
+## Copy or Same Object?
+
+```{r}
+#| label: copy-anim
+#| opts.label: anim
+#| interval: 1.7
+#| fig-asp: 0.4
+#| fig-alt: The same assignments for a list and for an R6 object. The list is copied when it is modified, the R6 object is shared by both names.
+address <- function(x) paste0("...", substring(rlang::obj_address(x), nchar(rlang::obj_address(x)) - 4))
+snap <- function(env) { v <- intersect(c("a", "b", "c"), ls(env)); lapply(setNames(v, v), function(n) { o <- get(n, env); list(id = address(o), sum = o$sum) }) }
+frames <- list(); add <- function(left, right, msg) { eval(parse(text = left), L); eval(parse(text = right), R)
+  frames[[length(frames) + 1]] <<- list(left = snap(L), right = snap(R), lc = left, rc = right, msg = msg) }
+L <- new.env(); R <- new.env()
+add("a <- list(sum = 24)", "a <- Accumulator$new()$add(24)", "One name, one object, on both sides")
+add("b <- a", "b <- a", "A second name: nothing is copied yet, on either side")
+add("b$sum <- b$sum + 100", "b$add(100)", "Now we change b: the list is copied, the R6 object is not")
+add("a$sum", "a$sum", "The list a is unchanged. The R6 object a has changed too!")
+add("c <- a", "c <- a$clone()", "For an independent R6 object, ask for a copy with clone()")
+add("c$sum <- c$sum + 1", "c$add(1)", "Now both sides behave in the same way")
+side <- function(sn, code, x0, title) {
+  text(x0 + 3, 4.55, title, cex = 1.75, font = 2, col = navy); text(x0 + 3, 4, code, cex = 1.55, family = "mono", col = orange, font = 2)
+  ids <- unique(vapply(sn, `[[`, "", "id")); yo <- 3.05 - (seq_along(ids) - 1) * 1.2
+  for (k in seq_along(ids)) { s <- sn[[which(vapply(sn, `[[`, "", "id") == ids[k])[1]]]$sum
+    rect(x0 + 2.9, yo[k] - .45, x0 + 6, yo[k] + .45, col = gold, border = navy, lwd = 2); text(x0 + 4.45, yo[k] + .15, paste("sum =", s), cex = 1.6, font = 2); text(x0 + 4.45, yo[k] - .24, ids[k], cex = 1.2, family = "mono") }
+  yn <- 3.05 - (seq_along(sn) - 1) * 1.2
+  for (n in seq_along(sn)) { rect(x0, yn[n] - .3, x0 + .8, yn[n] + .3, col = sky, border = navy, lwd = 2); text(x0 + .4, yn[n], names(sn)[n], cex = 1.7, font = 2)
+    arrows(x0 + .9, yn[n], x0 + 2.8, yo[match(sn[[n]]$id, ids)], lwd = 3, col = "grey40", length = .13) }
+}
+for (f in frames) for (half in 1:2) {
+  if (half == 1 && length(f$left) == 1) next                       # first frame: no "before" picture needed
+  if (half == 1) { f.now <- prev; f.now$msg <- paste("Next step, left:", f$lc, "  right:", f$rc); f.now$lc <- f$lc; f.now$rc <- f$rc } else f.now <- f
+  par(mar = c(0, 0, 3, 0)); plot(NULL, xlim = c(-.2, 14), ylim = c(-.1, 4.8), axes = FALSE, xlab = "", ylab = "", main = f.now$msg, cex.main = 1.65, col.main = navy)
+  segments(6.9, 0, 6.9, 4.7, col = "grey70", lwd = 2, lty = 2); side(f.now$left, f.now$lc, 0, "list (S3, S4): copy on modify"); side(f.now$right, f.now$rc, 7.6, "R6: reference")
+  if (half == 2) prev <- f
+}
+```
+
+- The small text in each box is the end of the real memory address. Two names with the same address are the **same** object.
+
+::: notes
+- The frames alternate: first the code of the next step, then the result. Ask for a prediction at every "Next step" frame.
+- R copies a list only when it is modified. That is cheap and safe, and it is the reason why a function cannot change your data by accident.
+- With R6 a function CAN change your object. That is sometimes what you want (a counter, a session, a model that is trained step by step) and sometimes a surprise.
+- Environments behave in the same way; an R6 object is an environment.
+:::
+
+## An Online Learner in R6: Mean and Variance in Batches
+
+```{r}
+RunningMoments <- R6Class("RunningMoments",
+  private = list(n = 0, m = 0, ss = 0),                          # the state
+  active = list(mean = function() private$m,
+                var = function() private$ss / (private$n - 1)),
+  public = list(update = function(x) {
+    for (xi in x) {
+      private$n <- private$n + 1; d <- xi - private$m
+      private$m <- private$m + d / private$n
+      private$ss <- private$ss + d * (xi - private$m)
+    }
+    invisible(self) }))
+```
+
+```{r}
+set.seed(4750); x <- rnorm(1000, mean = 10); s <- RunningMoments$new()
+s$update(x[1:400])$update(x[401:1000])               # two batches
+rbind(online = c(mean = s$mean, var = s$var), all.data = c(mean(x), var(x)))
+```
+
+- The **state** is private: nobody can change it by accident. More about this algorithm in Lecture 22.
+
+::: notes
+- Skippable. The data arrive in small batches; we update the mean and the variance and never store the data.
+- Why is R6 a good choice here? The object has a state that must change with every batch. With S3 the user would have to write s <- update(s, x) and would sometimes forget the assignment.
+- s$n is NULL and s$mean <- 3 is an error, because mean is an active field.
+:::
+
+## S7: The New System
+
+S7 was designed by an R Consortium working group to unify S3 and S4: short like S3, formal like S4.
+
+```{r}
+Interval <- new_class("Interval",
+  properties = list(lower = class_double, upper = class_double),
+  validator = function(self) if (self@lower > self@upper) "@lower is above @upper")
+width <- new_generic("width", "x")
+method(width, Interval) <- function(x) x@upper - x@lower
+ci <- Interval(lower = 0.6, upper = 0.7)
+width(ci)
+try(ci@upper <- 0.5)
+```
+
+- The check runs **also when a property changes**. S4 checks this only with `validObject()`, S3 never.
+- S7 is a package on CRAN, `install.packages("S7")`, and works with S3 generics such as `print()`.
+
+::: notes
+- Two minutes are enough: show that definition, generic and method look like the ones that they know.
+- Compare with r$est <- 5 in the activity: S7 would have refused it, if the validator checked the interval.
+:::
+
+## Which System Should You Use?
+
+::: midi
+| System | Good at | Weak at | Seen in |
+|:--|:--|:--|:--|
+| **S3** | simple, flexible, works with `print`, `summary`, `predict` | no formal definition, no check | `stats`, many CRAN packages |
+| **S4** | formal classes, validity, multiple dispatch | long code, more to learn | Bioconductor, `Matrix` |
+| **R6** | private state, changes in place | unusual for statistical results | `shiny`, `mlr3`, `torch` |
+| **S7** | formal and short | new, changes are possible | recent packages |
+
+: {tbl-colwidths="[9,40,29,22]"}
+:::
+
+- **Default for a statistical method:** S3 with constructor, validator, helper, and `print`, `summary`, `predict`, `plot` methods.
+- **State that must change** (online algorithm, simulation, app): R6.
+- Write tests for constructors and methods, and document them (Lecture 19).
+
+::: question
+Which system fits? (a) the result of a bootstrap, (b) a random number generator with a state, (c) a sparse matrix class with fast products.
+:::
+
+::: notes
+- Suggested answers: (a) S3, (b) R6, (c) S4 because of the multiple dispatch.
+- For the group project S3 is the right level.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+```{.r}
+print.model <- function(x, ...) cat("model\n")
+print.ridge <- function(x, ...) { cat("ridge "); NextMethod() }
+a <- structure(list(b = 1), class = c("ridge", "model"))
+b <- structure(list(b = 1), class = c("model", "ridge"))
+```
+
+::: question
+1. What do `print(a)` and `print(b)` write?
+2. There is no `summary.ridge()` and no `summary.model()`. Which function does `summary(a)` call?
+3. `z <- a; z$b <- 7`. What is `a$b`? What would it be if `a` were an R6 object with a public field `b`?
+:::
+
+::: grad
+4. Write an S3 method for the generic `summary()` that works for **both** `a` and `b`. Then explain in one sentence why `inherits(x, "model")` is better in a function than `class(x) == "model"`.
+:::
+
+::: notes
+- 1: print(a) writes "ridge model", print(b) writes "model" (the search stops at print.model, which does not call NextMethod).
+- 2: summary.default().
+- 3: a$b is 1 (copy on modify); with R6 it would be 7.
+- 4: summary.model <- function(object, ...) ...; both objects have "model" in the class vector. class(x) == "model" returns a vector of length 2 here, and if() with a vector of length 2 is an error.
+:::
+
+## Into the Package: `CompStat` 0.0.18
+
+::: checkpoint
+The class of today, with more checks, a help page and tests:
+
+- `knnreg(x, y, k)`: k-nearest-neighbor regression as an S3 object
+- methods: `print()`, `summary()`, `predict()`, `plot()`
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+fit <- knnreg(faithful["waiting"], faithful$eruptions, k = 20)
+predict(fit, data.frame(waiting = c(50, 80)))
+summary(fit)
+methods(class = "knnreg")
+```
+
+- You never call `print.knnreg()` directly. The package **registers** the methods, and the generics find them. How this works is a topic of the next lecture.
+
+## The Same Idea in Python
+
+:::: {.columns}
+::: {.column width="56%"}
+::: midi
+```python
+import numpy as np
+
+class KNNReg:
+    def __init__(self, x, y, k=5):       # constructor
+        self.x = np.asarray(x, dtype=float)
+        self.y = np.asarray(y, dtype=float)
+        if not 1 <= k <= len(self.y):
+            raise ValueError("k must be between 1 and n")
+        self.k = k
+
+    def __repr__(self):                  # like print()
+        return f"k-NN regression with k = {self.k}"
+    def _weights(self, d):               # equal weights
+        return np.ones_like(d)
+```
+:::
+:::
+::: {.column width="44%"}
+::: midi
+```python
+class WKNNReg(KNNReg):          # subclass
+
+    def __repr__(self):
+        return "weighted " + super().__repr__()
+
+    def _weights(self, d):
+        return 1 / (d + 0.01)
+```
+:::
+
+- **Encapsulated**, like R6: `fit.predict(new)`, and `b = a` gives a second name for the **same** object.
+- `super()` plays the role of `NextMethod()`.
+- `__repr__`, `__len__`, `__add__`: methods with two underscores are found by `print()`, `len()`, `+`.
+:::
+::::
+
+- `scikit-learn` uses this style for every model: `fit()` and `predict()`. The full script with `predict()` is `python/18-oop.py`.
+
+## Summary
+
+- A **class** is an attribute, a **generic** calls `UseMethod()`, a **method** is a function `generic.class()`.
+- **Constructor, validator, helper** keep S3 objects correct.
+- Dispatch goes through the class vector from left to right; `NextMethod()` continues; `default` is last.
+- **S4**: slots, validity, multiple dispatch. **R6**: `object$method()`, changes in place, copy with `$clone()`. **S7**: a new unified system.
+
+::: prep
+**Developing an R package (Lecture 19).** Install `devtools` and `testthat`, read "The Whole Game" (Chapter 1 of *R Packages*), linked on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html), and be ready to answer:
+
+1. What does `devtools::document()` read, and which files does it write?
+2. What is the difference between `load_all()` and `library()`?
+:::

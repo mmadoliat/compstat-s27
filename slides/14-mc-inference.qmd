@@ -1,0 +1,943 @@
+---
+title: "Monte Carlo Methods in Inference 🔁"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/14-mc-inference/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 14: Monte Carlo Methods in Inference
+
+<h2> One replicate, many replicates: the general recipe </h2>
+<h2> Standard error of a Monte Carlo estimate </h2>
+<h2> MSE of an estimator, with clean and with contaminated data </h2>
+<h2> Is a 95% confidence interval really a 95% interval? </h2>
+
+::: notes
+- Textbook: Rizzo, Sections 7.1 and 7.2 (Examples 7.1 to 7.6). Tests (7.3 and 7.4) are Lecture 15.
+- Pacing (75 min, Thursday, no quiz): opening and recipe ~11 | Example 7.1, standard error ~8 | MSE, n and m ~8 | trimmed means, animation, Example 7.3 ~15 | Examples 7.4 - 7.5 ~8 | group activity and check ~14 | coverage animation, Example 7.6, what goes wrong ~8 | number of replicates, wrap-up ~3.
+- The plan leaves out "Same Samples for Every Estimator" (say the rule in one sentence), "Example 7.3: The Function" (code to read at home), and "More Data Does Not Repair It" (say the result in one sentence). If time is still short, skip "Two Sample Sizes" as well.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+```
+
+## What Does "95% Confidence" Mean?
+
+:::: {.columns}
+::: {.column width="52%"}
+Waiting times (minutes) of 20 customers at a service desk. A textbook formula gives an upper 95% confidence limit for the **variance**.
+
+```{r}
+wait <- c(.2, .2, .2, .2, .5, .6, .7, .8, 1,
+  1.1, 1.2, 1.2, 1.3, 1.4, 2.5, 3, 3.5,
+  3.5, 3.7, 4.4)
+UCL <- 19 * var(wait) / qchisq(.05, df = 19)
+c(S2 = var(wait), UCL = UCL)
+```
+
+Report: "With 95% confidence, $\sigma^2$ is below `r round(UCL, 1)`."
+
+::: question
+How often is such a statement true for data like these? Vote: about 95%, 90%, 80%, or 60% of the time?
+:::
+:::
+::: {.column width="48%"}
+```{r}
+#| label: wait-plot
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.72
+par(mar = c(5, 5, 1, 1))
+hist(wait, breaks = seq(0, 5, .5), col = sky, border = "white", main = "", xlab = "waiting time (minutes)", ylab = "customers", cex.lab = 1.6, cex.axis = 1.4)
+rug(wait, lwd = 4, col = navy)
+```
+:::
+::::
+
+::: notes
+- Count the votes and keep them on the board. The answer comes in the second half: about 78%.
+- Ask for the meaning of 95% first. Expected wrong answer: "the variance is in the interval with probability 95%". The 95% belongs to the method: 95% of the intervals made this way contain the true value, if the assumptions hold.
+- The data were simulated from chi-square with 2 degrees of freedom, so the true variance is 4 and this interval misses it. Do not say this yet.
+- The formula assumes normal data. The histogram is clearly skewed. Let a student point that out.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. describe a simulation study: what is **fixed**, what is **random**, what is **one replicate**;
+2. attach a **standard error** to every Monte Carlo estimate;
+3. estimate the **MSE** of an estimator and compare estimators fairly;
+4. estimate the **true confidence level** of an interval, also when its assumptions fail;
+5. choose the number of replicates $m$ and report a simulation study.
+
+::: alert
+In Lectures 11 to 13 we simulated to compute an integral. Today we simulate to find out how good a **statistical procedure** is.
+:::
+
+## From Integrals to Procedures
+
+::: midi
+| Question about a procedure | One replicate returns | Summary of $m$ replicates |
+|:-----------------|:-------------|:----------------|
+| Where is $\hat\theta$ on average? How much does it vary? | $\hat\theta^{(j)}$ | mean, standard deviation |
+| How large is its error? | $(\hat\theta^{(j)}-\theta)^2$ | mean = estimated MSE |
+| Does the interval contain $\theta$? | $1$ if $\theta\in C_j$, else $0$ | proportion = confidence level |
+| Does the test reject $H_0$? (Lecture 15) | $1$ if $H_0$ is rejected, else $0$ | proportion = error rate or power |
+:::
+
+- Every row estimates an expected value $\E[g(X_1,\dots,X_n)]$ by an average. That is Monte Carlo integration, only $g$ is now a procedure.
+- We must simulate from a **known** model. The textbook also calls this the *parametric bootstrap*.
+
+::: question
+Why can we compute $(\hat\theta^{(j)}-\theta)^2$ in a simulation, but never with real data?
+:::
+
+::: notes
+- Answer: in a simulation we chose the model, so we know theta. With real data theta is the unknown we are looking for.
+- The indicator rows are proportions, and a proportion is the mean of zeros and ones. So one standard error formula covers everything today.
+:::
+
+## The General Recipe
+
+```{r}
+#| label: recipe
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.235
+#| out-width: 92%
+par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(0, 14), ylim = c(0, 3.3), axes = FALSE, xlab = "", ylab = "")
+bx <- function(x, y, lab, bg, w = 1.45, h = .4, cex = 1.55) {
+  rect(x - w, y - h, x + w, y + h, col = bg, border = navy, lwd = 2); text(x, y, lab, cex = cex) }
+bx(1.55, 1.65, "", gold, h = .75); text(1.55, c(1.95, 1.35), c("known model F", "true value of \u03b8"), cex = 1.5)
+ys <- c(2.85, 1.95, .45); lab <- c("1", "2", "m")
+for (i in 1:3) {
+  arrows(3.1, 1.65, 4.25, ys[i], lwd = 3, col = orange, length = .13)
+  bx(5.85, ys[i], bquote("sample " * .(lab[i]) * ": " ~ x[1] * ", ..., " * x[n]), sky, w = 1.55)
+  arrows(7.45, ys[i], 8.55, ys[i], lwd = 3, col = orange, length = .13)
+  bx(9.4, ys[i], bquote(hat(theta)^(.(lab[i]))), sky, w = .8)
+  arrows(10.25, ys[i], 11.15, 1.65, lwd = 3, col = orange, length = .13)
+}
+text(5.85, 1.22, "...", cex = 2.4); text(9.4, 1.22, "...", cex = 2.4)
+bx(12.5, 1.65, "", gold, w = 1.3, h = .75); text(12.5, c(1.95, 1.35), c("mean, sd,", "proportion"), cex = 1.5)
+```
+
+- **Fixed** (you choose it): the model $F$ with its true $\theta$, the sample size $n$, the procedure.
+- **Random**: the sample, and everything computed from it.
+- **One replicate**: one **new** sample of size $n$, reduced to **one number**.
+
+::: danger
+Do not confuse $n$ and $m$. The sample size $n$ belongs to the statistical question. The number of replicates $m$ belongs to the computer.
+:::
+
+::: notes
+- This picture is the most useful slide of the lecture. Come back to it in every example and ask: what is F, what is n, what is one replicate, what is m?
+- The three rows are independent of each other. That is why the standard error formula for a mean of independent values applies.
+:::
+
+## Example 7.1: Basic Monte Carlo Estimation
+
+$X_1,X_2\iid N(0,1)$. Estimate the mean difference $\theta=\E|X_1-X_2|$.
+
+```{r}
+m <- 1000
+g <- numeric(m)
+set.seed(4750)
+for (i in 1:m) {
+  x <- rnorm(2)                     # one new sample of size 2
+  g[i] <- abs(x[1] - x[2])          # one replicate
+}
+est <- mean(g)
+c(estimate = est, exact = 2 / sqrt(pi))
+```
+
+- Exact value: $X_1-X_2\sim N(0,2)$, and $\E|N(0,\sigma^2)|=\sigma\sqrt{2/\pi}$, so $\theta=\sqrt2\sqrt{2/\pi}=2/\sqrt\pi$.
+
+::: question
+Connect this with the recipe: what is $n$, what is $m$, what is one replicate?
+:::
+
+::: notes
+- Answer: n = 2, m = 1000, one replicate is |x1 - x2| from one pair.
+- Without an exact value, how would we know that the estimate is good? That is the next slide: the standard error.
+:::
+
+## The Standard Error of a Monte Carlo Estimate
+
+:::: {.columns}
+::: {.column width="50%"}
+The estimate is a mean of $m$ independent values $g_1,\dots,g_m$:
+
+$$
+\widehat{\se}=\frac1m\sqrt{\sum_{j=1}^m(g_j-\bar g)^2}\;\approx\;\frac{\text{sd}(g)}{\sqrt m}.
+$$
+
+```{r}
+c(book  = sqrt(sum((g - mean(g))^2)) / m,
+  sd    = sd(g) / sqrt(m),
+  exact = sqrt((2 - 4 / pi) / m))
+```
+
+::: question
+We want one more correct decimal place. How many replicates do we need?
+:::
+:::
+::: {.column width="50%"}
+```{r}
+#| label: running-mean
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.68
+set.seed(4750); M <- 20000; gg <- abs(rnorm(M) - rnorm(M)); i <- seq(20, M, by = 20)
+th <- 2 / sqrt(pi); s <- sqrt(2 - 4 / pi)
+par(mar = c(5, 5, 3, 1))
+plot(i, (cumsum(gg) / seq_len(M))[i], type = "l", lwd = 3, col = navy, ylim = th + c(-.09, .09), xlab = "m (replicates)", ylab = "estimate", main = "Running estimate, and exact value \u00b1 2 se", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5)
+lines(i, th + 2 * s / sqrt(i), lwd = 3, lty = 2, col = orange); lines(i, th - 2 * s / sqrt(i), lwd = 3, lty = 2, col = orange); abline(h = th, col = "grey60")
+```
+:::
+::::
+
+::: notes
+- Answer: the error must be 10 times smaller, so m must be 100 times larger.
+- "book" divides by m twice (once inside the root, once outside), "sd" uses m - 1. For m = 1000 the difference does not matter.
+- Rule for the whole course: a Monte Carlo number without its standard error is not a result.
+:::
+
+## Estimating a Mean Squared Error
+
+$$
+\mse(\hat\theta)=\E\big[(\hat\theta-\theta)^2\big]=\var(\hat\theta)+\bias(\hat\theta)^2,
+\qquad
+\widehat{\mse}=\frac1m\sum_{j=1}^m d_j,\quad d_j=(\hat\theta^{(j)}-\theta)^2 .
+$$
+
+- $\widehat{\mse}$ is the mean of the **squared errors** $d_1,\dots,d_m$. So its standard error uses their standard deviation:
+
+$$
+\widehat{\se}\big(\widehat{\mse}\big)=\frac{\text{sd}(d_1,\dots,d_m)}{\sqrt m}.
+$$
+
+::: danger
+`sd(theta.hat) / sqrt(m)` is the standard error of the **mean** of the replicates. The textbook prints this number in Examples 7.2 and 7.3. It is not the standard error of the estimated MSE, so our values differ from the book there.
+:::
+
+::: notes
+- Students who compare with the book will notice the difference. In Example 7.2 the book has se 0.007 next to an MSE of 0.052. The correct value is about 0.002.
+- MSE combines systematic error (bias) and random error (variance). A slightly biased estimator with small variance can win. They have seen this with ridge regression in Lecture 5.
+:::
+
+## Two Sample Sizes: $n$ and $m$
+
+```{r}
+mse.mean <- function(n, m) {
+  xbar <- replicate(m, mean(rnorm(n, mean = 3)))      # m replicates, theta = 3
+  d <- (xbar - 3)^2
+  c(n = n, m = m, mse = mean(d), se = sd(d) / sqrt(m), exact = 1 / n)
+}
+set.seed(4750)
+round(rbind(mse.mean(20, 1000), mse.mean(20, 16000),
+            mse.mean(80, 1000), mse.mean(80, 16000)), 5)
+```
+
+::: question
+Compare the rows. What changes when $n$ is 4 times larger? What changes when $m$ is 16 times larger?
+:::
+
+- Larger $n$: the estimator gets **better** (the MSE is a property of $\bar X$ and $n$).
+- Larger $m$: the estimator does **not** get better. We only **know** its MSE more accurately.
+
+::: notes
+- Rows 1 and 3: MSE divided by about 4. Rows 1 and 2: same MSE up to noise, standard error divided by about 4.
+- Common mistake in projects: "we used m = 100,000, so the estimator is accurate".
+:::
+
+## The Trimmed Mean
+
+Sort the sample, drop the $k$ smallest and the $k$ largest values, average the rest:
+
+$$
+\bar X_{[-k]}=\frac1{n-2k}\sum_{i=k+1}^{n-k}X_{(i)},\qquad X_{(1)}\le X_{(2)}\le\dots\le X_{(n)}.
+$$
+
+```{r}
+x <- c(2, 4, 5, 6, 7, 9, 58)
+n <- length(x)
+sapply(c(k0 = 0, k1 = 1, k2 = 2, k3 = 3), function(k) mean(sort(x)[(k + 1):(n - k)]))
+```
+
+- $k=0$ is the sample mean. The largest possible $k$ gives the **median**.
+- In R: `mean(x, trim = k / n)`.
+
+::: question
+Trimming helps against the value 58. What do we pay for it if there are **no** outliers?
+:::
+
+::: notes
+- Let students compute k = 0 and k = 1 by hand before showing the output (13 and 6.2).
+- Answer: we throw away information, so for normal data the variance should be a little larger. How much? That is Example 7.2.
+:::
+
+## Example 7.2: MSE of a Trimmed Mean
+
+$n=20$ observations from $N(0,1)$, so $\theta=0$. First-level trimmed mean, $k=1$.
+
+```{r}
+n <- 20
+m <- 1000
+tmean <- numeric(m)
+set.seed(4750)
+for (i in 1:m) {
+  x <- sort(rnorm(n))
+  tmean[i] <- sum(x[2:(n - 1)]) / (n - 2)       # without x(1) and x(n)
+}
+mse <- mean(tmean^2)                            # theta = 0
+c(mse = mse, se = sd(tmean^2) / sqrt(m))
+```
+
+::: question
+The sample mean has MSE $=\sigma^2/n=1/20=0.05$. Is the trimmed mean worse? Can we decide with this run?
+:::
+
+::: notes
+- Answer: the estimate is about one standard error above 0.05, so this run cannot decide. We need more replicates or a better design. The next slide does the second.
+:::
+
+## Same Samples for Every Estimator
+
+Compute all estimators from the **same** $m$ samples, then compare them **within** each sample.
+
+```{r}
+set.seed(4750); m <- 10000
+est <- replicate(m, { x <- rnorm(n)
+  c(mean = mean(x), trim1 = mean(x, trim = 1 / n), median = median(x)) })
+d <- est^2                                          # squared errors, theta = 0
+rbind(mse = rowMeans(d), se = apply(d, 1, sd) / sqrt(m))
+diff <- d["trim1", ] - d["mean", ]                  # compare within each sample
+c(difference = mean(diff), se.same = sd(diff) / sqrt(m),
+  se.separate = sqrt(sum(apply(d[1:2, ], 1, var)) / m))
+```
+
+- For normal data: mean $<$ trimmed mean $<$ median. The median has about 50% more MSE.
+- The difference between mean and trimmed mean is small, but with the same samples we can see it.
+
+::: notes
+- `se.separate` is the standard error we would have with separate samples for each estimator. It is several times larger.
+- The two squared errors are strongly positively correlated, and Var(A - B) = Var(A) + Var(B) - 2 Cov(A, B). This is the same trick as in Lecture 12.
+- Skip this slide if time is short, but say the rule: use the same samples when you compare procedures.
+:::
+
+## Example 7.3: Contaminated Data
+
+Most values come from $N(0,1)$, some from $N(0,10^2)$: the model $\;p\,N(0,1)+(1-p)\,N(0,100)$.
+
+```{r}
+#| label: contaminated
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.31
+#| out-width: 94%
+set.seed(4757); par(mfrow = c(1, 2), mar = c(4.5, 6, 2.5, 1))
+for (p in c(1, .9)) {
+  plot(NULL, xlim = c(-22, 22), ylim = c(.5, 6.5), xlab = "x", ylab = "", yaxt = "n", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6,
+       main = if (p == 1) "p = 1: clean normal samples" else "p = 0.9: about 2 of 20 values have sd 10")
+  axis(2, 1:6, paste("sample", 1:6), las = 1, cex.axis = 1.2); abline(v = 0, col = "grey70", lwd = 2)
+  for (s in 1:6) { x <- rnorm(20, 0, sample(c(1, 10), 20, TRUE, c(p, 1 - p)))
+    points(x, rep(s, 20), pch = 16, col = "#00336655", cex = 1.6)
+    points(mean(x), s, pch = 23, bg = orange, cex = 2.2, lwd = 2); points(median(x), s, pch = 24, bg = gold, cex = 1.7, lwd = 2) }
+}
+```
+
+- Orange diamond: **mean**. Gold triangle: **median**. The true center is $\theta=0$ in both panels.
+
+::: question
+Which trimming level $k=0,1,\dots,9$ would you choose for the left panel? For the right panel?
+:::
+
+::: notes
+- Collect answers. Most students say "no trimming" on the left and "median" on the right. The first is correct. The second is good, but not the best: moderate trimming wins.
+- How a value is generated: first choose the standard deviation (1 with probability p, 10 with probability 1 - p), then generate the value. This is a mixture from Lecture 7.
+:::
+
+## Trimming, Step by Step
+
+```{r}
+#| label: trim-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.42
+#| fig-alt: Left, one contaminated sample loses its k most extreme values on each side; right, the MSE of the trimmed mean is drawn as k grows
+n <- 20; M <- 8000; set.seed(4750)
+simT <- function(p) { X <- matrix(rnorm(n * M, 0, sample(c(1, 10), n * M, TRUE, c(p, 1 - p))), n)
+  X <- apply(X, 2, sort); sapply(0:9, function(k) n * mean(colMeans(X[(k + 1):(n - k), , drop = FALSE])^2)) }
+curve1 <- simT(1); curve9 <- simT(.9)
+set.seed(4759); x <- sort(rnorm(n, 0, sample(c(1, 10), n, TRUE, c(.9, .1))))
+par(mfrow = c(1, 2)); jit <- rep(c(.28, .4, .52, .64), 5)
+for (k in 0:9) {
+  keep <- (k + 1):(n - k); tm <- mean(x[keep]); par(mar = c(5, 1, 3.5, 1))
+  plot(NULL, xlim = range(x) + c(-1, 1), ylim = c(0, 1), yaxt = "n", ylab = "", xlab = "one contaminated sample, n = 20", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+       main = sprintf("k = %d: average of the middle %d values = %.2f", k, length(keep), tm))
+  abline(v = 0, col = "grey70", lwd = 2); points(x, jit, pch = 21, cex = 2.2, lwd = 2, bg = ifelse(seq_len(n) %in% keep, gold, "white"), col = ifelse(seq_len(n) %in% keep, navy, "grey75"))
+  segments(tm, .12, tm, .8, lwd = 4, col = orange); points(tm, .1, pch = 17, cex = 2.6, col = orange)
+  par(mar = c(5, 5, 3.5, 1))
+  plot(NULL, xlim = c(0, 9), ylim = c(0.8, 14), log = "y", xlab = "k", ylab = "n x MSE (log scale)", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+       main = if (k == 0) "Over many samples: the mean suffers most" else if (k == 9) "k = 9 is the median: safe, not the best" else if (which.min(curve9[1:(k + 1)]) == k + 1) "Contaminated: trimming more still helps" else "Contaminated: now we trim good values")
+  lines(0:k, curve1[0:k + 1], type = "b", pch = 19, cex = 1.6, lwd = 3, col = navy); lines(0:k, curve9[0:k + 1], type = "b", pch = 19, cex = 1.6, lwd = 3, col = orange)
+  legend("topright", c("contaminated, p = 0.9", "normal, p = 1"), col = c(orange, navy), lwd = 3, pch = 19, bty = "n", cex = 1.4)
+}
+```
+
+- White circles are trimmed. The orange line is the trimmed mean, the gray line is the true center 0.
+
+::: notes
+- Left: one sample. White circles are trimmed. The orange marker is the trimmed mean. Watch how the first steps move it toward the true center 0.
+- Right: the average squared error over 8000 samples, times n. Two forces: removing outliers reduces the error, removing good values increases it.
+- For normal data (navy) only the second force exists, so the curve goes up from the start.
+- For p = 0.9 the minimum is near k = 4 or 5. With about 2 outliers in 20 values, all outliers are sometimes on one side, so k = 1 is not enough.
+:::
+
+## Example 7.3: The Function
+
+```{r}
+trimmed.mse <- function(n, m, k, p) {
+  tmean <- numeric(m)
+  for (i in 1:m) {
+    sigma <- sample(c(1, 10), size = n, replace = TRUE, prob = c(p, 1 - p))
+    x <- sort(rnorm(n, 0, sigma))                    # one sd for each value
+    tmean[i] <- sum(x[(k + 1):(n - k)]) / (n - 2 * k)
+  }
+  c(mse = mean(tmean^2), se = sd(tmean^2) / sqrt(m))
+}
+```
+
+```{r}
+set.seed(522); n <- 20; K <- n / 2 - 1; m <- 1000
+mse <- lapply(c(p1 = 1, p95 = .95, p90 = .9), function(p)
+  t(sapply(0:K, function(k) n * trimmed.mse(n, m, k, p))))    # n x MSE, n x se
+```
+
+- `rnorm(n, 0, sigma)` accepts a **vector** of standard deviations, one per observation.
+- The design is a grid: 10 values of $k$ times 3 values of $p$, with $m=1000$ samples for each combination.
+
+::: notes
+- Same function as in the book, only the standard error is the one for the MSE.
+- Skippable in class. Show the result on the next slide.
+:::
+
+## Example 7.3: The Result
+
+:::: {.columns}
+::: {.column width="58%"}
+```{r}
+#| label: trimmed-result
+#| echo: false
+#| fig-width: 9.5
+#| fig-asp: 0.7
+par(mar = c(5, 5, 1, 1)); cols <- c(navy, pink, orange)
+plot(NULL, xlim = c(0, 9), ylim = c(.8, 14), log = "y", xlab = "k (k = 9 is the median)", ylab = "n x MSE, with 2 se bars", cex.lab = 1.6, cex.axis = 1.4)
+for (j in 1:3) { v <- mse[[j]]; xx <- 0:9 + (j - 2) * .07; lines(xx, v[, 1], type = "b", pch = 19, lwd = 3, cex = 1.5, col = cols[j])
+  arrows(xx, v[, 1] - 2 * v[, 2], xx, v[, 1] + 2 * v[, 2], angle = 90, code = 3, length = .05, lwd = 2, col = cols[j]) }
+legend("topright", c("p = 0.90", "p = 0.95", "p = 1 (normal)"), col = rev(cols), lwd = 3, pch = 19, bty = "n", cex = 1.5)
+```
+:::
+::: {.column width="42%"}
+```{r}
+#| echo: false
+tab <- sapply(mse, function(v) v[c(1, 2, 3, 5, 10), 1])
+rownames(tab) <- paste("k =", c(0, 1, 2, 4, 9))
+round(tab, 2)
+```
+
+- No outliers: in theory the mean is best, and light trimming costs little. The small dip at $k=1$ is Monte Carlo noise (look at the bars).
+- 10% outliers: trimming reduces the MSE by a factor of about `r round(mse$p90[1, 1] / min(mse$p90[, 1]))`.
+
+::: question
+You do not know whether your data have outliers. Which $k$ do you choose?
+:::
+:::
+::::
+
+::: notes
+- Compare with Table 7.1 in the book: the same pattern, with different random numbers.
+- Ask about the first two rows of the column p1: is k = 1 better than the mean for normal data? No, the difference is smaller than one standard error. With many more replicates n x MSE is 1.00 for k = 0 and 1.02 for k = 1.
+- A good answer to the question: k between 2 and 4. For normal data this costs 6 to 14 percent of MSE, and we are protected if there are outliers. Think of it as an insurance premium.
+- Robust = still works when an assumption is slightly wrong.
+:::
+
+# Empirical Confidence Level
+
+## Example 7.4: Confidence Interval for a Variance
+
+If the data are **normal**, then $V=\dfrac{(n-1)S^2}{\sigma^2}\sim\chi^2(n-1)$. Let $\chi^2_\alpha$ be the $\alpha$ quantile. Then
+
+$$
+1-\alpha=\P\!\left(\frac{(n-1)S^2}{\sigma^2}>\chi^2_\alpha\right)=\P\!\left(\sigma^2<\frac{(n-1)S^2}{\chi^2_\alpha}\right).
+$$
+
+```{r}
+n <- 20; alpha <- .05
+set.seed(4750)
+x <- rnorm(n, mean = 0, sd = 2)                       # true variance: 4
+UCL <- (n - 1) * var(x) / qchisq(alpha, df = n - 1)   # upper confidence limit
+UCL
+```
+
+::: question
+We computed the interval $(0,\,`r round(UCL, 2)`)$, and $\sigma^2=4$. What is the probability that **this** interval contains $\sigma^2$?
+:::
+
+::: notes
+- Answer: 1, because 4 is inside. Once the interval is computed nothing is random any more. It contains 4 or it does not.
+- The 95% is a property of the procedure over many samples. That is something we can simulate.
+- This is the formula of the opening example.
+:::
+
+## Monte Carlo Estimate of a Confidence Level
+
+::: algo
+1. For $j=1,\dots,m$: generate a new sample $x_1^{(j)},\dots,x_n^{(j)}$, compute its interval $C_j$, and record $y_j=I(\theta\in C_j)$, which is 1 for a hit and 0 for a miss.
+2. The **empirical confidence level** is the proportion of hits, $\;\bar y=\dfrac1m\displaystyle\sum_{j=1}^m y_j$.
+:::
+
+- $\bar y$ is a sample proportion, so
+$$\widehat{\se}(\bar y)=\sqrt{\frac{\bar y(1-\bar y)}{m}}.$$
+
+- **Nominal** level: what the formula promises (95%). **True** level: what it delivers. We estimate the true level and compare.
+
+::: notes
+- For zeros and ones, the variance formula mean(y^2) - mean(y)^2 becomes p(1 - p). It is the same standard error as before, not a new one.
+- Ask: what is one replicate now? One sample, one interval, one yes or no.
+:::
+
+## Example 7.5: Is It 95% for Normal Data?
+
+```{r}
+n <- 20
+alpha <- .05
+set.seed(4750)
+UCL <- replicate(1000, expr = {
+  x <- rnorm(n, mean = 0, sd = 2)
+  (n - 1) * var(x) / qchisq(alpha, df = n - 1)
+})
+level <- mean(UCL > 4)                          # proportion of hits
+round(c(hits = sum(UCL > 4), level = level, se = sqrt(level * (1 - level) / 1000)), 4)
+```
+
+- The empirical level is within two standard errors of 0.95. The procedure keeps its promise.
+- `UCL > 4` is a vector of `TRUE` and `FALSE`, and `mean()` counts them as 1 and 0.
+
+::: question
+Would it be suspicious if we had obtained exactly 950 hits? And 900 hits?
+:::
+
+::: notes
+- Exactly 950 is possible but not required. With m = 1000 the standard error is about 0.007, so values from about 936 to 964 hits are normal.
+- 900 hits would be about 7 standard errors away. Then something is wrong with the code or with the assumptions.
+:::
+
+## Group Activity: Coverage With Dice
+
+::: activity
+[ ]{.timer minutes="11"} &nbsp; Groups of three. You need one die or `sample(1:6, 10, replace = TRUE)`.
+
+You estimate $p=\P(\text{six})$ from $n=10$ rolls with $y$ sixes and $\hat p=y/10$. The usual "95%" interval is $\;\hat p\pm1.96\sqrt{\hat p(1-\hat p)/10}$.
+
+1. **Plan** (2 min). Write down: the true $p$, $n$, one replicate, what you record.
+2. **Table** (4 min). Compute the interval for $y=0,1,2,3,4,5$. Share the work. Which $y$ give a **hit**, that is, an interval that contains the true $p=1/6$?
+3. **Simulate** (4 min). Roll 10 times, count the sixes, record hit or miss. Make **8 replicates**.
+4. Write your number of hits on the board. Is the interval really a 95% interval?
+:::
+
+::: notes
+- Expected plan: p = 1/6, n = 10 rolls, one replicate = 10 rolls, one interval, record hit (1) or miss (0), m = 8 per group.
+- Task 2 is the important part: the interval depends only on y, so after the table the simulation is just counting. y = 1, 2, 3, 4 are hits. y = 0 gives the interval from 0 to 0, a miss. y = 5 gives (0.19, 0.81), a miss.
+- Stop the groups that roll the die before the table is finished.
+- On the board: total hits divided by total replicates. With 8 groups we have m = 64. Let the class compute the standard error, about 0.05. Most classes land between 0.73 and 0.92.
+- Pairs work too: one rolls, one records, both compute.
+:::
+
+## Checking the Activity: The Exact Answer
+
+Here $y\sim\text{Binomial}(10,1/6)$, so the true confidence level is a sum of probabilities.
+
+:::: {.columns}
+::: {.column width="58%"}
+```{r}
+y <- 0:10
+p.hat <- y / 10
+se <- sqrt(p.hat * (1 - p.hat) / 10)
+hit <- abs(p.hat - 1/6) <= 1.96 * se
+y[hit]
+c(true.level = sum(dbinom(y, 10, 1/6)[hit]))
+set.seed(4750)
+mean(rbinom(10000, 10, 1/6) %in% y[hit])
+```
+
+- The nominal level is 95%, the true level is about 82%.
+- Nearly all misses are samples with **no six at all**, probability $(5/6)^{10}\approx$ `r round((5/6)^10, 2)`.
+:::
+::: {.column width="42%"}
+```{r}
+#| label: dice-plot
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.85
+par(mar = c(5, 5, 3, 1))
+b <- barplot(dbinom(0:7, 10, 1/6), names.arg = 0:7, col = ifelse(hit[1:8], sky, orange), border = "white", xlab = "number of sixes y", ylab = "probability", main = "Hits (blue) and misses (orange)", cex.lab = 1.6, cex.axis = 1.4, cex.names = 1.4, cex.main = 1.6)
+```
+:::
+::::
+
+::: notes
+- Compare the class estimate from the board with 0.82. It should be within two standard errors.
+- The interval fails although the data really are binomial. What fails is the normal approximation, because n p is only 1.7.
+- Not every simulation needs a computer, and not every simulation is needed: here the exact answer is one line. In Example 7.6 it is not.
+:::
+
+## Hits and Misses: Normal and Skewed Data
+
+```{r}
+#| label: coverage-anim
+#| opts.label: anim
+#| interval: 1.1
+#| fig-asp: 0.42
+#| fig-alt: Upper confidence limits for a variance stack up in two panels, normal data on the left and chi-square data on the right, with running counts of hits
+set.seed(4752); M <- 3000; n <- 20; q <- qchisq(.05, n - 1)
+U <- list(normal = replicate(M, (n - 1) * var(rnorm(n, 0, 2)) / q), skewed = replicate(M, (n - 1) * var(rchisq(n, 2)) / q))
+nm <- c("Normal data", "Skewed data"); par(mfrow = c(1, 2))
+for (m in c(1:8, 12, 16, 24, 32, 40, 50, 60)) for (j in 1:2) {
+  u <- U[[j]][1:m]; hit <- u > 4; par(mar = c(5, 1, 3.5, 1))
+  plot(NULL, xlim = c(0, 18), ylim = c(61, 0), yaxt = "n", ylab = "", xlab = expression("interval (0, UCL) for " * sigma^2), cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6,
+       main = sprintf("%s: %d of %d contain the true value 4", nm[j], sum(hit), m))
+  segments(0, 1:m, pmin(u, 18.5), 1:m, lwd = 4, col = ifelse(hit, sky, orange)); segments(0, m, min(u[m], 18.5), m, lwd = 8, col = if (hit[m]) navy else orange)
+  abline(v = 4, lwd = 3, lty = 2, col = navy)
+}
+for (j in 1:2) { h <- U[[j]] > 4; par(mar = c(5, 5, 3.5, 1))
+  plot(20:M, (cumsum(h) / seq_len(M))[20:M], type = "l", lwd = 3, col = if (j == 1) navy else orange, ylim = c(.65, 1), xlab = "number of samples", ylab = "running coverage", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6,
+       main = sprintf("%s: %.1f%% after %d samples", nm[j], 100 * mean(h), M)); abline(h = .95, lwd = 3, lty = 2, col = "grey50") }
+```
+
+- Same formula, same $n=20$, same true variance 4. Orange intervals end before 4: they **miss**.
+
+::: notes
+- Both populations have variance 4 (dashed line). Left: normal with sd 2. Right: chi-square with 2 degrees of freedom, like the waiting times.
+- Same formula, same n, same nominal level. Orange intervals are misses: they end before 4.
+- Look at the lengths on the right: some intervals are very long and many are very short. The sample variance of skewed data varies much more than the formula expects.
+- Last frame: the running coverage settles near 95% on the left and near 78% on the right.
+:::
+
+## Example 7.6: The Same Interval, Skewed Data
+
+$\chi^2(2)$ also has variance 4, but it is far from normal. Only **one line** of the simulation changes.
+
+```{r}
+n <- 20
+alpha <- .05
+set.seed(4750)
+UCL <- replicate(1000, expr = {
+  x <- rchisq(n, df = 2)                         # was: rnorm(n, 0, 2)
+  (n - 1) * var(x) / qchisq(alpha, df = n - 1)
+})
+level <- mean(UCL > 4)
+round(c(hits = sum(UCL > 4), level = level, se = sqrt(level * (1 - level) / 1000)), 4)
+```
+
+::: alert
+"95% confidence" is a promise with a condition: **if the data are normal**. For data like our waiting times the statement is true in fewer than 8 of 10 cases.
+:::
+
+::: notes
+- Go back to the votes from the opening. The waiting times came from this chi-square distribution, the true variance is 4, and our interval ended at 3.4. It was one of the misses.
+- The book reports 77.3% for its run.
+- Ask: what can we do? Transform the data, use another method, or use the bootstrap (Lecture 16) and check its coverage in the same way.
+:::
+
+## What Goes Wrong?
+
+The formula assumes that $V=(n-1)S^2/\sigma^2$ has a $\chi^2(n-1)$ distribution (curve). Does it?
+
+```{r}
+#| label: v-dist
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.25
+#| out-width: 90%
+set.seed(4750); par(mfrow = c(1, 2), mar = c(4.8, 1, 2.6, 1)); q <- qchisq(.05, 19)
+for (j in 1:2) { v <- replicate(10000, 19 * var(if (j == 1) rnorm(20, 0, 2) else rchisq(20, 2)) / 4)
+  hist(v[v < 69], breaks = seq(0, 69, 1.5), freq = FALSE, col = sky, border = "white", ylim = c(0, .075), xlim = c(0, 65), yaxt = "n", ylab = "", xlab = "V = 19 S\u00b2 / 4", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6,
+       main = sprintf("%s: P(V < %.1f) = %.2f", c("Normal data", "Chi-square(2) data")[j], q, mean(v < q)))
+  rect(0, 0, q, .075, col = "#e3641433", border = NA); curve(dchisq(x, 19), 0, 70, add = TRUE, lwd = 4, col = navy); abline(v = q, lwd = 3, lty = 2, col = orange) }
+```
+
+- The interval misses exactly when $V<\chi^2_{.05}(19)=$ `r round(qchisq(.05, 19), 1)` (orange area).
+- $S^2$ squares the deviations, so rare large values dominate it. Heavy tails make $S^2$ much more variable than the $\chi^2$ curve says.
+
+::: question
+Is the confidence interval for a **mean** as sensitive? Make a guess. You will test it in the homework.
+:::
+
+::: notes
+- Point at the orange area: 5% on the left as planned, more than 20% on the right.
+- Do not answer the question. It is a homework problem (Exercise 7.6). A hint for discussion: the central limit theorem helps the mean, but the chi-square distribution of V needs normal data.
+:::
+
+## More Data Does Not Repair It
+
+```{r}
+level <- function(n, m, rgen)
+  mean(replicate(m, (n - 1) * var(rgen(n)) / qchisq(.05, df = n - 1)) > 4)
+set.seed(4750)
+n <- c("n = 20" = 20, "n = 50" = 50, "n = 200" = 200, "n = 1000" = 1000)
+round(rbind(normal = sapply(n, level, m = 5000, rgen = function(n) rnorm(n, 0, 2)),
+            skewed = sapply(n, level, m = 5000, rgen = function(n) rchisq(n, 2))), 3)
+```
+
+- For skewed data the level stays between 77% and 80%, even with $n=1000$.
+
+::: grad
+For large $n$, $\var(S^2)\approx\sigma^4(2+\kappa)/n$, where $\kappa$ is the excess kurtosis: $\kappa=0$ for the normal and $\kappa=6$ for $\chi^2(2)$. The formula uses a standard deviation of $S^2$ that is $\sqrt{8/2}=2$ times too small, so the level tends to $\Phi(1.645/2)=$ `r round(pnorm(qnorm(.95) / 2), 3)`.
+:::
+
+::: notes
+- Contrast with a bias that disappears with n. Here the method uses the wrong variance for every n.
+- MSSC students should be able to reproduce the argument in the box. Kurtosis of chi-square(k) is 12/k.
+:::
+
+## How Many Replicates, and What to Report
+
+:::: {.columns}
+::: {.column width="45%"}
+Standard error of an estimated proportion:
+
+```{r}
+m <- c(100, 1000, 10000)
+se <- function(p) sqrt(p * (1 - p) / m)
+tab <- rbind(p.95 = se(.95),
+             p.50 = se(.5))
+colnames(tab) <- m
+tab
+```
+
+- Choose the se you need, then $m\ge p(1-p)/\se^2$.
+- A pilot run with small $m$ gives the running time and a first guess of $p$.
+:::
+::: {.column width="55%"}
+::: instructions
+**Before coding**, write down
+
+1. the question, in one sentence
+2. the model and the **true** value of $\theta$
+3. what you vary (a small grid: $n$, model, method)
+4. one replicate, and what it returns
+
+**In the report**, give
+
+5. the design, $m$, and the seed
+6. every estimate **with its standard error**
+7. a table or a figure, and the answer to 1.
+:::
+:::
+::::
+
+::: notes
+- For a coverage near 0.95 and a standard error of 0.005 we need m = 0.95 * 0.05 / 0.005^2 = 1900.
+- This checklist is also how simulation studies in the group project will be read.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. In a simulation with $m=2500$ samples, 2300 of the "95%" intervals contain $\theta$. Compute the empirical confidence level and its standard error. Does the interval keep its promise?
+2. Five replicates of an estimator are 9, 12, 10, 8, 13. The true value is $\theta=10$. Estimate the bias and the MSE.
+3. A run with $m=400$ gives $\widehat{\mse}=0.20$ with standard error 0.02. How many replicates are needed for a standard error of 0.005?
+:::
+
+::: grad
+4. Suppose that $\hat\theta$ has a normal distribution with mean $\theta$, so there is no bias. Show that the standard error of $\widehat{\mse}$ is then $\mse\sqrt{2/m}$. (Which distribution does $(\hat\theta-\theta)^2/\mse$ have?)
+:::
+
+::: notes
+- 1: 0.92; se = sqrt(0.92 * 0.08 / 2500) = 0.0054; 0.95 is more than 5 standard errors away, so no.
+- 2: mean 10.4, bias 0.4; squared errors 1, 4, 0, 4, 9, so MSE = 18/5 = 3.6.
+- 3: four times smaller, so 16 times as many: 6400.
+- 4: (theta-hat - theta)^2 / MSE is chi-square with 1 degree of freedom, because the bias is 0 and MSE = variance. Its variance is 2, so Var(d) = 2 MSE^2, and the mean of m values has standard error MSE sqrt(2/m).
+:::
+
+## Into the Package: `CompStat` 0.0.14
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `mc_mse(estimator, r_gen, theta, m)`: estimated MSE, its standard error, and the bias
+- `mc_coverage(ci_fun, r_gen, theta, m)`: empirical confidence level and its standard error
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+set.seed(4750)
+mc_mse(median, function() rnorm(20), theta = 0, m = 10000)
+upper <- function(x) c(0, 19 * var(x) / qchisq(.05, 19))        # lower and upper limit
+mc_coverage(upper, function() rchisq(20, df = 2), theta = 4, m = 10000)
+```
+
+- `r_gen` is a function without arguments that generates **one** new sample. The model and $n$ live inside it.
+- The arguments are the recipe: procedure, model, truth, number of replicates.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+from scipy.stats import chi2
+
+rng = np.random.default_rng(4750)
+n, m, alpha = 20, 10_000, 0.05
+
+normal = rng.normal(0, 2, size=(m, n))            # one row = one sample
+skewed = rng.chisquare(2, size=(m, n))            # also variance 4
+
+for name, x in [("normal", normal), ("skewed", skewed)]:
+    ucl = (n - 1) * x.var(axis=1, ddof=1) / chi2.ppf(alpha, n - 1)
+    hit = ucl > 4
+    level = hit.mean()
+    print(name, round(level, 3), "se", round(np.sqrt(level * (1 - level) / m), 4))
+```
+:::
+
+- All $m$ samples are generated at once as an $m\times n$ array: no loop, one statistic per row (`axis=1`).
+- The full script also has the trimmed means of Example 7.3: `python/14-mc-inference.py`.
+
+## Summary
+
+- **Recipe:** fix the model, $\theta$, $n$ and the procedure. Repeat $m$ times: new sample, one number. Then average.
+- Every Monte Carlo estimate is a mean, so $\widehat{\se}=\text{sd}/\sqrt m$. **Report it.**
+- **MSE:** average the squared errors. A little trimming is cheap for normal data and pays off with outliers.
+- **Confidence level:** the proportion of intervals that contain $\theta$. It is 95% only if the assumptions hold.
+
+::: prep
+**Monte Carlo methods for hypothesis tests (Lecture 15).** Read Rizzo 7.3 up to Example 7.7, and the first page of 7.3.2 (20 min). Details on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html). Be ready to answer:
+
+1. What is a **Type I error**, and from which distribution do we simulate to estimate its rate?
+2. What is the **power** of a test, and from which distribution do we simulate to estimate it?
+:::

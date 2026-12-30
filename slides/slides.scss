@@ -434,3 +434,110 @@ width: 200px;
   overflow-y: auto;
   font-size: 0.65em;
 }
+
+
+/* ---- Added for MATH 4750: activity, package and preparation boxes ---- */
+
+.activity, .checkpoint, .prep {
+  padding: 5px 16px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.activity {
+  border-left: solid 5px #FFCC00;
+  background-color: #fff9e5;
+}
+.activity:before {
+  content: "Group activity";
+  font-size: 120%;
+  font-weight: bold;
+  color: #003366;
+}
+
+.checkpoint {
+  border-left: solid 5px #16a5f5;
+  background-color: #dceffa;
+}
+.checkpoint:before {
+  content: "CompStat package";
+  font-size: 120%;
+  font-weight: bold;
+  color: #0b76b3;
+}
+
+.prep {
+  border-left: solid 5px #003366;
+  background-color: #d2dee0;
+}
+.prep:before {
+  content: "Before next class";
+  font-size: 120%;
+  font-weight: bold;
+  color: #003366;
+}
+
+/* Countdown button: [ ]{.timer minutes="8"} */
+.timer {
+  display: inline-block;
+  padding: 2px 16px;
+  border-radius: 24px;
+  background-color: #003366;
+  color: #FFCC00;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+}
+.timer.running { background-color: #007500; color: #ffffff; }
+.timer.over { background-color: #e36414; color: #ffffff; }
+
+/* Step-by-step animations (slides/R/stepper.R + slides/stepper.html) */
+.stepper { margin: 0 auto; }
+.stepper-frames img.stepper-frame { display: none; margin: 0 auto; width: 100%; max-height: none; }
+.stepper-frames img.stepper-frame.active { display: block; }
+.stepper-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 60%;
+}
+.stepper-bar button {
+  font-family: inherit;
+  font-size: 100%;
+  padding: 4px 18px;
+  border: 2px solid #003366;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #003366;
+  cursor: pointer;
+}
+.stepper-bar button:hover { background: #FFCC00; }
+.stepper-bar input[type=range] { width: 40%; accent-color: #003366; }
+.stepper-count { color: #003366; min-width: 5em; }
+html.print-pdf .stepper-bar { display: none; }
+html.print-pdf .stepper-frames img.stepper-frame { display: none; }
+html.print-pdf .stepper-frames img.stepper-frame:last-child { display: block; }
+
+/* Material that goes deeper: required for MSSC 5750, optional for MATH 4750 */
+.grad {
+  padding: 5px 16px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+  border-left: solid 5px #6a4c93;
+  background-color: #efeaf5;
+}
+.grad:before {
+  content: "MSSC 5750";
+  font-size: 120%;
+  font-weight: bold;
+  color: #6a4c93;
+}
+
+/* Long titles stay clear of the logos on the title slide */
+.reveal #title-slide h1.title { padding-left: 250px; padding-right: 250px; }
+
+/* Box headings always have their own line, also in front of a list */
+.algo:before, .grad:before, .fact:before, .tip:before, .danger:before,
+.activity:before, .checkpoint:before, .prep:before { display: block; }

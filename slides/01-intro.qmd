@@ -1,5 +1,5 @@
 ---
-title: "Introduction to Statistical Computing 💻"
+title: "Introduction to<br>Statistical Computing 💻"
 subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
 format: 
   revealjs:
@@ -118,379 +118,849 @@ knitr::knit_hooks$set(output = function(x, options) {
   hook_output(x, options)
 })
 ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ```
 
-# Introduction to Statistical Computing
+# Lecture 1: Introduction to Statistical Computing
 
-<h2> What is computational statistics? </h2>
-<h2> The R environment and reproducible workflow </h2>
-<h2> R objects: vectors, matrices, arrays, lists, data frames </h2>
-<h2> Functions, control flow, and vectorization </h2>
-<h2> Graphics and importing data </h2>
+<h2> A question that intuition gets wrong </h2>
+<h2> What this course covers and how it runs </h2>
+<h2> The R we need today: vectors, lists, functions, repetition </h2>
+<h2> How far can a simulated answer be from the truth? </h2>
+<h2> Data frames and first pictures </h2>
 
 ::: notes
-- Rizzo, Chapter 1. The goal today is to get everybody on the same page with R so that the rest of the semester we can focus on statistical ideas.
-- Each slide that has code is live R code; open the .qmd and run it chunk by chunk.
+- Textbook: Rizzo, Chapter 1. We do not march through the chapter. One simulation leads the way, and each piece of R appears when we need it.
+- Pacing (75 min, Tuesday, first day, no quiz): coin question and its answer ~6 | "What to cover in this class?" (goals, two names, map, week, rules, toolbox) ~20 | flips, runs, functions, repetition, pictures ~18 | group activity and check ~17 | animation and standard error ~9 | wrap-up ~5.
+- "Example 1.2" and "Examples 1.9 and 1.13" (iris data) are not in the plan. Show them if there is time, otherwise students read them with HW 0. If time is still short, skip "Look at It" too.
+- "Quiz Practice", the Python slide, and everything after "R Reference for HW 0" are for home. The reference section is not presented.
 :::
-
-## Computational Statistics vs. Statistical Computing
-
-:::: {.columns}
-::: {.column width="50%"}
-**Statistical computing**
-
-- Numerical methods *inside* statistical software
-- Floating-point arithmetic, linear algebra, optimization, root finding, numerical integration
-- How `lm()`, `optim()`, `integrate()` actually work
-:::
-
-::: {.column width="50%"}
-**Computational statistics**
-
-- Statistical methods that are *made possible* by computing
-- Simulation, Monte Carlo, bootstrap, jackknife, permutation tests, MCMC, density estimation, clustering, EM
-- Replace hard math with many cheap computations
-:::
-::::
-
-::: question
-Why can't we just derive a formula? What happens when the sampling distribution of $\hat\theta$ is unknown, the sample is small, or the model has no closed-form likelihood?
-:::
-
-## Course Roadmap
 
 ```{r}
-#| echo: false
-roadmap <- data.frame(
-  Block = c("Foundations", "Simulation", "Learning", "Software", "Inference", "Numerics", "Deep learning"),
-  Topics = c("R, probability review, regression, ridge/lasso, MOM/MLE/Bayes",
-             "Generating random variables, Monte Carlo integration, variance reduction",
-             "K-means and hierarchical clustering, multivariate visualization",
-             "Shiny apps, object-oriented programming, R packages",
-             "Monte Carlo inference, bootstrap, jackknife, jackknife-after-bootstrap",
-             "Density estimation, numerical methods, optimization, EM, efficient programming",
-             "Fully connected and convolutional networks in R"),
-  Book = c("Ch 1-2", "Ch 3, 6", "Ch 5", "--", "Ch 7-9", "Ch 12-15", "--")
-)
-knitr::kable(roadmap)
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+theme_set(theme_bw(base_size = 22))
+# exact P(longest run >= m) in n fair flips: count the sequences whose runs are all shorter than m
+p_run_exact <- function(n, m) {
+  a <- c(1, numeric(n))
+  for (i in 1:n) a[i + 1] <- sum(a[max(1, i - m + 2):i])
+  1 - 2 * a[n + 1] / 2^n
+}
+p100 <- p_run_exact(100, 6)
+draw_flips <- function(x, per_row = 25, show = length(x), labels = TRUE) {
+  n <- length(x); row <- (seq_len(n) - 1) %/% per_row; col <- (seq_len(n) - 1) %% per_row
+  par(mar = c(0, 0, 0, 0))
+  plot(NULL, xlim = c(0, per_row), ylim = c(max(row) + 1.05, -0.05), axes = FALSE, xlab = "", ylab = "", xaxs = "i")
+  known <- seq_len(n) <= show
+  rect(col + .06, row + .08, col + .94, row + .92, border = NA,
+       col = ifelse(!known, "grey90", ifelse(x == 1, gold, navy)))
+  text(col + .5, row + .5, ifelse(known, ifelse(x == 1, "H", "T"), "?"), cex = 1.5, font = 2,
+       col = ifelse(!known, "grey60", ifelse(x == 1, "black", "white")))
+}
 ```
 
-**Textbook:** M. L. Rizzo, *Statistical Computing with R*, 2nd ed., Chapman & Hall/CRC, 2019.
+## Six in a Row?
 
-## Why R?
+I flip a fair coin **100 times** and write down every result. Here are the first 25.
 
-- Free, open source, runs everywhere (Windows, macOS, Linux)
-- Designed by statisticians for data analysis: vectors, data frames, formulas, models
-- 20,000+ packages on CRAN (and Bioconductor, GitHub)
-- Excellent graphics: base, `lattice`, `ggplot2`
-- Reproducible documents: R Markdown / **Quarto** (these slides!)
-- Interfaces to C/C++ (`Rcpp`), Python (`reticulate`), databases, the web
+```{r}
+#| label: strip
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.16
+#| out-width: 88%
+set.seed(4752)
+draw_flips(rbinom(100, 1, 0.5), show = 25)
+```
+
+::: question
+What is the chance that, somewhere in the 100 results, there are **six or more equal results in a row** (HHHHHH or TTTTTT)? Write down your answer **before** we continue.
+
+**A.** about 5% &emsp; **B.** about 25% &emsp; **C.** about 50% &emsp; **D.** about 80%
+:::
+
+- Compare with your neighbor. How could the two of you find out who is right, **without** a formula?
+
+::: notes
+- Give one minute of silence, then count hands for A, B, C, D and leave the counts on the board.
+- Most people choose A or B. The usual argument: five more flips must agree with the first one, (1/2)^5 is about 3%. That is right for six flips at a **given** place. It forgets that a run can start at any of 95 places.
+- Good answers to the second question: flip a coin 100 times, many times, and count. That is exactly the next slide.
+:::
+
+## Let the Computer Flip the Coins
+
+```{r}
+set.seed(4750)
+hit <- replicate(10000, {
+  x <- sample(0:1, size = 100, replace = TRUE)       # 100 flips, 1 = heads, 0 = tails
+  max(rle(x)$lengths) >= 6                           # TRUE if six or more in a row
+})
+mean(hit)                                            # proportion of TRUE
+```
+
+- About **four times out of five**. The exact value is `r round(p100, 3)`, but it needs a clever counting argument.
+- The simulation needs only a **description of the experiment**. The computer does the repetition.
 
 ::: alert
-In this course: **R first**, with Python supplements when they illuminate a point. Everything you see on a slide is code you can run.
+Many questions in statistics are like this one: hard to solve with a formula, easy to describe and repeat. That is what this course is about. At the end of today you can write these lines yourself.
 :::
-
-## The Working Environment
-
-:::: {.columns}
-::: {.column width="55%"}
-- **IDE:** RStudio or Positron
-- **Projects:** one folder per assignment (`.Rproj`)
-- **Quarto documents** (`.qmd`) mix text, math, and code
-- **Packages:** `install.packages("boot")` once; `library(boot)` every session
-- **Help:** `?mean`, `help.search("bootstrap")`, `example(sample)`, vignettes
-:::
-
-::: {.column width="45%"}
-::: instructions
-**Reproducibility checklist**
-
-- Never rely on objects in your global environment
-- Set a seed: `set.seed(4750)`
-- Keep data files in the project folder; use relative paths
-- Render the whole document before you submit
-- Report `sessionInfo()` when asking for help
-:::
-:::
-::::
-
-## R as a Calculator
-
-```{r}
-2 + 3 * 4
-exp(1); log(100, base = 10); sqrt(2)^2 == 2
-isTRUE(all.equal(sqrt(2)^2, 2))  # floating point! (Ch 13)
-choose(10, 3); factorial(5); gamma(5)
-x <- c(3, 1, 4, 1, 5, 9, 2, 6)
-mean(x); var(x); sd(x); median(x)
-```
 
 ::: notes
-- Note sqrt(2)^2 == 2 is FALSE. We come back to this in numerical methods (Ch 13). Use all.equal for floating point comparisons.
+- Say it clearly: nobody has to understand this code now. We build it again piece by piece in a few minutes.
+- Do not explain the syntax yet. Read the code aloud as a sentence: "flip 100 coins, find the longest run, ask whether it is at least 6, do this 10,000 times, report the proportion of yes".
+- Return to the hands on the board. Nobody has to feel bad: intuition about long runs is poor in nearly everybody, and the group activity uses that.
 :::
 
-## Vectors and Vectorized Operations
+## Today's Goals
 
-- Almost everything in R is a vector; operations are *element-wise* and recycle.
+By the end of the lecture you should be able to
 
-```{r}
-x <- 1:10
-x^2
-sum(x[x %% 2 == 0])          # logical indexing
-seq(0, 1, by = 0.25); rep(c("a", "b"), times = 3)
-y <- c(height = 1.80, weight = 82)   # named vector
-y["weight"]
-```
-
-. . .
+1. say what **computational statistics** is, and what this course asks from you;
+2. turn a question about chance into a **trial** that returns `TRUE` or `FALSE`;
+3. write an R **function** with default arguments and **repeat** it with a loop or with `replicate()`;
+4. say how far a simulated probability can be from the truth (its **standard error**);
+5. work with a **data frame** and draw a first picture in base R and in `ggplot2`.
 
 ::: tip
-Vectorized code is shorter, clearer, and usually much faster than an explicit loop. We will benchmark this in Chapter 15.
+New to R? You do not need to know any R today, and you do not have to type along. The last section of these slides collects the basics with examples. Work through it with HW 0, and bring your questions to office hours.
 :::
 
-## Probability Functions: d, p, q, r
-
-```{r}
-#| echo: false
-fun <- data.frame(
-  Prefix = c("`d`", "`p`", "`q`", "`r`"),
-  Meaning = c("density / pmf  $f(x)$", "cdf  $F(x)=P(X\\le x)$", "quantile  $F^{-1}(p)$", "random generation"),
-  Example = c("`dnorm(0)`", "`pnorm(1.96)`", "`qnorm(0.975)`", "`rnorm(5)`")
-)
-knitr::kable(fun, escape = FALSE)
-```
-
-```{r}
-dnorm(0); pnorm(1.96); qnorm(0.975)
-set.seed(4750); rnorm(5, mean = 10, sd = 2)
-dbinom(3, size = 10, prob = 0.4); ppois(2, lambda = 3); qexp(0.5, rate = 2)
-```
-
-Suffixes: `norm`, `binom`, `pois`, `exp`, `gamma`, `beta`, `t`, `chisq`, `f`, `unif`, `geom`, `nbinom`, `cauchy`, `weibull`, `lnorm`, ...
-
-## Example 1.1: `sample()` and Simulated Dice
-
-```{r}
-set.seed(1)
-rolls <- sample(1:6, size = 1000, replace = TRUE)
-table(rolls) / 1000
-```
-
-```{r}
-#| fig-asp: 0.35
-barplot(table(rolls) / 1000, col = "#FFCC00", ylim = c(0, 0.25),
-        main = "Relative frequency of 1000 fair die rolls")
-abline(h = 1/6, lty = 2, col = "#003366", lwd = 2)
-```
-
-## Data Frames: Example 1.2 (`iris`)
-
-```{r}
-str(iris)
-head(iris, 4)
-summary(iris$Petal.Length)
-```
-
-## Working with Data Frames
-
-```{r}
-# subset rows and columns
-iris[iris$Species == "virginica" & iris$Sepal.Length > 7.5, c("Sepal.Length", "Petal.Length")]
-# group summaries
-aggregate(Petal.Length ~ Species, data = iris, FUN = mean)
-with(iris, tapply(Sepal.Width, Species, sd))
-```
-
-## Matrices and Arrays: Examples 1.3 - 1.4
-
-```{r}
-A <- matrix(1:6, nrow = 2)       # filled by column
-A
-dim(A); t(A)
-B <- matrix(c(2, 1, 1, 3), 2, 2)
-B %*% A                          # matrix product
-solve(B)                         # inverse
-x <- array(1:24, dim = c(2, 3, 4)); x[2, 3, 4]
-```
-
-## Example 1.5: `iris3` as a 3-d Array
-
-```{r}
-dim(iris3)                         # 50 flowers x 4 measurements x 3 species
-apply(iris3, MARGIN = c(2, 3), FUN = mean)   # means by variable and species
-```
-
-::: question
-How would you compute the same table from the `iris` data frame?
-:::
-
-. . .
-
-```{r}
-t(sapply(split(iris[, 1:4], iris$Species), colMeans))
-```
-
-## Lists: Examples 1.6 - 1.8
-
-```{r}
-set.seed(4750)
-n <- 50; x <- sample(0:1, size = n, replace = TRUE)
-r <- rle(x)                       # run length encoding (a list!)
-str(r)
-max(r$lengths)                    # longest run
-w <- list(name = "Geometric", p = 0.2, values = rgeom(5, 0.2))
-w$values; w[["p"]]; names(w)
-```
-
-## Writing Functions
-
-```{r}
-sumdice <- function(n, sides = 6) {
-  # simulate the sum of two dice n times
-  k <- sample(1:sides, size = n, replace = TRUE) +
-       sample(1:sides, size = n, replace = TRUE)
-  return(k)
-}
-set.seed(2027)
-s <- sumdice(10000)
-round(table(s) / length(s), 3)
-```
-
-::: question
-What is the exact pmf of the sum of two fair dice? Compare with the simulated frequencies.
-:::
-
-## Control Flow and the `apply` Family
+## Two Names for One Field
 
 :::: {.columns}
-::: {.column width="50%"}
-```{r}
-x <- c(-2, 0, 3)
-for (xi in x) {
-  if (xi < 0) {
-    cat(xi, "is negative\n")
-  } else if (xi == 0) {
-    cat(xi, "is zero\n")
-  } else cat(xi, "is positive\n")
-}
-ifelse(x > 0, "pos", "non-pos")
-```
+::: {.column width="49%"}
+**Statistical computing**
+
+How does the software get its numbers?
+
+- random number generators, rounding errors
+- optimization, root finding, numerical integration
+- *Example:* what does `lm()` or `optim()` do when you press Enter?
+:::
+::: {.column width="49%"}
+**Computational statistics**
+
+Which methods exist **because** we have computers?
+
+- Monte Carlo methods, bootstrap, permutation tests
+- clustering, density estimation, neural networks
+- *Example:* how variable is a sample **median**?
+:::
+::::
+
+- The two overlap, and authors do not agree on the border. Our textbook covers both, and so do we.
+
+::: question
+On which side is the coin problem? And on which side is the function `sample()` that we used to solve it?
 :::
 
-::: {.column width="50%"}
+::: notes
+- The coin problem is computational statistics: we replaced a hard calculation by many cheap repetitions.
+- sample() itself is statistical computing: somebody had to construct numbers that behave like random numbers. We look inside in Lecture 6.
+- The standard error of a median has no simple formula that works for all distributions. We get it from the bootstrap in Lecture 16.
+:::
+
+## A Map of the Semester
+
 ```{r}
-m <- matrix(rnorm(20), 4, 5)
-apply(m, 1, max)          # rows
-sapply(1:5, function(k) k^2)
-vapply(iris[, 1:4], median, numeric(1))
-Map(function(a, b) a + b, 1:3, 4:6) |> unlist()
+#| label: semester-map
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.325
+#| out-width: 97%
+grp <- c(1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5, 5, 5, 4, 6, 6, 6, 6, 6, 7, 7, 7, 7)
+gc <- c(navy, orange, pink, gold, "#6a4c93", "#0b76b3", "grey30")
+top <- data.frame(x = c(3, 8, 13, 22.6, 27.4), g = c(1, 2, 3, 6, 7),
+  h = c("Estimate", "Generate and group", "Simulate", "Compute", "Program and learn"),
+  s = c("R, probability review,\nMOM, MLE, Bayes,\nregression, lasso", "random variables,\nclustering,\nvisualization",
+        "Monte Carlo integration,\nvariance reduction,\nconfidence levels, tests", "density estimation,\nroots, optimization,\nEM algorithm",
+        "fast R code,\nneural networks"))
+par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(.4, 29.6), ylim = c(-2.7, 4), axes = FALSE, xlab = "", ylab = "")
+rect(1:29 - .46, 0, 1:29 + .46, 1, col = gc[grp], border = NA)
+text(1:29, .5, 1:29, col = ifelse(grp == 4 | grp == 3, "black", "white"), cex = 1.5, font = 2)
+text(top$x, 3.7, top$h, cex = 1.75, font = 2, col = gc[top$g]); text(top$x, 3.25, top$s, cex = 1.4, adj = c(.5, 1))
+segments(c(16, 20), 0, c(16, 20), -.6, lwd = 2); segments(16, -.6, 20, -.6, lwd = 2)
+text(13.4, -1.05, "Resample", cex = 1.75, font = 2, adj = c(.5, 1)); text(13.4, -1.75, "bootstrap, jackknife", cex = 1.4, adj = c(.5, 1)); segments(16, -.6, 14.2, -.95, lwd = 2)
+segments(18, 0, 18, -.5, lwd = 2, col = gc[5]); segments(18, -.7, 19.6, -.95, lwd = 2, col = gc[5])
+text(20.8, -1.05, "Build software", cex = 1.75, font = 2, adj = c(.5, 1), col = gc[5]); text(20.8, -1.75, "Shiny apps, object-oriented R,\nR packages", cex = 1.4, adj = c(.5, 1))
+```
+
+- **One thread:** describe a problem, let the computer do many simple steps, then **check** the answer.
+- **Textbook:** M. L. Rizzo, *Statistical Computing with R*, 2nd edition, CRC Press, 2019. We use most of Chapters 1-3, 5-9 and 12-15, and our own slides for the rest.
+
+::: notes
+- The numbers are the lectures. The schedule on the course site has the dates.
+- Lectures 17 to 19 (software) sit between bootstrap and jackknife on purpose. The group project needs these tools early.
+- Ask: which of these words have you met before, and which one do you want to understand at the end of the semester?
+:::
+
+## A Week in This Class
+
+:::: {.columns}
+::: {.column width="54%"}
+- **Before class:** 15 to 35 minutes of reading and a few questions on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html).
+- **Tuesday, first 10 minutes:** a **quiz on paper** about last week and about the reading. The first one is on **January 26**.
+- **In class:** a group activity, short animations, live R code. Bring a laptop, paper, and a pen.
+- **After class:** quiz practice on paper, homework, and new functions in our R package.
+
+::: alert
+Twelve quizzes, the **two lowest are dropped**. If you read before class, they are easy points.
+:::
+:::
+::: {.column width="46%"}
+```{r}
+#| label: grading
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.74
+grade <- c("Participation" = 10, "Group project" = 30, "Homework" = 30, "Quizzes" = 30)
+stopifnot(sum(grade) == 100)
+par(mar = c(1, 10.5, 3, 1))
+b <- barplot(grade, horiz = TRUE, las = 1, border = NA, xlim = c(0, 36), axes = FALSE, col = c("grey75", gold, sky, navy),
+             cex.names = 1.7, main = "Percent of the grade (no exams)", cex.main = 1.6)
+text(grade, b, paste0(grade, "%"), cex = 1.7, font = 2, pos = 4)
 ```
 :::
 ::::
 
-## A First Simulation: Law of Large Numbers
+::: notes
+- There is no midterm and no final exam. The quizzes take that role in small portions, so nobody finds out in March that they are lost.
+- Participation means taking part in the group activities. Wrong answers are welcome there.
+- Some quizzes have an extra question for MSSC 5750.
+:::
 
-```{r}
-#| fig-asp: 0.4
-set.seed(4750)
-n <- 5000
-x <- rexp(n, rate = 2)           # E(X) = 1/2
-running_mean <- cumsum(x) / seq_len(n)
-plot(running_mean, type = "l", log = "x", lwd = 2, col = "#003366",
-     xlab = "n", ylab = "running mean", main = "LLN: sample mean of Exp(2)")
-abline(h = 0.5, col = "red", lty = 2, lwd = 2)
-```
+## Times, Places, and Rules
 
-# Graphics
+::: midi
+| | |
+|:--------------|:-------------------------------------------------------------------|
+| **Class** | Tuesday and Thursday, 11:00 am - 12:15 pm, Cudahy Hall 118 |
+| **Office hours** | Tuesday 12:20 - 1:50 pm and Thursday 9:30 - 11:00 am, Cudahy Hall 351 |
+| **Quizzes** | Tuesdays from January 26, but none on March 16 and March 30; no make-ups: the two dropped quizzes cover the days you miss |
+| **Homework** | eight sets on D2L, due on **Fridays at 11:50 pm**; your own work; extra questions for MSSC 5750. HW 0 (learn R) starts today |
+| **Group project** | teams of 2 to 4 students, chosen in the first weeks; presentations on **Friday, May 14, 3:30 - 5:30 pm**, in this room |
+| **AI tools and code from the web** | read the rules in the [syllabus](https://mmadoliat.github.io/compstat-s27/course-syllabus.html); always say what you used |
+:::
 
-## Example 1.9: Parallel Boxplots (base R)
+- **MATH 4750 and MSSC 5750** share the lectures. Purple boxes on the slides are required for MSSC 5750 and optional for MATH 4750.
 
-```{r}
-#| fig-asp: 0.45
-boxplot(len ~ dose, data = ToothGrowth, col = c("#FFCC00", "#88A0C8", "#F26BAA"),
-        xlab = "Vitamin C dose (mg/day)", ylab = "Tooth length",
-        main = "ToothGrowth: tooth length by dose")
-```
+::: question
+Look at the people around you. Who could be in your project group? You will work with some of them in a few minutes.
+:::
 
-## Examples 1.10 - 1.12: Scatterplots, Colors, Symbols
+::: notes
+- Put the date of the presentations in everybody's calendar now: Friday, May 14.
+- Quizzes are on paper because you should know the idea, not the syntax.
+- A homework set is due at least eight days after we finish its last topic in class. The dates are in the schedule.
+:::
 
-```{r}
-#| fig-asp: 0.45
-par(mfrow = c(1, 2))
-plot(iris$Petal.Length, iris$Petal.Width, pch = as.integer(iris$Species),
-     col = as.integer(iris$Species) + 1, xlab = "Petal length", ylab = "Petal width")
-legend("topleft", legend = levels(iris$Species), pch = 1:3, col = 2:4, bty = "n")
-pairs(iris[, 1:4], col = as.integer(iris$Species) + 1, pch = 20, cex = 0.6)
-```
+## Your Toolbox
 
-## Example 1.13: `ggplot2` Boxplots and Violin Plots
-
-```{r}
-#| fig-asp: 0.4
-library(patchwork)
-p1 <- ggplot(ToothGrowth, aes(factor(dose), len, fill = supp)) + geom_boxplot() +
-  labs(x = "dose", y = "length")
-p2 <- ggplot(ToothGrowth, aes(factor(dose), len)) + geom_violin(fill = "#FFCC00") +
-  geom_jitter(width = 0.1, alpha = 0.5) + labs(x = "dose", y = "length")
-p1 + p2
-```
-
-## Example 1.14: MPG by Engine Displacement
-
-```{r}
-#| fig-asp: 0.45
-ggplot(mpg, aes(displ, hwy, color = class)) +
-  geom_point(size = 2.5, alpha = 0.8) +
-  geom_smooth(aes(group = 1), method = "loess", se = TRUE, color = "black") +
-  labs(x = "Engine displacement (L)", y = "Highway MPG")
-```
-
-## Examples 1.15 - 1.17: Importing and Exporting Data
-
-```{r}
-tmp <- tempfile(fileext = ".csv")
-write.csv(iris[1:5, ], tmp, row.names = FALSE)   # export
-dat <- read.csv(tmp)                               # import
-str(dat)
-```
+:::: {.columns}
+::: {.column width="56%"}
+- **R** (4.1 or newer) with **RStudio** or **Positron**. Why R? Statisticians built it for data, it is free, and there is a package for nearly every method.
+- **Quarto** (`.qmd`) for homework: text, math and code in one file. These slides are written in it.
+- **CompStat**, our R package. Every lecture adds functions:
 
 ```{r}
 #| eval: false
-# other common readers
-read.table("data/file.txt", header = TRUE)        # whitespace-delimited
-readr::read_csv("data/file.csv")                  # tidyverse reader
-readxl::read_excel("data/file.xlsx")
-read.table("https://www.example.edu/data.dat")    # straight from the web
+install.packages("remotes")
+remotes::install_github(
+  "mmadoliat/CompStat@main")
 ```
 
-::: tip
-Always inspect after importing: `str()`, `head()`, `summary()`, and check for `NA`.
+- **Python** is optional. Each lecture has a short supplement.
+:::
+::: {.column width="42%"}
+::: instructions
+**Habits for reproducible work**
+
+- one project folder per assignment
+- `set.seed()` before random numbers
+- relative paths to data files
+- restart R and render the whole file before you submit
+- do not save the workspace: an old object `b` can hide an error in your code
+- help: `?sample`, `example(sample)`
+:::
+:::
+::::
+
+::: notes
+- The workspace warning is from Section 1.12 of the book. Code that works in the console and fails when rendered nearly always uses an object that is only in your workspace.
+- In RStudio: Tools, Global Options, General: never save the workspace.
 :::
 
-## Python Supplement: the Same Ideas in `numpy`
+## Ingredient 1: A Vector of Flips
 
-```{.python}
-import numpy as np
-rng = np.random.default_rng(4750)
-x = rng.exponential(scale=0.5, size=5000)     # Exp(rate = 2)
-running_mean = np.cumsum(x) / np.arange(1, x.size + 1)
-print(running_mean[[9, 99, 999, 4999]])
+```{r}
+set.seed(4750)
+x <- sample(0:1, size = 20, replace = TRUE)      # 20 flips, 1 = heads, 0 = tails
+x
+x == 1                                           # compares every element at once
+c(heads = sum(x == 1), proportion = mean(x == 1))
+which(x == 1)                                    # positions of the heads
 ```
 
-- In Quarto, Python chunks run through `reticulate` (conda env `py39` in my setup).
-- Note: R and Python random-number streams differ even with the same seed.
+- A **vector** is an ordered set of values of one type. Most R functions work on the whole vector.
+- In a calculation `TRUE` counts as 1 and `FALSE` as 0, so `mean()` of a comparison is a **proportion**.
+
+::: question
+What happens if we forget `replace = TRUE`? What is `x[2:4]`?
+:::
+
+::: notes
+- Without replacement R stops with an error: it cannot take 20 values from a population of 2.
+- x[2:4] are the flips 2, 3 and 4. Counting starts at 1 in R, at 0 in Python.
+- set.seed makes the "random" numbers repeatable, so everybody in the room gets the same flips. That is how a homework solution can be checked.
+:::
+
+## Ingredient 2: Runs (Example 1.6)
+
+```{r}
+#| label: runs-plot
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.09
+#| out-width: 84%
+r <- rle(x); e <- cumsum(r$lengths); par(mar = c(0, 0, 0, 0))
+plot(NULL, xlim = c(0, 20), ylim = c(0, 1.75), axes = FALSE, xlab = "", ylab = "", xaxs = "i")
+rect(0:19 + .05, 0, 1:20 - .05, .9, border = NA, col = ifelse(x == 1, gold, navy))
+text(1:20 - .5, .45, x, cex = 1.7, font = 2, col = ifelse(x == 1, "black", "white"))
+segments(e - r$lengths + .12, 1.08, e - .12, 1.08, lwd = 4, col = orange); text(e - r$lengths / 2, 1.45, r$lengths, cex = 1.7, font = 2, col = orange)
+```
+
+A **run** is a block of equal results. The function `rle()` (run length encoding) finds all of them.
+
+```{r}
+r <- rle(x)
+str(r)                       # what is inside?
+max(r$lengths)               # the longest run
+```
+
+- The result is a **list**: named components of any type and length. `$` takes one component out.
+
+- In $n$ fair flips the longest run is about $\log_2 n$. For $n=100$ that is `r round(log2(100), 1)`, so a run of six is **no surprise**.
+
+::: notes
+- Point at the picture: the orange numbers are r$lengths, the values under them are r$values.
+- Rough argument for log2(n): among n starting places, a run of length k or more starts at about n / 2^k of them. This is about 1 when k = log2(n).
+:::
+
+## Ingredient 3: Functions (Example 1.1)
+
+```{r}
+sumdice <- function(n, sides = 6) {              # sides has a default value
+  if (sides < 1) return(0)
+  k <- sample(1:sides, size = n, replace = TRUE)
+  return(sum(k))
+}
+set.seed(4750)
+c(sumdice(2), sumdice(n = 5, sides = 4), sumdice(100) / 100)
+```
+
+The same pattern gives the function for our question:
+
+```{r}
+longest_run <- function(n = 100, p = 0.5) {
+  x <- rbinom(n, size = 1, prob = p)             # n flips with P(heads) = p
+  max(rle(x)$lengths)                            # the last value is returned
+}
+c(longest_run(), longest_run(), longest_run(n = 1000))
+```
+
+::: question
+Which value do you expect for `sumdice(100) / 100`, and why?
+:::
+
+::: notes
+- Expected value of one die: 3.5. The mean of 100 dice is close to it, with standard error 1.71 / 10 = 0.17.
+- A function with one line in the body needs no braces. return() is optional, because R returns the value of the last expression.
+- rbinom(n, size = 1, prob = p) is the coin with any probability of heads. For p = 0.5 it does the same job as sample(0:1, ...).
+:::
+
+## Repeat It: Loop, `replicate()`, or Vector
+
+:::: {.columns}
+::: {.column width="49%"}
+```{r}
+R <- 10000
+L <- numeric(R)          # storage first
+set.seed(4750)
+for (i in 1:R) {
+  L[i] <- longest_run(100)
+}
+mean(L >= 6)
+```
+:::
+::: {.column width="49%"}
+```{r}
+set.seed(4750)
+L2 <- replicate(R, longest_run(100))
+mean(L2 >= 6)
+identical(L, as.numeric(L2))
+```
+
+- `replicate()` is a loop in one line. Same seed, same answer.
+:::
+::::
+
+If a calculation can work on **whole vectors**, use no loop at all. Here is the mean of 200,000 dice:
+
+```{r}
+n <- 200000
+system.time({ s <- 0; for (i in 1:n) s <- s + sample(1:6, 1); s / n })      # loop
+system.time(mean(sample(1:6, n, replace = TRUE)))                           # vectorized
+```
+
+::: notes
+- Create the storage vector first (numeric(R)). Growing a vector inside the loop is slow. We measure such things in Lecture 26.
+- Read only the last number of each output, `elapsed`: the seconds on the clock.
+- The seconds change from computer to computer. The message does not: the loop calls sample() 200,000 times, the vectorized version calls it once.
+- Loops are not forbidden. For a trial that needs several steps, as ours does, a loop or replicate() is the natural choice.
+:::
+
+## Look at It: Base R and `ggplot2` (Example 1.11)
+
+:::: {.columns}
+::: {.column width="49%"}
+```{r}
+#| label: base-bar
+#| fig-width: 7
+#| fig-asp: 0.6
+#| out-width: 86%
+barplot(table(L) / R, col = "#FFCC00",
+  xlab = "longest run", cex.lab = 1.5,
+  cex.axis = 1.3, cex.names = 1.3)
+```
+:::
+::: {.column width="49%"}
+```{r}
+#| label: gg-bar
+#| fig-width: 7
+#| fig-asp: 0.6
+#| out-width: 86%
+df <- data.frame(L = factor(L))
+ggplot(df, aes(L)) + xlab("longest run") +
+  geom_bar(fill = "#A7D5E8") 
+```
+:::
+::::
+
+- **Base R:** one function per kind of plot. **`ggplot2`:** a data frame, a mapping `aes()`, layers joined by `+`.
+
+::: question
+Which longest run is the most frequent one in 100 flips? How can you see the 0.81 in these pictures?
+:::
+
+::: notes
+- The most frequent value is 6. The probability of six or more is the total height of the bars from 6 to the right (left plot, where the heights are proportions).
+- In the ggplot version the heights are counts. geom_bar() counts the rows for us.
+:::
+
+## Group Activity: Real or Fake?
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three: one **faker**, one **flipper**, one **recorder**. You need one coin (or `sample(0:1, 1)`) and paper.
+
+1. **Introduce yourselves:** name, program, and one thing you want a computer to do for you this semester.
+2. The **faker** turns away and writes 50 *invented* flips (0 and 1) that should look random. No coin!
+3. The **flipper** flips the real coin 50 times. The **recorder** writes the results in a row.
+4. Copy both rows on one sheet in secret order, call them **A** and **B**, and give the sheet to another group.
+5. For the sheet you received, fill in the table and decide: which row is **real**?
+
+| | Longest run | Number of runs | Real or fake? |
+|:--|:-:|:-:|:-:|
+| Row A | | | |
+| Row B | | | |
+:::
+
+::: notes
+- For a pair: one person invents, the other one flips and records. Three minutes are enough for 50 flips.
+- Before you start, ask how a fake could be recognized. Do not give the answer.
+- Collect on the board, group by group: longest run of the real row, longest run of the fake row, was the guess right?
+- What usually happens: people who invent flips switch between 0 and 1 too often. Their longest run is short (often 3 or 4) and they have too many runs.
+- Mix the groups: let students from different programs sit together.
+:::
+
+## Checking the Activity: 50 Real Flips
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+set.seed(4751)
+real <- replicate(10000, longest_run(50))
+runs <- replicate(10000,
+  length(rle(rbinom(50, 1, .5))$lengths))
+c(P.at.most.3 = mean(real <= 3),
+  P.at.least.5 = mean(real >= 5))
+c(mean = mean(runs), sd = sd(runs))
+```
+
+- A real row has a run of **four or more** nearly always.
+- A real row has about 25 runs.
+:::
+::: {.column width="50%"}
+```{r}
+#| label: activity-check
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.72
+par(mar = c(5, 5, 3, 1)); tb <- table(factor(pmin(real, 12), levels = 2:12)) / length(real)
+barplot(tb, col = ifelse(2:12 <= 3, orange, gold), names.arg = c(2:11, "12+"), xlab = "longest run in 50 flips", ylab = "proportion",
+        main = "10,000 real rows (orange: 3 or less)", cex.lab = 1.5, cex.axis = 1.3, cex.names = 1.3, cex.main = 1.5)
+```
+:::
+::::
+
+::: question
+Did your fake row have a longest run of 3 or less? How often did our groups recognize the real row?
+:::
+
+::: notes
+- We compare one observed value with the distribution under "the row is real". This is the idea of a hypothesis test, and in Lecture 15 it becomes a Monte Carlo test.
+- The expected number of runs in 50 flips is 1 + 49/2 = 25.5, because each of the 49 neighboring pairs differs with probability 1/2. A fake row with 32 or more runs is about two standard deviations away.
+- Compare with the numbers on the board from the real rows. Their average should be near 6.
+:::
+
+## How Many Repetitions Are Enough?
+
+```{r}
+#| label: lln-anim
+#| opts.label: anim
+#| interval: 1.4
+#| fig-asp: 0.42
+#| fig-alt: Six independent simulations of the coin question. Their running proportions come together as the number of trials grows
+set.seed(4751); R.max <- 10000
+hits <- replicate(6, replicate(R.max, longest_run(100) >= 6))
+prop <- apply(hits, 2, cumsum) / seq_len(R.max)
+at <- exp(seq(log(2), log(R.max), length.out = 200)); se <- sqrt(p100 * (1 - p100) / at)
+for (r in c(5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000)) {
+  par(mar = c(5, 5, 3.5, 1))
+  plot(NULL, xlim = c(1, R.max), ylim = c(0.35, 1.02), log = "x", xaxt = "n", xlab = "number of trials R (log scale)", ylab = "proportion of TRUE",
+       cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6,
+       main = sprintf("After %s trials the six answers are between %.3f and %.3f", format(r, big.mark = ","), min(prop[r, ]), max(prop[r, ])))
+  axis(1, 10^(0:4), c("1", "10", "100", "1,000", "10,000"), cex.axis = 1.4)
+  polygon(c(at, rev(at)), c(p100 - 2 * se, rev(pmin(p100 + 2 * se, 1))), col = "grey92", border = NA)
+  abline(h = p100, lwd = 3, lty = 2, col = "grey40")
+  matlines(seq_len(r), prop[seq_len(r), , drop = FALSE], lty = 1, lwd = 3, col = c(navy, orange, pink, "#0b76b3", "#6a4c93", gold))
+  points(rep(r, 6), prop[r, ], pch = 21, cex = 1.8, bg = c(navy, orange, pink, "#0b76b3", "#6a4c93", gold))
+}
+```
+
+- Six students answer the **same** question with different seeds. The dashed line is the exact value.
+- **Law of large numbers:** the proportion of `TRUE` approaches the probability. The gray band is $p\pm2\,\se$ (next slide).
+
+::: notes
+- Step by hand up to 100 trials. Ask at 20 trials: would you publish one of these six answers?
+- From 100 to 10,000 trials the band becomes 10 times narrower, not 100 times. That is the price of simulation, and the reason for Lectures 12 and 13.
+- The same picture with a running mean of any random variable is the law of large numbers of Lecture 2.
+:::
+
+## The Standard Error of a Simulated Probability
+
+Each trial is a coin with $\P(\text{TRUE})=p$. The proportion $\hat p$ of `TRUE` in $R$ independent trials has
+
+$$\se(\hat p)=\sqrt{p(1-p)/R},\qquad\text{estimated by}\qquad \widehat{\se}(\hat p)=\sqrt{\hat p(1-\hat p)/R}\,.$$
+
+```{r}
+set.seed(4750)
+mc_prob <- function(trial, R = 10000) {        # trial() returns TRUE or FALSE
+  p_hat <- mean(replicate(R, trial()))
+  c(estimate = p_hat, se = sqrt(p_hat * (1 - p_hat) / R))
+}
+rbind(run.of.six = mc_prob(function() longest_run(100) >= 6),
+      what = mc_prob(function() any(duplicated(sample(1:365, 25, replace = TRUE)))))
+```
+
+::: question
+The row `what` answers a famous question about 25 people in a room. Which one?
+:::
+
+- **Four** times as many trials cut the standard error in **half**. Always report it.
+
+::: notes
+- It is the birthday problem: the probability that at least two of 25 people have the same birthday. The exact value from pbirthday(25) is 0.569. If the class has more than 20 people, ask for birthdays now.
+- Passing a function as an argument is new for many students. trial() with parentheses calls it, trial without parentheses is the function itself.
+- The variance of a TRUE/FALSE variable is p(1 - p), and the variance of a mean of R independent values is the variance divided by R. We review this on Thursday.
+:::
+
+## Example 1.2: A Data Frame
+
+```{r}
+head(iris, 2)                        # 150 flowers (rows), 5 variables (columns)
+mean(iris$Sepal.Width)               # one column; also iris[[2]] or iris[, 2]
+iris[iris$Petal.Length > 6.6, c("Petal.Length", "Species")]
+aggregate(iris[, 1:4], by = list(Species = iris$Species), FUN = mean)
+```
+
+- A **data frame** is a list of equally long columns. In `iris[rows, columns]`, empty means all.
+
+::: notes
+- The book uses by(iris[, 1:4], Species, colMeans) for the last line. aggregate() gives the same means in a more compact table.
+- iris[iris$Petal.Length > 6.6, ] uses the same trick as x == 1: a comparison creates TRUE and FALSE, and these select the rows.
+:::
+
+## Examples 1.9 and 1.13: Compare Groups
+
+:::: {.columns}
+::: {.column width="49%"}
+```{r}
+#| label: iris-box
+#| fig-width: 7
+#| fig-asp: 0.62
+#| out-width: 84%
+boxplot(Sepal.Length ~ Species, iris,
+  ylab = "Sepal Length", boxwex = .4,
+  cex.lab = 1.5, cex.axis = 1.4)
+```
+:::
+::: {.column width="49%"}
+```{r}
+#| label: iris-violin
+#| fig-width: 7
+#| fig-asp: 0.62
+#| out-width: 84%
+ggplot(iris, aes(Species, Sepal.Length)) +
+  geom_violin(fill = "#A7D5E8") +
+  geom_boxplot(width = 0.1)
+```
+:::
+::::
+
+- `Sepal.Length ~ Species` is a **formula**: response `~` groups or predictors, as in `lm()`.
+
+::: question
+What does the violin plot show that the boxplot hides?
+:::
+
+::: notes
+- The violin shows the shape of the density, reflected on both sides. A boxplot of a distribution with two peaks looks like a boxplot of one with one peak.
+- In Lecture 21 we learn how such density curves are computed.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer. From January 26 on, quizzes look like this.
+
+::: question
+1. `x <- c(1, 1, 0, 1, 1, 1, 0, 0)`. What are `mean(x)`, `sum(x[1:4])`, `rle(x)$lengths`, and `max(rle(x)$lengths)`?
+2. A simulation with $R=400$ trials gives $\hat p=0.80$. Compute the standard error. How many trials do we need for a standard error of $0.005$?
+3. Write a function `trial()` that rolls four dice and returns `TRUE` if at least one of them is a six. How would you use it to estimate the probability?
+:::
+
+::: grad
+4. Show that the expected number of **runs** in $n$ fair flips is $(n+1)/2$. (*Hint:* when does a new run start?)
+:::
+
+::: notes
+- 1: 0.625; 3; 2 1 3 2; 3.
+- 2: sqrt(0.8 * 0.2 / 400) = 0.02. Four times smaller needs 16 times as many trials: 6400.
+- 3: trial <- function() any(sample(1:6, 4, replace = TRUE) == 6), then mean(replicate(10000, trial())) or mc_prob(trial). The exact answer is 1 - (5/6)^4 = 0.518.
+- 4: the first flip starts a run. Flip i (i = 2, ..., n) starts a new run if it differs from flip i - 1, probability 1/2. Add the n - 1 indicators: 1 + (n - 1)/2.
+:::
+
+## Into the Package: `CompStat` 0.0.1
+
+::: checkpoint
+The package starts today with one function. Each lecture adds a few more, with input checks, help pages and tests:
+
+- `mc_prob(trial, R)`: the estimate, its standard error, and all $R$ results (for a plot of the running proportion)
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+?mc_prob
+set.seed(4750)
+out <- mc_prob(function() any(sample(1:6, 4, replace = TRUE) == 6))
+out$estimate
+plot(cumsum(out$trials) / seq_along(out$trials), type = "l")
+```
+
+- Type `mc_prob` without parentheses to read its code. In Lecture 19 you learn how to build a package like this one.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+
+rng = np.random.default_rng(4750)
+
+def longest_run(x):
+    """Length of the longest block of equal values in x."""
+    change = np.flatnonzero(np.diff(x)) + 1                 # positions where a new run starts
+    return np.diff(np.concatenate(([0], change, [len(x)]))).max()
+
+R = 10_000
+hit = np.array([longest_run(rng.integers(0, 2, size=100)) >= 6 for _ in range(R)])
+p_hat = hit.mean()
+print(f"estimate {p_hat:.3f}, se {np.sqrt(p_hat * (1 - p_hat) / R):.4f}")
+```
+:::
+
+- The same seed gives **different** random numbers in R and in Python, so the two answers agree only up to simulation error.
+- The full script is in `python/01-intro.py`.
 
 ## Summary
 
-::: instructions
-- R is a vectorized language: think in vectors, matrices, and lists.
-- `d/p/q/r` functions give you every standard distribution.
-- Functions + `sample()` + loops/`apply` are enough to simulate almost anything.
-- Graphics: base R for quick looks, `ggplot2` for layered, publication-quality plots.
-- Reproducibility: projects, relative paths, seeds, Quarto.
+- **Computational statistics:** describe the experiment, repeat it on the computer, measure, and report the error.
+- `sample()` makes random vectors, a comparison makes `TRUE`/`FALSE`, `mean()` makes a proportion.
+- Write a **function** for one trial, then repeat it with a loop or `replicate()`. Use vectorized code where you can.
+- $\widehat{\se}(\hat p)=\sqrt{\hat p(1-\hat p)/R}$: four times the work, half the error.
+
+::: prep
+**Probability and statistics review (Lecture 2, Thursday).** Install R and RStudio, start HW 0, and read Rizzo, Section 2.1 (pages 37-41). If probability is far away, use the [review slides](https://mmadoliat.github.io/compstat-s27/slides/00-review.html). More on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html). Be ready to answer:
+
+1. In a class, 10 students of section A have average 80 and 30 students of section B have average 90. What is the overall average, and which formula of Section 2.1 did you use?
+2. If $X$ and $Y$ are uncorrelated, are they independent?
 :::
 
-::: your-turn
-- Install R, RStudio/Positron, and Quarto. Render this `.qmd`.
-- Work through **HW 0** (Learn R) before next class.
+# R Reference for HW 0 (Not Presented in Class)
+
+<h2> Read these slides with R open </h2>
+<h2> Run every line, change something, predict the result </h2>
+
+::: notes
+- This section is not presented. It collects the parts of Chapter 1 that we did not need today: arithmetic and vectors, matrices and arrays, lists, decisions and the apply family, more graphics, data files.
+:::
+
+## Reference: Numbers and Vectors
+
+```{r}
+c(7 %/% 2, 7 %% 2, exp(1), log(100, base = 10), choose(10, 3), factorial(5))
+seq(0, 1, by = 0.25); rep(c("a", "b"), times = 3)
+v <- c(height = 1.80, weight = 82, age = 23)     # names are allowed
+v[-1]                                            # everything except the first
+(1:6) + c(10, 20)                                # the shorter vector is recycled
+c(sqrt(2)^2 == 2, isTRUE(all.equal(sqrt(2)^2, 2)))
+```
+
+::: danger
+Computers round. Never compare decimal numbers with `==`. Use `all.equal()`, or check that the difference is tiny (Lecture 22).
+:::
+
+## Reference: Matrices and Arrays (Examples 1.3 - 1.5)
+
+:::: {.columns}
+::: {.column width="47%"}
+```{r}
+A <- matrix(1:8, nrow = 2, ncol = 4)
+A               # filled by column
+dim(A)
+A[2, ]          # row 2
+A %*% t(A)      # matrix product
+```
+:::
+::: {.column width="51%"}
+```{r}
+x <- array(1:24, c(3, 4, 2))
+x[2, 3, 2]
+dim(iris3)   # flower, variable, species
+apply(iris3, c(2, 3), mean)
+```
+
+- `apply(..., c(2, 3), mean)` averages over the flowers.
+- `solve(B)` is the inverse and `diag(3)` the identity. `A * A` works **element by element**.
+:::
+::::
+
+::: notes
+- R fills matrices in column-major order: the row index changes fastest. Use byrow = TRUE for the other order.
+- apply(iris3, c(2, 3), mean) gives the same means as aggregate() in Example 1.2.
+:::
+
+## Reference: Lists and Names (Examples 1.7 - 1.8)
+
+```{r}
+set.seed(4750)
+w <- wilcox.test(rnorm(10), rnorm(10, mean = 2))      # a test returns a list
+names(w)
+w$p.value                                             # one component by name ...
+w[["statistic"]]                                      # ... or with double brackets
+a <- matrix(round(runif(4), 2), 2, 2)
+dimnames(a) <- list(c("first", "second"), c("x", "y"))      # row names, column names
+a["second", "y"]
+```
+
+- Your own functions can return several results: end with `return(list(estimate = est, se = se))`.
+
+## Reference: Decisions, Loops, and the `apply` Family
+
+:::: {.columns}
+::: {.column width="47%"}
+```{r}
+for (v in c(-2, 0, 3)) {
+  if (v < 0) {
+    cat(v, "is negative\n")
+  } else if (v == 0) {
+    cat(v, "is zero\n")
+  } else {
+    cat(v, "is positive\n")
+  }
+}
+```
+
+- `ifelse(x > 0, "pos", "other")` does this for a whole vector.
+:::
+::: {.column width="51%"}
+```{r}
+m <- matrix(1:6, nrow = 2)
+apply(m, 1, max)              # rows
+apply(m, 2, sum)              # columns
+sapply(1:5, function(k) k^2)  # a vector
+sapply(iris[, 1:3], median)   # a list
+tapply(iris$Sepal.Width, iris$Species, sd)
+```
+:::
+::::
+
+## Reference: More Graphics (Examples 1.10, 1.12, 1.14)
+
+:::: {.columns}
+::: {.column width="42%"}
+```{r}
+#| label: iris-scatter
+#| fig-width: 7
+#| fig-asp: 0.68
+#| out-width: 88%
+ggplot(iris, aes(Sepal.Length,
+    Sepal.Width, color = Species,
+    shape = Species)) +
+  geom_point(size = 2.5)
+```
+:::
+::: {.column width="56%"}
+```{r}
+#| label: mpg-facet
+#| fig-width: 10
+#| fig-asp: 0.6
+#| out-width: 94%
+ggplot(mpg, aes(displ, hwy)) +
+  geom_point() +
+  facet_wrap(~ class)     # one panel per class
+```
+:::
+::::
+
+- Base R: `plot(x, y, pch = 16, col = "blue", cex = 2)` sets symbol, color, and size.
+
+## Reference: Data Files (Examples 1.15 - 1.17)
+
+```{r}
+dates <- c("3/27/1995", "4/3/1995", "4/10/1995", "4/18/1995")
+prices <- c(11.1, 7.9, 1.9, 7.3)
+d <- data.frame(dates = dates, prices = prices)
+filename <- file.path(tempdir(), "temp.csv")      # or a file in your project
+write.table(d, file = filename, sep = ",", row.names = FALSE)
+d2 <- read.csv(filename)
+d2$dates <- as.Date(d2$dates, format = "%m/%d/%Y")     # text to dates
+str(d2)
+```
+
+- `read.table(file, header = TRUE)` reads columns separated by spaces, `scan(file)` reads one long vector. Both also accept a web address.
+
+::: tip
+After every import: `str()`, `head()`, `summary()`, and look for missing values. They may be coded as `?`, `-9` or an empty field.
 :::

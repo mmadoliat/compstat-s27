@@ -1,0 +1,899 @@
+---
+title: "Variance Reduction 📉"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/12-variance-reduction/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 12: Variance Reduction
+
+<h2> Same number of points, smaller standard error </h2>
+<h2> Antithetic variables: $u$ and its mirror image $1-u$ </h2>
+<h2> Control variates: correct with something we know </h2>
+<h2> A control variate is a regression </h2>
+
+::: notes
+- Textbook: Rizzo, Sections 6.3, 6.4 and 6.5. Importance sampling and stratification (6.6 to 6.8) are Lecture 13.
+- Pacing (Thursday, 75 min, no quiz): opening, vote and percent reduction ~8 | mean of two variables, animation, why it works ~12 | when it helps, function ~5 | Example 6.6 ~5 | control variates and second animation ~12 | Example 6.7 ~5 | group activity and check ~13 | Examples 6.8 to 6.10 ~11 | choosing a method and wrap-up ~4.
+- If time is short, skip "Example 6.6: The Code" and "A Function for Control Variates" (code to read at home), and show only the output of Example 6.10.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; grey <- "#E0E0E0"
+```
+
+## A Simulator That Needs One Hour per Run
+
+:::: {.columns}
+::: {.column width="55%"}
+Input of a flood model: storm strength $u$, uniform on $(0,1)$. Output: damage $g(u)$ in million dollars. We want the average damage
+
+$$\theta=\int_0^1 g(u)\,du .$$
+
+The budget is **1000 runs**.
+
+- **Plan A:** 1000 independent random strengths $u$.
+- **Plan B:** 500 random strengths $u$ **and** their 500 mirror images $1-u$.
+
+::: question
+Which plan gives the more precise average, or are they equally good? Vote.
+:::
+:::
+::: {.column width="45%"}
+```{r}
+#| label: flood
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.86
+damage <- function(u) 8 * u^3; uu <- seq(0, 1, .01)
+par(mfrow = c(1, 1), mar = c(5, 5.5, 3.5, 1), pty = "m")
+plot(uu, damage(uu), type = "l", lwd = 5, col = navy, xlab = "storm strength u", ylab = "damage g(u)", cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.8, main = "One pair of Plan B")
+v <- c(.2, .8); segments(v, 0, v, damage(v), lwd = 4, col = c(orange, gold)); points(v, damage(v), pch = 21, cex = 3, lwd = 2, col = navy, bg = c(orange, gold))
+text(v, damage(v), c("u = 0.2", "1 - u = 0.8"), pos = c(3, 2), offset = 1.2, cex = 1.7)
+```
+:::
+::::
+
+::: notes
+- Let them vote by hand: A, B, equal. Most students choose A ("more randomness is better") or "equal" ("1000 values in both cases").
+- A thousand runs of one hour are six weeks of computing. In many applications one evaluation of g is expensive, so the number of runs is the real cost.
+- For the lecture we use a cheap stand-in for the simulator: g(u) = 8u^3, with theta = 2.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. compute the **percent reduction in variance** of one estimator compared with another;
+2. explain why **antithetic pairs** $u,\,1-u$ help for monotone functions, and when they hurt;
+3. derive the best coefficient $c^*$ of a **control variate** and its percent reduction;
+4. compute a control-variate estimate with `lm()`;
+5. attach a **correct** standard error to both kinds of estimate.
+
+::: alert
+Lecture 11: $\;\se(\hat\theta)=\sigma/\sqrt m$. More points make $\sqrt m$ larger, at a high price. Today we make $\sigma$ **smaller**.
+:::
+
+## Plan A Against Plan B
+
+Repeat both plans 5000 times (with the stand-in $g(u)=8u^3$):
+
+```{r}
+g <- function(u) 8 * u^3
+set.seed(4750)
+plan.A <- replicate(5000, mean(g(runif(1000))))
+plan.B <- replicate(5000, { u <- runif(500); mean(c(g(u), g(1 - u))) })
+c(sd.A = sd(plan.A), sd.B = sd(plan.B),
+  percent.reduction = 100 * (var(plan.A) - var(plan.B)) / var(plan.A))
+```
+
+```{r}
+#| label: plans
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.18
+#| out-width: 86%
+par(mfrow = c(1, 2), mar = c(4.5, 1, 2.5, 1), pty = "m"); br <- seq(1.6, 2.4, .02)
+hist(plan.A, breaks = br, col = sky, border = "white", ylim = c(0, 1050), yaxt = "n", ylab = "", xlab = "estimate", main = "Plan A: 1000 independent values", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+hist(plan.B, breaks = br, col = gold, border = "white", ylim = c(0, 1050), yaxt = "n", ylab = "", xlab = "estimate", main = "Plan B: 500 pairs", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+```
+
+- **Fewer** random numbers, the same number of model runs, and a **smaller** error. Why?
+
+::: notes
+- Exact values: standard deviations 0.0717 and 0.0400, reduction 68.9%.
+- Plan A would need about 3200 runs to be as precise as Plan B with 1000.
+:::
+
+## Percent Reduction in Variance
+
+If $\hat\theta_1$ and $\hat\theta_2$ are both unbiased for $\theta$ and $\var(\hat\theta_2)<\var(\hat\theta_1)$, then using $\hat\theta_2$ instead of $\hat\theta_1$ gives a percent reduction of
+
+$$
+100\;\frac{\var(\hat\theta_1)-\var(\hat\theta_2)}{\var(\hat\theta_1)} .
+$$
+
+**What is it worth?** The variance is $\sigma^2/m$, so simple Monte Carlo can reach the same precision only with more points:
+
+::: midi
+| Percent reduction | 50% | 69% | 90% | 95% | 99% | 99.5% |
+|:------------------------------|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
+| Points for simple Monte Carlo | $2\,m$ | $3.2\,m$ | $10\,m$ | $20\,m$ | $100\,m$ | $200\,m$ |
+| Standard error is multiplied by | 0.71 | 0.56 | 0.32 | 0.22 | 0.10 | 0.07 |
+:::
+
+::: question
+Method 2 has 50% less variance, but each evaluation takes three times as long. Would you use it?
+:::
+
+::: notes
+- The multiplier is 1/(1 - r), where r is the reduction as a proportion. The standard error is multiplied by sqrt(1 - r).
+- Going from 90% to 99% sounds small, but it is another factor of 10.
+- Answer: no. In the same time simple Monte Carlo gets 3m points, that is one third of the variance, better than one half. Compare variance times computing time.
+:::
+
+# Antithetic Variables
+
+## The Mean of Two Variables
+
+Let $Y$ and $Y'$ have the same mean $\theta$, the same variance $\sigma^2$, and correlation $\rho$. Then
+
+$$
+\var\Big(\frac{Y+Y'}2\Big)=\frac14\Big(\var(Y)+\var(Y')+2\cov(Y,Y')\Big)=\frac{\sigma^2}2\,(1+\rho).
+$$
+
+::: midi
+| Correlation | Variance of the mean | Meaning |
+|:-:|:-:|:--|
+| $\rho=0$ | $\sigma^2/2$ | independent, as in simple Monte Carlo |
+| $\rho=-1$ | $0$ | the errors cancel completely |
+| $\rho=+1$ | $\sigma^2$ | the second value is a copy of the first |
+:::
+
+::: fact
+Compared with two independent values, the pair reduces the variance by $\;-100\,\rho\;$ percent.
+:::
+
+- **Free negative correlation:** if $U$ is Uniform(0,1), so is $1-U$, and $\cor(U,1-U)=-1$. Take $Y=g(U)$ and $Y'=g(1-U)$.
+
+::: notes
+- Write the middle step on the board: Cov(Y, Y') = rho * sigma^2.
+- The percent reduction: 1 - (1 + rho) = -rho. For the flood function rho = -0.689, which is the 68.9% of the opening example.
+- Y and Y' have the same distribution, so both are unbiased, and so is their mean.
+:::
+
+## Pairs Move in Opposite Directions
+
+```{r}
+#| label: pairs-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.43
+#| fig-alt: Left, a pair u and 1-u on the curve and the mean of its two heights; right, running estimates of simple and antithetic Monte Carlo at the same number of evaluations
+set.seed(4756); K <- 500; u <- runif(K); v <- runif(2 * K)
+pair <- (g(u) + g(1 - u)) / 2; anti <- cumsum(pair) / 1:K; simple <- (cumsum(g(v)) / 1:(2 * K))[2 * (1:K)]
+par(mfrow = c(1, 2))
+for (j in c(1:8, 15, 30, 60, 120, 250, 500)) {
+  par(mar = c(5, 5, 3.5, 1))
+  plot(uu, g(uu), type = "l", lwd = 4, col = "grey60", xlab = "u", ylab = "g(u)", xlim = c(-.1, 1.1), ylim = c(-.2, 8.2), cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5,
+       main = sprintf("Pair %d: %.2f and %.2f, mean %.2f", j, g(u[j]), g(1 - u[j]), pair[j]))
+  abline(h = 2, lwd = 3, lty = 2, col = navy)
+  segments(c(u[j], 1 - u[j]), 2, c(u[j], 1 - u[j]), g(c(u[j], 1 - u[j])), lwd = 4, col = c(orange, gold))
+  points(c(u[j], 1 - u[j]), g(c(u[j], 1 - u[j])), pch = 21, cex = 3, lwd = 2, col = navy, bg = c(orange, gold))
+  text(c(u[j], 1 - u[j]), g(c(u[j], 1 - u[j])) + .3, c("u", "1-u"), pos = if (u[j] < .5) c(2, 4) else c(4, 2), offset = .9, cex = 1.6)
+  points(.5, pair[j], pch = 18, cex = 3.4, col = navy)
+  plot(NULL, xlim = c(2, 2 * K), ylim = c(0, 4.5), log = "x", xlab = "evaluations of g (log scale)", ylab = "estimate", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5,
+       main = sprintf("After %d evaluations: simple %.2f, pairs %.2f", 2 * j, simple[j], anti[j]))
+  abline(h = 2, lwd = 3, lty = 2, col = navy)
+  lines(2 * (1:j), simple[1:j], lwd = 4, col = "#5BA7C7"); lines(2 * (1:j), anti[1:j], lwd = 4, col = orange)
+  points(2 * j, simple[j], pch = 19, cex = 2, col = "#5BA7C7"); points(2 * j, anti[j], pch = 19, cex = 2, col = orange)
+  legend("topright", c("simple", "antithetic pairs"), col = c("#5BA7C7", orange), lwd = 5, bty = "n", cex = 1.5)
+}
+```
+
+- When $g(u)$ is far **below** $\theta$ (dashed), $g(1-u)$ is **above** it. The diamond is the mean of the pair.
+
+::: notes
+- Step through the first pairs. Ask: if u is small, what do we know about 1 - u?
+- Point at the diamond: it stays between 1 and 4, while single values go from 0 to 8.
+- Not every pair is perfect: for u near 0.5 both values are below 2. That is why the reduction is 69% and not 100%.
+- Both lines on the right use the same number of evaluations of g.
+:::
+
+## Why It Works for Monotone Functions
+
+**Corollary 6.1** (one input). If $g$ is monotone, then $\cov\big(g(U),g(1-U)\big)\le 0$.
+
+*Proof for increasing $g$.* Take $U$ and $V$ independent, both Uniform(0,1).
+
+1. If $U>V$, then $1-U<1-V$. So the two differences never have the same sign:
+$$\big(g(U)-g(V)\big)\big(g(1-U)-g(1-V)\big)\le 0 .$$
+2. Take expected values and multiply out. $U,V$ are independent, and $\E[g(U)]=\E[g(1-V)]=\theta$:
+$$2\,\E\big[g(U)\,g(1-U)\big]-2\,\theta\cdot\theta\;\le\;0 .$$
+3. The left side is $2\cov\big(g(U),g(1-U)\big)$. $\;\square$
+
+- The textbook proves it for functions of $n$ uniforms that are monotone in **each** of them. So the trick also works for the **inverse transform** $X=F_X^{-1}(U)$, because $F_X^{-1}$ is increasing.
+
+::: notes
+- Step 2: the four products are g(U)g(1-U), -g(U)g(1-V), -g(V)g(1-U), g(V)g(1-V). The first and the last have the same expected value, the two in the middle are products of independent variables.
+- For a decreasing g both factors change sign, so the product stays the same.
+- Proposition 6.1 in the book is the general version, proved by induction on n. MSSC students should read it.
+:::
+
+## When It Helps and When It Hurts
+
+```{r}
+#| label: helps
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.26
+#| out-width: 94%
+fs <- list("8u^3" = function(u) 8 * u^3, "I(u > 0.7)" = function(u) as.numeric(u > .7), "sin(2 pi u)" = function(u) sin(2 * pi * u), "(u - 0.5)^2" = function(u) (u - .5)^2)
+u5 <- (1:1e5 - .5) / 1e5; rho <- sapply(fs, function(f) cor(f(u5), f(1 - u5)))
+par(mfrow = c(1, 4), mar = c(5, 3, 3.5, 1), pty = "m")
+for (k in 1:4) { plot(uu, fs[[k]](uu), type = "l", lwd = 5, col = navy, xlab = "u", ylab = "", cex.lab = 1.9, cex.axis = 1.6, cex.main = 2.1, main = names(fs)[k])
+  lines(uu, fs[[k]](1 - uu), lwd = 5, lty = 3, col = orange) }
+```
+
+```{r}
+#| echo: false
+round(rbind(correlation = rho, percent.reduction = -100 * rho), 2)
+```
+
+- Solid line: $g(u)$. Dashed line: $g(1-u)$. Pairs help when one is high while the other is low.
+
+::: question
+The last function has a reduction of $-100$ percent. What does that mean, and why does it happen?
+:::
+
+::: notes
+- Answer: the variance is doubled. The function is symmetric around 0.5, so g(1-u) = g(u) and the second evaluation repeats the first. We pay for m evaluations and get m/2.
+- The sine function is not monotone, but it is antisymmetric around 0.5, so the errors cancel completely. Monotone is sufficient, not necessary.
+- The indicator function is monotone, so pairs help. For a probability p < 1/2 the correlation is -p/(1 - p): 43% reduction for p = 0.3, but only 5% for p = 0.05. Rare events need the methods of Lecture 13.
+:::
+
+## Antithetic Estimate With a Standard Error
+
+::: algo
+To estimate $\theta=\int_0^1g(u)\,du$ with $m$ evaluations of $g$:
+
+1. Generate $u_1,\dots,u_{m/2}$ from Uniform(0,1) and compute $Y_j=g(u_j)$ and $Y_j'=g(1-u_j)$.
+2. $\hat\theta$ is the average of the $m/2$ **pair means** $\frac12(Y_j+Y_j')$.
+:::
+
+```{r}
+mc_antithetic <- function(g, a, b, m = 10000) {
+  u <- runif(m / 2, a, b)
+  y <- (b - a) * (g(u) + g(a + b - u)) / 2          # one value per pair
+  list(estimate = mean(y), se = sd(y) / sqrt(m / 2))
+}
+set.seed(4750)
+unlist(mc_antithetic(g, 0, 1, m = 1000))
+```
+
+::: danger
+Do not use `sd()` of all $m$ values divided by $\sqrt m$. The values are **not** independent. The pairs are.
+:::
+
+::: notes
+- On (a, b) the mirror image of u is a + b - u.
+- Compare the standard error with Plan B in the opening example: about 0.040.
+- The wrong formula would give about 0.072, the standard error of Plan A, so all the work would be invisible.
+:::
+
+## Example 6.6: The Code
+
+Example 6.3 again, now with an option for antithetic pairs:
+
+```{r}
+MC.Phi <- function(x, R = 10000, antithetic = TRUE) {
+  u <- runif(R / 2)
+  if (!antithetic) v <- runif(R / 2) else v <- 1 - u
+  u <- c(u, v); cdf <- numeric(length(x))
+  for (i in 1:length(x))
+    cdf[i] <- mean(x[i] * exp(-(u * x[i])^2 / 2)) / sqrt(2 * pi) + 0.5
+  cdf
+}
+```
+
+```{r}
+x <- seq(.1, 2.5, length = 5)
+set.seed(123); MC1 <- MC.Phi(x, anti = FALSE)
+set.seed(123); MC2 <- MC.Phi(x)
+print(round(rbind(x, MC1, MC2, Phi = pnorm(x)), 5), digits = 5)
+```
+
+::: notes
+- For x > 0 the function exp(-(xu)^2/2) is decreasing in u, so Corollary 6.1 applies.
+- With the same seed the first half of the uniforms is identical in both runs. The numbers agree with the textbook.
+- MC2 (antithetic) is closer to Phi in every column where the two differ clearly.
+:::
+
+## Example 6.6: How Much Did We Save?
+
+Repeat both estimates of $\Phi(1.95)$ 1000 times:
+
+```{r}
+m <- 1000; x <- 1.95
+MC1 <- MC2 <- numeric(m)
+set.seed(4750)
+for (i in 1:m) {
+  MC1[i] <- MC.Phi(x, R = 1000, anti = FALSE)
+  MC2[i] <- MC.Phi(x, R = 1000)
+}
+round(c(sd.simple = sd(MC1), sd.antithetic = sd(MC2),
+        percent.reduction = 100 * (var(MC1) - var(MC2)) / var(MC1)), 5)
+```
+
+- About **99.5%** for the same number of evaluations: simple Monte Carlo would need more than 200 times as many points.
+
+::: question
+Lecture 11: counting `rnorm(R) < 1.95` has standard deviation `r sprintf("%.4f", sqrt(pnorm(1.95) * pnorm(-1.95) / 1000))` for $R=1000$. Which of the three methods would you choose now?
+:::
+
+::: notes
+- The reduction is so large because the curve is nearly antisymmetric around u = 0.5: when g(u) is above the mean, g(1 - u) is below it by almost the same amount. The correlation of g(U) and g(1 - U) is -0.9956, so the factor is 1/(1 - 0.9956), about 230.
+- Without variance reduction, counting beats the uniform method at x = 1.95. With antithetic pairs the uniform method wins clearly.
+:::
+
+# Control Variates
+
+## Correct What You Can See
+
+:::: {.columns}
+::: {.column width="54%"}
+We estimate $\theta=\E[e^U]$ from ten uniform numbers.
+
+```{r}
+set.seed(4754)
+U <- runif(10)
+c(mean.U = mean(U), mean.expU = mean(exp(U)))
+```
+
+- We **know** that $\E[U]=0.5$, so this sample has too many small numbers.
+- $e^u$ is increasing, so $\overline{e^U}$ is probably too small as well. **Move it up.**
+
+::: question
+Our $U$'s are too low on average by `r sprintf("%.2f", 0.5 - mean(U))`. By how much should we raise the estimate? Look at the slope of the curve.
+:::
+:::
+::: {.column width="46%"}
+```{r}
+#| label: correct
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.86
+par(mfrow = c(1, 1), mar = c(5, 5.5, 3.5, 1), pty = "m")
+plot(uu, exp(uu), type = "l", lwd = 4, col = "grey60", xlab = "u", ylab = expression(e^u), cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.8, main = "Ten points and their mean")
+points(U, exp(U), pch = 21, bg = "grey85", col = "grey50", cex = 2.2); abline(v = .5, lty = 2, lwd = 3, col = navy)
+b <- 12 * (1 - (exp(1) - 1) / 2); arrows(mean(U), mean(exp(U)), .5, mean(exp(U)) + b * (.5 - mean(U)), lwd = 5, col = orange, length = .15)
+points(mean(U), mean(exp(U)), pch = 21, bg = sky, col = navy, cex = 3.4, lwd = 2)
+```
+:::
+::::
+
+::: notes
+- Everyday picture: your bathroom scale shows 2 pounds for an empty scale. You subtract 2 pounds from the next reading. The known quantity reveals the error, and you use it to correct the unknown quantity.
+- Answer: about slope times gap. The average slope of exp(u) on (0,1) is about 1.7. The exact best value is on the next slides.
+- True value: e - 1 = 1.718.
+:::
+
+## The Control Variate Estimator
+
+We want $\theta=\E[g(X)]$. Suppose $\mu=\E[f(X)]$ is **known** and $f(X)$ is correlated with $g(X)$. For any constant $c$
+
+$$
+\hat\theta_c=g(X)+c\,\big(f(X)-\mu\big)\quad\text{is unbiased, because}\quad \E[f(X)-\mu]=0 .
+$$
+
+Its variance is a **parabola** in $c$ (6.9):
+
+$$
+\var(\hat\theta_c)=\var(g(X))+c^2\,\var(f(X))+2c\,\cov(g(X),f(X)).
+$$
+
+Set the derivative $\;2c\,\var(f(X))+2\cov(g(X),f(X))\;$ equal to 0 and insert the solution:
+
+$$
+c^*=-\frac{\cov(g(X),f(X))}{\var(f(X))},\qquad
+\var(\hat\theta_{c^*})=\var(g(X))-\frac{\cov(g(X),f(X))^2}{\var(f(X))}.
+$$
+
+::: fact
+The percent reduction is $\;100\,\big[\cor(g(X),f(X))\big]^2$. The sign of the correlation does not matter.
+:::
+
+::: notes
+- f(X) is called the control variate. With m replicates all variances are divided by m.
+- Divide the reduction Cov^2/Var(f) by Var(g) to get the squared correlation.
+- Ask: what happens for c = 0? We are back at simple Monte Carlo. So the optimal c can never be worse.
+- Ask: and if the correlation is 0? Then c* = 0 and nothing is gained.
+:::
+
+## Every Sample Gets Its Own Correction
+
+```{r}
+#| label: control-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.43
+#| fig-alt: Each frame draws ten uniforms; the mean point is moved along the slope to u = 0.5, and the corrected estimates pile up near the true value
+set.seed(4751); N <- 1000; ge <- function(u) exp(u); S <- matrix(runif(10 * N), 10)
+fbar <- colMeans(S); gbar <- colMeans(ge(S)); cc <- 12 - 6 * (exp(1) - 1); corr <- gbar + cc * (.5 - fbar); th <- exp(1) - 1
+par(mfrow = c(1, 2)); br <- seq(1, 2.5, .025)
+for (s in c(1:12, 50, 200, 1000)) {
+  par(mar = c(5, 5, 3.5, 1))
+  plot(uu, ge(uu), type = "l", lwd = 4, col = "grey60", xlab = "u", ylab = "g(u)", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5,
+       main = sprintf("Sample %d: mean of u is %.2f, move %s", s, fbar[s], if (fbar[s] < .5) "up" else "down"))
+  abline(v = .5, lty = 2, lwd = 3, col = navy); points(S[, s], ge(S[, s]), pch = 21, bg = "grey85", col = "grey50", cex = 2)
+  arrows(fbar[s], gbar[s], .5, corr[s], lwd = 5, col = orange, length = .15)
+  points(fbar[s], gbar[s], pch = 21, cex = 3, lwd = 2, bg = sky, col = navy); points(.5, corr[s], pch = 23, cex = 3, lwd = 2, bg = gold, col = navy)
+  if (s <= 12) {
+    plot(NULL, xlim = c(1.3, 2.2), ylim = c(12.5, .5), xlab = "estimate", ylab = "sample", las = 1, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5, main = sprintf("%.3f is corrected to %.3f", gbar[s], corr[s]))
+    abline(v = th, lty = 2, lwd = 3, col = navy); segments(gbar[1:s], 1:s, corr[1:s], 1:s, lwd = 3, col = orange)
+    points(gbar[1:s], 1:s, pch = 21, cex = 2.6, lwd = 2, bg = sky, col = navy); points(corr[1:s], 1:s, pch = 23, cex = 2.6, lwd = 2, bg = gold, col = navy)
+  } else {
+    hist(corr[1:s], breaks = br, col = gold, border = "white", xlim = c(1.3, 2.2), xlab = "estimate", ylab = "", yaxt = "n", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5, main = sprintf("%d samples: sd %.3f simple, %.3f corrected", s, sd(gbar[1:s]), sd(corr[1:s])))
+    hist(gbar[1:s], breaks = br, col = "#5BA7C799", border = "white", add = TRUE); abline(v = th, lty = 2, lwd = 3, col = navy)
+  }
+}
+```
+
+- Circles: simple estimates. Diamonds: after the correction with $c^*$. The slope of the arrow is $-c^*$.
+
+::: notes
+- Ask before each click: will the correction go up or down? The title of the left panel gives the reason.
+- On the right the circles are scattered, the diamonds stand almost in a column at 1.718.
+- The standard deviations of the last frame: theory says 0.156 and 0.020.
+:::
+
+## Example 6.7: $\theta=\E[e^U]$ by Hand
+
+Control variate $f(U)=U$ with $\E[U]=\frac12$ and $\var(U)=\frac1{12}$. We need two more numbers:
+
+$$
+\var(e^U)=\int_0^1 e^{2u}du-(e-1)^2=\frac{e^2-1}2-(e-1)^2\approx 0.2420
+$$
+
+$$
+\cov(e^U,U)=\underbrace{\int_0^1 u\,e^u\,du}_{=\,1}-(e-1)\cdot\tfrac12\approx 0.1409
+$$
+
+Therefore
+
+$$
+c^*=-\frac{\cov(e^U,U)}{\var(U)}=-12+6(e-1)\approx-1.690,
+\qquad
+\var(\hat\theta_{c^*})\approx 0.2420-\frac{0.1409^2}{1/12}\approx 0.0039 .
+$$
+
+- Percent reduction: $\;100\,\big(1-0.00394/0.24204\big)\approx$ **98.4%**.
+
+::: notes
+- The integral of u * exp(u) by parts: [u e^u] minus the integral of e^u = e - (e - 1) = 1.
+- The textbook prints the last formulas with misplaced parentheses and with 0.2429 instead of 0.2420 in the denominator. The value 98.4% is right.
+- Check: the correlation of e^U and U is 0.992, and its square is 0.984.
+:::
+
+## Example 6.7: Simulation
+
+```{r}
+m <- 10000
+a <- -12 + 6 * (exp(1) - 1)                   # the optimal c*
+set.seed(4750)
+U <- runif(m)
+T1 <- exp(U)                                  # simple MC
+T2 <- exp(U) + a * (U - 1/2)                  # controlled
+c(T1 = mean(T1), T2 = mean(T2), exact = exp(1) - 1)
+round(c(var.T1 = var(T1), var.T2 = var(T2),
+        percent.reduction = 100 * (var(T1) - var(T2)) / var(T1)), 5)
+```
+
+- Same random numbers, one extra line. The $m$ values of `T2` are independent, so the standard error is `sd(T2) / sqrt(m)` as always.
+
+::: question
+What would you use as control variate for $\E\big[\sqrt{U}\,\big]$? And for $\E\big[e^{X}\big]$ with $X\sim N(0,1)$?
+:::
+
+::: notes
+- sqrt(U): U again, with known mean 1/2. The correlation is about 0.98.
+- exp(X): X itself, with mean 0. The correlation is only about 0.76, because exp(x) is far from a straight line on the range of a normal variable. X^2 with mean 1 can be added as a second control variate.
+:::
+
+## Group Activity: Three Estimates From Four Numbers
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three. We estimate $\theta=\int_0^1u^2\,du$ and act as if we did not know the answer.
+
+Get four random numbers with two digits, for example 0.37, from the last digits of four phone numbers. **Each of you computes one estimate** (3 decimals):
+
+| | Uses | Formula |
+|:--|:--|:--|
+| **S**imple | $u_1,u_2,u_3,u_4$ | mean of the four squares $u_i^2$ |
+| **A**ntithetic | $u_1,\,u_2,\,1-u_1,\,1-u_2$ | mean of the four squares |
+| **C**ontrol variate | $u_1,u_2,u_3,u_4$ | S $-\,(\bar u-0.5)$ |
+
+1. Write your three estimates on the board in the columns S, A, C.
+2. Do a second round with four new numbers. Rotate the roles.
+3. Look at the board: which column has the smallest spread? Which one the largest?
+4. Show that $c^*=-1$ is the best constant for $g(u)=u^2$ and $f(u)=u$. $\;\big(\E[U^3]=\tfrac14\big)$
+:::
+
+::: notes
+- All three methods use four evaluations of g, so the comparison is fair.
+- Worked example with 0.37, 0.92, 0.15, 0.60: S = (0.1369 + 0.8464 + 0.0225 + 0.36)/4 = 0.341. A uses 0.37, 0.92, 0.63, 0.08: (0.1369 + 0.8464 + 0.3969 + 0.0064)/4 = 0.347. C = 0.341 - (0.51 - 0.5) = 0.331.
+- In pairs: one person does S and C, the other does A.
+- Task 4: Cov(U^2, U) = 1/4 - (1/3)(1/2) = 1/12 = Var(U), so c* = -1.
+- With 6 groups and two rounds there are 12 values per column. Type them into R and compute sd().
+:::
+
+## Checking the Activity
+
+```{r}
+one.round <- function() {
+  u <- runif(4); v <- c(u[1:2], 1 - u[1:2])
+  c(S = mean(u^2), A = mean(v^2), C = mean(u^2) - (mean(u) - 0.5))
+}
+set.seed(4750); rounds <- replicate(10000, one.round())
+rbind(mean = rowMeans(rounds), sd = apply(rounds, 1, sd),
+      percent.reduction = 100 * (1 - apply(rounds, 1, var) / var(rounds["S", ])))
+```
+
+```{r}
+#| label: activity-check
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.14
+#| out-width: 90%
+par(mfrow = c(1, 3), mar = c(4.5, 1, 3, 1), pty = "m"); lab <- c("S: simple", "A: antithetic", "C: control variate")
+for (k in 1:3) { hist(rounds[k, ], breaks = seq(-.05, 1.05, .02), xlim = c(0, .85), ylim = c(0, 2300), col = c(sky, gold, orange)[k], border = "white", yaxt = "n", ylab = "", xlab = "estimate", main = lab[k], cex.lab = 1.7, cex.axis = 1.6, cex.main = 2)
+  abline(v = 1/3, lwd = 3, lty = 2, col = navy) }
+```
+
+- Theory: 87.5% for A and 93.75% for C. With A or C, 4 evaluations beat 30 evaluations with S.
+
+::: notes
+- Theory: Var(U^2) = 4/45. Pair mean: (u^2 + (1-u)^2)/2 = 1/2 - u(1-u), variance 1/180, compared with 2/45 for two independent values. Controlled: u^2 - u + 1/2, variance also 1/180, compared with 4/45 for one value.
+- Exact standard deviations for four evaluations: 0.149, 0.053, 0.037.
+- "Four beat 30": S with 30 numbers has variance (4/45)/30 = 0.0030. A has 0.0028 and C has 0.0014.
+:::
+
+## Example 6.8: Estimate $c^*$ From a Pilot Sample
+
+$\theta=\displaystyle\int_0^1\frac{e^{-x}}{1+x^2}\,dx$ has no simple formula. Take a similar function whose mean we know:
+$f(x)=\dfrac{e^{-0.5}}{1+x^2}$ with $\mu=\E[f(U)]=e^{-0.5}\arctan(1)=e^{-0.5}\,\pi/4$.
+
+```{r}
+f <- function(u) exp(-.5) / (1 + u^2)
+g <- function(u) exp(-u) / (1 + u^2)
+set.seed(510)                                 # needed later
+u <- runif(10000)                             # pilot sample
+B <- f(u); A <- g(u)
+a <- -cov(A, B) / var(B)                      # estimate of c*
+m <- 100000; u <- runif(m)                    # new, larger sample
+T1 <- g(u)
+T2 <- T1 + a * (f(u) - exp(-.5) * pi / 4)
+c(cor = cor(A, B), c.star = a, T1 = mean(T1), T2 = mean(T2),
+  reduction = 100 * (var(T1) - var(T2)) / var(T1))
+```
+
+::: notes
+- The recipe: freeze the part that makes the integral hard. Here exp(-x) is replaced by its value in the middle, exp(-0.5).
+- The pilot gives a = -2.436 and a correlation of 0.974, the same as in the textbook, because of the seed 510. 0.974 squared is 0.949.
+- True value 0.5248 (numerical integration).
+- Both estimates use the same 100,000 points. The pilot sample adds 10%, and f must be evaluated too. Here f is cheap.
+:::
+
+## Example 6.9: The Same Thing With `lm()`
+
+:::: {.columns}
+::: {.column width="56%"}
+Regress $g(X)$ on $f(X)$. The least squares slope is
+
+$$\hat\beta_1=\frac{\widehat{\cov}(g(X),f(X))}{\widehat{\var}(f(X))}=-\hat c^*.$$
+
+The fitted line at $\mu$ is the controlled estimate:
+
+$$\hat\beta_0+\hat\beta_1\mu=\overline{g(X)}+\hat c^*\big(\overline{f(X)}-\mu\big)=\hat\theta_{\hat c^*}.$$
+
+```{r}
+set.seed(510); u <- runif(10000)
+mu <- exp(-.5) * pi / 4
+L <- lm(g(u) ~ f(u))
+c(c.star = -L$coeff[[2]],
+  theta.hat = sum(L$coeff * c(1, mu)),
+  R2 = summary(L)$r.squared)
+```
+:::
+::: {.column width="44%"}
+```{r}
+#| label: regression
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.9
+par(mfrow = c(1, 1), mar = c(5, 5.5, 3.5, 1), pty = "m"); i <- 1:400
+plot(f(u[i]), g(u[i]), pch = 21, bg = "#A7D5E888", col = "#00336655", cex = 1.6, xlab = "control variate f(u)", ylab = "g(u)", cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.8, main = "The estimate is the line at mu")
+abline(L, lwd = 5, col = orange); th <- sum(L$coeff * c(1, mu)); segments(mu, 0, mu, th, lwd = 3, lty = 2, col = navy); segments(0, th, mu, th, lwd = 3, lty = 2, col = navy)
+points(mu, th, pch = 23, cex = 3.4, lwd = 2, bg = gold, col = navy); text(mu, .22, "mu", pos = 4, cex = 1.8, col = navy); text(.35, th, "theta.hat", pos = 3, cex = 1.8, col = navy)
+```
+:::
+::::
+
+::: notes
+- Derivation of the second formula: beta0-hat = g-bar - beta1-hat * f-bar. Add beta1-hat * mu and replace beta1-hat by -c-hat.
+- Everything we need is in the output of lm: slope = -c*, fitted value at mu = estimate, sigma/sqrt(m) = standard error, R-squared = proportion of variance removed.
+- Interpretation of R-squared: the part of g(X) that f(X) explains has a known mean, so it causes no error. Only the residuals have to be averaged out.
+- The slope agrees with the textbook. For the estimate and R-squared the book prints 0.5253 and 0.9485; its own code with seed 510 gives the values on the slide.
+- The points lie on a curve, not on a line. That does not matter for unbiasedness, it only limits the reduction.
+:::
+
+## A Function for Control Variates
+
+```{r}
+mc_control <- function(g, f, mu_f, a, b, m = 10000) {
+  x <- runif(m, a, b)
+  y <- (b - a) * g(x)
+  fx <- f(x)
+  fit <- lm(y ~ fx)
+  list(estimate = sum(coef(fit) * c(1, mu_f)),      # fitted value at mu_f
+       se = summary(fit)$sigma / sqrt(m))
+}
+set.seed(4750)
+unlist(mc_control(g, f, mu, 0, 1))
+```
+
+- $\widehat{\se}(\hat\theta_{\hat c^*})=\hat\sigma_\varepsilon/\sqrt m$, where $\hat\sigma_\varepsilon^2$ is the MSE of the regression. The estimate uses the **same** sample for $\hat c^*$ and for $\hat\theta$, so no pilot sample is needed.
+
+::: tip
+`mu_f` is the **mean** of $f(X)$ for $X\sim$ Uniform$(a,b)$, not the integral of $f$.
+:::
+
+::: notes
+- Using the same sample for c-hat and theta-hat creates a small bias of order 1/m. It is negligible compared with the standard error for m in the thousands.
+- Compare with integrate(g, 0, 1): 0.5248.
+:::
+
+## Example 6.10: Two Control Variates
+
+Add $f_2(u)=e^{-u}/(1-e^{-1})$ with $\E[f_2(U)]=1$. The estimate is the prediction at $(\mu_1,\mu_2)$.
+
+```{r}
+f2 <- function(u) exp(-u) / (1 - exp(-1))
+mu <- c(exp(-.5) * pi / 4, 1)                 # E[f(U)], E[f2(U)]
+L2 <- lm(g(u) ~ f(u) + f2(u))                 # multiple regression
+MSE <- c(naive = var(g(u)), one = summary(L)$sigma^2, two = summary(L2)$sigma^2)
+est <- c(mean(g(u)), sum(L$coeff * c(1, mu[1])), sum(L2$coeff * c(1, mu)))
+cbind(estimate = est, se = sqrt(MSE / 10000),
+      percent.reduction = 100 * (1 - MSE / MSE[1]))
+```
+
+- True value: `r sprintf("%.6f", integrate(g, 0, 1)$value)`. With both control variates the reduction is **99.9%**.
+
+::: question
+Why not add 50 control variates?
+:::
+
+::: notes
+- f2 is a density on (0,1), so its mean under the uniform distribution is 1. The same function returns in Lecture 13 as an importance function.
+- Answer: we need the exact mean of each of them, each one costs evaluations, and the regression has to estimate 50 coefficients. After R-squared is close to 1 there is nothing left to gain.
+- In the textbook output of this example mu2 is printed as 1.718 in one place. The correct value is 1.
+:::
+
+## Which Method, When?
+
+::: midi
+| | Antithetic variables | Control variates |
+|:----------------|:---------------------------|:----------------------------------------|
+| **Needs** | $g$ monotone (or nearly) in $u$ | a function $f$ with **known** mean, correlated with $g$ |
+| **Percent reduction** | $-100\,\cor(g(U),g(1-U))$ | $100\,\cor(g(X),f(X))^2$ |
+| **Can it hurt?** | yes, up to twice the variance | no (up to the small cost of estimating $c^*$) |
+| **Standard error** | from the $m/2$ pair means | from the regression residuals |
+| **Extra work** | none: fewer random numbers | find $f$, compute $\mu$, evaluate $f$ at every point |
+:::
+
+- Both are unbiased (for a fixed $c$), and both keep the $1/\sqrt m$ law. They only make $\sigma$ smaller.
+- For a simulation study, an easy control variate is a statistic whose exact mean you know, for example the **sample mean** when you study the sample median.
+
+::: notes
+- In Section 6.5.1 the textbook shows that the antithetic estimator is itself a control-variate estimator with c = 1/2. See the MSSC question on the next slide.
+- Sample mean as control variate for the median of normal samples: the correlation is about 0.8, so the reduction is about 64%.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. $Y$ and $Y'$ have variance 4 each and correlation $-0.8$. Compute $\var\big(\frac{Y+Y'}2\big)$ and the percent reduction compared with two independent values.
+2. $\var(g(X))=9$, $\var(f(X))=4$, $\cov(g(X),f(X))=-5$. Compute $c^*$, the minimal variance and the percent reduction.
+3. $g(u)=|u-0.5|$ on $(0,1)$. A student uses antithetic pairs. What happens to the variance, and why?
+:::
+
+::: grad
+4. $\hat\theta_1$ and $\hat\theta_2$ are unbiased with the **same** variance and correlation $\rho<1$. Show that $\var\big(c\,\hat\theta_1+(1-c)\,\hat\theta_2\big)$ is smallest for $c=\frac12$, whatever $\rho$ is. Which method is that?
+:::
+
+::: notes
+- 1: (4/2)(1 - 0.8) = 0.4 instead of 2, reduction 80%.
+- 2: c* = 5/4 = 1.25, minimal variance 9 - 25/4 = 2.75, reduction 25/36 = 69.4%.
+- 3: g(1 - u) = g(u), so rho = 1. The second value of each pair is a copy. The variance is twice that of simple Monte Carlo with the same number of evaluations.
+- 4: the variance is sigma^2 [c^2 + (1-c)^2 + 2c(1-c) rho]. The derivative is 2 sigma^2 (1 - rho)(2c - 1), which is 0 for c = 1/2, and the second derivative is positive. With theta1 and theta2 from u and 1 - u this is the antithetic estimator (Section 6.5.1).
+:::
+
+## Into the Package: `CompStat` 0.0.12
+
+::: checkpoint
+Both functions return `list(estimate, se)` and need a finite interval and a vectorized `g`:
+
+- `mc_antithetic(g, a, b, m)`: antithetic pairs $x$ and $a+b-x$; `m` counts evaluations of `g` and must be even
+- `mc_control(g, f, mu_f, a, b, m)`: control variate $f$ with known mean `mu_f`, by regression
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+g <- function(x) exp(-x) / (1 + x^2)
+set.seed(4750)
+mc_integrate(g, 0, 1)$se                                       # Lecture 11
+mc_antithetic(g, 0, 1)$se
+mc_control(g, function(x) exp(-.5) / (1 + x^2), exp(-.5) * pi / 4, 0, 1)$se
+```
+
+- Run it at home: which of the three has the smallest standard error for this integral?
+
+::: notes
+- This is the integral of Exercise 6.10, so let the students find the answer themselves.
+:::
+
+## The Same Idea in Python
+
+```python
+import numpy as np
+rng = np.random.default_rng(4750)
+g = lambda u: np.exp(-u) / (1 + u**2)
+f = lambda u: np.exp(-0.5) / (1 + u**2)
+mu, m = np.exp(-0.5) * np.pi / 4, 10_000
+u = rng.uniform(size=m)
+slope, intercept = np.polyfit(f(u), g(u), deg=1)         # least squares line
+resid = g(u) - (intercept + slope * f(u))
+print("estimate:", intercept + slope * mu)               # fitted value at mu
+print("se      :", np.sqrt(np.sum(resid**2) / (m - 2) / m))
+print("reduction in %:", 100 * np.corrcoef(f(u), g(u))[0, 1] ** 2)
+```
+
+- `np.polyfit(x, y, 1)` returns the slope **first**. In R, `coef(lm(y ~ x))` returns the intercept first.
+- Antithetic pairs, two control variates and the activity: `python/12-variance-reduction.py`.
+
+## Summary
+
+- **Percent reduction** $r$ is worth a factor $1/(1-r/100)$ in the number of points.
+- **Antithetic variables:** average $g(u)$ and $g(1-u)$. Good for monotone $g$. Standard error from the **pairs**.
+- **Control variates:** $g(X)+c^*(f(X)-\mu)$ with known $\mu$. Reduction $100\,\rho^2$ percent.
+- `lm()` does all the work: slope $=-\hat c^*$, fitted value at $\mu$ = estimate, $R^2$ = reduction.
+
+::: prep
+**Importance and stratified sampling (Lecture 13, Quiz 6).** Read Rizzo, Section 6.6 (with Example 6.11) and Section 6.7 up to Example 6.12, and be ready to answer:
+
+1. Importance sampling averages the values $g(X_i)/f(X_i)$. From which distribution do the $X_i$ come?
+2. What should the **ratio** $g(x)/f(x)$ look like so that the variance is small?
+
+Reading plan and more questions: [prep page](https://mmadoliat.github.io/compstat-s27/prep.html).
+:::

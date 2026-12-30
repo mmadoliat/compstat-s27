@@ -1,0 +1,984 @@
+---
+title: "The EM Algorithm 🧩"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/25-em/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 25: The EM Algorithm
+
+<h2> Fill in what is missing, estimate, repeat </h2>
+<h2> E step, M step, and why the likelihood never goes down </h2>
+<h2> Mixture models: Old Faithful </h2>
+<h2> Starting values, degenerate solutions, number of components </h2>
+
+::: notes
+- Source: our 2025 notes, after Y. Pawitan, *In All Likelihood*, Chapter 12. "Example 12.1" to "Example 12.3" are the numbers of that book, not of Rizzo. Rizzo's Example 14.5 (Section 14.5) comes near the end.
+- Pacing (75 min, Thursday, no quiz): opening and goals 4 | empty cell 6 | complete data and the algorithm 7 | linkage model with animation 11 | why it climbs 6 | group activity and check 15 | mixtures: model, E step and M step 9 | Old Faithful, animation and results 8 | soft assignment and unbounded likelihood 5 | pros and cons, wrap-up 4.
+- This is a full lecture. Not in the plan, for reading at home: Rizzo's Example 14.5, the two slides with a purple MSSC 5750 box, the two slides on robust regression, the package and Python slides. Show "One EM Step in R" and "How Many Components?" for a minute each; the students read the code at home.
+- If you are behind after the activity, skip "Soft and Hard Assignment". If you are behind before it, show "Why EM Never Goes Down" without the formulas: the animation already carries the idea.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+```
+
+## One Empty Cell
+
+A two-way table: two methods (rows), three machines (columns). One measurement was lost.
+
+::: {.large}
+| | Machine 1 | Machine 2 | Machine 3 |
+|:--|:-:|:-:|:-:|
+| **Method 1** | 10 | 15 | 17 |
+| **Method 2** | 22 | 23 | **?** |
+:::
+
+::: question
+Which number would **you** write into the empty cell? Write it down, with one sentence that explains it.
+:::
+
+- Without the empty cell, the analysis would be a matter of a few averages.
+- With the empty cell, the averages are not comparable: machine 3 was only used with method 1.
+
+::: notes
+- Collect answers. Typical ones: 23 (last value), 17.4 (average of everything), 25, 27.
+- The answer 27 usually comes with "method 2 is about 10 higher than method 1": 12 higher on machine 1, 8 higher on machine 2, so 17 + 10. That is the additive model, and it is the answer of today's algorithm.
+- Keep the answers on the board.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. say what the **observed**, the **missing**, and the **complete** data are in a problem;
+2. carry out one **E step** and one **M step** by hand;
+3. explain why the likelihood **never decreases**;
+4. fit a **normal mixture** in R and read the membership probabilities;
+5. name three things that can go **wrong**: a bad start, a component that collapses, slow convergence.
+
+::: alert
+Lecture 24 maximized a likelihood with derivatives. Today we never take a derivative of the difficult likelihood. We solve an **easy** problem again and again.
+:::
+
+## Example 12.1 (Pawitan): The Model Behind the Table
+
+Row effect plus column effect plus noise, $\;y_{ij}=\mu+\alpha_i+\beta_j+e_{ij}$, $\;\sum_i\alpha_i=\sum_j\beta_j=0$, $\;e_{ij}\iid N(0,\sigma^2)$.
+
+:::: {.columns}
+::: {.column width="50%"}
+**Complete table:** three kinds of averages.
+
+$$
+\hat\mu=\bar y,\quad \hat\alpha_i=\bar y_{i\cdot}-\bar y,\quad \hat\beta_j=\bar y_{\cdot j}-\bar y
+$$
+
+**Incomplete table:** least squares, with $\beta_3=-\beta_1-\beta_2$,
+
+$$
+\hat{\bbeta}=(\bX^\T\bX)^{-1}\bX^\T\by .
+$$
+:::
+::: {.column width="50%"}
+```{r}
+y <- c(10, 22, 15, 23, 17)
+X <- cbind(mu     = 1,
+           alpha1 = c(1, -1, 1, -1, 1),
+           beta1  = c(1, 1, 0, 0, -1),
+           beta2  = c(0, 0, 1, 1, -1))
+b <- solve(crossprod(X), crossprod(X, y))
+round(t(b), 3)
+```
+:::
+::::
+
+- Prediction for the lost cell: $\hat\mu+\hat\alpha_2+\hat\beta_3=19+5+3=27$.
+
+::: question
+We needed a matrix inverse only because **one** number is missing. Can we get the same answer with averages?
+:::
+
+::: notes
+- alpha2 = -alpha1 = 5 and beta3 = -(beta1 + beta2) = 3.
+- With normal errors, least squares and maximum likelihood give the same mu, alpha and beta.
+:::
+
+## Fill In, Estimate, Repeat
+
+```{r}
+Y <- matrix(c(10, 22, 15, 23, 17, NA), nrow = 2);  out <- NULL
+Y[2, 3] <- mean(Y, na.rm = TRUE)                                       # start: 17.4
+for (k in 1:21) {
+  mu <- mean(Y); alpha <- rowMeans(Y) - mu; beta <- colMeans(Y) - mu   # estimate
+  out <- rbind(out, c(k = k, y23 = Y[2, 3], mu = mu, a = alpha[1], b = beta[1:2]))
+  Y[2, 3] <- mu + alpha[2] + beta[3]                                   # fill in again
+}
+round(out[c(1, 2, 3, 10, 21), ], 3)
+```
+
+- The same solution, **without inverting a matrix**. "Fill in" is the **E step**, "estimate" is the **M step** of an EM algorithm.
+
+::: question
+Look at the column `y23`. How fast does it approach 27?
+:::
+
+::: notes
+- The distance to 27 is 9.6, 6.4, 4.27, ...: it shrinks by the factor 2/3 in every iteration. EM converges linearly, like gradient descent in Lecture 24.
+- Where does 2/3 come from? The filled-in cell pulls its own prediction with leverage 4/6 (four parameters, six cells). More missing information means slower convergence; this returns on the slide about missing information.
+:::
+
+## Observed, Missing, Complete
+
+- $y$: the **observed** (incomplete) data. Likelihood $L(\theta;y)=p_\theta(y)$: what we want to maximize.
+- $x$: the **complete** data, $y=h(x)$: $x$ determines $y$, but not the other way around. $L(\theta;x)$ is **easy**.
+
+::: midi
+| Problem | Observed $y$ | Missing | Easy if we had it, because ... |
+|:--|:--|:--|:--|
+| Table with an empty cell | five numbers | the sixth number | row and column means |
+| Linkage model (next) | four counts | how one count splits in two | a proportion |
+| Two coins (activity) | number of heads | **which** coin was tossed | two proportions |
+| Mixture (Old Faithful) | waiting times | **which** group each one is in | two means, two variances |
+| Robust regression | $(x_i,y_i)$ | the precision of each $y_i$ | weighted least squares |
+:::
+
+::: alert
+In rows 2 to 5 nothing was lost. The "missing" data are an **invention** that makes the problem easy. We call them **latent** variables.
+:::
+
+::: notes
+- Example of y = h(x): x = (x1, x2, x3) and y = (x1, x2 + 2 x3). From y we cannot get x2 and x3 back.
+- Ask for one more example from the class: censored survival times, survey answers left blank.
+:::
+
+## The EM Algorithm
+
+We cannot compute $\log L(\theta;x)$, because parts of $x$ are missing. So we use its **expected value**, given what we observed and our current guess $\theta^0$.
+
+::: algo
+Choose a start $\theta^0$. Repeat until nothing changes:
+
+- **E step:** compute $\;Q(\theta\mid\theta^0)=\E\{\log L(\theta;x)\mid y,\theta^0\}$.
+- **M step:** find $\theta^1$, the maximizer of $Q(\theta\mid\theta^0)$. Then set $\theta^0\leftarrow\theta^1$.
+:::
+
+- There are **two** $\theta$'s. $\theta^0$ is a number: we use it to guess the missing part. $\theta$ is the variable: we maximize over it.
+- In most examples the E step boils down to computing the expected value of a few missing counts or labels.
+
+::: danger
+"E step = fill in the missing values with their means" is a shortcut. It is correct when $\log L(\theta;x)$ is **linear** in the missing part. In general we need the expected **log-likelihood**.
+:::
+
+::: notes
+- Dempster, Laird and Rubin (1977) gave the method its name and the general theory.
+- In the table example, the square of the missing value has expectation (fitted value)^2 + sigma^2. The extra sigma^2 does not matter for mu, alpha, beta, but it matters for the estimate of sigma^2. That is the danger box in practice.
+:::
+
+## Example 12.2: A Genetic Linkage Model
+
+197 animals in four classes, $y=(125,18,20,34)$ (Rao, 1973), with probabilities
+
+$$
+\Big(\tfrac12+\tfrac\theta4,\;\; \tfrac{1-\theta}4,\;\; \tfrac{1-\theta}4,\;\; \tfrac\theta4\Big),
+\qquad
+\log L(\theta;y)=y_1\log(2+\theta)+(y_2+y_3)\log(1-\theta)+y_4\log\theta .
+$$
+
+The first class is the trouble: $\tfrac12+\tfrac\theta4$. **Split it:** $y_1=x_1+x_2$ with probabilities $\tfrac12$ and $\tfrac\theta4$.
+
+$$
+\log L(\theta;x)=(x_2+x_5)\log\theta+(x_3+x_4)\log(1-\theta)
+\quad\Rightarrow\quad
+\hat\theta=\frac{x_2+x_5}{x_2+x_3+x_4+x_5}
+$$
+
+with $x_3=y_2$, $x_4=y_3$, $x_5=y_4$ (terms without $\theta$ are dropped). A binomial proportion!
+
+::: question
+Suppose $\theta=0.5$. How many of the 125 animals do you expect in the $\theta/4$ part?
+:::
+
+::: notes
+- Answer: the two parts have probabilities 0.5 and 0.125, so the share is 0.125/0.625 = 0.2, that is 25 animals. This is the E step.
+- The dropped terms (multinomial coefficients, powers of 1/4) do not move the maximum.
+:::
+
+## Example 12.2: E Step and M Step
+
+Given $y_1$, the hidden count $x_2$ has a **binomial** distribution. The E step needs its mean.
+
+$$
+\text{E step: }\;\hat x_2=y_1\,\frac{\theta^0/4}{1/2+\theta^0/4}
+\qquad\qquad
+\text{M step: }\;\theta^1=\frac{\hat x_2+y_4}{\hat x_2+y_2+y_3+y_4}
+$$
+
+```{r}
+#| include: false
+loglik <- function(theta)
+  y[1] * log(2 + theta) + (y[2] + y[3]) * log(1 - theta) + y[4] * log(theta)
+```
+
+```{r}
+y <- c(125, 18, 20, 34)
+theta <- 4 * 34 / 197                                   # start: from the last class only
+for (k in 1:4) {
+  x2 <- y[1] * (theta / 4) / (1 / 2 + theta / 4)        # E step
+  theta <- (x2 + y[4]) / (x2 + y[2] + y[3] + y[4])      # M step
+  cat(sprintf("iteration %d:  x2 = %.3f  theta = %.5f\n", k, x2, theta))
+}
+```
+
+- No derivative, no step size. `optimize()` on $\log L(\theta;y)$ gives the same answer: `r format(optimize(loglik, c(0, 1), maximum = TRUE, tol = 1e-9)$maximum, digits = 5)`.
+
+::: notes
+- The start is 0.690. The iterates are 0.635, 0.628, 0.627, ...
+- Every M step is a proportion, so the constraint 0 < theta < 1 needs no attention.
+:::
+
+## What the Two Steps Do to the Likelihood
+
+```{r}
+#| label: q-anim
+#| opts.label: anim
+#| interval: 2
+#| fig-asp: 0.45
+#| fig-alt: The function Q touches the log-likelihood from below at the current value, and its peak is the next value
+Q <- function(t, t0) { x2 <- y[1] * t0 / (2 + t0); (x2 + y[4]) * log(t) + (y[2] + y[3]) * log(1 - t) }
+M <- function(t0) { x2 <- y[1] * t0 / (2 + t0); (x2 + y[4]) / (x2 + sum(y[2:4])) }
+tt <- seq(.02, .97, length = 600); that <- optimize(loglik, c(0, 1), maximum = TRUE, tol = 1e-10)$maximum
+pic <- function(t0, stage, k, zoom) {
+  t1 <- M(t0); low <- Q(tt, t0) - Q(t0, t0) + loglik(t0)
+  par(mar = c(5, 5, 3.5, 1))
+  xl <- if (zoom) c(.5, .72) else c(.05, .95); yl <- if (zoom) c(62.5, 67.6) else c(-60, 82)
+  plot(tt, loglik(tt), type = "l", lwd = 5, col = navy, xlim = xl, ylim = yl, xlab = expression(theta), ylab = "", cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.4,
+       main = if (zoom) "Zoom near the maximum" else switch(stage + 1, sprintf("Start at %.2f", t0), sprintf("Iteration %d, E step: Q touches log L at %.3f", k, t0), sprintf("Iteration %d, M step: go to the peak, %.3f", k, t1)))
+  abline(v = that, lty = 3, lwd = 3, col = "grey50")
+  if (stage > 0) lines(tt, low, lwd = 4, lty = 2, col = orange)
+  points(t0, loglik(t0), pch = 21, bg = if (stage == 2) "white" else gold, cex = 2.6, lwd = 2)
+  if (stage == 2) { segments(t1, max(low), t1, loglik(t1), lwd = 4, col = pink); points(t1, max(low), pch = 21, bg = orange, cex = 2.4); points(t1, loglik(t1), pch = 21, bg = gold, cex = 2.6, lwd = 2) }
+  if (!zoom) legend("bottomright", c("log L(theta; y)", "Q, shifted to touch", "current value"), lty = c(1, 2, NA), pch = c(NA, NA, 21), pt.bg = gold, lwd = c(5, 4, 2), pt.cex = 2.2, col = c(navy, orange, "black"), cex = 1.3, bty = "n")
+}
+par(mfrow = c(1, 2)); t0 <- .2
+pic(t0, 0, 0, FALSE); pic(t0, 0, 0, TRUE)
+for (k in 1:4) { for (st in 1:2) { pic(t0, st, k, FALSE); pic(t0, st, k, TRUE) }; t0 <- M(t0) }
+```
+
+- Shift $Q$ vertically so that it touches $\log L(\theta;y)$ at the current value. Then it lies **below** everywhere else, and a step uphill on $Q$ is a step uphill on $\log L$.
+
+::: notes
+- The vertical shift does not change the position of the peak of Q.
+- E step: draw a new orange curve that touches the navy curve at the current value. M step: go to its peak. The pink line is the extra gain: at the new value the navy curve is even higher than the orange one.
+- Ask: what would happen with an orange curve that is much narrower than the navy curve? Small steps, slow convergence. The width of Q depends on how much information is missing.
+- The next slide proves that the orange curve is always below.
+:::
+
+## Why EM Never Goes Down
+
+The conditional density $p_\theta(x\mid y)=p_\theta(x)/p_\theta(y)$ gives $\;\log L(\theta;y)=\log L(\theta;x)-\log p_\theta(x\mid y)$. Take the expected value given $y$ and $\theta^0$; the left side has no missing part:
+
+$$
+\log L(\theta;y)=Q(\theta\mid\theta^0)-h(\theta\mid\theta^0),\qquad h(\theta\mid\theta^0)=\E\{\log p_\theta(x\mid y)\mid y,\theta^0\}.
+$$
+
+Compare $\theta^1$ (after the M step) with $\theta^0$:
+
+$$
+\log L(\theta^1;y)-\log L(\theta^0;y)=
+\underbrace{Q(\theta^1\mid\theta^0)-Q(\theta^0\mid\theta^0)}_{\ge0:\;\theta^1\text{ maximizes }Q}
++\underbrace{h(\theta^0\mid\theta^0)-h(\theta^1\mid\theta^0)}_{\ge0:\;\text{information inequality}}
+\;\ge0 .
+$$
+
+::: fact
+**Information inequality:** if $X$ has density $g$, then $\E_g\log f(X)\le\E_g\log g(X)$ for every density $f$.
+:::
+
+- It is enough that $\theta^1$ makes $Q$ **larger**. It does not have to be the maximum (**generalized EM**).
+
+::: notes
+- Proof of the information inequality with Jensen: E_g log(f/g) <= log E_g(f/g) = log(integral of f) = 0.
+- In the last step, g is the conditional density at theta0 and f is the conditional density at theta1.
+- What the proof does not say: that we reach the global maximum. EM can stop at a local maximum or at a saddle point. The activity shows a saddle point.
+- Practical use: print the log-likelihood in every iteration. If it ever decreases, there is a bug.
+:::
+
+## Group Activity: Which Coin Was It?
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three. Two coins A and B with **unknown** probabilities of heads $\theta_A$, $\theta_B$. In every round somebody takes one coin at random (probability $\tfrac12$ each), tosses it **five** times, and tells you only the number of heads.
+
+| Round $i$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| Heads $h_i$ | 5 | 4 | 3 | 2 | 1 | 1 |
+
+1. **E step** from $\theta_A=\tfrac23$, $\theta_B=\tfrac13$: find $p_i=\P(\text{coin A}\mid h_i)=\frac{r_i}{1+r_i}$, where $r_i=\frac{\P(h_i\mid A)}{\P(h_i\mid B)}=2^{2h_i-5}$ (why?). Two rounds per person.
+2. **M step:** $\theta_A^1=\dfrac{\sum p_ih_i}{5\sum p_i}$ and $\theta_B^1=\dfrac{\sum(1-p_i)h_i}{5\sum(1-p_i)}$. Write both on the board (3 decimals).
+3. Now give every round **completely** to the more likely coin. Which estimates do you get? Why are they further apart?
+4. What happens if you start with $\theta_A=\theta_B=\tfrac12$?
+:::
+
+::: notes
+- Bayes' rule with prior 1/2 for each coin: p = P(h|A) / (P(h|A) + P(h|B)) = r/(1+r). Ratio: (2/3)^h (1/3)^(5-h) divided by (1/3)^h (2/3)^(5-h) = 2^(2h-5). So r = 32, 8, 2, 1/2, 1/8, 1/8: p = 32/33, 8/9, 2/3, 1/3, 1/9, 1/9.
+- M step: sum p = 3.081, sum p h = 11.293, theta_A = 0.733; theta_B = (16 - 11.293) / (5 * 2.919) = 0.322.
+- Task 3: A gets rounds 1 to 3: 12/15 = 0.8. B gets rounds 4 to 6: 4/15 = 0.267. The hard decision ignores that round 3 or 4 may belong to the other coin. It is the K-means idea of Lecture 8.
+- Task 4: p = 1/2 for every round, both estimates become 16/30 = 0.533 and stay equal forever. This is a stationary point of the likelihood but not the maximum.
+- Common mistake: using p for coin B in the second formula instead of 1 - p. Another one: dividing by 6 rounds instead of the expected number of rounds.
+- Pairs: three rounds per person.
+:::
+
+## Checking the Activity
+
+```{r}
+h <- c(5, 4, 3, 2, 1, 1);  f <- function(t) dbinom(h, 5, t)
+ll <- function(theta) sum(log((f(theta[1]) + f(theta[2])) / 2))      # log-likelihood
+em.coins <- function(theta) {                          # theta = c(theta.A, theta.B)
+  p <- f(theta[1]) / (f(theta[1]) + f(theta[2]))                     # E step
+  c(sum(p * h) / (5 * sum(p)), sum((1 - p) * h) / (5 * sum(1 - p)))  # M step
+}
+theta <- c(2/3, 1/3);  tab <- c(k = 0, A = theta[1], B = theta[2], loglik = ll(theta))
+for (k in 1:30) { theta <- em.coins(theta); tab <- rbind(tab, c(k, theta, ll(theta))) }
+rownames(tab) <- NULL;  round(tab[c(1, 2, 31), ], 4)
+```
+
+- The log-likelihood grows in every step. The hard decision gave 0.8 and 0.267.
+- Start 0.5 and 0.5: both become `r round(em.coins(c(1/2, 1/2))[1], 3)` and stay equal. EM is **stuck** at a saddle point.
+
+::: question
+What do you get if you exchange the two starting values?
+:::
+
+::: notes
+- Answer: the same two numbers with the names exchanged ("label switching"). The likelihood does not know which coin is called A.
+- The final estimates are 0.805 and 0.320.
+:::
+
+## Finite Mixtures: The Labels Are Missing
+
+Density with $J$ components and mixing probabilities $\pi_j\ge0$, $\sum_j\pi_j=1$ (Lecture 7):
+
+$$
+p_\theta(u)=\sum_{j=1}^J\pi_j\,p_j(u\mid\theta_j),\qquad
+\log L(\theta;y)=\sum_{i=1}^n\log\Big\{\sum_{j=1}^J\pi_j\,p_j(y_i\mid\theta_j)\Big\}.
+$$
+
+- The sum **inside** the logarithm is the problem: no closed form, and Newton's method can leave the region $\pi_j\ge0$, $\sigma_j>0$.
+- **Complete data:** $x_i=(y_i,z_i)$, where $z_i\in\{1,\dots,J\}$ is the unknown label. Then the sum leaves the logarithm:
+
+$$
+\log L(\theta;x)=\sum_{i=1}^n\sum_{j=1}^J I(z_i=j)\,\big\{\log\pi_j+\log p_j(y_i\mid\theta_j)\big\}.
+$$
+
+::: question
+This expression is linear in the missing $I(z_i=j)$. So what do we have to compute in the E step?
+:::
+
+::: notes
+- Answer: only the expected value of the indicators, that is the probability that observation i belongs to component j.
+- With known labels we would split the data into J groups and estimate each group separately.
+:::
+
+## E Step and M Step for a Normal Mixture
+
+**E step.** Membership probabilities by Bayes' rule, with the current parameters $\theta^0$:
+
+$$
+\hat p_{ij}=\P(Z_i=j\mid y_i,\theta^0)=\frac{\pi_j^0\,\phi(y_i;\mu_j^0,\sigma_j^0)}{\sum_{k}\pi_k^0\,\phi(y_i;\mu_k^0,\sigma_k^0)},\qquad \sum_{j}\hat p_{ij}=1 .
+$$
+
+**M step.** The usual estimates, with weights $\hat p_{ij}$:
+
+$$
+\pi_j^1=\frac1n\sum_i\hat p_{ij},\qquad
+\mu_j^1=\frac{\sum_i\hat p_{ij}\,y_i}{\sum_i\hat p_{ij}},\qquad
+\sigma_j^{2\,(1)}=\frac{\sum_i\hat p_{ij}\,(y_i-\mu_j^1)^2}{\sum_i\hat p_{ij}} .
+$$
+
+- If all $\hat p_{ij}$ were 0 or 1, these would be the proportion, mean and variance of each group.
+- $K$-means (Lecture 8) makes that hard decision. EM shares a point between the groups.
+
+::: notes
+- Point at the activity: the same formulas, with coins instead of normal distributions and with known mixing probabilities.
+- The variance uses the new mean, and it divides by the sum of the weights (maximum likelihood), not by the sum minus 1.
+:::
+
+## One EM Step in R
+
+```{r}
+log_sum_exp <- function(v) max(v) + log(sum(exp(v - max(v))))      # Lecture 22
+em.step <- function(y, prob, mu, sigma) {
+  L <- sapply(seq_along(prob), function(j)                         # n x J matrix
+    log(prob[j]) + dnorm(y, mu[j], sigma[j], log = TRUE))
+  log.f <- apply(L, 1, log_sum_exp)                                # log density
+  p.hat <- exp(L - log.f)                                          # E step
+  n.j <- colSums(p.hat);  mu <- colSums(p.hat * y) / n.j           # M step
+  sigma <- sqrt(colSums(p.hat * outer(y, mu, "-")^2) / n.j)
+  list(prob = n.j / length(y), mu = mu, sigma = sigma, p.hat = p.hat,
+       loglik = sum(log.f))
+}
+```
+
+- We work with **logarithms**, because $\phi(y_i;\mu_j,\sigma_j)$ is 0 in the computer for a point far from both components, and then $\hat p_{ij}=0/0$.
+```{r}
+em.step(c(60, 1000), prob = c(.3, .7), mu = c(55, 80), sigma = c(4, 7))$p.hat    # no NaN
+```
+
+::: notes
+- The value loglik belongs to the parameters before the step. We get it for free from the E step.
+- Without the log trick: dnorm(1000, 55, 4) and dnorm(1000, 80, 7) are both 0, and 0/0 is NaN.
+- p.hat * y multiplies every column of the matrix by y, because R recycles a vector down the columns.
+:::
+
+## Old Faithful, Step by Step
+
+```{r}
+#| label: em-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.46
+#| fig-alt: EM for a two-component normal mixture of waiting times; points change color with their membership probability, the two curves move, the log-likelihood increases
+waiting <- read.csv("data/geyser.csv")$waiting
+trace <- list(list(prob = c(.5, .5), mu = c(50, 60), sigma = c(10, 10)))
+for (k in 1:40) { s <- trace[[k]]; trace[[k + 1]] <- em.step(waiting, s$prob, s$mu, s$sigma) }
+llk <- sapply(trace[-1], function(s) s$loglik)
+set.seed(1); jit <- runif(length(waiting), -.0125, -.0015); jx <- waiting + runif(length(waiting), -.4, .4); u <- seq(35, 115, .25)
+pal <- colorRampPalette(c(orange, "#EFD9C7", navy))(101)
+show <- function(k, stage) {
+  s <- trace[[k + (stage == "M")]]; p <- if (k == 0) NULL else trace[[k + 1]]$p.hat[, 2]
+  par(mar = c(5, 1, 3.5, 1))
+  hist(waiting, breaks = seq(40, 110, 2.5), freq = FALSE, col = "grey90", border = "white", ylim = c(-.013, .056), xlim = c(38, 112), yaxt = "n", ylab = "", xlab = "waiting time (minutes)", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.4,
+       main = if (k == 0) "Start: means 50 and 60, sd 10" else if (stage == "E") sprintf("Iteration %d, E step: color = P(navy group)", k) else sprintf("Iteration %d, M step: means %.1f and %.1f, sd %.1f and %.1f", k, s$mu[1], s$mu[2], s$sigma[1], s$sigma[2]))
+  points(jx, jit, pch = 21, cex = 1.2, bg = if (is.null(p)) "white" else pal[1 + round(100 * p)], col = "grey40")
+  lines(u, s$prob[1] * dnorm(u, s$mu[1], s$sigma[1]), lwd = 5, col = orange); lines(u, s$prob[2] * dnorm(u, s$mu[2], s$sigma[2]), lwd = 5, col = navy)
+  par(mar = c(5, 5, 3.5, 1)); shown <- if (stage == "M") k + 1 else max(k, 1)
+  plot(seq_len(shown) - 1, llk[seq_len(shown)], type = "o", pch = 19, lwd = 3, cex = 1.6, col = navy, xlim = c(0, 12), ylim = c(-1240, -1150), xlab = "iteration", ylab = "log-likelihood", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.4,
+       main = if (llk[shown] < -1240) sprintf("log-likelihood %.1f (below the plot)", llk[shown]) else sprintf("log-likelihood %.1f", llk[shown]))
+  abline(h = max(llk), lty = 3, lwd = 3, col = "grey50")
+}
+par(mfrow = c(1, 2)); show(0, "M")
+for (k in 1:3) { show(k, "E"); show(k, "M") }
+for (k in c(4:10, 12)) show(k, "M")
+```
+
+- A poor start, and still the curves find the two groups. The log-likelihood never goes down.
+
+::: notes
+- 299 waiting times between eruptions of the Old Faithful geyser in Yellowstone.
+- Before you press play ask: where will the two curves end, and which one moves more?
+- E step: only the colors change. M step: only the curves change. Orange: left group, navy: right group, pale: not sure.
+- The first step is a big jump (from about -1594 to -1206), then almost nothing happens for two steps, then a fast phase, then slow polishing. This is typical, so do not stop too early.
+:::
+
+## Example 12.3: Results for Old Faithful
+
+```{r}
+s <- list(prob = c(.3, .7), mu = c(55, 80), sigma = c(4, 7));  tab <- NULL
+for (k in 1:25) {
+  s <- em.step(waiting, s$prob, s$mu, s$sigma)
+  tab <- rbind(tab, c(k = k, pi1 = s$prob[1], mu1 = s$mu[1], sigma1 = s$sigma[1],
+                      mu2 = s$mu[2], sigma2 = s$sigma[2], loglik = s$loglik))
+}
+print(tab[c(1, 2, 3, 10, 25), ], digits = 5)
+```
+
+- **Short** group: `r round(100 * s$prob[1])`% of the waiting times, mean `r round(s$mu[1], 1)` minutes, sd `r sprintf("%.1f", s$sigma[1])`. **Long** group: mean `r round(s$mu[2], 1)` minutes, sd `r round(s$sigma[2], 1)`.
+
+::: question
+After the second row the log-likelihood hardly changes, but the parameters still move. What does this tell you about the stopping rule?
+:::
+
+::: notes
+- The last row agrees with the result in Pawitan's book: 0.308, 54.203, 4.952, 80.360, 7.508.
+- The column loglik belongs to the parameters before the step: row 1 is the log-likelihood of the start.
+- Answer: near the maximum the log-likelihood is flat. "The log-likelihood changed by less than 0.01" stops too early if you need the parameters with three digits. Use a small tolerance such as 1e-8, or look at the change of the parameters.
+:::
+
+## Soft and Hard Assignment
+
+```{r}
+#| label: geyser-fit
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.31
+#| out-width: 94%
+par(mfrow = c(1, 2), mar = c(4.8, 5, 2.5, 1))
+hist(waiting, breaks = seq(40, 110, 5), freq = FALSE, col = "grey88", border = "white", xlab = "waiting time (minutes)", main = "Fitted density", ylim = c(0, .042), cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+c1 <- s$prob[1] * dnorm(u, s$mu[1], s$sigma[1]); c2 <- s$prob[2] * dnorm(u, s$mu[2], s$sigma[2])
+lines(u, c1 + c2, lwd = 6, col = gold); lines(u, c1, lwd = 4, lty = 2, col = orange); lines(u, c2, lwd = 4, lty = 2, col = navy)
+km <- kmeans(waiting, c(55, 80)); cut <- mean(km$centers)
+plot(u, c1 / (c1 + c2), type = "l", lwd = 5, col = orange, xlim = c(40, 110), xlab = "waiting time (minutes)", ylab = "P(short group)", main = "Who belongs to the short group?", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+lines(c(40, cut, cut, 110), c(1, 1, 0, 0), lwd = 3, lty = 2, col = navy); abline(v = 65, lwd = 2, lty = 3)
+legend("topright", c("EM: probability", "K-means: yes or no"), col = c(orange, navy), lwd = c(5, 3), lty = 1:2, cex = 1.4, bty = "n", inset = .02)
+```
+
+::: question
+You have waited 65 minutes (dotted line). To which group does this waiting time belong?
+:::
+
+- EM: $\P(\text{short}\mid65)=$ `r round(approx(u, c1 / (c1 + c2), 65)$y, 2)`. $K$-means: short, without any doubt (its boundary is at `r round(cut, 1)`).
+- $K$-means cuts in the middle of two centers. EM uses the **sizes** and **spreads** of the groups, too.
+
+::: notes
+- Let the students answer before you read the bullets.
+- To play with it: shiny::runApp("slides/apps/em") starts the EM app of the course. Load geyser.csv from the same folder.
+- This is why mixture models are used for clustering: you get the uncertainty for free.
+:::
+
+## A Trap: The Likelihood Has No Maximum
+
+Put a small component ($\pi_1=0.05$) exactly **on one data value**, $\mu_1=50$, and let its $\sigma_1$ go to 0.
+
+```{r}
+sigma1 <- 10^c(0, -1, -2, -4, -8, -16)
+ll <- sapply(sigma1, function(s1)
+  sum(log(0.05 * dnorm(waiting, 50, s1) +
+          0.95 * dnorm(waiting, mean(waiting), sd(waiting)))))
+round(setNames(ll, paste("sd", sigma1)), 1)
+```
+
+- Our good fit has log-likelihood `r round(max(tab[, "loglik"]), 1)`. Absurd fits with a tiny $\sigma_1$ beat it: $\phi(50;50,\sigma_1)=\frac{1}{\sqrt{2\pi}\,\sigma_1}\to\infty$.
+
+::: danger
+A normal mixture with free variances has **no** global maximum. We look for a good **local** maximum with all $\sigma_j$ clearly above 0.
+:::
+
+- **In practice:** several starts, a lower limit for $\sigma_j$ (the data are whole minutes, so $\sigma_j<1$ makes no sense), and a look at $\pi_j$, $\sigma_j$ before you believe a fit.
+
+::: notes
+- The other observations are covered by the wide component, so they cost only a constant amount.
+- 12 of the 299 waiting times are exactly 50, so the log-likelihood grows like 12 log(1/sigma1).
+- mclust::Mclust() and most software stop or restart when a variance becomes too small.
+:::
+
+## How Many Components?
+
+:::: {.columns}
+::: {.column width="55%"}
+```{r}
+fit.k <- function(J, y) {
+  mu <- quantile(y, (1:J - 0.5) / J)  # start
+  prob <- rep(1/J, J); sigma <- rep(sd(y)/J, J)
+  for (k in 1:1000) {
+    s <- em.step(y, prob, mu, sigma)
+    prob <- s$prob;  mu <- s$mu
+    sigma <- pmax(s$sigma, 1)         # limit
+  }
+  c(J = J, loglik = s$loglik, BIC =
+    (3*J - 1) * log(length(y)) - 2*s$loglik)
+}
+```
+:::
+::: {.column width="45%"}
+```{r}
+tab <- t(sapply(1:5, fit.k, waiting))
+print(tab, digits = 5)
+```
+
+- $J$ components have $3J-1$ free parameters.
+- $\text{BIC}=-2\log L+(\#\text{parameters})\log n$. **Small** is good.
+- BIC chooses $J=$ `r tab[which.min(tab[, "BIC"]), "J"]`.
+:::
+::::
+
+::: question
+Why can we not simply take the $J$ with the largest log-likelihood?
+:::
+
+::: notes
+- Answer: more components can always imitate fewer components (set one probability to 0), so the best log-likelihood cannot go down with J. BIC charges log(299) = 5.7 for every parameter. The step from 1 to 2 components pays for itself, the later ones do not.
+- With 4 components one standard deviation sits exactly at the lower limit 1: a component that wanted to collapse.
+- The code uses one start for each J. The best of 30 random starts gives BIC 2348.5, 2359.5 and 2373.8 for J = 3, 4, 5. That is better than in the table, but J = 2 still wins.
+- mclust::Mclust(waiting) does all of this. Note that mclust reports BIC with the opposite sign, so there "large" is good.
+:::
+
+## Rizzo, Example 14.5: Three Gamma Components
+
+The mixture of Example 14.4 (Lecture 24): weights $\tfrac13$, components Gamma$\big(\tfrac12,\tfrac1{2\lambda_j}\big)$ with **mean** $\lambda_j$.
+
+```{r}
+#| include: false
+suppressWarnings(set.seed(543, sample.kind = "Rounding"))
+lam <- sample(c(.6, .25, .15), size = 2000, replace = TRUE)
+y <- rgamma(2000, shape = .5, rate = 1 / (2 * lam))
+RNGkind(sample.kind = "Rejection")
+```
+
+```{r}
+N <- 10000; L <- c(.5, .4, .1)                 # y: the 2000 values of Example 14.4
+tol <- .Machine$double.eps^0.5; L.old <- L + 1
+for (j in 1:N) {
+  f <- sapply(L, function(l) dgamma(y, shape = 1/2, rate = 1 / (2 * l)))
+  post <- f / rowSums(f)                       # E step: posterior probabilities
+  L <- colSums(post * y) / colSums(post)       # M step: weighted means
+  L <- L / sum(L)                              # the lambdas add to 1
+  if (sum(abs(L - L.old) / L.old) < tol) break
+  L.old <- L
+}
+c(lambda = L, iterations = j)
+```
+
+- `optim()` gave $(0.592, 0.241, 0.166)$ in Lecture 24. The truth is $(0.60, 0.25, 0.15)$.
+- **592** iterations: the components overlap so much that the labels are nearly unknown.
+
+::: notes
+- Skippable. This reproduces the numbers of the textbook (lambda = 0.5955, 0.2478, 0.1567 in 592 iterations). The data are generated with the sampler of old R versions.
+- The step L / sum(L) is a shortcut. It is not the exact maximizer of Q under the constraint, so the log-likelihood at the end is 736.28, slightly below the 736.33 of optim(). Good question for MSSC students.
+- The textbook says that EM is reliable at finding a global maximum. That is too optimistic: see the slide on the unbounded likelihood and the unlucky start of the activity.
+:::
+
+## Pros and Cons
+
+:::: {.columns}
+::: {.column width="50%"}
+**Advantages**
+
+- The likelihood never goes down. Newton's method does not have this property.
+- Constraints ($0<\pi<1$, $\sigma>0$) are satisfied automatically, because every M step is an ordinary estimate.
+- Often a few lines of simple code, no derivatives, no step size.
+:::
+::: {.column width="50%"}
+**Disadvantages**
+
+- It can be **very slow** when much information is missing.
+- It stops at local maxima and saddle points: use several starts.
+- **No standard errors.** Get them from the curvature of $\log L(\theta;y)$, or with the bootstrap (Lecture 16).
+:::
+::::
+
+Standard error for the linkage model, from the curvature at the maximum as in Lecture 24:
+
+```{r}
+logL <- function(theta) 125 * log(2 + theta) + 38 * log(1 - theta) + 34 * log(theta)
+H <- optimHess(0.62682, logL)                 # second derivative at the EM solution
+c(theta = 0.62682, se = sqrt(1 / -H[1, 1]))
+```
+
+::: notes
+- A common mix: a few EM steps to get near the solution, then BFGS or Newton for the last digits.
+- Bootstrap for a mixture: be careful with label switching between replicates. Sort the components by their means.
+:::
+
+## The Exponential Family Makes EM Simple
+
+::: grad
+Complete data from a **full** exponential family: $\;\log L(\theta;x)=\theta^\T T-A(\theta)+\text{const}$, where the sufficient statistic $T=T(x)$ has the same dimension as the natural parameter $\theta$.
+
+- **E step:** $Q(\theta\mid\theta^n)=\theta^\T\,\E(T\mid y,\theta^n)-A(\theta)$. We need only $\;\hat T=\E(T\mid y,\theta^n)$.
+- **M step:** solve $A'(\theta)=\hat T$. Because $A'(\theta)=\E(T\mid\theta)$, this says
+
+$$
+\E(T\mid\theta^{n+1})=\E(T\mid y,\theta^n),\qquad\text{and at convergence}\qquad \E(T\mid\hat\theta)=\E(T\mid y,\hat\theta).
+$$
+:::
+
+::: midi
+| Example | $T$ | $\hat T$ |
+|:--|:--|:--|
+| Normal mixture | $\sum I(z_i=j)$, $\sum I(z_i=j)\,y_i$, $\sum I(z_i=j)\,y_i^2$ | the same sums with $\hat p_{ij}$ |
+| Linkage | $x_2+x_5$, $x_3+x_4$ | $\hat x_2+x_5$, $x_3+x_4$ |
+:::
+
+- Linkage: $T$ has two parts, $\theta$ only one (a **curved** family). The E step still fills in $\hat T$, but the M step maximizes $Q$ directly. The two coins are of this kind, too.
+
+::: notes
+- In words: choose the parameter for which the expected statistic equals the statistic that we have "filled in".
+- For MSSC 5750, for reading at home. This explains why "fill in the missing sums" is correct in these examples: the log-likelihood is linear in T.
+- Why the equation E(T | theta) = T.hat needs a full family: in the linkage model E(x2 + x5) = 197 theta / 2 = 61.7 at the estimate, but the filled-in sum is 63.8. One parameter cannot match two statistics.
+- For the normal mixture, sum of y^2 is part of T. For a missing normal observation we must fill in E(y^2) = mean^2 + variance, not the square of the mean.
+:::
+
+## How Fast Is EM? The Missing Information Principle
+
+::: grad
+Take minus the second derivative of $\log L(\theta;y)=Q(\theta\mid\theta^0)-h(\theta\mid\theta^0)$:
+
+$$
+\underbrace{\mathcal I(\theta;y)}_{\text{observed}}=\underbrace{\mathcal I(\theta;x)}_{\text{complete}}-\underbrace{\mathcal I(\theta;x\mid y)}_{\text{missing}},
+\qquad\text{and near the solution}\qquad
+\frac{\theta^{n+1}-\hat\theta}{\theta^n-\hat\theta}\approx\frac{\mathcal I(\hat\theta;x\mid y)}{\mathcal I(\hat\theta;x)} .
+$$
+:::
+
+In every step the error is multiplied by the **fraction of missing information**. Linkage model:
+
+```{r}
+y <- c(125, 18, 20, 34); that <- 0.6268215; x2 <- y[1] * that / (2 + that)
+I.y <- y[1] / (2 + that)^2 + (y[2] + y[3]) / (1 - that)^2 + y[4] / that^2   # observed
+I.x <- (x2 + y[4]) / that^2 + (y[2] + y[3]) / (1 - that)^2                  # complete
+em <- function(t) { x2 <- y[1] * t / (2 + t); (x2 + y[4]) / (x2 + sum(y[2:4])) }
+err <- Reduce(function(t, k) em(t), 1:5, 0.2, accumulate = TRUE) - that     # 5 steps
+round(c(missing = 1 - I.y / I.x, ratio = err[-1] / err[-6]), 4)
+```
+
+
+::: notes
+- For MSSC 5750, for reading at home.
+- Here 13% of the information is missing, so every iteration removes about 87% of the error.
+- In the two-way table the ratio was 2/3. For Rizzo's gamma mixture it is about 0.98, hence 592 iterations.
+- We cannot do much about the speed for a given choice of complete data. Different complete data for the same problem can give a faster algorithm.
+:::
+
+## Robust Regression With $t$ Errors
+
+$y_i=x_i^\T\beta+\sigma t_i$, with $t_i$ from a $t$ distribution with $k$ degrees of freedom: **outliers are allowed**.
+
+- **Trick:** $t_i=z_i/\sqrt{w_i}$ with $z_i\sim N(0,1)$ and $w_i\sim\chi^2_k/k$, independent. **Complete data:** $(y_i,w_i)$. If the precisions $w_i$ were known, this would be weighted least squares.
+- **E step:** $w_i\mid y_i\sim\chi^2_{k+1}/(k+d_i^2)$ with $d_i=(y_i-x_i^\T\beta^0)/\sigma^0$, so
+
+$$
+\hat w_i=\E(w_i\mid y_i)=\frac{k+1}{k+d_i^2}.
+$$
+
+- **M step:** weighted least squares with $\bW=\text{diag}(\hat w_i)$:
+
+$$
+\beta^1=(\bX^\T\bW\bX)^{-1}\bX^\T\bW\by,\qquad \sigma^{2\,(1)}=\frac1n\sum_i\hat w_i\,(y_i-x_i^\T\beta^1)^2 .
+$$
+
+::: question
+Take $k=2$. Which weight gets a point with $d_i=0$? A point with $d_i=10$?
+:::
+
+::: notes
+- Skippable. Answer: 3/2 = 1.5, and 3/102 = 0.03. An outlier almost disappears from the estimation. This is the source of the robustness.
+- "Iteratively reweighted least squares" is the same algorithm under another name.
+- k can be chosen by the profile likelihood: run EM for several k and compare the log-likelihoods. Estimating k inside the EM needs E(log w), which has no simple form.
+:::
+
+## Phone Calls in Belgium
+
+```{r}
+#| include: false
+phones <- as.data.frame(MASS::phones); ls.fit <- lm(calls ~ year, phones)
+```
+
+```{r}
+em.t.reg <- function(X, y, k, tol = 1e-10) {
+  beta <- solve(crossprod(X), crossprod(X, y)); s2 <- mean((y - X %*% beta)^2)
+  repeat {
+    w <- drop((k + 1) / (k + (y - X %*% beta)^2 / s2))                 # E step
+    old <- beta;  beta <- solve(crossprod(X, w * X), crossprod(X, w * y))      # M step
+    s2 <- mean(w * (y - X %*% beta)^2)
+    if (max(abs(beta - old)) < tol) return(list(beta = drop(beta), w = w))
+  }
+}
+fit <- em.t.reg(cbind(1, phones$year), phones$calls, k = 2)            # MASS::phones
+```
+
+```{r}
+#| label: phones
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.2
+#| out-width: 74%
+par(mfrow = c(1, 1), mar = c(4.8, 5, .5, 1))
+plot(calls ~ year, phones, pch = 21, cex = 2.6, lwd = 2, bg = grey(1 - fit$w / max(fit$w)), xlab = "year (19..)", ylab = "millions of calls", cex.lab = 1.5, cex.axis = 1.4, ylim = c(-15, 220))
+abline(ls.fit, lwd = 5, col = orange, lty = 2); abline(fit$beta, lwd = 5, col = navy)
+legend("topleft", c(sprintf("least squares: slope %.2f", coef(ls.fit)[2]), sprintf("EM, t errors, k = 2: slope %.2f", fit$beta[2]), "dark point = large weight"), lwd = c(5, 5, NA), lty = c(2, 1, NA), pch = c(NA, NA, 21), pt.bg = "black", pt.cex = 2.4, col = c(orange, navy, "black"), cex = 1.35, bty = "n")
+```
+
+- 1964 to 1969 are total **minutes**, not numbers of calls. EM gives these years almost no weight.
+
+::: notes
+- Skippable. The data are in the MASS package.
+- Least squares: 5.0 million more calls per year. With t errors: 1.1 million per year, which fits the other years.
+- 1963 and 1970 are partly affected: weight 0.87 and 0.10. The weights of 1964 to 1969 are at most 0.003.
+- We did not delete any observation. The model decided.
+:::
+
+## Quiz Practice (On Paper)
+
+About 9 minutes, no computer (question 2 needs a calculator).
+
+::: question
+1. A $2\times2$ table with rows $(6,\,10)$ and $(9,\,?)$ and the additive model of Example 12.1. Fill the empty cell with 9 and do **one** complete iteration. Which number do you fill in next? Which number does the algorithm approach?
+2. Current parameters: $\pi_1=\pi_2=\tfrac12$, $\mu_1=0$, $\mu_2=4$, $\sigma_1=\sigma_2=1$. Compute the membership probability of component 1 for $y=2$ and for $y=1$.
+3. True or false, with a reason: "The log-likelihood went from $-812.4$ to $-812.9$ in the last EM iteration. That happens near the maximum."
+:::
+
+::: grad
+4. Linkage model: show that a value $\theta$ that the EM step does not change solves the equation $\;\dfrac{y_1}{2+\theta}-\dfrac{y_2+y_3}{1-\theta}+\dfrac{y_4}{\theta}=0$. Why is this what we want?
+:::
+
+::: notes
+- 1: means: overall 8.5, row 2: 9, column 2: 9.5. New value 9 + 9.5 - 8.5 = 10. Limit: 10 + 9 - 6 = 13.
+- 2: y = 2: 1/2 by symmetry. y = 1: exp(-1/2) / (exp(-1/2) + exp(-9/2)) = 1/(1 + exp(-4)) = 0.982.
+- 3: false. The log-likelihood can never decrease. There is a bug in the program.
+- 4: theta (x2 + y2 + y3 + y4) = x2 + y4 gives (1 - theta)(x2 + y4) = theta (y2 + y3), so (x2 + y4)/theta = (y2 + y3)/(1 - theta), and x2/theta = y1/(2 + theta). The equation says that the derivative of the log-likelihood is zero.
+:::
+
+## Into the Package: `CompStat` 0.0.25
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `em_normal_mix(x, k)`: normal mixture with $k$ components. Several random starts, a lower limit for the standard deviations, membership probabilities, and the log-likelihood after every iteration
+- `em_linkage(y, theta0)`: the linkage model of Example 12.2, with all iterates
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+fit <- em_normal_mix(faithful$waiting, k = 2)       # another Old Faithful data set, in R
+fit[c("p", "mean", "sd")]
+plot(fit$loglik, type = "b")                        # must never go down
+table(fit$posterior[, 1] > 0.5)
+```
+
+::: your-turn
+Fit $k=1,\dots,5$ components to `faithful$eruptions` (the **length** of the eruptions) and compare the BIC. Or use the app in the course repository: `shiny::runApp("slides/apps/em")`.
+:::
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+from scipy.special import logsumexp
+from scipy.stats import norm
+
+def em_step(y, prob, mu, sigma):
+    L = np.log(prob) + norm.logpdf(y[:, None], mu, sigma)      # n x J matrix
+    log_f = logsumexp(L, axis=1, keepdims=True)
+    p_hat = np.exp(L - log_f)                                  # E step
+    n_j = p_hat.sum(axis=0)                                    # M step
+    mu = (p_hat * y[:, None]).sum(axis=0) / n_j
+    sigma = np.sqrt((p_hat * (y[:, None] - mu) ** 2).sum(axis=0) / n_j)
+    return n_j / len(y), mu, sigma, log_f.sum()
+```
+:::
+
+- `y[:, None]` turns the vector into a column, so that Python compares every observation with every component.
+- `sklearn.mixture.GaussianMixture(n_components=2, n_init=10)` does the same with several starts. The full script also has the linkage model and the coins: `python/25-em.py`.
+
+## Summary
+
+- **EM** = guess the missing part with the current parameters (E), estimate as if the data were complete (M), repeat.
+- $Q(\theta\mid\theta^0)$, shifted vertically, touches $\log L(\theta;y)$ from below, so the likelihood **never decreases**.
+- **Mixtures:** membership probabilities (Bayes' rule), then weighted means and variances. A soft version of $K$-means.
+- **Be careful:** several starts, a lower limit for $\sigma_j$, BIC for the number of components, extra work for standard errors.
+
+::: prep
+**Fast code (Lecture 26, Quiz 11).** Read Rizzo, Sections 15.1 to 15.3. Install the packages `microbenchmark` and `Rcpp` (Windows: also **Rtools**, Mac: the Xcode command line tools; links on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html)), and be ready to answer:
+
+1. Why does a benchmark run the same expression 100 times and not once?
+2. What does a profiler (`Rprof`) tell you that `system.time()` does not?
+:::

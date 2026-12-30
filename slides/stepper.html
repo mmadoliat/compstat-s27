@@ -1,0 +1,57 @@
+<script>
+/* Animation player (.stepper) and activity countdown (.timer) for MATH 4750 */
+(function () {
+  function initStepper(box) {
+    var frames = box.querySelectorAll(".stepper-frame"),
+        slider = box.querySelector("input[type=range]"),
+        count  = box.querySelector(".stepper-count"),
+        play   = box.querySelector("[data-act=play]"),
+        wait   = parseFloat(box.dataset.interval) || 1000,
+        k = 0, id = null;
+    function show(i) {
+      k = Math.max(0, Math.min(frames.length - 1, i));
+      frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+      slider.value = k + 1;
+      count.textContent = (k + 1) + " / " + frames.length;
+    }
+    function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+    function start() {
+      if (k === frames.length - 1) show(0);
+      play.innerHTML = "&#10074;&#10074; Pause";
+      id = setInterval(function () {
+        if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+      }, wait);
+    }
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var act = b.dataset.act;
+      if (act === "play") { id ? stop() : start(); }
+      else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+      b.blur();
+    });
+    slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+    slider.addEventListener("change", function () { slider.blur(); });
+    show(0);
+  }
+  function initTimer(el) {
+    var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+        left = total, id = null;
+    function draw() {
+      var s = Math.abs(left);
+      el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+      el.classList.toggle("running", !!id);
+      el.classList.toggle("over", left <= 0);
+    }
+    el.title = "Click: start / pause. Double-click: reset.";
+    el.addEventListener("click", function () {
+      if (id) { clearInterval(id); id = null; }
+      else { id = setInterval(function () { left--; draw(); }, 1000); }
+      draw();
+    });
+    el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+    draw();
+  }
+  document.querySelectorAll(".stepper").forEach(initStepper);
+  document.querySelectorAll(".timer").forEach(initTimer);
+})();
+</script>

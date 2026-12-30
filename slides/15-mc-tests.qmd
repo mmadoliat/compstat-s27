@@ -1,0 +1,897 @@
+---
+title: "Monte Carlo Methods for Hypothesis Tests 🚦"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/15-mc-tests/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 15: Monte Carlo Methods for Hypothesis Tests
+
+<h2> Short review: hypotheses, two kinds of error, the $z$ test </h2>
+<h2> Does a test keep its promise? The empirical Type I error rate </h2>
+<h2> Does a test find what it should find? Power and sample size </h2>
+<h2> Application: the Count Five test </h2>
+
+::: notes
+- Textbook: Rizzo, Sections 7.3 and 7.4 (Examples 7.7 to 7.16). The review slides and the sample size example are from the 2025 slides on hypothesis testing.
+- Pacing (75 min, Tuesday): quiz ~10 | opening and goals ~4 | review ~11 | Type I error rate, Example 7.7 ~5 | Example 7.8 ~5 | power, animation ~7 | Example 7.9 ~4 | sample size ~4 | group activity and check ~14 | Example 7.10 ~3 | Count Five ~7 | wrap-up ~1.
+- The plan leaves out "P-Values Under the Null Hypothesis", "Is the t Test Robust?" and "Example 7.11" (to read at home). If the class knows testing well, use only the courtroom slide of the review and win 6 minutes for these slides.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+```
+
+## A Test Without a Formula
+
+Two machines fill 500 ml bottles. Is one of them less **consistent** (larger spread)?
+
+```{r}
+#| label: machines
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.23
+#| out-width: 92%
+set.seed(4869); a <- round(rnorm(20, 500, 2), 1); b <- round(rnorm(20, 500, 2.6), 1); A <- a - mean(a); B <- b - mean(b)
+par(mar = c(4.8, 8, 1, 1)); plot(NULL, xlim = c(-7.2, 7.2), ylim = c(.5, 2.5), yaxt = "n", ylab = "", xlab = "volume minus machine average (ml)", cex.lab = 1.6, cex.axis = 1.4)
+axis(2, 1:2, c("machine B", "machine A"), las = 1, cex.axis = 1.5); abline(v = range(A), lty = 2, lwd = 3, col = navy)
+points(A, rep(2, 20), pch = 21, bg = sky, col = navy, cex = 2.8, lwd = 2); ex <- B > max(A) | B < min(A)
+points(B, rep(1, 20), pch = 21, bg = ifelse(ex, orange, sky), col = navy, cex = 2.8, lwd = 2)
+```
+
+- **Count Five rule:** count the values of one sample that lie outside the range of the other sample (orange). If a count is **more than five**, conclude that the spreads differ.
+- Here the count is `r sum(ex)`. So the rule says: different spreads.
+
+::: question
+Suppose both machines have the **same** spread. How often does the rule still say "different"? Vote: 1%, 5%, 12%, 30%. And if we take 20 bottles from A but 50 from B?
+:::
+
+::: notes
+- Do not explain more now. Keep the votes on the board. The answers come at the end: about 5.5% for 20 and 20, about 29% for 20 and 50.
+- The word for "says different although equal" is a false alarm, or Type I error. That is the link to the review.
+- In the opening data machine B really has the larger spread (sd 2.6 against 2).
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. name the elements of a test and the **two kinds of error**;
+2. estimate the **Type I error rate** of any test by simulation;
+3. estimate the **power** of a test and draw a power curve;
+4. choose a **sample size**, with a formula and with a simulation;
+5. compare tests, and find out when a test cannot be trusted.
+
+::: alert
+Same recipe as in Lecture 14. One replicate now returns a **decision**: 1 if $H_0$ is rejected, 0 if not.
+:::
+
+# Review: Hypothesis Testing
+
+## The Elements of a Test
+
+::: midi
+| Element | In the courtroom | Does the new diet work? |
+|:----------|:---------------|:--------------------|
+| **Null hypothesis** $H_0$ | the person is innocent | $\pi_1=\pi_2$ (placebo, diet) |
+| **Alternative** $H_a$ (research hypothesis) | the person is guilty | $\pi_1<\pi_2$ |
+| **Test statistic** | the evidence | difference of the sample proportions |
+| **Decision rule** | "beyond reasonable doubt" | reject $H_0$ if the p-value is below $\alpha$ |
+| **Conclusion** | "guilty" or "not enough evidence" | "works" or "not enough evidence" |
+:::
+
+Clinical trial: 4 of 25 people lost weight on placebo, 6 of 25 on the new diet.
+
+```{r}
+prop.test(c(6, 4), c(25, 25), alternative = "greater", correct = FALSE)$p.value
+```
+
+::: question
+Why does a jury never say "we have proved that the person is innocent"?
+:::
+
+::: notes
+- The diet data: 24% against 16% looks like an improvement, but with 25 people per group such a difference happens by chance about one time in four.
+- Answer: the trial starts from innocence and only asks if the evidence contradicts it. No contradiction is not a proof. The same is true for H0.
+- The hypotheses are about parameters (pi), never about the sample proportions. The order is always: a model for the data, hypotheses about its parameters, a decision rule.
+:::
+
+## Two Kinds of Error
+
+::: midi
+| Decision | $H_0$ is true (innocent) | $H_a$ is true (guilty) |
+|:-----------------|:------------------|:------------------|
+| **Reject $H_0$** (jury says guilty) | **Type I error**, probability $\alpha$ | correct, probability $1-\beta$ = **power** |
+| **Do not reject $H_0$** (not enough evidence) | correct, probability $1-\alpha$ | **Type II error**, probability $\beta$ |
+:::
+
+- $\alpha$ is chosen **before** we see the data: 0.10, 0.05, 0.01, 0.001. Most common: 0.05.
+- $\beta$ is not chosen. It depends on the truth and on $n$, and it can be very large.
+- For fixed $n$ we cannot make both small. If $\alpha$ is tiny, we almost never reject, and there is no discovery.
+
+::: question
+A spam filter tests $H_0$: "this message is a normal mail". What are the two errors? Which one is worse for you?
+:::
+
+::: notes
+- Type I: a normal mail goes to the spam folder. Type II: spam arrives in the inbox. Most people find the first one worse, so the filter should have a small alpha.
+- In a medical screening test (H0: healthy) many people prefer a larger alpha, because a missed disease is worse than a second test.
+- Column by column: the probabilities in one column add up to 1. Students often add along the rows.
+:::
+
+## Testing a Mean: The $z$ Test
+
+$$
+z=\frac{\bar y-\mu_0}{\sigma/\sqrt n},\qquad\text{for known }\sigma\text{, and }n\ge30\text{ or a normal population.}
+$$
+
+::: midi
+| Research question | $H_a$ | Reject $H_0$ if |
+|:-----------------------------|:--------|:---------|
+| Do patients have **high** blood pressure? (normal mean 120) | $\mu>\mu_0$ | $z>z_\alpha$ |
+| Is the mean gain **less** than the 10 points that a teacher claims? | $\mu<\mu_0$ | $z<-z_\alpha$ |
+| Has the average number of years **changed** from 15.6? | $\mu\ne\mu_0$ | $\lvert z\rvert>z_{\alpha/2}$ |
+:::
+
+**Blood pressure:** $n=100$, $\bar y=121.5$, $\sigma=5$.
+
+```{r}
+z <- (121.5 - 120) / (5 / sqrt(100))
+c(z = z, critical = qnorm(.95), p.value = 1 - pnorm(z))
+```
+
+- $z=3$ is larger than 1.645, so we reject $H_0$: the mean of this population is above 120.
+
+::: notes
+- z_alpha is the upper alpha quantile, qnorm(1 - alpha).
+- The equality is always in the null hypothesis. The direction of Ha comes from the research question, not from the data.
+- If sigma is unknown and n is small, use the t distribution. That is Example 7.7.
+:::
+
+## We Did Not Reject. Is $H_0$ True?
+
+**Anti-bacterial soap.** Ordinary soap: mean bacterial count 33. New soap, $n=35$ dishes: $\bar y=31.2$, $s=8.4$. Test $H_0:\mu=33$ against $H_a:\mu<33$ at $\alpha=0.05$.
+
+```{r}
+se <- 8.4 / sqrt(35)
+z <- (31.2 - 33) / se
+c(z = z, critical = -qnorm(.95), p.value = pnorm(z))
+```
+
+::: question
+$z$ is not below $-1.645$, so we do not reject $H_0$. Can we conclude that the soap is **not** effective?
+:::
+
+Suppose the soap does work and the true mean is 31. How often would this study detect it?
+
+```{r}
+c(power = pnorm(-qnorm(.95) + (33 - 31) / se))        # P(z < -1.645 when mu = 31)
+```
+
+- **No.** The study misses such an effect more often than it finds it. "Accept $H_0$" could be a large error.
+
+::: notes
+- Under mu = 31 the statistic z has mean (31 - 33)/se and sd 1, so P(z < -1.645) = Phi(-1.645 + 2/se).
+- beta is about 0.59 here. This is why we write "not enough evidence" instead of "the soap does not work".
+- Transition: alpha is a promise. Power is what we get. Both can be estimated by simulation, for any test.
+:::
+
+# Error Rate and Power by Simulation
+
+## Monte Carlo Estimate of a Type I Error Rate
+
+::: algo
+1. For $j=1,\dots,m$: generate a sample **from the null distribution**, compute the test statistic $T_j$, and record the decision $I_j=1$ if $H_0$ is rejected at level $\alpha$, otherwise $I_j=0$.
+2. The **observed Type I error rate** is the proportion of rejections, $\;\hat p=\dfrac1m\displaystyle\sum_{j=1}^m I_j$.
+:::
+
+$$
+\widehat{\se}(\hat p)=\sqrt{\frac{\hat p(1-\hat p)}{m}}\le\frac{0.5}{\sqrt m}
+$$
+
+::: question
+In Lecture 14 we wanted the proportion of hits to be 95%. What should the proportion be now?
+:::
+
+- Every rejection in this simulation is a **false alarm**, because we generated the data with $H_0$ true.
+
+::: notes
+- Answer: close to alpha. If it is much larger, the test gives too many false alarms. If it is much smaller, the test is conservative and loses power.
+- For m = 10,000 and alpha = 0.05 the standard error is about 0.002.
+:::
+
+## Example 7.7: Empirical Type I Error Rate of the $t$ Test
+
+$X_1,\dots,X_{20}\sim N(\mu,\sigma^2)$, $H_0:\mu=500$, $H_1:\mu>500$, $\sigma=100$. Under $H_0$: $T^*=\dfrac{\bar X-500}{S/\sqrt{20}}\sim t(19)$.
+
+```{r}
+n <- 20; alpha <- .05
+mu0 <- 500; sigma <- 100
+m <- 10000                                   # number of replicates
+p <- numeric(m)                              # storage for p-values
+set.seed(4750)
+for (j in 1:m) {
+  x <- rnorm(n, mu0, sigma)                  # H0 is true
+  p[j] <- t.test(x, alternative = "greater", mu = mu0)$p.value
+}
+p.hat <- mean(p < alpha)
+c(p.hat = p.hat, se.hat = sqrt(p.hat * (1 - p.hat) / m))
+```
+
+- The observed rate agrees with $\alpha=0.05$ within two standard errors.
+
+::: notes
+- Theory says that the rate is exactly 0.05, so this run checks the code and the function t.test. Always start a simulation study with a case where you know the answer.
+- We do not need the p-value: comparing T with qt(.95, 19) gives the same decisions and is faster.
+:::
+
+## P-Values Under the Null Hypothesis
+
+```{r}
+#| label: pvalues
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.28
+#| out-width: 92%
+set.seed(4750); par(mfrow = c(1, 2), mar = c(5, 5, 3, 1))
+p1 <- replicate(10000, t.test(rnorm(n, 550, sigma), alternative = "greater", mu = mu0)$p.value)
+for (k in 1:2) { v <- list(p, p1)[[k]]; h <- hist(v, breaks = seq(0, 1, .05), plot = FALSE)
+  plot(h, col = c(orange, rep(sky, 19)), border = "white", xlab = "p-value", ylab = "samples", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6, ylim = c(0, if (k == 1) 1500 else 7500),
+       main = sprintf("%s: %.1f%% below 0.05", c("H0 true (mean 500)", "H0 false (mean 550)")[k], 100 * mean(v < .05))) }
+```
+
+- $H_0$ true: all p-values between 0 and 1 are **equally likely**. So $\P(p<0.05)=0.05$: a "significant" result happens one time in 20 with nothing to find.
+- $H_0$ false: small p-values become more likely. The orange bar on the right is the **power**.
+
+::: question
+A lab tests 100 useless drugs at $\alpha=0.05$. How many "discoveries" do you expect?
+:::
+
+::: notes
+- Answer: about 5, and all of them are false.
+- The left histogram uses the 10,000 p-values of Example 7.7.
+- Common misreading: "p = 0.9 means that H0 is almost certainly true". Under H0 the value 0.9 is as likely as 0.1.
+:::
+
+## Is the $t$ Test Robust?
+
+Three populations with mean 1, so $H_0:\mu=1$ is **true** in all of them. Only the first one is normal.
+
+```{r}
+t.stat <- function(x, mu0) (mean(x) - mu0) / (sd(x) / sqrt(length(x)))
+rate <- function(rgen, m = 10000, n = 20) {
+  t <- replicate(m, t.stat(rgen(n), mu0 = 1))
+  c(greater = mean(t > qt(.95, n - 1)), less = mean(t < -qt(.95, n - 1)))
+}
+set.seed(4750)
+round(rbind(normal    = rate(function(n) rnorm(n, mean = 1)),
+            t5        = rate(function(n) 1 + rt(n, df = 5)),
+            lognormal = rate(function(n) rlnorm(n, meanlog = -.5))), 3)
+```
+
+- Heavy but **symmetric** tails ($t$ with 5 degrees of freedom): the error rates stay near 0.05.
+- Strong **skewness** with $n=20$: one direction almost never rejects, the other gives more than three times too many false alarms.
+
+::: notes
+- The lognormal(-0.5, 1) distribution has mean exp(-0.5 + 1/2) = 1.
+- Why: for right-skewed data a sample without a large value has a small mean AND a small sd, so t becomes very negative.
+- A two-sided test adds both numbers. The next homework looks at the t interval with skewed data.
+:::
+
+## Example 7.8: A Skewness Test of Normality
+
+$$
+\sqrt{b_1}=\frac{\frac1n\sum_{i=1}^n(X_i-\bar X)^3}{\left(\frac1n\sum_{i=1}^n(X_i-\bar X)^2\right)^{3/2}},
+\qquad \sqrt{b_1}\approx N\!\left(0,\frac6n\right)\text{ for normal data and large }n .
+$$
+
+- $H_0$: the population is normal (skewness 0). Reject $H_0$ if $\lvert\sqrt{b_1}\rvert\ge$ `cv`, the critical value.
+
+```{r}
+sk <- function(x) {                           # sample skewness coefficient
+  xbar <- mean(x)
+  m3 <- mean((x - xbar)^3)
+  m2 <- mean((x - xbar)^2)
+  m3 / m2^1.5
+}
+n <- c(10, 20, 30, 50, 100, 500)              # sample sizes
+cv <- qnorm(.975, 0, sqrt(6 / n))             # critical values from the formula
+```
+
+::: question
+The normal approximation holds for **large** $n$. How large must $n$ be? How can we find out?
+:::
+
+::: notes
+- The square root sign is only the classical name of the skewness coefficient. It can be negative.
+- Answer: simulate normal samples for each n and look at the rejection rate. Next slide.
+- We can use the standard normal, because the skewness does not change when we shift or rescale the data.
+:::
+
+## Example 7.8: The Result
+
+```{r}
+cv2 <- qnorm(.975, 0, sqrt(6 * (n - 2) / ((n + 1) * (n + 3))))      # exact variance
+m <- 10000
+p.reject <- p.reject2 <- numeric(length(n))
+set.seed(4750)
+for (i in 1:length(n)) {                                # one simulation for each n
+  sktests <- replicate(m, sk(rnorm(n[i])))
+  p.reject[i]  <- mean(abs(sktests) >= cv[i])
+  p.reject2[i] <- mean(abs(sktests) >= cv2[i])
+}
+tab <- rbind(asymptotic = p.reject, exact.variance = p.reject2)
+colnames(tab) <- paste("n =", n); round(tab, 3)
+```
+
+- With the variance $6/n$ the test rejects far too rarely for small $n$. It wastes its chance to detect anything.
+- With the exact variance $\dfrac{6(n-2)}{(n+1)(n+3)}$ the rate is close to 0.05 for all $n$, even for $n=10$.
+
+::: notes
+- The standard error is about 0.002, so values between 0.046 and 0.054 are compatible with 0.05.
+- For n = 10 the asymptotic version has a rate near 0.012, about a quarter of the promised 0.05.
+- Lesson: a formula "for large n" does not say how large. A simulation of ten lines does.
+:::
+
+## What Is Power?
+
+$$
+\pi(\theta)=\P_\theta(\text{reject }H_0),\qquad \text{power at }\theta_1\in\Theta_1:\;\; \pi(\theta_1)=1-\beta(\theta_1).
+$$
+
+::: algo
+1. Choose one alternative $\theta_1$. For $j=1,\dots,m$: generate a sample **with $\theta=\theta_1$**, do the test, record $I_j=1$ if $H_0$ is rejected.
+2. The **empirical power** is $\hat\pi(\theta_1)=\frac1m\sum_j I_j$, with $\widehat{\se}=\sqrt{\hat\pi(1-\hat\pi)/m}$.
+:::
+
+- The **only** change from the Type I error simulation: the data come from the alternative.
+
+::: question
+Which of these increase the power: smaller $\sigma$, larger $n$, larger $\alpha$, $\theta_1$ farther from $\theta_0$?
+:::
+
+::: notes
+- Answer: all four. The animation shows two of them.
+- Power is a function, not one number. "The power of the test is 0.8" is incomplete: we must say for which alternative and for which n.
+- Compare tests by power only if they have the same Type I error rate. A test that always rejects has power 1.
+:::
+
+## Two Sampling Distributions Move Apart
+
+```{r}
+#| label: power-anim
+#| opts.label: anim
+#| interval: 1.3
+#| fig-asp: 0.43
+#| fig-alt: Null and alternative sampling distributions of the mean separate as the effect and then n grow, with alpha, beta and power shaded, and the power curve drawn at the right
+s <- 100; m0 <- 500; pw <- function(mu, n) 1 - pnorm(qnorm(.95) - (mu - m0) / (s / sqrt(n)))
+shade <- function(a, b, mu, se, col) { x <- seq(a, b, length.out = 200); polygon(c(a, x, b), c(0, dnorm(x, mu, se), 0), col = col, border = NA) }
+steps <- rbind(cbind(seq(500, 600, 10), 20), cbind(540, c(20, 30, 45, 60, 80, 100))); par(mfrow = c(1, 2))
+for (i in seq_len(nrow(steps))) {
+  mu <- steps[i, 1]; n <- steps[i, 2]; se <- s / sqrt(n); cr <- m0 + qnorm(.95) * se; P <- pw(mu, n); lo <- 410; hi <- 690; par(mar = c(5, 1, 3.5, 1))
+  plot(NULL, xlim = c(lo, hi), ylim = c(0, 1.12 * dnorm(0, 0, se)), yaxt = "n", ylab = "", xlab = "sample mean", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+       main = if (i == 1) "H0 is true: we reject 5% of the time" else if (i <= 11) sprintf("n = 20, true mean %d: power %.2f", mu, P) else sprintf("true mean 540, n = %d: power %.2f", n, P))
+  if (mu > m0) { shade(lo, cr, mu, se, "grey85"); shade(cr, hi, mu, se, gold) }
+  shade(cr, hi, m0, se, orange); curve(dnorm(x, m0, se), lo, hi, add = TRUE, lwd = 4, col = navy, n = 400)
+  if (mu > m0) curve(dnorm(x, mu, se), lo, hi, add = TRUE, lwd = 4, col = "grey40", lty = 2, n = 400)
+  abline(v = cr, lwd = 3); legend("topleft", c("H0", if (mu > m0) "truth", expression(alpha), if (mu > m0) c(expression(beta), "power")), bty = "n", cex = 1.35,
+    col = c(navy, if (mu > m0) "grey40", orange, if (mu > m0) c("grey70", gold)), lwd = c(4, if (mu > m0) 4, 12, if (mu > m0) c(12, 12)), lty = c(1, if (mu > m0) 2, 1, if (mu > m0) c(1, 1)))
+  par(mar = c(5, 5, 3.5, 1))
+  if (i <= 11) { plot(steps[1:i, 1], pw(steps[1:i, 1], 20), type = "b", pch = 19, cex = 1.7, lwd = 3, col = navy, xlim = c(500, 600), ylim = c(0, 1), xlab = "true mean", ylab = "power", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5, main = "Power curve: larger effect, more power"); points(mu, P, pch = 19, cex = 2.6, col = gold)
+  } else { plot(steps[12:i, 2], pw(540, steps[12:i, 2]), type = "b", pch = 19, cex = 1.7, lwd = 3, col = navy, xlim = c(20, 100), ylim = c(0, 1), xlab = "sample size n", ylab = "power", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5, main = "Same effect, more data, more power"); points(n, P, pch = 19, cex = 2.6, col = gold) }
+  abline(h = .05, lwd = 2, lty = 3, col = orange)
+}
+```
+
+- $\alpha$ (orange) stays at 0.05. A larger effect or a larger $n$ turns $\beta$ (gray) into power (gold).
+
+::: notes
+- z test with known sigma = 100, so all areas are exact. The vertical line is the critical value: to the right of it we reject.
+- Frames 1 to 11: n = 20 stays, the truth moves away from 500. Orange (alpha) does not change, gray (beta) shrinks, gold (power) grows.
+- Frames 12 to 17: the truth stays at 540, n grows. Both curves become narrower and the critical value moves to the left.
+- Stop at mean 540 with n = 20 and ask: what is beta? Power 0.56, so beta is 0.44.
+- Ask what happens to beta if we move the line to the right (smaller alpha). It grows.
+:::
+
+## Example 7.9: Empirical Power of the $t$ Test
+
+```{r}
+n <- 20; m <- 1000
+mu0 <- 500; sigma <- 100
+mu <- c(seq(450, 650, 10))                     # alternatives
+power <- numeric(length(mu))
+set.seed(4750)
+for (i in 1:length(mu)) {
+  pvalues <- replicate(m, t.test(rnorm(n, mean = mu[i], sd = sigma),
+                                 alternative = "greater", mu = mu0)$p.value)
+  power[i] <- mean(pvalues <= .05)
+}
+se <- sqrt(power * (1 - power) / m)
+```
+
+- One **outer** loop over the alternatives, one **inner** simulation with $m$ replicates for each of them.
+- `mu` also contains values below and equal to 500.
+
+::: question
+What do you expect for the rejection rate at $\mu=500$, at $\mu=450$, and at $\mu=650$?
+:::
+
+::: notes
+- At 500: about 0.05, the Type I error rate. At 450: almost 0, because the test looks only for larger means. At 650: almost 1.
+:::
+
+## Example 7.9: The Power Curve
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| label: power-ggplot
+#| fig-show: hide
+df <- data.frame(mu, power, se)
+ggplot(df, aes(mu, power)) +
+  geom_errorbar(width = 5,
+    aes(ymin = power - 2 * se,
+        ymax = power + 2 * se)) +
+  geom_point(size = 3) +
+  geom_hline(yintercept = .05, lty = 2)
+```
+
+- Bars: $\hat\pi(\mu)\pm2\,\widehat{\se}$.
+- Orange line: exact power, from the **noncentral $t$** distribution with parameter $(\mu-\mu_0)\sqrt n/\sigma$.
+
+```{r}
+exact <- 1 - pt(qt(.95, n - 1), n - 1,
+  ncp = (mu - mu0) * sqrt(n) / sigma)
+max(abs(power - exact))
+```
+:::
+::: {.column width="50%"}
+```{r}
+#| label: power-ggplot-show
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.8
+ggplot(df, aes(mu, power)) + geom_line(aes(y = exact), linewidth = 1.8, color = "#e36414") +
+  geom_errorbar(width = 5, linewidth = 1, aes(ymin = power - 2 * se, ymax = power + 2 * se)) + geom_point(size = 3.5, color = "#003366") +
+  geom_hline(yintercept = .05, lty = 2, linewidth = 1) + theme_bw(base_size = 24) + labs(x = expression("true mean " * mu), y = "power")
+```
+:::
+::::
+
+::: notes
+- The noncentral t distribution is the distribution of T when the true mean is not mu0. Its noncentrality parameter is (mu - mu0) sqrt(n) / sigma. R computes it in pt(), and power.t.test() uses it.
+- For the t test we would not need a simulation. For the skewness test or Count Five there is no such formula, and the simulation works in the same way.
+- The last number on the slide is the largest gap between simulation and theory over all 21 means. It is within the noise of m = 1000 replicates (standard error at most 0.016).
+- Read the curve: a mean of 550 is detected with probability about 0.7. If 550 matters in practice, n = 20 is not enough.
+:::
+
+## Choosing the Sample Size
+
+To detect a difference $\Delta=\lvert\mu_a-\mu_0\rvert$ with power $1-\beta$ at level $\alpha$ ($\sigma$ known):
+
+$$
+\text{one-sided: } n=\sigma^2\,\frac{(z_\alpha+z_\beta)^2}{\Delta^2},\qquad
+\text{two-sided: } n\approx\sigma^2\,\frac{(z_{\alpha/2}+z_\beta)^2}{\Delta^2}.
+$$
+
+**Cereal boxes** are labeled 16 oz and filled with mean 16.37 oz, $\sigma=0.225$, so only `r round(100 * pnorm(16, 16.37, .225))`% are below 16. How many boxes must we weigh to detect a mean of 16.27 with power 0.99 ($\alpha=0.05$)?
+
+```{r}
+n <- .225^2 * (qnorm(.95) + qnorm(.99))^2 / .10^2
+set.seed(4750)
+reject <- replicate(10000, { y <- rnorm(80, mean = 16.27, sd = .225)
+  (mean(y) - 16.37) / (.225 / sqrt(80)) < -qnorm(.95) })
+c(n.formula = n, simulated.power = mean(reject))
+```
+
+::: question
+What happens to $n$ if we want to detect half the difference, 0.05 oz?
+:::
+
+::: notes
+- Always round up: n = 80.
+- The two-sided formula is an approximation. It ignores the tiny probability of rejecting on the wrong side.
+- Where the formula comes from: the distance between the two curves, Delta / (sigma / sqrt(n)), must be z_alpha + z_beta. Point back to the animation.
+- Answer: Delta is squared in the denominator, so n is four times larger, about 320.
+:::
+
+## Group Activity: Plan a Taste Test
+
+:::: {.columns}
+::: {.column width="56%"}
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three. Can people tell diet from regular cola? Each of $n$ tasters gets both and says which cup is diet. Test $H_0:p=0.5$ (guessing) against $H_a:p>0.5$. Each taster costs **$15**.
+
+1. Write the **table of the two errors** for this study, in words. Which error hurts a company that wants to change its recipe?
+2. Read $\alpha$ for each curve (its height at $p=0.5$). Why is it not exactly 0.05?
+3. The study should have power $\ge0.80$ if $p=0.75$. Choose $n$. Write **$n$, power, cost** on the board.
+4. In truth $p=0.6$. What will your study probably report?
+:::
+:::
+::: {.column width="44%"}
+```{r}
+#| label: taste-curves
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 1
+par(mar = c(5, 6, 3.5, 1)); N <- c(10, 20, 30, 40); cc <- sapply(N, function(n) min(which(1 - pbinom(0:n - 1, n, .5) <= .05)) - 1); g <- seq(.5, 1, .005); cl <- c("grey60", pink, orange, navy)
+plot(NULL, xlim = c(.5, .95), ylim = c(0, 1), xlab = "true p", ylab = "", main = "Probability of rejecting H0 (level at most 0.05)", cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.6, yaxt = "n"); axis(2, seq(0, 1, .2), cex.axis = 1.5, las = 1); mtext("P(reject H0)", 2, 4.2, cex = 1.7)
+abline(h = seq(0, 1, .1), v = seq(.5, .95, .05), col = "grey88"); for (k in 1:4) lines(g, 1 - pbinom(cc[k] - 1, N[k], g), lwd = 5, col = cl[k])
+legend("bottomright", rev(sprintf("n = %d: reject if %d+ correct", N, cc)), col = rev(cl), lwd = 5, cex = 1.45, bg = "white")
+```
+:::
+::::
+
+::: notes
+- Table: Type I = we claim that people taste the difference, but they only guess. Type II = people can taste it, but we do not find out. For a company that wants to replace the recipe secretly, Type II is the dangerous one.
+- Task 2: the number of correct answers is an integer, so the level jumps. n = 10: 0.011, n = 20: 0.021, n = 30: 0.049, n = 40: 0.040.
+- Task 3: from the four curves, n = 30 is the smallest that works: power about 0.89, cost $450. n = 20 reaches only about 0.62. Some groups will guess a value between 20 and 30. That is good, the next slide finds it.
+- Task 4: at p = 0.6 the power for n = 30 is only about 0.29, so the study will probably report "not enough evidence". The difference exists, but the study was not planned for such a small one.
+- Pairs: skip task 4 if they are slow.
+:::
+
+## Checking the Activity: Power for Every $n$
+
+```{r}
+taste <- function(n) {
+  reject <- function(k, p) 1 - pbinom(k - 1, n, p)           # P(X >= k)
+  crit <- min(which(reject(0:n, .5) <= .05)) - 1             # smallest cutoff
+  c(n = n, crit = crit, alpha = reject(crit, .5),
+    power.75 = reject(crit, .75), power.60 = reject(crit, .6))
+}
+tab <- t(sapply(10:40, taste))
+tab[tab[, "power.75"] >= .8, ][1:3, ]                        # first n that work
+set.seed(4750)
+mean(rbinom(10000, 23, .75) >= 16)                           # simulate n = 23
+```
+
+- The smallest study with power 0.80 at $p=0.75$ has $n=23$ tasters and costs `r 23 * 15` dollars.
+- $n=24$ and $25$ are **not** in the list: the count is discrete, so the cutoff jumps and power can drop.
+
+::: notes
+- Ask a group that chose n = 30 to defend it. A good argument: n = 30 also gives some protection if p is a little smaller than 0.75.
+- 1 - pbinom(k - 1, n, p) is P(X >= k). The most common programming error here is to forget the - 1.
+- The p for which we plan (0.75) must come from the problem: which effect would matter?
+:::
+
+## Example 7.10: Power of the Skewness Test
+
+Alternative: the contaminated normal $(1-\varepsilon)N(0,1)+\varepsilon N(0,100)$. Symmetric, with heavy tails.
+
+:::: {.columns}
+::: {.column width="55%"}
+```{r}
+alpha <- .1; n <- 30; m <- 2500
+epsilon <- c(seq(0, .15, .01), seq(.2, 1, .05))
+v <- 6 * (n - 2) / ((n + 1) * (n + 3))
+cv <- qnorm(1 - alpha / 2, 0, sqrt(v))
+set.seed(4750)
+pwr <- sapply(epsilon, function(e)
+  mean(replicate(m, {
+    sigma <- sample(c(1, 10), n, TRUE,
+                    prob = c(1 - e, e))
+    abs(sk(rnorm(n, 0, sigma))) >= cv
+  })))
+```
+
+::: question
+Why does the power go **down** again when $\varepsilon$ grows from 0.2 to 1?
+:::
+:::
+::: {.column width="45%"}
+```{r}
+#| label: skew-power
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.76
+se <- sqrt(pwr * (1 - pwr) / m); par(mar = c(5, 5, 1, 1))
+plot(epsilon, pwr, type = "b", pch = 19, col = navy, lwd = 3, cex = 1.5, ylim = c(0, 1), xlab = expression(epsilon), ylab = "power", cex.lab = 1.7, cex.axis = 1.4)
+arrows(epsilon, pwr - 2 * se, epsilon, pwr + 2 * se, angle = 90, code = 3, length = .04, lwd = 2, col = navy); abline(h = alpha, lty = 2, lwd = 3, col = orange)
+```
+:::
+::::
+
+::: notes
+- Answer: at epsilon = 1 all data come from N(0, 100), which is a normal distribution again. So H0 is true at both ends, and the curve returns to alpha = 0.1.
+- The maximum is near epsilon = 0.15, about 0.82.
+- The population skewness is 0 for every epsilon. The test rejects because heavy tails make the sample skewness very variable.
+:::
+
+## Example 7.11: Three Tests of Normality
+
+```{r}
+library(energy); set.seed(4750); m <- 1000        # install.packages("energy")
+cv.e <- quantile(replicate(5000, mvnorm.e(rnorm(n))), 1 - alpha)
+power3 <- function(e) rowMeans(replicate(m, {
+  x <- rnorm(n, 0, sample(c(1, 10), n, replace = TRUE, prob = c(1 - e, e)))
+  c(skewness = abs(sk(x)) >= cv, shapiro = shapiro.test(x)$p.value <= alpha,
+    energy = unname(mvnorm.e(x) >= cv.e)) }))
+eps <- c(0, .05, .1, .2, .4, .6, .8, 1)
+tab <- sapply(eps, power3); colnames(tab) <- eps; round(tab, 2)
+```
+
+- At $\varepsilon=0$ and $\varepsilon=1$ all three have a rate near $\alpha=0.1$, so the comparison is **fair**.
+- From $\varepsilon=0.1$ on, Shapiro-Wilk and energy beat the skewness test. For $\varepsilon\ge0.4$ energy is best.
+- The book uses `mvnorm.etest(x, R = 200)$p.value` in every replicate, which is slow. Under $H_0$ the statistic has the same distribution for every $\mu,\sigma$, so we simulate its critical value **once**.
+
+::: notes
+- Standard errors are at most 0.5/sqrt(1000) = 0.016.
+- The energy test (Szekely and Rizzo) compares distances between sample points with the distances expected under normality.
+- A test of normality is useful only if it reacts to the deviation that matters for the next step of the analysis.
+:::
+
+## Count Five, Examples 7.12 - 7.13: Extreme Points Under $H_0$
+
+```{r}
+#| label: countfive-anim
+#| opts.label: anim
+#| interval: 1.3
+#| fig-asp: 0.42
+#| fig-alt: Each frame draws two samples of size 20 with the same spread, marks the extreme points, and adds the larger count to a bar chart
+maxout <- function(x, y) { X <- x - mean(x); Y <- y - mean(y)
+  c(sum(X > max(Y)) + sum(X < min(Y)), sum(Y > max(X)) + sum(Y < min(X))) }
+set.seed(4758); M <- 5000; XX <- matrix(rnorm(20 * M), 20); YY <- matrix(rnorm(20 * M), 20)
+ct <- sapply(1:M, function(j) max(maxout(XX[, j], YY[, j]))); ji <- rep(c(-.12, 0, .12, .06, -.06), 4); par(mfrow = c(1, 2))
+for (j in c(1:12, 25, 50, 200, 5000)) {
+  X <- XX[, j] - mean(XX[, j]); Y <- YY[, j] - mean(YY[, j]); par(mar = c(5, 1, 3.5, 1))
+  plot(NULL, xlim = c(-3.4, 3.4), ylim = c(.4, 2.6), yaxt = "n", ylab = "", xlab = "centered values", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+       main = sprintf("Pair %d, same spread: larger count = %d%s", j, ct[j], if (ct[j] > 5) ", false alarm" else ""))
+  ex <- X > max(Y) | X < min(Y); ey <- Y > max(X) | Y < min(X)
+  points(X, 2 + ji, pch = 21, cex = 2.6, lwd = 2, col = navy, bg = ifelse(ex, orange, sky)); points(Y, 1 + ji, pch = 21, cex = 2.6, lwd = 2, col = navy, bg = ifelse(ey, orange, sky))
+  par(mar = c(5, 5, 3.5, 1)); tb <- table(factor(ct[1:j], levels = 0:12))
+  barplot(tb, ylim = c(0, max(5, 1.05 * max(tb))), col = ifelse(0:12 > 5, orange, sky), border = "white", xlab = "larger count of extreme points", ylab = "pairs of samples", cex.lab = 1.5, cex.axis = 1.4, cex.names = 1.2, cex.main = 1.5,
+          main = sprintf("%d %s, %d false %s (%.1f%%)", j, if (j == 1) "pair" else "pairs", sum(ct[1:j] > 5), if (sum(ct[1:j] > 5) == 1) "alarm" else "alarms", 100 * mean(ct[1:j] > 5)))
+}
+```
+
+- Both samples come from the **same** distribution. Counts above 5 (orange bars) are false alarms.
+
+::: notes
+- Example 7.12 defines the count for one pair of samples, Example 7.13 estimates its distribution under H0. The animation does both.
+- Counts of 1 to 3 are normal when nothing is different. Values above 5 are rare. Stop at pair 5: here the rule gives a false alarm, although both samples come from the same distribution.
+- The last frame gives about 5.5%, so "more than five" is a rule with level about 0.05, found without any table.
+:::
+
+## Examples 7.14 - 7.15: Does Count Five Control the Error?
+
+```{r}
+count5test <- function(x, y) {
+  X <- x - mean(x); Y <- y - mean(y)
+  outx <- sum(X > max(Y)) + sum(X < min(Y))
+  outy <- sum(Y > max(X)) + sum(Y < min(X))
+  as.integer(max(c(outx, outy)) > 5)                 # 1 = reject H0, 0 = do not
+}
+set.seed(4750); m <- 10000
+size <- function(n1, n2) mean(replicate(m, count5test(rnorm(n1), rnorm(n2))))
+c("20 and 20" = size(20, 20), "20 and 30" = size(20, 30), "20 and 50" = size(20, 50))
+```
+
+- Equal sample sizes: about 0.055, a reasonable test. Look at your votes from the beginning.
+
+::: danger
+With **unequal** sample sizes the test does not control the Type I error. The larger sample reaches farther out, so it has extreme points even when the spreads are equal.
+:::
+
+::: notes
+- With 20 and 50 the rule gives a false alarm in about 29% of the cases.
+- The text in the book says "five or more", the code in the book says "> 5". For this version of the count, "five or more" would have an error rate of about 0.12. So we use "more than five". This is a nice example of a detail that only a simulation reveals.
+- The bound 0.0625 = 2 (1/2)^5 in the book belongs to a slightly different count: absolute deviations from the mean, five or more. See the MSSC question on the practice slide.
+:::
+
+## Example 7.16: Power of Count Five
+
+```{r}
+set.seed(4750)
+sigma2 <- c(1, 1.25, 1.5, 2, 3)                       # spread of the second sample
+power <- sapply(sigma2, function(s)
+  mean(replicate(m, count5test(rnorm(20, 0, 1), rnorm(20, 0, s)))))
+tab <- rbind(power, se = sqrt(power * (1 - power) / m))
+colnames(tab) <- paste("sd", sigma2); round(tab, 3)
+```
+
+- If one spread is 1.5 times the other, the test finds it in only about 3 of 10 studies with $n=20$.
+- It is quick, and you can do it by eye. For small differences it needs more data.
+
+::: question
+The two machines from the beginning had a count of 6, so we rejected. Is that strong evidence?
+:::
+
+::: notes
+- The first sample has sd 1. The column "sd 1" is the Type I error rate, the other columns are power.
+- The value for 1.5 agrees with the book (0.3129 in its run).
+- Answer to the question: it is evidence at the 5% level, no more. A count of 6 or more happens in about 1 of 18 pairs with equal spreads.
+:::
+
+## Quiz Practice (On Paper)
+
+About 9 minutes, no computer.
+
+::: question
+1. A test at level 0.05 is applied to $m=2000$ samples that were generated under $H_0$. It rejects 130 times. Estimate the Type I error rate and its standard error. What do you conclude?
+2. $H_0:\mu=50$ against $H_a:\mu>50$, $\sigma=12$, $n=36$, $\alpha=0.05$. For which $\bar x$ do we reject? Compute the power at $\mu=54$. (Use $\Phi(0.355)=0.64$.)
+3. Same problem: how large must $n$ be for power 0.90 at $\mu=54$? ($z_{0.05}=1.645$, $z_{0.10}=1.282$.)
+:::
+
+::: grad
+4. Two samples of size $n$ from the same continuous distribution with known mean. Show that the five largest absolute deviations all belong to the same sample with probability $2\binom{n}{5}/\binom{2n}{5}<2\,(1/2)^5=0.0625$.
+:::
+
+::: notes
+- 1: 0.065, se = sqrt(0.065 * 0.935 / 2000) = 0.0055. The value 0.05 is 2.7 standard errors away: too many false alarms.
+- 2: reject if xbar > 50 + 1.645 * 2 = 53.29. Power = P(Z > (53.29 - 54) / 2) = P(Z > -0.355) = 0.64.
+- 3: n = 144 * (1.645 + 1.282)^2 / 16 = 77.1, so 78.
+- 4: all sets of 5 positions among the 2n are equally likely. Choose them all in sample 1 or all in sample 2. Each factor (n - i)/(2n - i) is at most 1/2, and smaller for i > 0.
+:::
+
+## Into the Package: `CompStat` 0.0.15
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `mc_power(p_fun, r_gen, m, alpha)`: rejection rate of any test and its standard error. With data from $H_0$ it is the Type I error rate, with data from $H_a$ it is the power.
+- `count_five(x, y)`: the two counts of extreme points and the decision
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+set.seed(4750)
+p_t <- function(x) t.test(x, mu = 500, alternative = "greater")$p.value
+mc_power(p_t, function() rnorm(20, 500, 100), m = 10000, alpha = .05)     # Type I error
+mc_power(p_t, function() rnorm(20, 560, 100), m = 10000, alpha = .05)     # power
+count_five(rnorm(20), rnorm(20, sd = 3))
+```
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(4750)
+n, m, mu0, sigma = 20, 10_000, 500, 100
+
+for mu in [500, 520, 540, 560, 580]:
+    x = rng.normal(mu, sigma, size=(m, n))                    # one row = one sample
+    p = stats.ttest_1samp(x, mu0, axis=1, alternative="greater").pvalue
+    power = np.mean(p <= 0.05)
+    exact = stats.nct.sf(stats.t.ppf(0.95, n - 1), n - 1, (mu - mu0) * np.sqrt(n) / sigma)
+    print(mu, round(power, 3), "exact:", round(exact, 3))
+```
+:::
+
+- `axis=1` makes 10,000 $t$ tests with one call. At $\mu=500$ the result is the Type I error rate.
+- The full script also has the skewness test and Count Five: `python/15-mc-tests.py`.
+
+## Summary
+
+- **Type I error rate:** simulate with $H_0$ true, count the rejections, compare with $\alpha$.
+- **Power:** simulate from an alternative, count the rejections. It grows with $n$, with the effect, and with $\alpha$.
+- **"Not rejected" is not "true".** Plan the sample size before the study, so that the power is high enough.
+- A test can fail its promise: small $n$ (skewness), skewed data ($t$ test), unequal $n$ (Count Five).
+
+::: prep
+**The bootstrap (Lecture 16).** Read Rizzo 8.1 and the first page of 8.3 (25 min). Details on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html). Be ready to answer:
+
+1. In a bootstrap sample of size $n$, can one observation appear twice? Can it be missing?
+2. You have 200 bootstrap replicates of a statistic. How do you get the estimated standard error from them?
+:::

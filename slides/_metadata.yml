@@ -2,12 +2,14 @@ institute: "Marquette University <br> MATH 4750 - Spring 2027"
 author: "Dr. Mehdi Maadooliat"
 footer: "[🔗 mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
 logo: "logo.png"
+include-after-body: stepper.html
 format:
   revealjs:
     theme: slides.scss
     transition: fade
     slide-number: true
     chalkboard: true
+    auto-stretch: false
     highlight-style: a11y-dark
 editor: visual
 execute:

@@ -1,0 +1,1045 @@
+---
+title: "Developing an R Package 📦"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/19-rpkg/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+
+# Lecture 19: Developing an R Package
+
+<h2> From a script to something that others can install </h2>
+<h2> What is inside: code, help pages, tests, data, apps </h2>
+<h2> Build a small package from scratch </h2>
+<h2> The development loop: document, test, check, install </h2>
+<h2> Sharing on GitHub and CRAN </h2>
+
+::: notes
+- Source: our short courses STAR-DS (Package) and SCoRT (Topics 5 and 6). Reference: Wickham and Bryan, R Packages (2nd ed.), free online at r-pkgs.org.
+- Pacing (75 min, Thursday, no quiz): opening, goals, what is inside ~11 | states, library, tools ~8 | DESCRIPTION, NAMESPACE, roxygen2, testthat ~13 | build from scratch with the animation ~15 | data and apps ~3 | group activity and check ~15 | GitHub and CRAN ~8 | wrap-up ~2.
+- If time is short, skip "Tools and a First Skeleton" and "The Path to CRAN" (reference slides).
+- "Quiz Practice" is not in the plan. Students solve it at home.
+- Before class: add a section per group to the shared class document (Lecture 17).
+- The case study is our own package CompStat, which the students have used since January, and a small new package knnreg with the class of Lecture 18.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"
+set.seed(4750)
+```
+
+## It Worked on My Laptop
+
+You wrote a useful function and send the file to a classmate. Your classmate runs it:
+
+```{r}
+se.cor <- function(B = 1000) {
+  r <- replicate(B, cor(resample(law))[1, 2])      # bootstrap a correlation
+  sd(r)
+}
+try(se.cor())
+```
+
+::: question
+Make a list in the shared document: what does your classmate need **besides** this function, to run it, to understand it, and to trust it? Aim for five things.
+:::
+
+::: notes
+- Two minutes, everybody types into the shared class document at the same time.
+- Expected: the helper resample(); the data law; an explanation of B and of the result; an example; the packages that are used; a way to see if the result is right; the version ("is this the file from Monday or from Thursday?").
+- Keep the list visible. The next slides give each item its place in a package.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. say what each file and folder of a package is **for**;
+2. turn a function from a script into a **documented** and **tested** package function;
+3. use the loop **document, test, check, install**, and read what it reports;
+4. install a package from **GitHub**, and share your own;
+5. explain what **CRAN** asks for.
+
+::: alert
+A package is the normal way to share R code. It is also the easiest way to organize your **own** code: the group project may be one.
+:::
+
+## A Place for Everything
+
+::: midi
+| Your classmate needs | In a package | Made by |
+|:--|:--|:--|
+| the function and its helpers | `R/` | you |
+| to know who wrote it, the version, the packages it uses | `DESCRIPTION` | you |
+| to know which functions are for users | `NAMESPACE` | `roxygen2`, from your comments |
+| help pages with examples | `man/` | `roxygen2`, from your comments |
+| evidence that it works | `tests/` | you, with `testthat` |
+| data | `data/` | `save()` |
+| compiled code (C++), long guides | `src/`, `vignettes/` | you, if needed |
+| anything else, e.g. a Shiny app | `inst/` | you, if needed |
+
+: {tbl-colwidths="[44,22,34]"}
+:::
+
+- A package with functions needs only `DESCRIPTION`, `NAMESPACE` and `R/`. The rest is optional.
+- You use packages every day: `install.packages("boot")`, `library(boot)`, `help(package = "boot")`.
+
+::: notes
+- Go back to the list in the shared document and match every item with a row.
+- man is short for manual. inst is short for installed: these files are copied as they are.
+:::
+
+## You Have Used One Since January
+
+:::: {.columns}
+::: {.column width="56%"}
+```text
+CompStat/
+├── DESCRIPTION
+├── NAMESPACE
+├── R/                checks.R, lec01-intro.R, ...
+├── man/              boot_se.Rd, ...
+├── tests/testthat/   test-lec16.R, ...
+├── data/             law.rda, patch.rda, ...
+└── inst/shiny/       geyser/, knn-explorer/
+```
+:::
+::: {.column width="44%"}
+```{.r}
+remotes::install_github(
+  "mmadoliat/CompStat@main")
+library(CompStat)
+?boot_se
+```
+
+- Everything is plain text (except the data): open the folder on [GitHub](https://github.com/mmadoliat/CompStat/tree/main) and read.
+- `R/` has **no** subfolders. We use one file per lecture; the names are free.
+- The functions in `checks.R` are helpers for the other files. They are not made for users.
+:::
+::::
+
+::: question
+Where would you look if `boot_ci()` gave a strange result: in which file is the code, and in which file is the evidence that it works?
+:::
+
+::: notes
+- Open the repository in the browser and click through R/lec16-bootstrap.R and tests/testthat/test-lec16.R for one minute.
+- Answer: R/lec16-bootstrap.R and tests/testthat/test-lec16.R.
+:::
+
+## Five States of a Package
+
+:::: {.columns}
+::: {.column width="42%"}
+- **Source:** the folder that you edit.
+- **Bundle:** one compressed file, `CompStat_0.0.29.tar.gz`.
+- **Binary:** prepared for one system: `.zip` (Windows), `.tgz` (macOS).
+- **Installed:** unpacked into a library on your disk.
+- **In memory:** loaded by `library()`.
+
+::: question
+You change a line in `R/`. Does the package in memory know about it?
+:::
+:::
+::: {.column width="58%"}
+![](images/rpkg/install-load.png){width="100%" fig-alt="Which function moves a package from which state to which state"}
+:::
+::::
+
+::: notes
+- Answer: no. You must load again. load_all() goes from source directly to memory and is the fast way during development.
+- The picture is from R Packages (Wickham and Bryan). It writes devtools::install_github(); we call the same function in the smaller package remotes. Read it row by row: install.packages() on Windows and macOS fetches a binary, install_github() fetches the source and builds it.
+- CompStat has only R code, so everybody can install it from source. Packages with C++ code need Rtools on Windows or the Xcode command line tools on macOS.
+:::
+
+## `library()` or `::`?
+
+A **library** is a folder with installed packages, `.libPaths()`. A **package** is one item in it.
+
+```{r}
+status <- function(p) c(loaded = p %in% loadedNamespaces(),
+                        attached = paste0("package:", p) %in% search())
+b <- boot::boot(1:5, function(x, i) mean(x[i]), R = 99)     # use one function
+status("boot")
+```
+
+```{r}
+library(boot)
+status("boot")
+```
+
+- `boot::boot()` **loads** the package. `library(boot)` also **attaches** it: no `boot::` needed.
+
+::: danger
+Never write `library()` inside a package. It changes the search path of the **user**. List the package in `DESCRIPTION` and write `boot::boot()`.
+:::
+
+::: notes
+- search() shows the list of places where R looks for a name; an attached package is one of them.
+- If two attached packages export the same name, the last one attached wins, with a message about "masked" objects. With :: there is no doubt.
+- People often say "I loaded the boot library". They mean the package.
+:::
+
+## Tools and a First Skeleton
+
+:::: {.columns}
+::: {.column width="64%"}
+```{.r}
+install.packages(c("devtools", "testthat"))
+
+usethis::create_package("~/R/knnreg")   # new project
+usethis::use_r("knnreg")           # R/knnreg.R
+usethis::use_test("knnreg")        # its test file
+usethis::use_gpl_license()
+```
+
+- `usethis` creates files, `roxygen2` writes help pages, `testthat` runs tests, `devtools` combines them all.
+- **Name:** letters, digits and periods; starts with a letter, does not end with a period. No `_` and no `-`.
+:::
+::: {.column width="36%"}
+![](images/rpkg/create_pkg.png){width="62%" fig-align="center" fig-alt="Files that create_package makes"}
+:::
+::::
+
+::: question
+Which of these names are allowed? `knn-reg`, `knnreg2`, `2knn`, `knn.reg`, `knn_reg`
+:::
+
+::: notes
+- Skippable.
+- Allowed: knnreg2 and knn.reg. The period is legal but not recommended, because it looks like an S3 method.
+- available::available("knnreg") checks CRAN, Bioconductor and GitHub for the name.
+- .Rbuildignore and .gitignore list files that should not go into the bundle and not into Git.
+:::
+
+## DESCRIPTION: Who, What, Which Version
+
+:::: {.columns}
+::: {.column width="60%"}
+From `CompStat` (shortened):
+
+```{.yaml}
+Package: CompStat
+Title: Teaching Implementations for ...
+Version: 0.0.29
+Authors@R: person("Mehdi", "Maadooliat",
+    role = c("aut", "cre"), email = "...")
+Description: Teaching implementations of ...
+License: GPL (>= 2)
+Imports: graphics, parallel, stats, utils
+Suggests: boot, ggplot2, shiny,
+    testthat (>= 3.0.0)
+LazyData: true
+```
+:::
+::: {.column width="40%"}
+- **Imports:** needed always; installed automatically.
+- **Suggests:** needed only for tests, examples or some functions. Check with `requireNamespace()` before use.
+- **Version:** goes up with every release.
+- **Roles:** `aut` = author, `cre` = maintainer, the person who answers e-mails.
+- **Title** is one line without a period; **Description** is a paragraph.
+:::
+::::
+
+::: question
+`run_app()` needs `shiny`. Why is `shiny` in **Suggests** and not in **Imports**?
+:::
+
+::: notes
+- Answer: shiny has many dependencies, and only one function of CompStat needs it. Students who never start an app do not have to install it. run_app() asks for it when it is missing.
+- LazyData: true makes the data sets available without a call to data().
+:::
+
+## NAMESPACE: What Users Can See
+
+:::: {.columns}
+::: {.column width="46%"}
+From `CompStat` (shortened):
+
+```{.r}
+# Generated by roxygen2: do not
+# edit by hand
+S3method(plot,knnreg)
+S3method(predict,knnreg)
+S3method(print,knnreg)
+S3method(summary,knnreg)
+export(boot_ci)
+export(boot_se)
+export(knnreg)
+```
+:::
+::: {.column width="54%"}
+- `export()`: users can call it after `library()`.
+- Not exported: **internal**, such as `check_count()`. Only `CompStat:::check_count` reaches it.
+- `S3method()`: **registers** a method for a generic. `predict(fit)` finds `predict.knnreg()`, although users cannot see it.
+- `importFrom(stats, sd)`: the package may use `sd()` directly.
+:::
+::::
+
+- You do not write this file. The comment tags `@export` and `@importFrom` do it (next slide).
+
+::: question
+A user calls your internal helper with `:::`. You rename the helper in the next version. Who is responsible for the broken script?
+:::
+
+::: notes
+- The user. Exported functions are a promise, internal ones are not. So export as little as possible.
+- This closes the open point of Lecture 18: how the generic finds print.knnreg() in the package.
+:::
+
+## Help Pages Are Comments: `roxygen2`
+
+:::: {.columns}
+::: {.column width="58%"}
+From `R/lec16-bootstrap.R` (shortened):
+
+```{.r}
+#' Bootstrap estimates of standard error and bias
+#'
+#' Resamples the observations with replacement ...
+#' @param x A vector, or a matrix or data ...
+#' @param statistic A function of the data ...
+#' @param B Number of bootstrap replicates.
+#' @return A list with `estimate`, `se`, ...
+#' @examples
+#' boot_se(c(5, 8, ...), median, B = 500)[1:3]
+#' @export
+boot_se <- function(x, statistic, B = 1000) {
+```
+
+- `devtools::document()` reads the `#'` lines and writes `man/boot_se.Rd` and `NAMESPACE`.
+:::
+::: {.column width="42%"}
+![](images/rpkg/help_boot_se.png){width="96%" fig-alt="Help page of boot_se"}
+:::
+::::
+
+::: notes
+- First preparation question: document() reads the roxygen comments in R/ and writes the .Rd files in man/ and the NAMESPACE.
+- Match the parts on the left with the parts on the right: first line = title, second paragraph = description, @param = arguments, @return = value.
+- Code and documentation are in the same file. Whoever changes an argument sees the comment that must change too.
+- The examples are executed by R CMD check, so they must be correct and fast.
+:::
+
+## Tests: What Should Be True?
+
+From `tests/testthat/test-lec16.R`:
+
+```{.r}
+test_that("boot_se agrees with the exact bootstrap standard error of a mean", {
+  x <- c(5, 8, 10, 14, 20, 45)
+  exact <- sqrt(mean((x - mean(x))^2) / 6)
+  set.seed(1)
+  b <- boot_se(x, mean, B = 5000)
+  expect_equal(b$estimate, mean(x))
+  expect_equal(b$se, exact, tolerance = 0.05)
+})
+```
+
+Good sources of tests for a statistical function:
+
+1. a case with a **known answer** (as here), or another package;
+2. an **extreme case**: $k=n$, one observation, constant data;
+3. **bad input** must give an error: `expect_error(boot_se(1, mean), "at least two")`.
+
+::: notes
+- Ask: why is there a tolerance of 0.05? Because the bootstrap is random. For the mean we have a formula for the exact value (Lecture 16), and that makes it a good test case.
+- A test is an expectation written down once and checked every day. Most of us test by looking at the console; that knowledge is lost the next morning.
+:::
+
+## The Development Loop
+
+::: midi
+| Step | Function | RStudio | What happens |
+|:--|:--|:-:|:--|
+| load | `devtools::load_all()` | Ctrl + Shift + L | source code goes directly into memory; try it in the console |
+| document | `devtools::document()` | Ctrl + Shift + D | comments become `man/` and `NAMESPACE` |
+| test | `devtools::test()` | Ctrl + Shift + T | runs all files in `tests/testthat/` |
+| check | `devtools::check()` | Ctrl + Shift + E | builds the bundle and runs **R CMD check**, dozens of different checks |
+| install | `devtools::install()` | Ctrl + Shift + B | copies the package into your library |
+
+: {tbl-colwidths="[10,25,18,47]"}
+:::
+
+- Small steps: change a little, run the loop, then commit to Git.
+- On a Mac use Cmd in place of Ctrl.
+
+![](images/rpkg/check.png){width="52%" fig-align="center" fig-alt="Output of R CMD check for the package KNNreg: 0 errors, 0 warnings, 1 note"}
+
+::: notes
+- Second preparation question: load_all() simulates installing and attaching from the source folder, including internal functions; library() loads the version that was installed before.
+- The picture is from our package KNNreg in the STAR-DS course: a note about an unfinished help page.
+- ERROR and WARNING must be repaired. A NOTE must be read, and usually repaired too.
+:::
+
+# Build a Package from Scratch
+
+## Step 1: A Folder and Two Files
+
+A package is a folder with text files. We need no special tool to create it.
+
+```{r}
+pkg <- file.path(tempdir(), "knnreg")
+dir.create(file.path(pkg, "R"), recursive = TRUE)
+dir.create(file.path(pkg, "tests", "testthat"), recursive = TRUE)
+writeLines(c(
+  "Package: knnreg",
+  "Title: k-Nearest-Neighbor Regression",
+  "Version: 0.0.1",
+  "Authors@R: person('Math', 'Student', email = 'student@marquette.edu',",
+  "    role = c('aut', 'cre'))",
+  "Description: Predicts by the mean of the k nearest neighbors.",
+  "License: GPL (>= 2)", "Encoding: UTF-8"), file.path(pkg, "DESCRIPTION"))
+```
+
+```{r}
+#| include: false
+cat("Suggests: testthat (>= 3.0.0)\nConfig/testthat/edition: 3\n", file = file.path(pkg, "DESCRIPTION"), append = TRUE)
+writeLines(c("library(testthat)", "library(knnreg)", 'test_check("knnreg")'), file.path(pkg, "tests", "testthat.R"))
+```
+
+- `usethis::create_package()` does the same, plus some files for Git and RStudio.
+- The second file is `R/knnreg.R`, on the next slide.
+
+::: notes
+- Everything on these slides really runs while the slides are built, in a temporary folder.
+- Two more lines go into DESCRIPTION for the tests: Suggests: testthat and Config/testthat/edition: 3. The small file tests/testthat.R starts the tests during R CMD check. usethis::use_testthat() writes all of this.
+:::
+
+## Step 2: The Code, with Comments for the Help Page
+
+:::: {.columns}
+::: {.column width="50%"}
+```{cat}
+#| engine.opts: !expr list(file = file.path(pkg, "R", "knnreg.R"), lang = "r")
+#' k-nearest-neighbor regression
+#'
+#' @param x A data frame of predictors.
+#' @param y A numeric response vector.
+#' @param k Number of neighbors.
+#' @return An object of class "knnreg".
+#' @export
+knnreg <- function(x, y, k = 5) {
+  structure(list(x = as.matrix(x), y = y,
+                 k = k), class = "knnreg")
+}
+```
+:::
+::: {.column width="50%"}
+```{cat}
+#| engine.opts: !expr list(file = file.path(pkg, "R", "knnreg.R"), lang = "r", append = TRUE)
+#' @export
+predict.knnreg <- function(object,
+                           newdata, ...) {
+  train <- t(scale(object$x))
+  new <- scale(as.matrix(newdata))
+  apply(new, 1, function(x0) {
+    d <- colSums((train - x0)^2)
+    id <- order(d)[1:object$k]
+    mean(object$y[id])
+  })
+}
+```
+:::
+::::
+
+::: question
+This code has a mistake. It gives a **wrong number** and no error message. Can you see it?
+:::
+
+- Even if you see it: how would you **notice** it in a package with 30 functions?
+
+::: notes
+- The mistake: the new data are scaled with their own mean and standard deviation. For one new observation, centering gives 0 and the spread is 0 too, so scale() returns 0 / 0 = NaN. All distances are NaN, and order() returns 1, 2, 3, ...: the "neighbors" are simply the first k rows.
+- Do not give the answer if nobody finds it. The test on the next slide finds it.
+- This is a very common mistake in machine learning code. In Lecture 18 we stored center and scale for this reason.
+:::
+
+## Step 3: Two Tests
+
+```{cat}
+#| engine.opts: !expr list(file = file.path(pkg, "tests", "testthat", "test-knnreg.R"), lang = "r")
+X <- mtcars[, c("wt", "qsec")]
+test_that("with k = n we predict the mean", {
+  fit <- knnreg(X, mtcars$mpg, k = 32)
+  expect_equal(predict(fit, data.frame(wt = 3, qsec = 18)), mean(mtcars$mpg))
+})
+test_that("with k = 1 a training point predicts itself", {
+  fit <- knnreg(X, mtcars$mpg, k = 1)
+  expect_equal(predict(fit, X[8, ]), mtcars$mpg[8], ignore_attr = TRUE)
+})
+```
+
+```{r}
+#| echo: false
+rox <- function() suppressMessages(capture.output(roxygen2::roxygenise(pkg, load_code = "source"), type = "message"))
+run.tests <- function() testthat::test_local(pkg, reporter = "silent", stop_on_failure = FALSE)
+invisible(rox()); ns1 <- readLines(file.path(pkg, "NAMESPACE"))
+test1 <- run.tests()
+```
+
+```{.r}
+devtools::document("knnreg");  devtools::test("knnreg")
+```
+
+```{r}
+#| echo: false
+show.tests <- function(r) { d <- as.data.frame(r)[, c("test", "passed", "failed")]; names(d)[1] <- "test "; print(d, right = FALSE, row.names = FALSE) }
+show.tests(test1)
+fail1 <- strsplit(test1[[2]]$results[[1]]$message, "\n")[[1]]
+cat("\nsecond test:", paste(trimws(gsub("`", "", fail1[3:4])), collapse = "   "), "\n")
+```
+
+- The first test passes, although the code is wrong. The **second** one finds the mistake.
+
+::: notes
+- Ask: why does the first test not see the problem? With k = n all observations are neighbors, so the distances do not matter.
+- 21.0 is the mpg of the first car in the data. The function returned the first row, not the nearest one.
+- Without the test, somebody would have used this function for a prediction of one new car.
+:::
+
+## From a Failing Test to an Installed Package
+
+```{r}
+#| label: pipeline
+#| include: false
+src <- file.path(pkg, "R", "knnreg.R"); bad <- "new <- scale(as.matrix(newdata))"
+good <- c("new <- scale(as.matrix(newdata), colMeans(object$x),", "               apply(object$x, 2, sd))")
+edit <- function(from, to) { x <- paste(readLines(src), collapse = "\n"); stopifnot(grepl(from, x, fixed = TRUE)); writeLines(sub(from, to, x, fixed = TRUE), src) }
+R.cmd <- function(...) system2(file.path(R.home("bin"), "R"), c("CMD", ...), stdout = TRUE, stderr = TRUE)
+edit(bad, paste0(good[1], "\n", good[2])); test2 <- run.tests()
+owd <- setwd(tempdir()); R.cmd("build", "knnreg"); tarball <- "knnreg_0.0.1.tar.gz"
+check1 <- R.cmd("check", "--no-manual", "--no-tests", "--no-examples", tarball)
+edit("#' @export\npredict.knnreg", "#' @importFrom stats sd\n#' @export\npredict.knnreg"); rox(); ns2 <- readLines(file.path(pkg, "NAMESPACE")); test3 <- run.tests()
+R.cmd("build", "knnreg"); check2 <- R.cmd("check", "--no-manual", tarball)
+lib <- file.path(tempdir(), "lib"); dir.create(lib, showWarnings = FALSE); inst <- R.cmd("INSTALL", shQuote(paste0("--library=", lib)), tarball); setwd(owd)
+stopifnot(any(grepl("Status: 1 NOTE", check1)), any(grepl("Status: OK", check2)), any(grepl("DONE", inst)), sum(as.data.frame(test3)$failed) == 0)
+invisible(loadNamespace("knnreg", lib.loc = lib)); X <- mtcars[, c("wt", "qsec")]
+pred8 <- unname(predict(knnreg::knnreg(X, mtcars$mpg, k = 1), X[8, ])); stopifnot(all.equal(pred8, mtcars$mpg[8]))
+```
+
+```{r}
+#| label: pipeline-anim
+#| opts.label: anim
+#| interval: 2.2
+#| fig-asp: 0.42
+#| fig-alt: Five stages, edit, document, test, check, install. A failing test and a note from the check send us back to the editor before the package is installed.
+tl <- function(r) { d <- as.data.frame(r); sprintf("%s  %s", ifelse(d$failed > 0, "FAIL", "pass"), d$test) }
+n.check <- sum(grepl("^\\* checking", check2)); note1 <- grep("no visible", check1, value = TRUE)[1]
+ns.show <- function(x) x[nzchar(x) & !grepl("^#", x)]
+stage <- c("edit R/", "document()", "test()", "check()", "install()")
+steps <- list(                                            # state of the five stages, title, real output
+  list(c(2, 0, 0, 0, 0), "The code is written", c("R/knnreg.R", "tests/testthat/test-knnreg.R")),
+  list(c(1, 2, 0, 0, 0), "document(): comments become NAMESPACE and help pages", c("NAMESPACE:", ns.show(ns1), "man/knnreg.Rd")),
+  list(c(1, 1, 2, 0, 0), "test(): run what should be true", tl(test1)[1]),
+  list(c(1, 1, 3, 0, 0), "One test FAILS: a wrong number, and R gave no error", c(tl(test1), fail1[3:4])),
+  list(c(2, 0, 0, 0, 0), "Back to the editor: the new data use their own mean and sd", c("- new <- scale(as.matrix(newdata))")),
+  list(c(2, 0, 0, 0, 0), "Repair: use the mean and sd of the training data", c("- new <- scale(as.matrix(newdata))", paste("+", good))),
+  list(c(1, 1, 2, 0, 0), "test() again: both tests pass", tl(test2)),
+  list(c(1, 1, 1, 2, 0), sprintf("check(): R looks at the whole package, %d checks", n.check), grep("^\\* checking (if this is a source|whether package .* can be inst|S3 generic|for missing doc|examples).* OK$", check2, value = TRUE)),
+  list(c(1, 1, 1, 3, 0), "check() finds something that our tests did not see", c("Status: 1 NOTE", note1)),
+  list(c(2, 0, 0, 0, 0), "Back to the editor: say where sd() comes from", c("+ #' @importFrom stats sd", "  #' @export", "  predict.knnreg <- function(object, newdata, ...) {")),
+  list(c(1, 2, 0, 0, 0), "document(): NAMESPACE has a new line", ns.show(ns2)),
+  list(c(1, 1, 2, 0, 0), "test(): did the change break anything? No", tl(test3)),
+  list(c(1, 1, 1, 2, 0), "check() again: nothing to complain about", grep("^Status", check2, value = TRUE)),
+  list(c(1, 1, 1, 1, 2), "install(): the package goes into the library", grep("DONE", inst, value = TRUE)),
+  list(c(1, 1, 1, 1, 1), "Ready: library(knnreg) works in every script", c("> library(knnreg)", "> predict(knnreg(X, mtcars$mpg, k = 1), X[8, ])", format(pred8))))
+for (s in steps) {
+  par(mar = c(0, 0, 3, 0)); plot(NULL, xlim = c(0, 15), ylim = c(-.3, 5.6), axes = FALSE, xlab = "", ylab = "", main = s[[2]], cex.main = 1.75, col.main = if (3 %in% s[[1]]) orange else navy)
+  for (i in 1:5) { x0 <- 3 * i - 2.9; st <- s[[1]][i]
+    rect(x0, 4.1, x0 + 2.4, 5.3, col = c("white", sky, gold, orange)[st + 1], border = navy, lwd = if (st >= 2) 5 else 2, lty = if (st == 0) 2 else 1)
+    text(x0 + 1.2, 4.7, stage[i], cex = 1.6, font = if (st >= 2) 2 else 1, col = if (st == 0) "grey50" else if (st == 3) "white" else "black")
+    if (i < 5) arrows(x0 + 2.45, 4.7, x0 + 2.95, 4.7, lwd = 3, col = "grey40", length = .1) }
+  if (s[[1]][1] == 2 && !identical(s, steps[[1]])) { j <- if (identical(s[[2]], steps[[10]][[2]])) 4 else 3
+    segments(3 * j - 1.7, 4.05, 3 * j - 1.7, 3.75, lwd = 4, col = orange); segments(3 * j - 1.7, 3.75, 1.3, 3.75, lwd = 4, col = orange); arrows(1.3, 3.75, 1.3, 4.05, lwd = 4, col = orange, length = .12) }
+  rect(.1, -.2, 14.5, 3.45, col = "grey96", border = "grey70")
+  for (k in seq_along(s[[3]])) { tx <- s[[3]][k]
+    text(.4, 3.05 - .62 * (k - 1), tx, adj = 0, cex = 1.5, family = "mono", col = if (grepl("^(FAIL|- |Status: 1|.actual)", tx)) orange else if (grepl("^\\+", tx)) "#00703C" else "black", font = if (grepl("^(FAIL|Status)", tx)) 2 else 1) }
+}
+```
+
+- The gray box shows real files and real output of the package that we build on these slides.
+
+::: notes
+- Play it once without stopping, then go through the frames at the two orange stops.
+- First stop: the test. R did not complain; only our expectation did.
+- Second stop: the check. The code worked, because the package stats is normally attached and R finds sd() there. But a package must say where its functions come from.
+- The loop goes back to the editor each time. Small steps make it clear which change caused a problem.
+- The first check in the recording was run without the tests and examples to save time.
+:::
+
+## Step 4: Build, Install, Use
+
+```{.R}
+# in a terminal:  R CMD build knnreg
+#                 R CMD check knnreg_0.0.1.tar.gz
+install.packages("knnreg_0.0.1.tar.gz", repos = NULL, type = "source")
+library(knnreg)
+```
+
+```{r}
+#| include: false
+.libPaths(c(lib, .libPaths())); library(knnreg)
+```
+
+```{r}
+fit <- knnreg(mtcars[, c("wt", "qsec")], mtcars$mpg, k = 5)
+predict(fit, data.frame(wt = 3.5, qsec = 17))          # one new car
+list.files(system.file(package = "knnreg"))
+```
+
+- The answer agrees with the class of Lecture 18: `r round(predict(fit, data.frame(wt = 3.5, qsec = 17)), 2)`.
+- The **installed** package looks different from the source: `R/` no longer contains your `.R` files, but the same code in a format that loads fast.
+- `devtools::install()` builds and installs in one step.
+
+::: question
+You repair a mistake and publish the file again. What must change in `DESCRIPTION`, so that users see that there is something new?
+:::
+
+::: notes
+- Answer: the version number, 0.0.1 to 0.0.2. install_github() looks at the commit, but people and update.packages() look at the version.
+- In Lecture 18 the prediction for this car was 17.18.
+:::
+
+## Data and Apps in a Package
+
+:::: {.columns}
+::: {.column width="50%"}
+**Data**: `data/law.rda`, documented in `R/`
+
+```{.r}
+save(law, file = "data/law.rda",
+     compress = "xz")
+
+#' Law school data
+#'
+#' @format A data frame with 15 rows
+#'   and 2 columns: LSAT, GPA
+#' @source Efron and Tibshirani (1993)
+"law"
+```
+:::
+::: {.column width="50%"}
+**A Shiny app**: `inst/shiny/geyser/app.R`
+
+```{.r}
+#' Interactive apps of the course
+#' @export
+run_app <- function(name, ...) {
+  folder <- system.file("shiny",
+              package = "CompStat")
+  shiny::runApp(
+    file.path(folder, name), ...)
+}
+```
+:::
+::::
+
+- A data set has a help page like a function. The **source** is the most important line: where do the numbers come from?
+- `inst/` disappears during the installation: `inst/shiny/` becomes `shiny/`, and `system.file()` finds it.
+- Compiled code goes to `src/`. `usethis::use_rcpp()` prepares the folder.
+
+::: notes
+- These are shortened versions of the files R/lec19-data.R and R/lec17-shiny.R in CompStat.
+- "law" in quotes is the object to be documented. The data themselves are not in the R file.
+- Compare with the question on the first slide: the data problem of the classmate is solved.
+:::
+
+## Group Activity: From Script to Package Function
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three, each with a laptop, **one** shared document. In a group of two, one person writes a and b.
+
+```{.r}
+x <- faithful$waiting; B <- 1000; out <- c()        # an old script
+for (b in 1:B) out <- c(out, median(sample(x, replace = TRUE)))
+print(sd(out))
+```
+
+1. **Together (1 min):** the function is `se_median(x, B = 1000)`. What does it return?
+2. **Alone (5 min):** a. the function, with a check of the input &nbsp; b. the `roxygen2` block: title, `@param`, `@return`, `@examples`, `@export` &nbsp; c. **two tests**: one with a known answer, one with bad input
+3. **Together (4 min):** save a and b as `se_median.R`, and c as `test-se_median.R` with `source("se_median.R")` in its first line. Run `testthat::test_file("test-se_median.R")` until it passes.
+4. **Sabotage (2 min):** divide the result by `sqrt(B)` and run the tests again. Do they notice?
+:::
+
+::: notes
+- Step 3 needs both files in the working directory; getwd() shows it. If R reports "unexpected input" after pasting, the quotes in the shared document are curly: replace them.
+- Deliverable: the passing output of test_file() and the answer to step 4, pasted into the shared document.
+- Known answers that students can use: constant data give 0; the exact value 6.13 for the six commute times of Lecture 16 (5, 8, 10, 14, 20, 45), with a tolerance.
+- Step 4 is the point of the activity. A test with constant data passes for the wrong function too, because 0 / sqrt(B) = 0.
+- The function must not print. It returns the number.
+- Growing out with c() works but is slow; replicate() or numeric(B) is better.
+- Groups with devtools can do it inside a real package: usethis::create_package(), then devtools::test().
+:::
+
+## Checking the Activity
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#' Bootstrap SE of the median
+#' @param x A numeric vector.
+#' @param B Number of replicates.
+#' @return The standard error.
+#' @examples se_median(faithful$waiting)
+#' @export
+se_median <- function(x, B = 1000) {
+  stopifnot(is.numeric(x), length(x) > 1)
+  sd(replicate(B, median(
+    sample(x, replace = TRUE))))
+}
+```
+:::
+::: {.column width="50%"}
+```{.r}
+test_that("constant data give 0", {
+  expect_equal(se_median(rep(3, 9)), 0)
+})
+test_that("known value, Lecture 16", {
+  x <- c(5, 8, 10, 14, 20, 45)
+  expect_equal(se_median(x, B = 5000),
+               6.13, tolerance = 0.1)
+})
+test_that("text is an error", {
+  expect_error(se_median("a"))
+})
+```
+:::
+::::
+
+```{r}
+#| echo: false
+set.seed(4750); right <- se_median; body.txt <- paste(deparse(body(se_median)), collapse = "\n")
+wrong <- function(x, B = 1000) { stopifnot(is.numeric(x), length(x) > 1); sd(replicate(B, median(sample(x, replace = TRUE)))) / sqrt(B) }
+ok <- function(e) if (tryCatch({ force(e); TRUE }, error = function(err) FALSE)) "pass" else "FAIL"
+one <- function(se_median) { x <- c(5, 8, 10, 14, 20, 45)
+  c("constant data give 0" = ok(testthat::expect_equal(se_median(rep(3, 9)), 0)),
+    "known value" = ok(testthat::expect_equal(se_median(x, B = 5000), 6.13, tolerance = 0.1)),
+    "text is an error" = ok(testthat::expect_error(se_median("a")))) }
+print(rbind("correct function" = one(right), "sabotaged function" = one(wrong)), quote = FALSE)
+```
+
+- Only the test with a **known, nonzero** answer catches the wrong formula. A good test can fail.
+
+::: notes
+- Ask how many groups had a test that noticed the sabotage. Constant data is the easiest known answer, so expect several groups where nothing failed.
+- The value 6.13 is the exact bootstrap standard error from all 6^6 samples (Lecture 16).
+- The tolerance is relative. With B = 5000 the estimate is usually within 4% of 6.13, but in about 1 of 60 runs it is off by more than 5%. A tolerance of 0.05 would therefore sometimes fail by chance. In a package we also set a seed.
+:::
+
+## Sharing on GitHub
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.r}
+usethis::use_git()          # once
+usethis::use_github()       # once
+usethis::use_readme_md()
+
+# then everybody can write
+remotes::install_github("user/knnreg")
+```
+
+- **Commit** = a saved state with a message. **Push** = send commits to GitHub. **Repository** = the project with its history.
+- `usethis::use_github_action("check-standard")` runs R CMD check on Windows, macOS and Linux after every push to the main branch.
+:::
+::: {.column width="50%"}
+![](images/rpkg/Github_Rfssa.png){width="100%" fig-alt="GitHub page of the Rfssa package"}
+:::
+::::
+
+- Collaborators open **issues** and **pull requests**; the picture shows our package `Rfssa` (functional singular spectrum analysis).
+
+::: notes
+- First-time setup: usethis::create_github_token(), then gitcreds::gitcreds_set(). usethis::git_sitrep() tells what is missing. A free guide: happygitwithr.com.
+- For the project: one repository per group. install_github() is the quickest way to show that your code works on another computer.
+:::
+
+## The Path to CRAN
+
+CRAN, the Comprehensive R Archive Network, is the place where `install.packages()` looks.
+
+:::: {.columns}
+::: {.column width="50%"}
+**Before you submit**
+
+- `R CMD check --as-cran`: no ERROR, no WARNING, and explain every NOTE
+- also on other systems: `rhub`, `devtools::check_win_devel()`
+- help page for every exported function; examples run in a few seconds
+- a license, and a name that is still free
+:::
+::: {.column width="50%"}
+**After you submit**
+
+- an e-mail that the **maintainer** must confirm
+- automatic checks; a **person** reads every new package
+- answer: accepted, or a list of corrections
+- for an update: higher version, `NEWS.md`, not more often than every one or two months
+:::
+::::
+
+- `usethis::use_release_issue()` writes a checklist for all these steps. `devtools::submit_cran()` sends the package.
+- CRAN checks all packages again and again, also with the next version of R. A maintainer has to repair problems before a deadline.
+
+::: notes
+- Skippable.
+- GitHub is enough for the project and for most class work. CRAN is for code that strangers should be able to rely on.
+- Typical first corrections: write out abbreviations in the Description, put package names in single quotes, do not change the user's options or working directory.
+:::
+
+## Our Own CRAN Story: `Rfssa`
+
+:::: {.columns}
+::: {.column width="34%"}
+**1. Automatic checks**
+
+![](images/rpkg/auto-pros.png){width="100%" fig-alt="E-mail from CRAN about the automatic checks"}
+:::
+::: {.column width="28%"}
+**2. A person says yes**
+
+![](images/rpkg/accepted.png){width="100%" fig-alt="E-mail from CRAN: thanks, on its way to CRAN"}
+:::
+::: {.column width="38%"}
+**3. The page of version 3.1.0**
+
+![](images/rpkg/Cran_Rfssa.png){width="100%" fig-alt="CRAN page of Rfssa version 3.1.0, published in January 2024"}
+:::
+::::
+
+- Version 3.0.1 was submitted in October 2023. Both test systems reported one NOTE, and it was accepted after the manual inspection.
+- Version 3.1.0 followed in January 2024 (dates from the pages above).
+
+::: question
+Look at the page on the right. Which lines come directly from the file `DESCRIPTION`?
+:::
+
+::: notes
+- Alt + click on a picture zooms in (Ctrl + click on Linux).
+- Tell the story in your own words: how many rounds, what they asked for, how long it took.
+- Almost everything on the CRAN page comes from DESCRIPTION: version, imports, authors, maintainer, license, URL. The reference manual is made from the man/ folder.
+- The maintainer (role "cre") is Hossein Haghbin. The e-mails go to this address only.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+```{.r}
+#' @export
+trim_mean <- function(x, p = 0.1) {
+  library(stats)
+  mean(sort(x)[ceiling(p * length(x)):floor((1 - p) * length(x))])
+}
+```
+
+::: question
+1. A user wants to know what `p` means. Which lines are missing, and which folder will contain the result?
+2. One line does not belong in a package function. Which one, and what do you write in its place?
+3. Your package calls `ggplot2::ggplot()` in **every** plot function. In which field of `DESCRIPTION` does `ggplot2` belong? And if only one example uses it?
+:::
+
+::: grad
+4. For $x=(1,2,\dots,10)$ and $p=0.1$ the function should drop one value on each side. Which test shows that it does not? Write the `expect_equal()` line and give the wrong value.
+:::
+
+::: notes
+- 1: a title, @param x and @param p lines (and @return); the help page goes to man/.
+- 2: library(stats). Delete it. For other packages write pkg::fun() and list the package in Imports.
+- 3: Imports; if only an example uses it: Suggests.
+- 4: expect_equal(trim_mean(1:10), 5.5), or mean(1:10, trim = 0.1). The indices are 1 to 9, so the function returns mean(1:9) = 5. The lower index must be floor(p * n) + 1.
+:::
+
+## Into the Package: `CompStat` 0.0.19
+
+::: checkpoint
+Today the package gets **data**, with help pages and sources:
+
+- `law`: LSAT and GPA of 15 law schools
+- `patch`: hormone patches, eight subjects
+- `iron`: chemical and magnetic test of iron content, 53 samples
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+?iron
+boot_se(law, function(d) cor(d[, 1], d[, 2]))$se      # no more typing of data
+boot_se(patch, function(d) mean(d$y) / mean(d$z))[c("estimate", "bias", "se")]
+```
+
+- Now read one file of the package with new eyes, for example `R/lec18-oop.R`: which lines are for the user, which for R CMD check, which for the next developer?
+
+## The Same Idea in Python
+
+:::: {.columns}
+::: {.column width="44%"}
+```text
+knnreg/
+├── pyproject.toml
+├── src/knnreg/
+│   ├── __init__.py
+│   └── model.py
+└── tests/
+    └── test_model.py
+```
+
+::: midi
+```toml
+[project]
+name = "knnreg"
+version = "0.0.1"
+dependencies = ["numpy"]
+```
+:::
+:::
+::: {.column width="56%"}
+::: midi
+| R | Python |
+|:--|:--|
+| `DESCRIPTION` | `pyproject.toml` |
+| `NAMESPACE` | `__init__.py` |
+| `roxygen2` comments | docstrings |
+| `testthat` | `pytest` |
+| `load_all()` | `pip install -e .` |
+| library folder | virtual environment |
+| CRAN | PyPI |
+:::
+
+- There is no counterpart of R CMD check: PyPI does not test what you upload.
+:::
+::::
+
+- `python/19-rpkg.py` writes this package into a temporary folder and runs its tests.
+
+## Summary
+
+- A package = `DESCRIPTION` + `NAMESPACE` + `R/`, plus help pages, tests, data and apps.
+- Help pages and `NAMESPACE` come from comments: `document()`.
+- Tests write down what should be true. A good test can **fail**.
+- The loop: edit, `load_all()`, `document()`, `test()`, `check()`, commit.
+- GitHub for sharing today, CRAN for users that you do not know.
+
+::: prep
+**The jackknife (Lecture 20).** Look again at the first part of [Lecture 16](16-bootstrap.html), up to the bootstrap estimate of bias, then read Rizzo, Section 8.2 (details on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html)). Be ready to answer:
+
+1. A sample has $n$ observations. How many **jackknife samples** are there, and how many observations does each of them contain?
+2. Which factor do the jackknife formulas for bias and standard error contain that the bootstrap formulas do not have?
+:::

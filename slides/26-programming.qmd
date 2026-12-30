@@ -1,0 +1,921 @@
+---
+title: "Programming Topics ⚙️"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/26-programming/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 26: Programming Topics
+
+<h2> Benchmarking and profiling: where does the time go? </h2>
+<h2> Memory: why growing a vector is slow </h2>
+<h2> Object size, equality, and finding source code </h2>
+<h2> C++ with `Rcpp`, and simulations on several cores </h2>
+
+::: notes
+- Textbook: Rizzo, Chapter 15 (Sections 15.1 to 15.7). Preallocation, vectorization, Amdahl's law and parallel computing are our additions.
+- Pacing (Tuesday: 10 min quiz + 65 min): opening and goals 5 | measuring and benchmarks 9 | growing vectors, animation, vectorization 11 | profiling, group activity and check 17 | object size and equality 6 | source code 4 | Rcpp 7 | parallel simulation 5 | wrap-up 1.
+- If time is short, skip "Example 15.3", "Compiled Code", and the two baseball slides (Examples 15.20 and 15.21). They are meant for reading at home, and the plan does not include them. The next slide to skip is "The Same Numbers With 1 or 2 Cores".
+- All times on the slides come from one run on one computer. Say "in this run", and compare ratios, not milliseconds.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+library(microbenchmark)
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+rel <- function(mb) { s <- summary(mb, unit = "relative")[, c("expr", "lq", "median", "uq")]; s[, -1] <- signif(s[, -1], 3); s }
+```
+
+## Three Ways to Fill a Vector
+
+All three functions return $1^2,2^2,\dots,n^2$.
+
+```{r}
+grow <- function(n) {
+  v <- c()
+  for (i in 1:n) v <- c(v, i^2)         # append one value
+  v
+}
+prealloc <- function(n) {
+  v <- numeric(n)                       # reserve the space first
+  for (i in 1:n) v[i] <- i^2
+  v
+}
+vectorized <- function(n) (1:n)^2       # no loop in R
+```
+
+::: question
+Take $n=20{,}000$. How many times slower is the slowest version than the fastest: 2, 10, 100, or more than 1000 times? And if we **double** $n$, how much longer does `grow()` take? Write down both guesses.
+:::
+
+::: notes
+- Most students know that "loops are slow in R" and guess 10 times. They blame the loop. The animation shows that the loop is not the problem.
+- Collect the votes. The measured answer comes right after the animation, on "Growing Is Quadratic".
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. **measure** the speed of code with `system.time()` and `microbenchmark()`, and compare ratios;
+2. explain why a growing vector is slow, and **preallocate** or **vectorize** instead;
+3. read a **profile**, and use Amdahl's law to decide what is worth improving;
+4. compare numbers and objects safely with `all.equal()`, and find the **source code** of a function;
+5. write a small C++ function with `Rcpp`, and run a simulation on several cores **reproducibly**.
+
+::: alert
+Your homework from Lecture 14 probably finishes in seconds. Your project may not. Today is about the difference between "I wait two minutes" and "I wait two hours".
+:::
+
+To run the examples, install once:
+
+```r
+install.packages(c("microbenchmark", "ggplot2", "bench", "lobstr", "energy", "Rcpp"))
+```
+
+## First Correct, Then Fast
+
+::: algo
+Four steps, in this order:
+
+1. **Correct:** write simple code, and check it on a case with a known answer.
+2. **Measure:** how long does it take, and **which part** takes the time?
+3. **Improve** only that part: better algorithm, preallocate, vectorize, C++, several cores.
+4. **Check again:** the fast version must give the same answer as the simple one.
+:::
+
+```{r}
+c(all.equal(grow(1000), vectorized(1000)), all.equal(prealloc(1000), vectorized(1000)))
+system.time(for (r in 1:20) grow(5000))
+```
+
+- `user`: the processor worked for our code. `elapsed`: the time on the wall clock.
+
+::: question
+`system.time(vectorized(5000))` prints 0. How can we time something that is faster than the clock?
+:::
+
+::: notes
+- Answer: repeat it many times. That is what microbenchmark() does.
+- "Premature optimization is the root of all evil" (Donald Knuth). Most code never needs step 3.
+:::
+
+## Example 15.1: Benchmarking a Sequence
+
+:::: {.columns}
+::: {.column width="52%"}
+```{r}
+str(data.frame(s1 = 1:10, s2 = seq(1, 10, 1),
+               s3 = seq.int(1, 10, 1)))
+```
+
+```{r}
+n <- 1000; mb <- microbenchmark(
+  seq(1, n, 1), seq.int(1, n, 1), 1:n)
+summary(mb, unit = "relative")[,
+  c("expr", "lq", "median", "uq")]
+```
+:::
+::: {.column width="48%"}
+```{r}
+#| label: ex151
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.74
+print(autoplot(mb) + theme_bw(base_size = 22) + labs(title = NULL))
+```
+:::
+::::
+
+- The fastest has relative time 1: `1:n`, as in the textbook. `autoplot(mb)` uses a **log** axis.
+
+::: question
+The three sequences look equal. Which one is stored in a different way?
+:::
+
+::: notes
+- Answer: seq(1, 10, 1) is stored as double (num), the other two as integer (int). str() shows it. In the textbook, with an older version of R, seq.int() also returned a double.
+- Why is seq() slow? It is a general function that first checks many arguments. seq.int() is a primitive.
+- 1:n is extremely fast because modern R stores only the two end points (ALTREP) until it needs the values.
+- Use the median, not the mean: a single interruption by the operating system can be 1000 times longer than the expression.
+:::
+
+## Example 15.2: A Vector of Ones
+
+```{r}
+n <- 100
+mb2 <- microbenchmark(
+  numeric = numeric(n) + 1,
+  rep     = rep(1, n),
+  seq     = seq(from = 1, to = 1, length = n),
+  ones    = matrix(1, nrow = n, ncol = 1),
+  as.ones = as.matrix(rep(1, n)), times = 500)
+summary(mb2, unit = "relative")[, c("expr", "lq", "median", "uq")]
+```
+
+- `rep()` wins for a vector. For an $n\times1$ **matrix**, `matrix()` is faster than `as.matrix(rep())`.
+
+::: question
+`seq` takes about `r round(rel(mb2)$median[3])` times as long as `rep` in this run. Would you change your homework code because of this?
+:::
+
+::: notes
+- Answer: no, if it runs once: both need a few microseconds. Yes, if it runs ten million times inside a loop. The ratio alone does not tell us whether it matters. That is the subject of the group activity.
+- A vector has no dim attribute, a matrix has one. dim(rep(1, 5)) is NULL.
+:::
+
+## Example 15.3: Two Multivariate Normal Generators
+
+```{r}
+library(MASS); library(mvtnorm)
+n <- 100; d <- 30; N <- 500                      # sample size, dimension, iterations
+set.seed(4750)
+mu <- numeric(d); S <- cov(matrix(rnorm(n * d), n, d))
+secs <- c(
+  cov     = system.time(for (i in 1:N) cov(matrix(rnorm(n * d), n, d)))[["user.self"]],
+  mvrnorm = system.time(for (i in 1:N) mvrnorm(n, mu, S))[["user.self"]],
+  rmvnorm = system.time(for (i in 1:N) rmvnorm(n, mu, S))[["user.self"]])
+rbind(seconds = secs, relative = secs / min(secs))
+```
+
+- The textbook uses `rbenchmark::benchmark()`, a wrapper around `system.time()` with the same table.
+- Both generators compute the eigenvalues of $\Sigma$ again in **every** call. In a simulation with a fixed $\Sigma$, compute the matrix root once, outside the loop (Lecture 7).
+
+::: notes
+- Skippable. In the textbook mvrnorm() is faster than rmvnorm(); our order can differ, depending on versions and computer.
+- "Move work out of the loop" is often the cheapest improvement of all.
+:::
+
+## What Happens in Memory
+
+```{r}
+#| label: grow-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.44
+#| fig-alt: Growing a vector copies all old values into a new block at every step, a preallocated vector is written once
+n <- 8
+box <- function(x, y, lab, bg, bor = navy, tc = "black") { rect(x - .46, y - .4, x + .46, y + .4, col = bg, border = bor, lwd = 2); text(x, y, lab, cex = 1.35, col = tc) }
+par(mfrow = c(1, 2))
+for (i in 0:n) {
+  par(mar = c(1, 1, 5, 1))
+  plot(NULL, xlim = c(.4, n + .6), ylim = c(-n - .6, -.2), axes = FALSE, xlab = "", ylab = "", cex.main = 1.45,
+       main = if (i == 0) "v <- c(v, i^2)\nno space reserved" else sprintf("v <- c(v, i^2), step %d: new block, copy %d, add 1\nwritten so far: %d", i, i - 1, i * (i + 1) / 2))
+  for (r in seq_len(i)) for (k in 1:r) { now <- r == i; box(k, -r, k^2, if (!now) "white" else if (k == r) orange else sky, if (now) navy else "grey80", if (now) "black" else "grey75") }
+  plot(NULL, xlim = c(.4, n + .6), ylim = c(-n - .6, -.2), axes = FALSE, xlab = "", ylab = "", cex.main = 1.45,
+       main = if (i == 0) "v <- numeric(n)\none block of 8 is reserved" else sprintf("v[i] <- i^2, step %d: write 1 value\nwritten so far: %d", i, i))
+  for (k in 1:n) box(k, -1, if (k <= i) k^2 else "", if (k == i) orange else if (k < i) gold else "white")
+}
+nn <- 2^(3:15); par(mar = c(5, 6, 5, 1))
+plot(nn, nn * (nn + 1) / 2, log = "xy", type = "o", pch = 19, lwd = 4, cex = 1.6, col = orange, ylim = c(8, 1e9), xlab = "n", ylab = "values written", cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.45, main = "Growing: n(n + 1)/2 values\npreallocated: n values")
+lines(nn, nn, type = "o", pch = 19, lwd = 4, cex = 1.6, col = navy); legend("topleft", c("growing", "preallocated"), col = c(orange, navy), lwd = 4, pch = 19, cex = 1.4, bty = "n")
+plot(nn, (nn + 1) / 2, log = "xy", type = "o", pch = 19, lwd = 4, cex = 1.6, col = pink, xlab = "n", ylab = "ratio", cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.45, main = sprintf("Ratio (n + 1)/2\nfor n = 20,000: about %s", format(10000, big.mark = ",")))
+```
+
+- `c(v, new)` cannot stretch a vector. R asks for a **new** block, copies everything, and throws the old block away.
+
+::: notes
+- Orange: the new value. Blue: values that are copied although they did not change. Pale: old blocks, garbage that R must clean up.
+- Ask at step 4: how many values have we written in total? 1 + 2 + 3 + 4 = 10.
+- Sum of 1 to n is n(n+1)/2. For n = 20,000 this is about 200 million writes instead of 20,000.
+- The same happens with rbind() of a data frame in a loop, and it is worse there.
+- If a student asks about v[i] <- i^2 without reserved space: R then reserves a bit more than needed each time, so it is faster than c(), but still slower than numeric(n).
+:::
+
+## Growing Is Quadratic
+
+```{r}
+sizes <- c(5000, 10000, 20000)
+f <- list(grow = grow, prealloc = prealloc, vectorized = vectorized)
+ms <- function(f, n) median(microbenchmark(f(n), times = 5)$time) / 1e6   # milliseconds
+tab <- t(sapply(sizes, function(n) c(n = n, sapply(f, ms, n = n))))
+signif(tab, 3)
+```
+
+```{r}
+MB <- function(f, n) as.numeric(bench::bench_memory(f(n))$mem_alloc) / 1e6    # megabytes
+sapply(f, MB, n = 20000)
+```
+
+- **Double** $n$: in theory `grow()` takes **four** times as long (here `r round(tab[2, 2] / tab[1, 2], 1)` and `r round(tab[3, 2] / tab[2, 2], 1)`), `prealloc()` **two** times.
+- For $n=20{,}000$ `grow()` needed `r format(signif(tab[3, 2] / tab[3, 4], 2), big.mark = ",")` times as long as `vectorized()` in this run, and used `r round(MB(grow, 20000) / 1000, 1)` **gigabytes** of memory to build a vector of 0.16 megabytes.
+- **Reserve the space before the loop:** `numeric(n)`, `vector("list", n)`, `matrix(0, n, p)`.
+
+::: notes
+- Go back to the guesses of the students.
+- Times change from computer to computer and from run to run. The amount of memory does not.
+- 20000 * 20001 / 2 values of 8 bytes are 1.6 GB. The measured number is a little larger.
+:::
+
+## Vectorize: One Call Instead of Many
+
+```{r}
+m <- 20000; n <- 10                       # 20,000 means of 10 normal values
+loop <- function() {
+  out <- numeric(m)
+  for (j in 1:m) out[j] <- mean(rnorm(n))
+  out
+}
+at.once <- function() rowMeans(matrix(rnorm(m * n), nrow = m, byrow = TRUE))
+set.seed(4750); a <- loop();  set.seed(4750); b <- at.once()
+all.equal(a, b)                           # the same random numbers
+```
+
+```{r}
+summary(microbenchmark(loop(), at.once()), unit = "relative")[, c("expr", "median")]
+```
+
+- `at.once()` calls each function **once**. The loop runs inside, in compiled code.
+
+::: question
+Is `sapply(1:m, function(j) mean(rnorm(n)))` a vectorized version?
+:::
+
+::: notes
+- Answer: no. sapply() is a loop with a nicer face. It still calls mean() and rnorm() m times. It does preallocate, so it is not slow in the way grow() is.
+- Other useful vectorized functions: colMeans, cumsum, cummax, outer, %*%, ifelse, and logical vectors.
+- Price of vectorization: memory. The matrix has 200,000 numbers. For very large m work in blocks.
+:::
+
+# Where Is the Time Spent?
+
+## Example 15.4: Profiling With `Rprof()`
+
+A profiler stops the program every few milliseconds and writes down **which function is running**.
+
+```{r}
+set.seed(4750); x <- rnorm(2000); y <- rnorm(2000)
+prof <- tempfile()                                     # a file for the result
+Rprof(prof, interval = 0.01)                           # start: look every 0.01 seconds
+for (i in 1:5) dcor.xy <- energy::dcor(x, y)           # distance correlation
+Rprof(NULL)                                            # stop
+head(summaryRprof(prof)$by.self, 3)
+```
+
+- `self`: time in the function itself. `total`: including the functions that it calls.
+- `.C` is compiled code: the profiler cannot look inside. The other functions prepare the data.
+- `profvis::profvis({ ... })` shows the same as an interactive picture (Example 15.5).
+
+::: question
+Suppose `t.default` needs 15% of the time. How much faster is the program if we make it infinitely fast?
+:::
+
+::: notes
+- Answer: 1/0.85 = 1.18, so 18% faster at most. This leads to the group activity.
+- The textbook has a different table (as.matrix.dist needs 50%), because the energy package has been improved since then. Exactly this function was the bottleneck.
+- In RStudio the menu Profile runs profvis for selected lines.
+- A profile is a sample. With few samples the percentages are uncertain, so profile something that runs for at least a second.
+:::
+
+## Group Activity: What Is Worth Improving?
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three. A simulation runs for **60 seconds**. The profile and three ideas:
+
+::: midi
+| Part | `self` time | Idea | This part gets | Work for you |
+|:---------------|:--------:|:---------------|:------------:|:-----------:|
+| growing `c(out, new)` | 36 s | **A:** preallocate | 12 times faster | 10 minutes |
+| `median()` | 15 s | **B:** rewrite in C++ | 5 times faster | 3 hours |
+| `read.csv()` | 6 s | **C:** faster reader | 6 times faster | 20 minutes |
+| `plot()` | 3 s | | | |
+:::
+
+1. Each person takes **one** idea: new total time, and **speedup** (old time / new time) of the program?
+2. Now make your part **infinitely** fast. What is the largest possible speedup?
+3. Idea A is done. Write the new profile in percent. What is the speedup of B **now**?
+4. Decide together: what do you do this afternoon, in which order, and where do you **stop**? Write the final time on the board.
+:::
+
+::: notes
+- 1: A: 60 - 36 + 3 = 27 s, speedup 2.22. B: 60 - 15 + 3 = 48 s, speedup 1.25. C: 60 - 6 + 1 = 55 s, speedup 1.09.
+- 2: A: 60/24 = 2.5. B: 60/45 = 1.33. C: 60/54 = 1.11.
+- 3: new profile of 27 s: median 15 (56%), read.csv 6 (22%), collecting 3 (11%), plot 3 (11%). B now gives 27 / 15 = 1.8 instead of 1.25. The bottleneck has moved, so profile again after every improvement.
+- 4: good answers differ. A then C: 22 s for 30 minutes of work. All three: 10 s, speedup 6. If the program runs once, even A does not pay: 10 minutes of work to save 33 seconds. If it runs a thousand times, B saves 12,000 seconds, a little more than the three hours that it costs.
+- Pairs: take A and B, and do C together.
+- Common mistake: adding the speedups, or ranking the ideas by "times faster" (C beats B there) instead of by the seconds saved.
+- Good closing question: 60 s to 10 s. What is the limit even if A, B and C are perfect? 3 s for the plot, so a speedup of 20.
+:::
+
+## Checking the Activity: Amdahl's Law
+
+A part with share $p$ of the time becomes $s$ times faster. Speedup of the program: $\;\frac{1}{(1-p)+p/s}\le\frac1{1-p}$.
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+amdahl <- function(p, s)
+  1 / (1 - p + p / s)
+p <- c(A = 36, B = 15, C = 6) / 60
+s <- c(12, 5, 6)
+speedup <- amdahl(p, s)
+round(rbind(share = p, speedup,
+  limit = amdahl(p, Inf),
+  new.time = 60 / speedup), 2)
+```
+
+- B **after** A: share $15/27$, speedup `r amdahl(15 / 27, 5)`.
+:::
+::: {.column width="50%"}
+```{r}
+#| label: amdahl
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.7
+par(mfrow = c(1, 1), mar = c(5, 5, 1, 1))
+ss <- 2^seq(0, 10, .1); P <- c(.95, .9, .6, .25); cl4 <- c(navy, pink, orange, gold)
+plot(NULL, xlim = c(1, 1024), ylim = c(1, 20), log = "x", xlab = "s: how much faster the part is (or number of cores)", ylab = "speedup of the program", cex.lab = 1.4, cex.axis = 1.3)
+for (k in 1:4) { lines(ss, amdahl(P[k], ss), lwd = 5, col = cl4[k]); abline(h = 1 / (1 - P[k]), lty = 3, col = cl4[k], lwd = 2) }
+legend("topleft", paste0("p = ", P), col = cl4, lwd = 5, cex = 1.4, bg = "white")
+```
+:::
+::::
+
+::: fact
+The rest sets the limit. With $p=0.95$ the speedup stays below 20, even with 1000 cores.
+:::
+
+::: notes
+- Derivation: old time 1. The other parts keep 1 - p, the improved part needs p / s. Divide the old by the new time.
+- For parallel computing, s is the number of cores and p the share of the work that can be done in parallel.
+:::
+
+## Example 15.6: Object Size
+
+:::: {.columns}
+::: {.column width="52%"}
+```{r}
+x <- matrix(rnorm(5000), 1000, 5)
+DF <- as.data.frame(x)
+c(matrix     = object.size(x),
+  data.frame = object.size(DF))
+listTwo <- list(x, x)
+object.size(listTwo)
+lobstr::obj_size(listTwo)
+```
+:::
+::: {.column width="48%"}
+```{r}
+object.size(numeric(1e6))
+object.size(1:1e6)
+lobstr::obj_size(1:1e6)
+```
+
+- A **double** needs 8 bytes, an **integer** 4.
+- $1000\times5\times8=40{,}000$ bytes, plus a small header.
+:::
+::::
+
+- `object.size()` counts the matrix in `listTwo` **twice**. R stores it only once, and `obj_size()` knows that. (The textbook uses `pryr::object_size()`; `lobstr` is its successor.)
+- `1:1e6` is stored as "from 1 to 1,000,000" until somebody changes it.
+
+::: question
+Will a matrix with 100,000 rows and 5,000 columns fit into 8 GB of memory?
+:::
+
+::: notes
+- Answer: 5 * 10^8 numbers * 8 bytes = 4 GB. It fits, but one copy fills the memory. Many operations need a copy.
+:::
+
+## Examples 15.7 - 15.8: Are Two Objects Equal?
+
+```{r}
+c(matrix = names(attributes(x)), data.frame = names(attributes(DF)))
+x <- 1 - 10e-4
+y <- x + 2
+data.frame("==" = x == (y - 2), all.equal = all.equal(x, y - 2),
+           difference = x - (y - 2), check.names = FALSE)
+all.equal(1, 1.1)                                    # not FALSE, but a sentence!
+```
+
+::: midi
+| Question | Use | Remember |
+|:--|:--|:--|
+| Same type, values, attributes? | `identical(a, b)` | `identical(1:3, c(1, 2, 3))` is `FALSE` |
+| Equal up to rounding error? | `all.equal(a, b)` | gives `TRUE` or a **description** |
+| Inside `if ()` | `isTRUE(all.equal(a, b))` | always `TRUE` or `FALSE` |
+:::
+
+::: danger
+Never use `==` to compare results of **decimal** computations: it fails without a message (Lecture 22).
+:::
+
+::: notes
+- all.equal(x, DF) for the matrix and the data frame prints nine lines of differences. With check.attributes = FALSE only the class remains.
+- all.equal() accepts a relative difference up to 1.5e-8, the square root of .Machine$double.eps.
+- In the package tests of Lecture 19 we used expect_equal(), which works like all.equal(), and expect_identical().
+:::
+
+## Finding Source Code (Examples 15.9 - 15.14)
+
+Type the name of a function **without** parentheses. What do you see?
+
+```{r}
+body(density)                          # Example 15.11: density is a generic function
+```
+
+```{r}
+methods(t.test)                        # Example 15.12: the functions behind it
+args(boot:::perc.ci)                   # Example 15.13: a hidden function, three colons
+```
+
+::: midi
+| You see | It means | Do this |
+|:--|:--|:--|
+| the code, as for `nclass.scott` | an ordinary R function | read it |
+| `UseMethod("density")` | a generic (Lecture 18) | `density.default`, `methods(density)` |
+| `*` after a method, or "object not found" | not exported from its package | `getAnywhere(perc.ci)`, `boot:::perc.ci`, `getS3method("t.test", "formula")` |
+| `.Primitive`, `.Internal`, `.Call`, `.C` | compiled code | next slide |
+| you know only the name | package not installed | `RSiteSearch("ggcorr")` (15.10) |
+:::
+
+::: notes
+- Live: type nclass.scott and read it together. It is the rule 3.5 s n^(-1/3) of Lecture 21 in seven lines.
+- Reading the code of a function that you use in your project is a good habit. Sometimes the code is the only complete documentation.
+:::
+
+## Compiled Code (Examples 15.15 - 15.16)
+
+```{r}
+sum
+cumsum
+tail(as.list(body(dist)), 1)[[1]]                # last line of the function dist()
+```
+
+- `.Primitive` and `.Internal`: C code inside R itself. `.Call`, `.External`, `.C`, `.Fortran`: compiled code of a package.
+- The source of R is on GitHub: `github.com/wch/r-source`. For `dist()` search for `Cdist`: file `src/library/stats/src/distance.c`. For `cumsum()`: file `src/main/cum.c`, function `do_cum`.
+- For a CRAN package: `github.com/cran/<package>`, folder `src/`.
+
+::: notes
+- Skippable.
+- The textbook uses pryr::show_c_source(), which opens the right page in the browser.
+:::
+
+# C++ and Several Cores
+
+## Example 15.18: A C++ Function in Your R Script
+
+```{r}
+library(Rcpp)
+cppFunction('double vecnorm(NumericVector v) {
+  int d = v.size();                         // every variable has a type
+  double s = 0.0;
+  for (int i = 0; i < d; i++)               // the first element is v[0]
+    s += v[i] * v[i];
+  return sqrt(s);
+}')
+x <- matrix(1:20, nrow = 5, ncol = 4)
+rbind(Cpp = apply(x, 2, vecnorm), R = sqrt(colSums(x^2)))
+```
+
+- `cppFunction()` compiles the text and creates an R function with the same name.
+- Longer code: a file with `// [[Rcpp::export]]` above each function, and `sourceCpp()` (15.17, 15.19).
+
+::: alert
+You need a compiler: **Rtools** (Windows), `xcode-select --install` (Mac). Test: `evalCpp("1 + 1")`.
+:::
+
+::: notes
+- The Rtools page on CRAN says which version of Rtools belongs to your version of R. The test evalCpp("1 + 1") must print 2.
+- Three things that surprise R users: types, semicolons, and counting from 0.
+- v[d] is outside the vector. C++ does not complain; it returns garbage or crashes R. Save your work before you try new C++ code.
+:::
+
+## When Does C++ Help?
+
+Coffee shop, one barista. Customer $i+1$ waits $w_{i+1}=\max(0,\,w_i+z_i)$, where $z_i$ = service time of customer $i$ minus the time until the next arrival. Every value needs the one **before**.
+
+```{r}
+#| include: false
+library(Rcpp)
+```
+
+:::: {.columns}
+::: {.column width="47%"}
+```{r}
+wait.R <- function(z) {
+  w <- numeric(length(z) + 1)
+  for (i in seq_along(z))
+    w[i + 1] <- max(0, w[i] + z[i])
+  w
+}
+```
+:::
+::: {.column width="53%"}
+```{r}
+cppFunction('
+NumericVector waitC(NumericVector z) {
+  NumericVector w(z.size() + 1);
+  for (int i = 0; i < z.size(); i++)
+    w[i + 1] = std::max(0.0, w[i] + z[i]);
+  return w;
+}')
+```
+:::
+::::
+
+```{r}
+set.seed(4750); z <- rexp(1e5, 1 / 4) - rexp(1e5, 1 / 5)     # means: 4 and 5 minutes
+all.equal(wait.R(z), waitC(z))
+summary(microbenchmark(wait.R(z), waitC(z)), unit = "relative")[, c("expr", "median")]
+```
+
+- C++ helps for **loops** like this one, not for `sum(x)`, `x^2`, `%*%`: they are compiled already.
+
+::: notes
+- First check that the results agree, then time.
+- The average wait in this simulation is 15.0 minutes (theory: 16), although the barista is busy only 80% of the time.
+- For MSSC students: this recursion can be vectorized. With S = cumsum(c(0, z)) the waiting time is S - cummin(S). One line of R, and in our tests nearly as fast as C++. Think before you compile.
+:::
+
+## Example 15.20: Batting Averages in 1999
+
+```{r}
+library(Lahman)
+S <- subset(Batting, Batting$yearID == 1999, select = c("playerID", "AB", "H"))
+AB <- as.vector(by(S$AB, S$playerID, FUN = sum))      # at bats: a player can have
+H <- as.vector(by(S$H, S$playerID, FUN = sum))        # several teams in one year
+S <- data.frame(playerID = unique(S$playerID), AB = AB, H = H, AVG = round(H / AB, 3))
+S400 <- S[S$AB >= 400, ]                              # at least 400 at bats
+o <- order(S400$AVG, decreasing = TRUE)
+top <- S400[o, ][1:5, ]
+merge(top, People[, c("playerID", "nameFirst", "nameLast")], sort = FALSE)
+```
+
+- `Lahman` contains the batting statistics since 1871. Packages: `install.packages("Lahman")`.
+
+::: question
+`unique(S$playerID)` and `by()` must have the players in the **same order**. Why is this line fragile?
+:::
+
+::: notes
+- Skippable. The textbook shows the top ten; the names of the first five are enough here.
+- Answer: by() sorts the players, unique() keeps the order of the rows. It works only because the rows are sorted by playerID. If the table were in another order, the averages would belong to the wrong players, without any error message.
+- The table with names was called Master in old versions of the package. It is People now.
+:::
+
+## Example 15.21: The Same Table, Much Faster
+
+```{r}
+use_by <- function(yr) {
+  S <- Batting[Batting$yearID == yr, c("playerID", "AB", "H")]
+  data.frame(playerID = unique(S$playerID), AB = as.vector(by(S$AB, S$playerID, sum)),
+             H = as.vector(by(S$H, S$playerID, sum)))
+}
+use_rowsum <- function(yr) {
+  S <- Batting[Batting$yearID == yr, c("playerID", "AB", "H")]
+  tot <- rowsum(S[, c("AB", "H")], S$playerID)        # sums by group, compiled code
+  data.frame(playerID = rownames(tot), AB = tot$AB, H = tot$H)
+}
+all.equal(use_by(1999), use_rowsum(1999))
+mb <- microbenchmark(use_by(1999), use_rowsum(1999), times = 20)
+summary(mb, unit = "relative")[, c("expr", "median")]
+```
+
+- `by()` builds one small data frame for every player, and there are `r format(length(unique(S$playerID)), big.mark = ",")` of them.
+
+::: notes
+- The textbook compares by() with dplyr::group_by() and also finds that by() is much slower.
+- No C++ and no parallel computing: the right function was already there.
+- Skippable. rowsum() also takes the player names from the result, so the fragile line of the previous slide is gone. Faster and safer.
+:::
+
+## Simulations on Several Cores
+
+Bootstrap replicates do not need each other: several **cores** can work at the same time.
+
+```{r}
+library(parallel)                                     # comes with R
+boot.median <- function(b, dat) median(sample(dat, replace = TRUE))
+set.seed(4750); x <- rexp(200)
+cl <- makeCluster(2)                                  # start two more R processes
+clusterSetRNGStream(cl, iseed = 4750)                 # random numbers for the workers
+r1 <- parSapply(cl, 1:5000, boot.median, dat = x)     # like sapply(), but on the cluster
+clusterSetRNGStream(cl, iseed = 4750)
+r2 <- parSapply(cl, 1:5000, boot.median, dat = x)
+stopCluster(cl)                                       # do not forget this
+data.frame(se.boot = sd(r1), same.again = identical(r1, r2))
+```
+
+- The workers start **empty**: give them the data as an argument (`dat = x`) or with `clusterExport()`.
+
+::: danger
+`set.seed()` works only in **your** session. The workers do not see it: use `clusterSetRNGStream()`.
+:::
+
+::: notes
+- detectCores() tells how many cores a computer has. Leave one for yourself.
+- On Mac and Linux there is also mclapply(), which copies the running session. It does not run in parallel on Windows, so we use makeCluster().
+- Windows may show a firewall question when makeCluster() runs for the first time, because the R processes talk to each other over a local connection. Allow it for private networks.
+- Do not call the data argument of your own function x or X: parSapply() has arguments with these names itself, and R stops with an error.
+:::
+
+## Why Four Cores Are Not Four Times Faster
+
+```{r}
+#| label: gantt-anim
+#| opts.label: anim
+#| interval: 0.9
+#| fig-asp: 0.43
+#| fig-alt: Twelve simulation tasks on one core and on four cores; the four cores need time to start and do not finish together
+set.seed(4752); d <- round(runif(12, .6, 1.8), 2); start4 <- 1
+end1 <- cumsum(d); one <- data.frame(core = 1, from = end1 - d, to = end1)
+free <- rep(start4, 4); four <- NULL
+for (k in 1:12) { j <- which.min(free); four <- rbind(four, data.frame(core = j, from = free[j], to = free[j] + d[k])); free[j] <- free[j] + d[k] }
+T1 <- max(one$to); T4 <- max(four$to); times <- sort(unique(c(0, 1, 2, 3, 4, round(T4, 2), 7, 9, 11, 13, round(T1, 2)))); times <- times[times <= T1 + .01]
+ypos <- c(5.4, 3.4, 2.5, 1.6, .7)
+bar <- function(z, y, t, k) if (t > z$from) { to <- min(t, z$to); rect(z$from, y - .36, to, y + .36, col = if (t >= z$to - 1e-8) c(sky, gold)[k %% 2 + 1] else "white", border = navy, lwd = 3); if (to - z$from > .35) text((z$from + to) / 2, y, k, cex = 1.4) }
+par(mfrow = c(1, 1), mar = c(5, 8, 3.5, 1))
+for (t in times) {
+  n1 <- sum(one$to <= t + 1e-8); n4 <- sum(four$to <= t + 1e-8)
+  plot(NULL, xlim = c(0, T1), ylim = c(.2, 6), yaxt = "n", xlab = "seconds", ylab = "", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+       main = if (t == 0) "Twelve tasks: one core (top) or four cores (bottom)" else if (t >= T1 - .02) sprintf("One core: %.1f s. Four cores: %.1f s. Speedup %.1f, not 4", T1, T4, T1 / T4) else sprintf("After %.1f s, finished tasks: one core %d, four cores %d (of 12)", t, n1, n4))
+  axis(2, ypos, c("one core", paste("core", 1:4)), las = 1, cex.axis = 1.4, tick = FALSE)
+  if (t > 0) for (c4 in 1:4) { rect(0, ypos[c4 + 1] - .36, min(t, start4), ypos[c4 + 1] + .36, col = "grey80", border = "grey60"); text(start4 / 2, ypos[c4 + 1], "start", cex = 1.2) }
+  for (k in 1:12) { bar(one[k, ], ypos[1], t, k); bar(four[k, ], ypos[four$core[k] + 1], t, k) }
+  abline(v = t, lwd = 3, lty = 2, col = orange)
+}
+```
+
+- Lost time: **starting** the workers and sending data (gray), and **waiting** for the last task.
+
+::: notes
+- The picture is a small model, not a measurement: 1 second to start, twelve tasks between 0.6 and 1.8 seconds. The next free core gets the next task (in R: parSapplyLB).
+- Ask: what changes if every task takes 0.001 seconds? Then the start costs more than the whole work, and one core wins.
+- Rule: use large tasks. One task = 100 or 1000 replicates, not one replicate. parSapply() does this for us: it cuts the work into one piece per core.
+- Together with Amdahl's law: the serial part of the program also stays.
+:::
+
+## The Same Numbers With 1 or 2 Cores
+
+One stream per worker: the result depends on the number of workers. Better: one per **replicate**.
+
+```{r}
+sim.rep <- function(R, fun, seed, cores = 1) {
+  force(fun); RNGkind("L'Ecuyer-CMRG"); set.seed(seed)     # many separate streams
+  s <- vector("list", R); s[[1]] <- .Random.seed
+  for (i in seq_len(R - 1)) s[[i + 1]] <- nextRNGStream(s[[i]])
+  one <- function(si) { assign(".Random.seed", si, envir = globalenv()); fun() }
+  if (cores == 1) return(sapply(s, one))
+  cl <- makeCluster(cores); on.exit(stopCluster(cl))
+  parSapply(cl, s, one)
+}
+```
+
+```{r}
+f <- function() median(rexp(200))                          # one replicate
+a <- sim.rep(1000, f, seed = 4750, cores = 1)
+b <- sim.rep(1000, f, seed = 4750, cores = 2)
+data.frame(identical = identical(a, b), mean = mean(a), se = sd(a))
+```
+
+```{r}
+#| include: false
+RNGkind("Mersenne-Twister", "Inversion", "Rejection")
+```
+
+- Replicate 17 always gets stream 17, no matter which core computes it. You can test with one core and run the big simulation with eight.
+
+::: notes
+- This is the algorithm of sim_replicate() in the package. The package version also restores your random number generator afterwards.
+- force(fun): R evaluates an argument only when it is used. Without this line the worker would search for an object called f and stop with "object 'f' not found".
+- The streams of L'Ecuyer's generator are 2^127 numbers apart, so they do not overlap in practice.
+- True median of the Exp(1) distribution: log 2 = 0.693.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. A program needs 80 seconds, 64 of them in one function. You make this function 8 times faster. What are the new time, the speedup of the program, and the largest possible speedup?
+2. A vector grows to length 100 with `v <- c(v, i)`. How many values are written into memory in total? How many with preallocation?
+3. `if (0.1 + 0.2 == 0.3) print("equal")` prints nothing. Why? Write the correct condition.
+:::
+
+::: grad
+4. One replicate takes 2 milliseconds. Starting a cluster with 4 workers takes 1 second. For how many replicates $R$ is the cluster faster than one core? What is the speedup for $R=10{,}000$?
+:::
+
+::: notes
+- 1: 16 + 8 = 24 s, speedup 80/24 = 3.33, limit 80/16 = 5.
+- 2: 1 + 2 + ... + 100 = 5050. With preallocation 100.
+- 3: rounding error of binary numbers. if (isTRUE(all.equal(0.1 + 0.2, 0.3))).
+- 4: 0.002 R > 1 + 0.002 R / 4, so 0.0015 R > 1, R > 667. For R = 10,000: 20 s against 1 + 5 = 6 s, speedup 3.3.
+:::
+
+## Into the Package: `CompStat` 0.0.26
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `time_exprs(..., times)`: a small benchmark in base R: median time and relative time of several expressions
+- `sim_replicate(R, fun, seed, cores)`: a reproducible `replicate()`; the result does not depend on the number of cores
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+time_exprs(loop = for (i in 1:1000) i^2, vector = (1:1000)^2, times = 20)
+med <- sim_replicate(5000, function(x) median(sample(x, replace = TRUE)),
+                     seed = 4750, cores = 2, x = rivers)
+sd(med)                                             # bootstrap standard error
+```
+
+- Arguments of `fun`, such as the data `x`, are sent to the workers. This works on Windows, Mac and Linux.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+from concurrent.futures import ProcessPoolExecutor
+
+def one_replicate(seed):
+    rng = np.random.default_rng(seed)
+    return np.median(rng.exponential(size=200))
+
+if __name__ == "__main__":
+    seeds = np.random.SeedSequence(4750).spawn(1000)          # one stream per replicate
+    serial = [one_replicate(s) for s in seeds]
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        parallel = list(pool.map(one_replicate, seeds, chunksize=100))
+    print(serial == parallel, np.mean(serial))
+```
+:::
+
+- Run it as a **script**: on Windows and Mac the worker processes cannot see a function that is defined in a notebook.
+- Benchmark: `%timeit` in Jupyter or the module `timeit`. Profile: `cProfile`. Compiled loops: `numba.njit`, the counterpart of `Rcpp`.
+- `list.append()` is **not** slow in Python: a list reserves extra space. `np.append()` in a loop is the same mistake as `c(v, x)` in R. The full script: `python/26-programming.py`.
+
+## Summary
+
+- **Correct first, then measure.** Compare ratios of medians, not single times.
+- **Do not grow** objects: $n(n+1)/2$ values written instead of $n$. Preallocate or vectorize.
+- **Profile**, then improve the largest part. Amdahl: speedup $\le1/(1-p)$.
+- `isTRUE(all.equal(a, b))` instead of `==`. Read source code: name, `methods()`, `:::`, GitHub.
+- **C++** for loops that depend on the step before. **Several cores** for independent replicates, with one random stream per replicate.
+
+::: prep
+**Neural networks (Lecture 27).** Read the first three sections of Chapter 1 of Michael Nielsen's free online book *Neural Networks and Deep Learning* (link on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html)), look again at gradient descent in Lecture 24, and be ready to answer:
+
+1. What does a sigmoid neuron compute from its inputs? Which part is linear, and which part is not?
+2. A network reads a gray image of $28\times28$ pixels and decides which of the 10 digits it shows. How many units do the input layer and the output layer have?
+:::

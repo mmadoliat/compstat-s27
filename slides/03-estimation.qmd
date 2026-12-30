@@ -1,0 +1,786 @@
+---
+title: "Point Estimation:<br>MOM, MLE and Bayes 🎯"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/03-estimation/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 3: Point Estimation
+
+<h2> Method of moments (MOM) </h2>
+<h2> Maximum likelihood (MLE), by calculus and with `optim()` </h2>
+<h2> Bayesian estimation: prior, likelihood, posterior </h2>
+<h2> Which estimator is better? Bias against variance </h2>
+
+::: notes
+- Source: our own slides on MOM, MLE and Bayes. Reading: Rizzo, end of Section 2.6 and Section 2.7.
+- Pacing (75 min, Tuesday): quiz ~10 | taxis, goals, setting ~5 | method of moments ~7 | likelihood and animation ~8 | log-likelihood and `optim()` ~6 | MLE by calculus and at the edge ~6 | gamma MLE and comparison ~7 | Bayesian estimation (four slides) ~11 | group activity and check ~13 | wrap-up ~2.
+- If time is short, skip "Two People, Two Priors, the Same Data" and "Two Unknown Parameters". "Quiz Practice" is for home.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+```
+
+## How Many Taxis Are There?
+
+The taxis of a city are numbered $1,2,\dots,N$. You stand at a corner and write down the numbers of the first five that pass:
+
+```{r}
+taxi <- c(14, 57, 92, 23, 71)
+```
+
+```{r}
+#| label: taxi-line
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.13
+#| out-width: 92%
+par(mar = c(4, 1, .5, 1)); plot(NULL, xlim = c(0, 200), ylim = c(0, 1.2), yaxt = "n", ylab = "", xlab = "taxi number", cex.lab = 1.5, cex.axis = 1.5, bty = "n")
+rect(taxi - 4, .25, taxi + 4, .95, col = gold, border = navy, lwd = 2); text(taxi, .6, taxi, cex = 1.6, font = 2); segments(taxi, 0, taxi, .25, lwd = 2, col = navy); text(170, .6, "N = ?", cex = 2, font = 2, col = orange)
+```
+
+::: question
+How many taxis are there? Write down **one number** and the **rule** that you used.
+:::
+
+- Assume that every taxi is equally likely to pass next. The same taxi may pass twice.
+- A rule that turns data into a guess for an unknown number is an **estimator**.
+- Today: three general recipes for making estimators, and a way to compare them.
+
+::: notes
+- Collect rules, not only numbers. Typical answers: the largest number (92), twice the mean (about 103), "a bit more than the largest", 100 because it is round.
+- Keep the rules on the board. "Twice the mean" is the method of moments, "the largest" is maximum likelihood, and "a bit more than the largest, because I know cities of this size" is close to Bayes.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. find a **method of moments** estimator by solving one or two equations;
+2. write down a **likelihood**, take the logarithm, and maximize it by calculus or with `optim()`;
+3. combine a prior with data into a **posterior** for a proportion;
+4. **compare** estimators by simulation: bias, standard error, MSE;
+5. explain when a **biased** estimator is the better choice.
+
+::: alert
+Notation: $\tilde\theta$ for the method of moments, $\hat\theta$ for maximum likelihood, $\delta^\pi$ for the Bayes estimator with prior $\pi$.
+:::
+
+## The Setting
+
+A **random sample** $X_1,\dots,X_n$ is used to learn about the unknown $\theta$. The observed values are $x_1,\dots,x_n$. In boldface: $\bX$ and $\bx$. Because the values are independent, their joint density (or pmf) is a product:
+
+$$f(\bx\mid\theta)=f(x_1\mid\theta)\times f(x_2\mid\theta)\times\dots\times f(x_n\mid\theta)=\prod_{i=1}^n f(x_i\mid\theta)\qquad(1)$$
+
+Three ways to use it:
+
+::: midi
+| Recipe | Idea | Needs |
+|:--|:--|:--|
+| **Method of moments** | choose $\theta$ so that the theoretical mean equals the sample mean | a formula for $\E[X]$ |
+| **Maximum likelihood** | choose the $\theta$ under which the observed data are most likely | the density $f$ |
+| **Bayes** | treat $\theta$ as random and update its distribution with the data | the density $f$ **and** a prior $\pi(\theta)$ |
+:::
+
+::: question
+For the taxis, what is $\theta$, and what is $f(x\mid\theta)$?
+:::
+
+::: notes
+- theta = N, and f(x | N) = 1/N for x = 1, ..., N and 0 otherwise. The "0 otherwise" will decide everything for the MLE.
+:::
+
+# Method of Moments
+
+## Method of Moments Estimators
+
+- The $r$th **sample moment** about the origin estimates the $r$th **population moment**:
+
+$$m_r=\frac1n\sum_{i=1}^n X_i^r\qquad\text{estimates}\qquad \alpha_r(\theta)=\E[X^r]=\begin{cases}\sum_x x^r\,\P(X=x) & \text{discrete}\\[2pt] \int x^r f(x\mid\theta)\,dx & \text{continuous}\end{cases}$$
+
+- For $k$ unknown parameters, set the first $k$ moments equal and solve the system:
+
+$$\begin{cases}\alpha_1(\theta_1,\dots,\theta_k)=m_1\\ \quad\vdots\\ \alpha_k(\theta_1,\dots,\theta_k)=m_k\end{cases}\qquad\Longrightarrow\qquad \tilde\theta_1,\dots,\tilde\theta_k$$
+
+- One parameter needs one equation: $\E[X]=\bar X$.
+
+::: notes
+- Why does it work? By the law of large numbers m_r goes to alpha_r. If the solution depends continuously on the moments, the estimator goes to the true parameter.
+- The method is old (Pearson, 1894) and simple. No density is needed, only moments.
+:::
+
+## One Unknown Parameter
+
+::: midi
+| Sample | $\E[X]\ \stackrel{\text{set}}{=}\ \bar X$ | Estimator |
+|:-----------------------------|:---------------|:------------------|
+| Bernoulli$(p)$: one trial per person | $p=\bar X$ | $\tilde p=\bar X$ |
+| Bin$(n,p)$, sample of size $m$ | $np=\bar X$ | $\tilde p=\bar X/n$ |
+| Poisson$(\lambda)$ | $\lambda=\bar X$ | $\tilde\lambda=\bar X$ |
+| Exponential$(\lambda)$ | $1/\lambda=\bar X$ | $\tilde\lambda=1/\bar X$ |
+| Taxis, uniform on $1,\dots,N$ | $(N+1)/2=\bar X$ | $\tilde N=2\bar X-1$ |
+:::
+
+```{r}
+c(mean = mean(taxi), N.mom = 2 * mean(taxi) - 1)
+```
+
+::: question
+Suppose the five numbers were 10, 23, 5, 92, 14. What does the method of moments say, and why should that bother you?
+:::
+
+::: notes
+- The mean is 28.8, so N-tilde = 56.6. But we have seen taxi number 92! The estimate contradicts the data.
+- The method of moments uses only the mean. It ignores what the density says about impossible values.
+- Second preparation question: data 2, 4, 6 from an exponential distribution, mean 4, so lambda-tilde = 1/4.
+:::
+
+## Two Unknown Parameters
+
+:::: {.columns}
+::: {.column width="49%"}
+**Normal $N(\mu,\sigma^2)$**
+$$\begin{cases}\mu=\bar X\\ \sigma^2+\mu^2=\frac1n\sum X_i^2\end{cases}$$
+
+$\tilde\mu=\bar X$ and $\tilde\sigma^2=\frac1n\sum X_i^2-\bar X^2=S_u^2$
+
+(variance with divisor $n$)
+:::
+::: {.column width="49%"}
+**Gamma$(r,\lambda)$**
+$$\begin{cases} r/\lambda=\bar X\\ r/\lambda^2=S_u^2\end{cases}$$
+
+$\tilde\lambda=\bar X/S_u^2$ and $\tilde r=\bar X^2/S_u^2$
+
+(divide, or square and divide, the equations).
+:::
+::::
+
+```{r}
+set.seed(4750); x <- rgamma(200, shape = 3, rate = 2)       # r = 3, lambda = 2
+gamma_mom <- function(x) {
+  s2u <- mean(x^2) - mean(x)^2
+  c(shape = mean(x)^2 / s2u, rate = mean(x) / s2u)
+}
+gamma_mom(x)
+```
+
+- We keep this sample and this estimate. They are the **starting point** for the MLE.
+
+::: notes
+- For the gamma we match mean and variance. That is equivalent to matching the first two moments about the origin.
+- Ask a student to divide the two gamma equations: (r/lambda) / (r/lambda^2) = lambda.
+:::
+
+# Maximum Likelihood
+
+## The Likelihood Function
+
+Once $\bx$ is observed, read formula (1) as a function of $\theta$:
+
+$$L(\theta\mid\bx)=f(\bx\mid\theta)=\prod_{i=1}^n f(x_i\mid\theta)\qquad(2)$$
+
+:::: {.columns}
+::: {.column width="48%"}
+**$f(\bx\mid\theta)$, formula (1)**
+
+- $\theta$ is fixed, $\bx$ varies
+- probability (or density) of all possible data
+- sums (integrates) to 1 over $\bx$
+:::
+::: {.column width="48%"}
+**$L(\theta\mid\bx)$, formula (2)**
+
+- $\bx$ is fixed, $\theta$ varies
+- how well each $\theta$ explains **our** data
+- **not** a probability distribution for $\theta$
+:::
+::::
+
+- The **maximum likelihood estimate** (mle) $\hat\theta(\bx)$ is the $\theta$ that maximizes $L$: the value under which the observed data are most likely. The statistic $\hat\theta(\bX)$ is the maximum likelihood **estimator** (MLE).
+
+::: question
+Three free throws: hit, hit, miss. What is $L(p)$? Which is larger, $L(0.5)$ or $L(0.7)$?
+:::
+
+::: notes
+- This is the first preparation question: same formula, but the roles of data and parameter are exchanged.
+- L(p) = p^2 (1 - p). L(0.5) = 0.125 and L(0.7) = 0.147. So p = 0.7 explains the data better.
+- The integral of p^2 (1 - p) over p is 1/12, not 1. So L is not a density for p. Bayes repairs this later with a prior and a division.
+:::
+
+## Every Observation Updates the Likelihood
+
+```{r}
+#| label: lik-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.43
+#| fig-alt: Free throws arrive one by one. Each result multiplies the likelihood of p by p or by 1 minus p, and the curve becomes narrower around the maximum likelihood estimate
+set.seed(4842); shots <- rbinom(100, 1, 0.7); p <- seq(0, 1, .002)
+ll <- function(k) { h <- sum(shots[seq_len(k)]); v <- h * log(pmax(p, 1e-300)) + (k - h) * log(pmax(1 - p, 1e-300)); exp(v - max(v)) }
+steps <- c(0:8, 10, 15, 20, 30, 50, 100); par(mfrow = c(1, 2)); prev <- 0
+for (k in steps) {
+  new <- if (k == 0) integer(0) else shots[(prev + 1):k]; h <- sum(shots[seq_len(k)]); par(mar = c(5, 5, 3.5, 1))
+  fac <- p^sum(new) * (1 - p)^sum(1 - new); fac <- fac / max(fac)
+  plot(p, fac, type = "l", lwd = 5, col = orange, ylim = c(0, 1.05), xlab = "p", ylab = "factor (max = 1)", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+       main = if (k == 0) "Before the first shot: no factor yet" else if (length(new) == 1) sprintf("Shot %d: %s", k, if (new == 1) "HIT, factor p" else "MISS, factor 1 - p") else sprintf("Shots %d to %d: %d hits", prev + 1, k, sum(new)))
+  plot(p, ll(k), type = "l", lwd = 5, col = navy, ylim = c(0, 1.05), xlab = "p", ylab = "likelihood (max = 1)", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+       main = if (k == 0) "No data: every p is equally good" else sprintf("Hits: %d of %d. MLE = %.2f", h, k, h / k))
+  if (k > 0) { lines(p, ll(prev), lwd = 3, lty = 2, col = "grey60"); abline(v = h / k, lwd = 3, col = gold) }
+  prev <- k
+}
+```
+
+- New likelihood = old likelihood (dashed) $\times$ factor of the new observation (left). More data: a **narrower** curve.
+
+::: notes
+- Play the first eight shots by hand. Before each step ask: hit or miss, where does the curve move?
+- After hits only, the maximum is at p = 1. The third shot is a miss, and p = 1 becomes impossible: its likelihood drops to 0 and stays 0. This is the "hit, hit, miss" of the previous slide.
+- The true value is 0.7. The width of the curve tells how precisely we know p. The curvature of log L at the maximum gives the standard error, and we use that for the gamma distribution.
+- All curves are divided by their maximum. The real values of L after 100 shots are around 10^(-27), which is the next topic.
+:::
+
+## Log-Likelihood
+
+Sums are easier than products, for us and for the computer. The logarithm is increasing, so the **maximum is at the same place**:
+
+$$l(\theta)=\ln L(\theta\mid\bx)=\sum_{i=1}^n\ln f(x_i\mid\theta),\qquad\text{solve}\quad \frac{\partial\ln L(\theta\mid\bx)}{\partial\theta}=0\qquad(3)$$
+
+```{r}
+set.seed(4750); y <- rnorm(1000, mean = 5)
+c(L = prod(dnorm(y, mean = 5)), log.L = sum(dnorm(y, mean = 5, log = TRUE)))
+```
+
+- The product of 1000 densities is about $e^{-1400}$. The smallest positive number that the computer can store is about $10^{-324}$, so the result is **0** at every $\theta$.
+
+::: danger
+Never maximize a product of densities. Use `log = TRUE` inside the density function and add. `log(prod(...))` comes too late: it is `-Inf`.
+:::
+
+::: notes
+- (3) finds candidates. We still have to check that it is a maximum, and that the maximum is not at the edge of the parameter space.
+- The rounding topic returns in Lecture 22.
+:::
+
+## Two Curves, One Maximum
+
+```{r}
+set.seed(4750); x10 <- rnorm(10, mean = 5)
+Like    <- function(mu, data) prod(dnorm(data, mean = mu))
+logLike <- function(mu, data) sum(dnorm(data, mean = mu, log = TRUE))
+ctrl <- list(fnscale = -1)                        # -1: maximize, not minimize
+max.L    <- optim(1, Like,    data = x10, method = "BFGS", control = ctrl)$par
+max.logL <- optim(1, logLike, data = x10, method = "BFGS", control = ctrl)$par
+c(start = 1, max.L = max.L, max.logL = max.logL, xbar = mean(x10))
+```
+
+```{r}
+#| label: two-curves
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.185
+#| out-width: 84%
+par(mfrow = c(1, 2), mar = c(4.5, 5, .5, 1)); mus <- seq(0, 10, length = 200)
+plot(mus, sapply(mus, Like, data = x10), type = "l", lwd = 4, col = navy, xlab = expression(mu), ylab = expression(L(mu)), cex.lab = 1.6, cex.axis = 1.4); abline(v = max.L, col = orange, lwd = 4); abline(v = mean(x10), lty = 2, lwd = 2)
+plot(mus, sapply(mus, logLike, data = x10), type = "l", lwd = 4, col = navy, xlab = expression(mu), ylab = expression(l(mu)), cex.lab = 1.6, cex.axis = 1.4); abline(v = max.logL, col = orange, lwd = 4); abline(v = mean(x10), lty = 2, lwd = 2)
+```
+
+::: question
+Orange: the answer of `optim()`, started at 1. Why does it fail on the left?
+:::
+
+::: notes
+- At the start mu = 1 the likelihood is about 10^(-39) and its slope is just as tiny. The optimizer sees a flat landscape and stops where it started.
+- The log-likelihood is a parabola. It has a clear slope everywhere, so optim() finds the maximum from any starting point.
+- With bounds, method = "Brent", lower = 0, upper = 10 also finds the maximum of L here. That does not help with 1000 observations, when L is exactly 0 everywhere.
+- fnscale = -1 is necessary because optim() minimizes. The alternative is to minimize the negative log-likelihood, as we do for the gamma.
+:::
+
+## MLE by Calculus
+
+**Poisson$(\lambda)$:** take logs, differentiate, set to zero.
+
+$$l(\lambda)=-n\lambda+\sum x_i\ln\lambda-\sum\ln(x_i!),\qquad l'(\lambda)=-n+\frac{\sum x_i}{\lambda}=0\ \Rightarrow\ \hat\lambda=\bar x$$
+
+::: midi
+| Model | $l(\theta)$ without constants | MLE | Compared with MOM |
+|:--|:--|:--|:--|
+| Bernoulli$(p)$ | $\sum x_i\ln p+(n-\sum x_i)\ln(1-p)$ | $\hat p=\bar x$ | the same |
+| Exponential$(\lambda)$ | $n\ln\lambda-\lambda\sum x_i$ | $\hat\lambda=1/\bar x$ | the same |
+| Normal$(\mu,\sigma^2)$ | $-\frac n2\ln\sigma^2-\frac1{2\sigma^2}\sum(x_i-\mu)^2$ | $\hat\mu=\bar x,\ \hat\sigma^2=S_u^2$ | the same |
+| Gamma$(r,\lambda)$ | $nr\ln\lambda-n\ln\Gamma(r)+(r-1)\sum\ln x_i-\lambda\sum x_i$ | no formula for $\hat r$ | **different** |
+| Taxis, uniform on $1,\dots,N$ | $-n\ln N$ for $N\ge x_{(n)}$ | $\hat N=x_{(n)}$ | **different** |
+:::
+
+- **Invariance:** the MLE of $\P(X=0)=e^{-\lambda}$ is $e^{-\bar x}$. No new derivation is needed.
+
+::: question
+Do the exponential on paper (one minute). Then check that your solution is a maximum.
+:::
+
+::: notes
+- Exponential: l' = n/lambda - sum x = 0 gives 1 / xbar. l'' = -n / lambda^2 < 0, so it is a maximum.
+- The last two rows are the interesting ones. For the gamma we need the computer, for the taxis we need to think.
+:::
+
+## When Calculus Fails: The Taxis Again
+
+:::: {.columns}
+::: {.column width="48%"}
+$$L(N)=\begin{cases}\big(\frac1N\big)^n & N\ge x_{(n)}\\[2pt] 0 & N<x_{(n)}\end{cases}$$
+
+- $x_{(n)}$ is the largest observation. An $N$ below 92 is **impossible**, and above it $L$ only goes down.
+- So the MLE is the **maximum of the sample**: $\hat N=92$.
+- The derivative is never 0. The maximum sits at the edge.
+
+::: question
+Can $\hat N$ ever be too **large**? What does that say about its bias?
+:::
+:::
+::: {.column width="52%"}
+```{r}
+#| label: taxi-lik
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.72
+N <- 60:200; L <- ifelse(N >= max(taxi), (N / max(taxi))^-5, 0); par(mar = c(5, 5, 3, 1))
+plot(N, L, type = "h", lwd = 4, col = ifelse(N == 92, orange, navy), xlab = "N", ylab = "likelihood (max = 1)", main = "Likelihood of N for the five taxis", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5)
+points(2 * mean(taxi) - 1, 0, pch = 17, cex = 2.6, col = pink); text(104, .97, "MLE = 92", cex = 1.6, col = orange, font = 2, adj = 0); text(120, .72, "triangle: MOM = 101.8", cex = 1.5, adj = 0)
+```
+:::
+::::
+
+::: notes
+- The MLE can never be larger than N, so it is biased downward. On average it is about n/(n+1) of N: with n = 5 it misses 1/6 of N.
+- The continuous version is Uniform(0, theta) with theta-hat = max(x). We meet it again in Lecture 16, where it makes the bootstrap fail.
+- Compare with the second sample, 10, 23, 5, 92, 14: the MLE is also 92. It ignores the other four numbers, and it never contradicts the data.
+:::
+
+## Numerical MLE: The Gamma Distribution
+
+There is no formula for $\hat r$. So we minimize the **negative** log-likelihood with `optim()`:
+
+```{r}
+nll <- function(theta, x) -sum(dgamma(x, shape = theta[1], rate = theta[2], log = TRUE))
+fit <- optim(gamma_mom(x), nll, x = x, method = "L-BFGS-B", lower = c(1e-6, 1e-6),
+             hessian = TRUE)
+rbind(MOM = gamma_mom(x), MLE = fit$par, se = sqrt(diag(solve(fit$hessian))))
+```
+
+- **Start** at the MOM estimate, which is cheap and usually close. **Bounds** keep both parameters positive.
+- **`convergence` = `r fit$convergence`** means that `optim()` reports success. Always look at it.
+- **Standard errors:** the Hessian of $-l$ measures how sharp the peak is. Its inverse estimates the covariance matrix of the MLE (for large $n$).
+
+::: question
+The true values are $r=3$ and $\lambda=2$. Are they within two standard errors of the MLE?
+:::
+
+::: notes
+- Yes: 2.77 +/- 2 * 0.26 contains 3, and 1.95 +/- 2 * 0.20 contains 2.
+- The two estimates are strongly correlated: a larger r with a larger lambda gives nearly the same mean.
+- There is no formula because the equation for r contains the digamma function, the derivative of log Gamma(r). It cannot be solved by hand.
+- How optim() works inside is the topic of Lecture 24. Today it is a tool.
+:::
+
+## MOM or MLE? Let the Simulation Decide
+
+```{r}
+set.seed(4750); low <- c(1e-6, 1e-6)
+est <- t(replicate(2000, {                     # 2000 samples of size 50
+  x <- rgamma(50, shape = 3, rate = 2); mom <- gamma_mom(x)
+  mle <- optim(mom, nll, x = x, method = "L-BFGS-B", lower = low)$par
+  c(MOM = mom[["shape"]], MLE = mle[["shape"]])
+}))
+rbind(bias = colMeans(est) - 3, se = apply(est, 2, sd), mse = colMeans((est - 3)^2))
+```
+
+```{r}
+#| label: mom-mle
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.14
+#| out-width: 80%
+par(mar = c(4.5, 6, .5, 1)); boxplot(est[, 2:1], horizontal = TRUE, col = c(sky, gold), las = 1, xlab = "estimate of r (true value 3)", cex.lab = 1.5, cex.axis = 1.5, lwd = 2); abline(v = 3, lwd = 4, lty = 2, col = orange)
+```
+
+- Both are biased upward here. The MLE has the smaller se **and** the smaller MSE.
+
+::: notes
+- Theory: for large n the MLE is nearly unbiased and normal, and it has the smallest asymptotic variance. The simulation shows what happens at n = 50.
+- The table answers the question for r = 3 and n = 50. For another r the numbers change. In quiz or homework answers, always say for which case you simulated.
+- Ratio of the MSE values: about 0.7. MOM needs roughly 40% more data for the same precision here.
+- Why does the MLE win? It uses sum log x and sum x, which contain all the information about r and lambda. The MOM uses the mean of x^2 instead, which is sensitive to large values.
+:::
+
+# Bayesian Estimation
+
+## Bayesian Methods
+
+$\theta$ is unknown, so we describe it by a **distribution**. The **prior** $\pi(\theta)$ says what we know before the data. Bayes' theorem turns it into the **posterior**:
+
+$$\pi(\theta\mid x)=\frac{f(x\mid\theta)\,\pi(\theta)}{m(x)},\qquad m(x)=\int f(x\mid\theta)\,\pi(\theta)\,d\theta .$$
+
+In short: **posterior $\propto$ likelihood $\times$ prior**. The **marginal density** $m(x)$ only makes the posterior integrate to 1, and with a computer we need no formula for it. Example: 7 hits in 10 free throws, prior $p\sim$ Beta(2, 2).
+
+```{r}
+p <- seq(0.0005, 0.9995, by = 0.001)                 # a grid of possible values of p
+prior <- dbeta(p, 2, 2)
+like <- dbinom(7, size = 10, prob = p)
+post <- like * prior / sum(like * prior)             # the sum plays the role of m(x)
+c(posterior.mean = sum(p * post), P.p.above.half = sum(post[p > 0.5]))
+```
+
+- The Bayes estimator is the **posterior mean**. The posterior also tells how likely $p>0.5$ is.
+
+::: notes
+- Why the mean? Among all estimates it has the smallest expected squared error under the posterior. The posterior median or mode are other choices.
+- In the frequentist view p is a fixed number, and "the probability that p > 0.5" makes no sense. In the Bayesian view it is the natural question.
+- The grid works for one or two parameters. With ten parameters the grid explodes, and Markov chain Monte Carlo takes over (Rizzo, Chapter 11).
+- Where does a prior come from? Earlier data, expert knowledge, or a deliberately flat choice.
+:::
+
+## Example: The Binomial Bayes Estimator
+
+For $X\sim\text{Bin}(n,p)$ the **conjugate** prior is Beta$(a,b)$: the posterior is again a beta distribution,
+
+$$\pi(p\mid x)\propto p^{x}(1-p)^{n-x}\cdot p^{a-1}(1-p)^{b-1}= p^{a+x-1}(1-p)^{b+n-x-1}:\ \ \text{Beta}(a+x,\,b+n-x)$$
+
+$$\delta^\pi=\E[p\mid x]=\frac{a+x}{a+b+n}=\frac{n}{a+b+n}\underbrace{\Big(\frac xn\Big)}_{\text{MLE}}+\frac{a+b}{a+b+n}\underbrace{\Big(\frac a{a+b}\Big)}_{\text{prior mean}}$$
+
+```{r}
+binom_bayes <- function(y, n, alpha = 1, beta = 1, level = 0.95) {
+  a <- alpha + y; b <- beta + n - y                  # posterior Beta(a, b)
+  c(mean = a / (a + b), var = a * b / ((a + b)^2 * (a + b + 1)),
+    lower = qbeta((1 - level) / 2, a, b), upper = qbeta((1 + level) / 2, a, b))
+}
+binom_bayes(7, 10, 2, 2)
+```
+
+- A **weighted average**: the prior counts like $a+b$ extra trials with $a$ successes.
+
+::: notes
+- Compare the mean 9/14 = 0.643 with the grid answer on the previous slide.
+- The weight of the MLE is n/(a+b+n), here 10/14. With much data the weight goes to 1 and the prior disappears.
+- The interval is a 95% credible interval: given the model and the prior, p is in it with probability 0.95. This is the sentence that people wrongly say about confidence intervals.
+:::
+
+## Two People, Two Priors, the Same Data
+
+```{r}
+#| label: prior-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.42
+#| fig-alt: A pessimist and an optimist update their beta priors with the same free throws, and their posterior densities move together as the data accumulate
+set.seed(4842); s <- rbinom(1000, 1, .7); p <- seq(0, 1, .002); pr <- rbind(c(2, 8), c(8, 2))
+for (k in c(0, 1, 2, 3, 5, 10, 20, 50, 100, 300, 1000)) {
+  h <- sum(s[seq_len(k)]); A <- pr[, 1] + h; B <- pr[, 2] + k - h; d <- sapply(1:2, function(j) dbeta(p, A[j], B[j])); par(mar = c(5, 1, 3.5, 1))
+  matplot(p, d / max(d), type = "l", lty = 1, lwd = 6, col = c(pink, "#0b76b3"), ylim = c(0, 1.5), xlab = "p, probability of a hit", ylab = "", yaxt = "n", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6,
+          main = if (k == 0) "Before any data: they disagree completely" else sprintf("Hits: %d of %d. Posterior means %.2f and %.2f, apart by %.3f", h, k, A[1] / (A[1] + B[1]), A[2] / (A[2] + B[2]), diff(A / (A + B))))
+  if (k > 0) abline(v = h / k, lwd = 3, lty = 2, col = navy)
+  legend("topleft", c("Pessimist, prior Beta(2, 8)", "Optimist, prior Beta(8, 2)", "MLE"), col = c(pink, "#0b76b3", navy), lty = c(1, 1, 2), lwd = 5, bty = "n", cex = 1.5)
+}
+```
+
+- With little data the **prior** dominates. With much data both people agree, and they agree with the MLE.
+
+::: notes
+- Ask before the first step: the first shot is shown to both. Who changes the opinion more?
+- The difference between the posterior means is 6 / (10 + n), whatever the data are. After 10 shots it is 0.3, after 1000 shots about 0.006.
+- Limits: a prior that gives probability 0 to a region can never learn that the truth is there.
+:::
+
+## The Bias-Variance Trade-off
+
+:::: {.columns}
+::: {.column width="47%"}
+Bayes estimators are **biased**. With $w=\frac{n}{a+b+n}$:
+
+$$\begin{aligned}\var(\delta^\pi)&=w^2\,\var(x/n)<\var(x/n)\\ \mse&=\E(\delta^\pi-p)^2=\text{variance}+\text{bias}^2\end{aligned}$$
+
+```{r}
+p <- seq(0, 1, length = 501); n <- 20
+a <- b <- 2; w <- n / (a + b + n)
+v <- p * (1 - p) / n     # MSE of the MLE
+bias <- (1 - w) * (a / (a + b) - p)
+mse.b <- w^2 * v + bias^2
+range(p[mse.b < v])      # Bayes better
+```
+:::
+::: {.column width="53%"}
+```{r}
+#| label: mse-curves
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.64
+par(mar = c(5, 5, 3, 1)); matplot(p, cbind(v, mse.b, w^2 * v), type = "l", lty = c(1, 1, 3), lwd = c(5, 5, 4), col = c(navy, orange, orange), xlab = "true p", ylab = "MSE", ylim = c(0, .018), main = "n = 20, prior Beta(2, 2)", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+legend("top", c("MLE x/n", "Bayes", "variance part of Bayes"), col = c(navy, orange, orange), lty = c(1, 1, 3), lwd = 5, bty = "n", cex = 1.5)
+```
+:::
+::::
+
+- A **small increase in bias** can give a **large decrease in variance**. Near the prior mean Bayes wins.
+
+::: question
+Where does the MLE win, and why? What happens to the picture for $n=200$?
+:::
+
+::: notes
+- The MLE wins for p below 0.20 or above 0.80: there the prior pulls hard in the wrong direction.
+- For n = 200 the weight w is 0.98, and the two curves are nearly the same.
+- The gap between the solid and the dotted orange line is the squared bias. It is 0 at p = 0.5.
+- Shrinking an estimate toward a fixed value to reduce the variance is exactly what ridge regression does in Lecture 5.
+:::
+
+## Group Activity: The Taxi Game
+
+::: activity
+[ ]{.timer minutes="9"} &nbsp; Groups of three: a **dealer** with a phone (R or a random number app) and two **estimators** with a laptop and paper.
+
+1. The dealer secretly chooses $N$ between 20 and 200, draws four numbers with `sample(1:N, 4, replace = TRUE)`, and reads them aloud.
+2. The estimators compute **three** estimates. Let $m$ be the largest number.
+   - method of moments $\tilde N=2\bar x-1$ and MLE $\hat N=m$ on paper;
+   - Bayes: `N <- max(20, m):200; sum(N * N^-4) / sum(N^-4)`
+3. The dealer reveals $N$. Write the three **errors** (estimate $-\,N$) in the table.
+4. Change the dealer. Play **three** rounds, then mark on the board which method was closest in each round.
+
+| Round | $N$ | $m$ | MOM error | MLE error | Bayes error |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | | | | | |
+:::
+
+::: notes
+- For a pair: one dealer, one estimator.
+- The dealer and the estimators need separate devices, because the call of sample() shows N. With one laptop only: clear the console (Ctrl + L) before it changes hands.
+- Before they start, ask why the Bayes line looks like this. The dealer chooses N between 20 and 200, so the prior is uniform on 20, ..., 200. The likelihood of four numbers is N^(-4) for N >= m. The posterior mean is sum N * N^(-4) / sum N^(-4).
+- Ask each group: which error is never positive? (The MLE error.) Did the method of moments ever give a value below m?
+- Dealers like N = 137 or 100, not really uniform. That is a nice discussion: what if your prior is wrong?
+:::
+
+## Checking the Activity: 20,000 Rounds
+
+```{r}
+taxi_est <- function(x) {
+  N <- max(20, x):200
+  c(MOM = 2 * mean(x) - 1, MLE = max(x), Bayes = sum(N * N^-4) / sum(N^-4))
+}
+set.seed(4750); N.true <- sample(20:200, 20000, replace = TRUE)
+err <- t(sapply(N.true, function(N) taxi_est(sample(1:N, 4, replace = TRUE)) - N))
+rbind(bias = colMeans(err), se = apply(err, 2, sd), rmse = sqrt(colMeans(err^2)),
+      closest = tabulate(apply(abs(err), 1, which.min), 3) / 20000)
+```
+
+- **MOM** is nearly unbiased but varies a lot. The **MLE** is never too large, and still has a smaller RMSE.
+- **Bayes** is best here because the prior is **right**: it knows how the dealer chooses $N$.
+
+::: question
+What would happen to the Bayes estimator if a dealer cheated and used $N=500$?
+:::
+
+::: notes
+- RMSE is the square root of the MSE, in taxis. Compare with the tally on the board.
+- With N = 500 the largest number is usually above 200, and max(20, m):200 even counts backwards. The prior gives probability 0 to the truth, so no data can repair it.
+- For the five taxis of the opening slide, Bayes with this prior (and five observations, so N^(-5)) gives about 115.
+- The row "closest" is the proportion of rounds that each method wins. A tie counts for the first method in the list. Ties are rare.
+:::
+
+## Quiz Practice (On Paper)
+
+About 10 minutes, no computer.
+
+::: question
+1. The numbers of e-mails in five hours are 2, 0, 3, 1, 4 (Poisson$(\lambda)$). Give the MOM estimate and the MLE of $\lambda$, and the MLE of $\P(X=0)$.
+2. $f(x\mid\theta)=\theta x^{\theta-1}$ for $0<x<1$, with $\E[X]=\theta/(\theta+1)$. Find the MOM estimator and the MLE of $\theta$, and evaluate both for the sample 0.5, 0.8.
+3. You observe 3 successes in 5 trials and use the prior Beta(1, 1). What is the posterior distribution and its mean? Is the posterior mean larger or smaller than the MLE, and why?
+:::
+
+::: grad
+4. For $X\sim\text{Bin}(n,p)$ and the prior Beta$(a,a)$, show that $a=\sqrt n/2$ gives a Bayes estimator whose MSE does **not depend on** $p$.
+:::
+
+::: notes
+- 1: both estimates are 2; exp(-2) = 0.135 by invariance.
+- 2: MOM: xbar / (1 - xbar) = 0.65 / 0.35 = 1.857. MLE: l = n log theta + (theta - 1) sum log x, so theta-hat = -n / sum log x = 2 / 0.916 = 2.183.
+- 3: Beta(4, 3), mean 4/7 = 0.571, smaller than 0.6, because it is pulled toward the prior mean 0.5.
+- 4: MSE = [n p (1 - p) + (a - 2 a p)^2] / (n + 2a)^2. With 4 a^2 = n the numerator is n p (1 - p) + n (1/2 - p)^2 = n/4.
+:::
+
+## Into the Package: `CompStat` 0.0.3
+
+::: checkpoint
+- `gamma_mom(x)`: method of moments for shape and rate
+- `gamma_mle(x)`: maximum likelihood with `optim()`, started at the MOM estimate, with standard errors and the log-likelihood
+- `binom_bayes(y, n, alpha, beta)`: posterior mean, variance and credible interval of a proportion
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+set.seed(4750)
+x <- rgamma(200, shape = 3, rate = 2)
+gamma_mle(x)
+binom_bayes(14, 20, alpha = 2, beta = 2)$interval
+```
+
+- `gamma_mle()` divides the data by their mean before it optimizes and transforms back. So it also works when the data are in the thousands.
+
+::: notes
+- The rescaling trick is worth a sentence. If X is Gamma(r, lambda), then X / c is Gamma(r, c lambda). Optimizers like parameters of similar size.
+:::
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+from scipy import optimize, stats
+rng = np.random.default_rng(4750)
+x = rng.gamma(shape=3, scale=1 / 2, size=200)          # numpy uses the SCALE 1 / rate
+
+def gamma_mom(x):
+    return np.array([x.mean() ** 2 / x.var(), x.mean() / x.var()])
+
+def nll(theta):
+    return -stats.gamma.logpdf(x, a=theta[0], scale=1 / theta[1]).sum()
+
+fit = optimize.minimize(nll, gamma_mom(x), method="L-BFGS-B", bounds=[(1e-6, None)] * 2)
+print("MOM", gamma_mom(x), " MLE", fit.x)
+print("posterior mean", stats.beta(2 + 7, 2 + 3).mean())
+```
+:::
+
+- `x.var()` divides by $n$ in numpy: that is $S_u^2$, just what the method of moments needs.
+- The full script `python/03-estimation.py` also plays the taxi game.
+
+## Summary
+
+- **MOM:** set moments equal and solve. Simple, a good starting value, can contradict the data.
+- **MLE:** maximize $l(\theta)=\sum\ln f(x_i\mid\theta)$ by calculus, by thinking about the edge, or with `optim()`.
+- **Bayes:** posterior $\propto$ likelihood $\times$ prior. For a proportion, the posterior mean is between MLE and prior mean.
+- **Compare** by simulation: bias, se, MSE. A little bias can pay off.
+
+::: prep
+**Linear regression (Lecture 4, Thursday).** Read Section 3.1, "Simple Linear Regression", in *An Introduction to Statistical Learning* (free at [statlearning.com](https://www.statlearning.com)), about 25 minutes. See the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html). Be ready to answer:
+
+1. Which sum does the least squares line make as small as possible? Write it with $y_i$, $\beta_0$, $\beta_1$, $x_i$.
+2. What does the standard error of the slope $\hat\beta_1$ tell us? Name one thing that makes it smaller.
+:::

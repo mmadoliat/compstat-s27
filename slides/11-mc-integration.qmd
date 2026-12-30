@@ -1,0 +1,884 @@
+---
+title: "Monte Carlo Integration 🎰"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/11-mc-integration/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 11: Monte Carlo Integration
+
+<h2> An integral is an average, and averages can be simulated </h2>
+<h2> Finite intervals and the normal cdf (Examples 6.1 - 6.4) </h2>
+<h2> The standard error: how much should we trust the answer? </h2>
+<h2> How many points, and in how many dimensions? </h2>
+
+::: notes
+- Textbook: Rizzo, Sections 6.1 and 6.2. Variance reduction (6.3 to 6.5) is Lecture 12, importance and stratified sampling (6.6 to 6.8) is Lecture 13.
+- Pacing (Tuesday, 75 min): Quiz 5 ~10 | festival problem and goals ~7 | integral = expectation, Examples 6.1 and 6.2, animation ~12 | normal cdf ~8 | standard error ~8 | hit-or-miss, group activity and check ~16 | which method is better ~6 | how many points, dimensions ~6 | wrap-up ~2.
+- If time is short, skip "Which Method for the Normal cdf?" and "Volume of a Ball", and show only the last frame of the second animation.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; grey <- "#E0E0E0"
+big <- list(cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6)
+```
+
+## Lost at the Festival
+
+:::: {.columns}
+::: {.column width="58%"}
+Two friends lose each other on a square festival ground of **1 km by 1 km**. The phones are dead, so each of them stands at a random place.
+
+::: question
+How far apart are they **on average**? Write down your guess in meters.
+:::
+
+The answer is an integral over all pairs of places:
+
+$$
+\theta=\int_0^1\!\!\cdots\!\int_0^1\!\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}\;dx_1dx_2dy_1dy_2 .
+$$
+
+- Four integrals and a square root. Who wants to do it by hand?
+:::
+::: {.column width="42%"}
+```{r}
+#| label: festival
+#| echo: false
+#| fig-width: 7.5
+#| fig-asp: 1
+#| out-width: 92%
+set.seed(4752); k <- 7
+P <- matrix(runif(4 * k), k)
+par(mfrow = c(1, 1), mar = c(1, 1, 3, 1), pty = "s")
+plot(NULL, xlim = 0:1, ylim = 0:1, xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "",
+     main = "Seven random pairs of friends", cex.main = 1.9)
+segments(P[, 1], P[, 2], P[, 3], P[, 4], lwd = 3, col = "grey55")
+points(P[, 1], P[, 2], pch = 21, bg = gold, col = navy, cex = 3, lwd = 2)
+points(P[, 3], P[, 4], pch = 21, bg = navy, col = navy, cex = 3, lwd = 2)
+```
+:::
+::::
+
+::: notes
+- Collect five or six guesses on the board. Typical guesses are 500 m and 700 m. The answer comes in two slides.
+- Largest possible distance: sqrt(2) = 1.414 km. The average is about 521 m.
+- Do not try to solve the integral. The point is that it is short to write and long to compute.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. write an integral as an **expected value** and estimate it by a **sample mean**;
+2. use the **mean-value** method and the **hit-or-miss** method on a finite interval;
+3. estimate a probability such as $\Phi(x)$ in two different ways;
+4. attach a **standard error** and a confidence interval to every simulated answer;
+5. compute **how many** random points are needed for a given precision.
+
+::: alert
+A simulated number without a standard error is only half an answer.
+:::
+
+## The Festival in Three Lines
+
+```{r}
+set.seed(4750)
+m <- 10000                                        # number of simulated pairs
+d <- sqrt((runif(m) - runif(m))^2 + (runif(m) - runif(m))^2)
+c(estimate = mean(d), exact = (2 + sqrt(2) + 5 * log(1 + sqrt(2))) / 15)
+```
+
+- About **521 meters**. The four `runif(m)` are $X_1, X_2, Y_1, Y_2$ for all $m$ pairs at once.
+- We replaced *"integrate over all pairs"* by *"average over many random pairs"*.
+
+::: question
+Usually we do not have the column `exact`. How could we find out from `d` alone how good the estimate is?
+:::
+
+::: notes
+- Compare with the guesses on the board.
+- The exact formula is known, but its derivation fills more than a page. The simulation needs no calculus and changes easily: a round festival ground, three friends, a wall in the middle.
+- Answer to the question: from the spread of the values in d. That is the standard error, later today.
+:::
+
+## An Integral Is an Expected Value
+
+If $X$ has density $f$, then for any function $g$
+
+$$
+\E[g(X)]=\int g(x)\,f(x)\,dx,\qquad\text{estimated by}\qquad
+\hat\theta=\overline{g(X)}=\frac1m\sum_{i=1}^m g(X_i),\quad X_1,\dots,X_m\iid f .
+$$
+
+- **Unbiased:** $\E[\hat\theta]=\frac1m\sum_{i=1}^m\E[g(X_i)]=\theta$ for every $m$.
+- **Consistent:** $\hat\theta\to\theta$ with probability 1 as $m\to\infty$ (Strong Law of Large Numbers).
+
+The work is to **recognize** a density inside the integral:
+
+::: midi
+| Integral | Density $f$ | Function $g$ | In R |
+|:--|:--|:--|:--|
+| $\int_0^1 e^{-x}\,dx$ | Uniform(0,1): $f(x)=1$ | $e^{-x}$ | `mean(exp(-runif(m)))` |
+| $\int_{0}^{\infty}\sqrt x\,e^{-x}\,dx$ | Exponential(1): $f(x)=e^{-x}$ | $\sqrt x$ | `mean(sqrt(rexp(m)))` |
+| $\P(Z\le 2)$ | N(0,1) | $I(x\le 2)$ | `mean(rnorm(m) <= 2)` |
+:::
+
+::: notes
+- Ask for the second row before showing it: "Which part of the integrand is a density we know?"
+- The second integral is Gamma(3/2) = sqrt(pi)/2, about 0.886. Good for a live check.
+- The split into f and g is not unique. That freedom is the whole idea of importance sampling in Lecture 13.
+:::
+
+## Example 6.1: Simple Monte Carlo on (0, 1)
+
+::: algo
+To estimate $\theta=\int_0^1 g(x)\,dx=\E[g(X)]$ with $X\sim\text{Uniform}(0,1)$:
+
+1. Generate $X_1,\dots,X_m$ from Uniform(0,1).
+2. Compute $\hat\theta=\overline{g(X)}=\frac1m\sum_{i=1}^m g(X_i)$.
+:::
+
+For $\theta=\int_0^1 e^{-x}\,dx=1-e^{-1}$:
+
+```{r}
+set.seed(4750)
+m <- 10000
+x <- runif(m)
+theta.hat <- mean(exp(-x))
+c(theta.hat = theta.hat, exact = 1 - exp(-1))
+```
+
+- **Picture:** $\overline{g(X)}$ is the **average height** of the curve. The base has length 1, so average height $\times$ base = area.
+
+::: notes
+- We start with an integral that we can solve, because then we can check the method.
+- Without set.seed() everybody gets a slightly different value. That is not a mistake.
+:::
+
+## Average Height Times Base
+
+```{r}
+#| label: height-anim
+#| opts.label: anim
+#| interval: 1.3
+#| fig-asp: 0.43
+#| fig-alt: Random heights under exp(-x) are averaged; the rectangle with the average height has the same area as the curve, and the band of two standard errors shrinks
+set.seed(4757); M <- 5000; g <- function(x) exp(-x); th <- 1 - exp(-1)
+x <- runif(M); y <- g(x); run <- cumsum(y) / 1:M
+s <- c(NA, sapply(2:M, function(i) if (i <= 400 || i %% 20 == 0) sd(y[1:i]) / sqrt(i) else NA))
+s <- approx(which(!is.na(s)), s[!is.na(s)], 1:M, rule = 2)$y
+xx <- seq(0, 1, .01)
+par(mfrow = c(1, 2))
+for (m in c(1:8, 15, 30, 60, 120, 250, 500, 1000, 2000, 5000)) {
+  par(mar = c(5, 5, 3.5, 1))
+  plot(NULL, xlim = 0:1, ylim = c(0, 1.05), xlab = "x", ylab = "g(x)", xaxs = "i", yaxs = "i", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6,
+       main = if (m == 1) sprintf("1 point: height %.3f", y[1]) else sprintf("%d heights: average %.3f", m, run[m]))
+  rect(0, 0, 1, run[m], col = "#FFCC0066", border = NA)
+  k <- min(m, 60); segments(x[1:k], 0, x[1:k], y[1:k], col = if (m <= 8) navy else "#00336655", lwd = if (m <= 8) 3 else 2)
+  if (m <= 60) points(x[1:k], y[1:k], pch = 21, bg = gold, col = navy, cex = 2, lwd = 2)
+  lines(xx, g(xx), lwd = 4, col = navy); abline(h = run[m], lwd = 4, col = orange)
+  plot(NULL, xlim = c(1, M), ylim = c(.3, 1), log = "x", xlab = "number of points m (log scale)", ylab = "estimate", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6,
+       main = if (m == 1) "One point: no standard error yet" else sprintf("Estimate %.3f, two standard errors %.3f", run[m], 2 * s[m]))
+  if (m > 1) polygon(c(2:m, m:2), c((run - 2 * s)[2:m], (run + 2 * s)[m:2]), col = sky, border = NA)
+  lines(1:m, run[1:m], lwd = 4, col = orange); points(m, run[m], pch = 19, col = orange, cex = 1.8)
+  abline(h = th, lwd = 3, lty = 2, col = navy)
+}
+```
+
+- Left: the yellow rectangle has the **average height** of the points seen so far. Right: estimate $\pm 2$ standard errors.
+
+::: notes
+- Step through the first eight frames by hand. Ask before each click: does the orange line move up or down?
+- The rectangle and the area under the curve become equal: the part of the curve above the line fills the gap below it.
+- Right panel: the band becomes narrow quickly at the beginning and slowly later. From 50 to 5000 points it shrinks by a factor of about 10, not 100.
+- The dashed line is the exact value 0.632.
+- From 120 points on, the left panel shows only the first 60 heights. The average uses all of them.
+:::
+
+## Example 6.2: A General Interval $(a,b)$
+
+Multiply and divide by $b-a$ to create the Uniform$(a,b)$ density:
+
+$$
+\theta=\int_a^b g(t)\,dt=(b-a)\int_a^b g(t)\,\underbrace{\frac1{b-a}}_{\text{density of }Y}dt=(b-a)\,\E[g(Y)],\qquad Y\sim\text{Uniform}(a,b).
+$$
+
+For $\theta=\int_2^4 e^{-x}\,dx=e^{-2}-e^{-4}$:
+
+```{r}
+set.seed(4750)
+m <- 10000
+x <- runif(m, min = 2, max = 4)
+theta.hat <- mean(exp(-x)) * 2                # base (4 - 2) times average height
+c(theta.hat = theta.hat, exact = exp(-2) - exp(-4))
+```
+
+::: question
+A classmate substitutes $y=(t-a)/(b-a)$ first and uses Uniform(0,1) numbers. Do the two of you get the same answer?
+:::
+
+::: notes
+- Most common mistake in homework: forgetting the factor b - a. Base times average height helps to remember it.
+- Substitution: t = a + (b-a)y, dt = (b-a)dy, so theta = integral over (0,1) of g(a + (b-a)y)(b-a) dy.
+- Answer: runif(m, a, b) computes a + (b - a) * runif(m), so with the same seed the answers are identical up to rounding. Without a common seed they have the same distribution.
+:::
+
+# An Unbounded Interval: the Normal cdf
+
+## Example 6.3: Change of Variables
+
+$$
+\Phi(x)=\int_{-\infty}^x\frac1{\sqrt{2\pi}}e^{-t^2/2}\,dt
+\qquad\text{There is no uniform distribution on }(-\infty,x).
+$$
+
+1. **Symmetry:** for $x>0$, half of the area is left of 0, so $\Phi(x)=0.5+\dfrac{\theta}{\sqrt{2\pi}}$ with $\theta=\displaystyle\int_0^x e^{-t^2/2}\,dt$.
+2. **Change of variables** $y=t/x$, $dt=x\,dy$, moves $(0,x)$ to $(0,1)$ for **every** $x$:
+
+$$
+\theta=\int_0^1 x\,e^{-(xy)^2/2}\,dy=\E\Big[x\,e^{-(xY)^2/2}\Big],\qquad Y\sim\text{Uniform}(0,1).
+$$
+
+3. For $x<0$ use $\Phi(x)=1-\Phi(-x)$.
+
+::: fact
+One sample $u_1,\dots,u_m$ from Uniform(0,1) now serves for all values of $x$ at the same time.
+:::
+
+::: notes
+- Write step 2 on the board slowly. Limits: t = 0 gives y = 0, t = x gives y = 1.
+- We could also sample from Uniform(0, x) directly. That is a homework exercise, so do not show it here.
+:::
+
+## Example 6.3: The Code
+
+```{r}
+x <- seq(.1, 2.5, length = 10)
+m <- 10000
+set.seed(4750)
+u <- runif(m)
+cdf <- numeric(length(x))
+for (i in 1:length(x)) {
+  g <- x[i] * exp(-(u * x[i])^2 / 2)          # m values, one for each u
+  cdf[i] <- mean(g) / sqrt(2 * pi) + 0.5
+}
+Phi <- pnorm(x)
+round(rbind(x, cdf, Phi), 3)
+```
+
+::: question
+Where are the errors largest: in the center or in the upper tail? Why could that be?
+:::
+
+::: notes
+- The errors grow with x. For small x the function x * exp(-(xy)^2/2) is almost flat in y, so all heights are nearly equal and the average has almost no error. For large x it is steep.
+- pnorm() is numerical and accurate to machine precision. We use it as the truth.
+:::
+
+## Example 6.4: Just Count
+
+The integrand of $\Phi$ is a density that we can **sample**. For $Z\sim N(0,1)$
+
+$$
+\Phi(x)=\P(Z\le x)=\E\big[I(Z\le x)\big],\qquad \widehat{\Phi(x)}=\frac1m\sum_{i=1}^m I(z_i\le x)=\text{proportion of } z_i\le x .
+$$
+
+```{r}
+set.seed(4750)
+z <- rnorm(m)
+dim(x) <- length(x)
+p <- apply(x, MARGIN = 1, FUN = function(x, z) mean(z < x), z = z)
+x <- as.vector(x)
+round(rbind(x, cdf, p, Phi), 3)
+```
+
+- Near the center `cdf` is closer to `Phi`. And in the upper tail? To decide we need **standard errors**.
+
+::: notes
+- Advantage of counting: no symmetry, no substitution, any x.
+- mean() of a logical vector is the proportion of TRUE.
+- dim(x) turns the vector into a 1-dimensional array, because apply() needs a dim attribute. sapply(x, function(a) mean(z < a)) does the same job.
+- z < x and z <= x agree for a continuous distribution.
+- In the run printed in the textbook, counting is better in the upper tail. One run cannot decide it. We compute both standard errors after the activity: the two methods are equally good near x = 1.8.
+:::
+
+# How Much Can We Trust It?
+
+## The Standard Error of $\hat\theta$
+
+Let $\sigma^2=\var(g(X))$. The $X_i$ are independent, so
+
+$$
+\var(\hat\theta)=\var\Big(\frac1m\sum_{i=1}^m g(X_i)\Big)=\frac{m\,\sigma^2}{m^2}=\frac{\sigma^2}m,
+\qquad
+\se(\hat\theta)=\frac{\sigma}{\sqrt m}.
+$$
+
+We do not know $\sigma$, but the values $g(x_1),\dots,g(x_m)$ show it. The plug-in estimate (6.3) is
+
+$$
+\widehat{\se}(\hat\theta)=\frac{\hat\sigma}{\sqrt m}=\frac1m\Big\{\sum_{i=1}^m\big[g(x_i)-\overline{g(x)}\big]^2\Big\}^{1/2}.
+$$
+
+By the Central Limit Theorem $\hat\theta$ is approximately normal, so $\;\hat\theta\pm z_{\alpha/2}\,\widehat{\se}(\hat\theta)\;$ is an approximate confidence interval.
+
+::: danger
+On $(a,b)$ the factor belongs to the standard error too: $\;\widehat{\se}=(b-a)\,\hat\sigma/\sqrt m$.
+:::
+
+::: notes
+- sigma describes one value g(X); it does not change with m. The standard error describes the average.
+- R's sd() divides by m - 1 and (6.3) divides by m. For m = 10,000 nobody can see the difference.
+- The interval is about the simulation error only. It says nothing about whether the model behind the integral is right.
+:::
+
+## Example 6.5: Error Bounds for $\Phi(2)$ and $\Phi(2.5)$
+
+```{r}
+bounds <- function(x, z) {
+  g <- (z < x)                                # the indicator function
+  v <- mean((g - mean(g))^2) / length(z)      # estimated variance (6.1)
+  cdf <- mean(g)
+  c(x = x, cdf = cdf, v = v, lower = cdf - 1.96 * sqrt(v),
+    upper = cdf + 1.96 * sqrt(v), exact = pnorm(x))
+}
+set.seed(4750)
+z <- rnorm(10000)
+rbind(bounds(2, z), bounds(2.5, z))
+```
+
+- $I(Z\le x)$ is 1 with probability $p=\Phi(x)$ and 0 otherwise, so $\sigma^2=p(1-p)$. Theory for $x=2$: `v` = `r sprintf("%.3e", pnorm(2) * pnorm(-2) / 10000)`.
+
+::: question
+For which $x$ is the counting method **least** precise?
+:::
+
+::: notes
+- p(1 - p) is largest for p = 1/2, that is x = 0. So 1/(4m) is a safe upper bound for the variance.
+- Check that both intervals contain the exact value. In about 5% of all runs they would not.
+:::
+
+## One Function for Every Finite Interval
+
+```{r}
+mc_integrate <- function(g, a, b, m = 10000, level = 0.95) {
+  x <- runif(m, a, b)
+  y <- (b - a) * g(x)                         # each point gives one estimate
+  se <- sd(y) / sqrt(m)
+  ci <- mean(y) + c(-1, 1) * qnorm((1 + level) / 2) * se
+  list(estimate = mean(y), se = se, ci = ci)
+}
+arc <- function(x) sqrt(1 + cos(x)^2)         # length of the curve y = sin(x)
+set.seed(4750)
+round(c(unlist(mc_integrate(arc, 0, pi)), integrate = integrate(arc, 0, pi)$value), 4)
+```
+
+- The length of one arch of the sine curve has **no** formula with elementary functions. We do not need one: simulation and R's numerical `integrate()` agree within two standard errors.
+
+::: notes
+- Curve length: integral of sqrt(1 + f'(x)^2). It is the length of string you need to lay along the curve from 0 to pi.
+- g must be vectorized: it gets the whole vector x. A common error is a function that returns one number, for example function(x) 1. The package version checks this.
+:::
+
+# Hit or Miss
+
+## Areas by Throwing Points
+
+:::: {.columns}
+::: {.column width="55%"}
+::: algo
+A region $A$ lies inside a box $B$ whose area $|B|$ we know.
+
+1. Throw $m$ points uniformly into the box.
+2. Count the hits: $\;\hat p=\dfrac{\text{points in } A}{m}$.
+3. $\hat\theta=|B|\,\hat p$, $\quad\widehat{\se}(\hat\theta)=|B|\sqrt{\dfrac{\hat p(1-\hat p)}m}$.
+:::
+
+- Each throw is a coin flip with success probability $p=|A|/|B|$. The number of hits is **Binomial**$(m,p)$.
+- Example 6.4 is the same idea: throw $z_i$ on the line, count how many land left of $x$.
+:::
+::: {.column width="45%"}
+```{r}
+#| label: hit-picture
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.86
+set.seed(4750); X <- runif(60); Y <- runif(60); hit <- Y <= exp(-X); xx <- seq(0, 1, .01)
+par(mfrow = c(1, 1), mar = c(5, 5, 3.5, 1), pty = "m")
+plot(NULL, xlim = 0:1, ylim = 0:1, xaxs = "i", yaxs = "i", xlab = "x", ylab = "y", cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.8,
+     main = sprintf("%d of 60 points are hits: %.3f", sum(hit), mean(hit)))
+polygon(c(0, xx, 1), c(0, exp(-xx), 0), col = "#A7D5E888", border = NA); lines(xx, exp(-xx), lwd = 4, col = navy)
+points(X, Y, pch = 21, cex = 2.2, lwd = 2, bg = ifelse(hit, gold, "white"), col = ifelse(hit, navy, "grey50"), xpd = NA)
+```
+:::
+::::
+
+::: notes
+- The box must contain the region. Its area must be known.
+- In the figure the region is the area under exp(-x), so the exact answer is 0.632 again.
+- This slide has everything the groups need for the activity: p-hat, the area, and the standard error.
+:::
+
+## Group Activity: How Large Is the Lake?
+
+:::: {.columns}
+::: {.column width="57%"}
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three. The map is 1000 m by 1000 m, so the box is **100 hectares**.
+
+1. Each of you gets **10 random points** from the last four digits of ten phone numbers in your contacts: 4173 means $x=41$, $y=73$. (Or use R.)
+2. Find your points on the map and count your hits.
+3. Compute your own estimate $100\,\hat p$ in hectares and its standard error.
+4. Combine the group ($m=30$): estimate and standard error again.
+5. On the board: **hits out of 30**, estimate, standard error.
+:::
+:::
+::: {.column width="43%"}
+```{r}
+#| label: lake-map
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 1
+r.lake <- function(t) 36 + 6 * cos(2 * t) + 4 * sin(3 * t)       # shore in polar coordinates
+inside <- function(x, y) sqrt((x - 50)^2 + (y - 52)^2) <= r.lake(atan2(y - 52, x - 50))
+lake <- function(...) {
+  t <- seq(0, 2 * pi, length = 400)
+  plot(NULL, xlim = c(0, 100), ylim = c(0, 100), xaxs = "i", yaxs = "i", axes = FALSE, xlab = "", ylab = "", ...)
+  polygon(50 + r.lake(t) * cos(t), 52 + r.lake(t) * sin(t), col = sky, border = navy, lwd = 4)
+  abline(h = seq(5, 95, 10), v = seq(5, 95, 10), col = "grey85"); abline(h = seq(0, 100, 10), v = seq(0, 100, 10), col = "grey55")
+  axis(1, seq(0, 100, 10), cex.axis = 1.6); axis(2, seq(0, 100, 10), las = 1, cex.axis = 1.6); box(lwd = 2)
+}
+par(mfrow = c(1, 1), mar = c(3, 3.5, 1, 1.5), pty = "s"); lake()
+```
+:::
+::::
+
+::: notes
+- Pairs work too: 15 points each. In R: sample(0:99, 20, replace = TRUE), two numbers per point. Without a phone or a computer: the last digits of prices, page numbers, or a table of random digits.
+- One worked point first: 41, 73 is in the lake. A point on the shore: decide quickly and move on.
+- Expected values: a single student gets a standard error near 15 hectares, a group of 30 points near 9.
+- Collect the hits in a table on the board, add them, and compute the class estimate together. With six groups m = 180 and the standard error is about 3.7.
+- Discussion: are phone digits uniform? Last digits are close to uniform. First digits (area codes) would be terrible. Colleagues in the same office can have consecutive numbers.
+- Common mistakes: dividing by sqrt(100) instead of sqrt(m); forgetting the factor 100.
+:::
+
+## Checking the Activity
+
+```{r}
+set.seed(4750)
+hits <- replicate(6, sum(inside(runif(30, 0, 100), runif(30, 0, 100))))     # 6 groups
+p <- c(hits / 30, sum(hits) / 180)                                          # last: class
+se <- 100 * sqrt(p * (1 - p) / c(rep(30, 6), 180))
+round(rbind(hits = c(hits, sum(hits)), estimate = 100 * p, se), 1)
+```
+
+```{r}
+#| label: lake-check
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.175
+#| out-width: 86%
+par(mfrow = c(1, 1), mar = c(4.2, 7, .3, 1), pty = "m"); truth <- pi * (36^2 + 26) / 100
+plot(100 * p, 7:1, xlim = c(8, 72), ylim = c(.6, 7.4), type = "n", yaxt = "n", ylab = "", xlab = "hectares", cex.lab = 1.5, cex.axis = 1.4)
+abline(v = truth, lwd = 3, lty = 2, col = navy)
+segments(100 * p - 2 * se, 7:1, 100 * p + 2 * se, 7:1, lwd = c(rep(7, 6), 12), col = c(rep(sky, 6), gold))
+points(100 * p, 7:1, pch = 19, cex = 1.8, col = c(rep(navy, 6), orange)); axis(2, 7:1, c(paste("group", 1:6), "class"), las = 1, cex.axis = 1.2, tick = FALSE)
+```
+
+- True area: `r round(truth, 1)` hectares (dashed). Six times the points: se divided by $\sqrt 6\approx 2.4$, not by 6.
+
+::: notes
+- Replace the simulated hits by the numbers from the board and run the chunk again.
+- The shore in polar coordinates is r(t) = 36 + 6 cos(2t) + 4 sin(3t). Its area: one half of the integral of r^2 = pi(36^2 + (6^2 + 4^2)/2), in units of 1/100 hectare.
+- With six intervals of about 95% it is not strange if one of them misses.
+:::
+
+## Two Methods, the Same Area
+
+```{r}
+#| label: hitmean-anim
+#| opts.label: anim
+#| interval: 1.4
+#| fig-asp: 0.43
+#| fig-alt: Hit-or-miss points on the left and mean-value heights on the right for the same x values, then histograms of 2000 repeated estimates
+set.seed(4751); M <- 200; g <- function(x) exp(-x); X <- runif(M); Y <- runif(M); hit <- Y <= g(X)
+frame <- function(lab) { plot(NULL, xlim = 0:1, ylim = 0:1, xaxs = "i", yaxs = "i", xlab = "x", ylab = "", main = lab, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6)
+  polygon(c(0, xx, 1), c(0, g(xx), 0), col = "#A7D5E866", border = NA); lines(xx, g(xx), lwd = 4, col = navy) }
+par(mfrow = c(1, 2))
+for (m in c(1:6, 10, 20, 50, 100, 200)) {
+  par(mar = c(5, 3, 3.5, 1.5)); i <- 1:m
+  frame(sprintf("Hit-or-miss: %d of %d hits, estimate %.3f", sum(hit[i]), m, mean(hit[i])))
+  points(X[i], Y[i], pch = 21, cex = if (m > 20) 1.5 else 2.4, lwd = 2, bg = ifelse(hit[i], gold, "white"), col = ifelse(hit[i], navy, "grey50"), xpd = NA)
+  frame(sprintf("Mean value: average of %d height%s = %.3f", m, if (m > 1) "s" else "", mean(g(X[i]))))
+  segments(X[i], 0, X[i], g(X[i]), lwd = if (m > 20) 1 else 3, col = if (m > 20) "#00336666" else navy)
+  points(X[i], g(X[i]), pch = 21, cex = if (m > 20) 1.5 else 2.4, lwd = 2, bg = gold, col = navy, xpd = NA)
+}
+rep.hit <- replicate(2000, mean(runif(100) <= g(runif(100)))); rep.mean <- replicate(2000, mean(g(runif(100))))
+for (k in 1:2) { v <- list(rep.hit, rep.mean)[[k]]
+  hist(v, breaks = seq(.4, .84, .01), col = c(sky, gold)[k], border = "white", ylim = c(0, 480), yaxt = "n", ylab = "", xlab = "estimate from 100 points", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6,
+       main = sprintf("%s: 2000 repetitions, sd = %.3f", c("Hit-or-miss", "Mean value")[k], sd(v)))
+  abline(v = 1 - exp(-1), lwd = 3, lty = 2, col = navy) }
+```
+
+- The **same** $x$ values are used on both sides. Hit-or-miss also draws a random height $y$.
+
+::: notes
+- Ask at m = 5: what does the left panel know about the point at x? Only yes or no. The right panel knows the height.
+- The last frame repeats the whole experiment 2000 times with 100 points each. Both histograms are centered at 0.632, so both methods are unbiased. The spread is different.
+- Before the last frame let the class vote: which histogram is narrower, and by how much?
+:::
+
+## Which Method Is More Efficient?
+
+$\hat\theta_1$ is **more efficient** than $\hat\theta_2$ if $\;\var(\hat\theta_1)/\var(\hat\theta_2)<1$. For one point under $g(x)=e^{-x}$:
+
+```{r}
+theta <- 1 - exp(-1)
+v.hit <- theta * (1 - theta)                  # variance of I(Y <= g(X))
+v.mean <- (1 - exp(-2)) / 2 - theta^2         # E[g(X)^2] - theta^2
+c(hit.or.miss = v.hit, mean.value = v.mean, ratio = v.hit / v.mean)
+```
+
+- For the same standard error, hit-or-miss needs about **7 times** as many points, and each point costs two random numbers instead of one.
+- **Reason:** given $X=x$, a hit is a coin flip with probability $g(x)$. The mean-value method uses $g(x)$ itself, so one source of randomness disappears.
+
+::: fact
+If $0\le g\le 1$ on $(0,1)$, the mean-value estimator never has a larger variance than hit-or-miss in the unit square.
+:::
+
+::: notes
+- E[g(X)^2] is the integral of exp(-2x) from 0 to 1.
+- Hit-or-miss is still useful: for the lake we have no function g, we can only ask "inside or outside?".
+- The proof of the fact is the MSSC question on the quiz-practice slide.
+:::
+
+## Which Method for the Normal cdf?
+
+:::: {.columns}
+::: {.column width="42%"}
+Standard errors of the two estimates of $\Phi(x)$, both with $m=10000$:
+
+- **uniform:** heights $x\,e^{-(xu)^2/2}$ (Example 6.3)
+- **counting:** $I(z\le x)$ (Example 6.4)
+
+::: question
+Near 0 the uniform method wins, but in the tail **counting** wins. Why is this not a contradiction to the last slide?
+:::
+:::
+::: {.column width="58%"}
+```{r}
+#| label: phi-se
+#| echo: false
+#| fig-width: 9.5
+#| fig-asp: 0.72
+m <- 10000; x <- seq(0, 3, length = 301)                            # exact standard errors
+v1 <- x * (pnorm(x * sqrt(2)) - .5) / (2 * sqrt(pi)) - (pnorm(x) - .5)^2     # Var(x * phi(x * U))
+se1 <- sqrt(pmax(v1, 0) / m); se2 <- sqrt(pnorm(x) * pnorm(-x) / m)          # uniform, counting
+par(mfrow = c(1, 1), mar = c(5, 5.5, 3, 1), pty = "m")
+plot(x, 1000 * se1, type = "l", lwd = 5, col = orange, ylim = c(0, 5.2), xlab = "x", ylab = "standard error x 1000", cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.7, main = "Precision depends on x")
+lines(x, 1000 * se2, lwd = 5, col = navy)
+text(c(1.95, .5), c(4.3, 4.95), c("uniform (6.3)", "counting (6.4)"), col = c(orange, navy), cex = 1.7, font = 2, pos = 4, offset = 0)
+abline(v = x[which(se1 > se2)[1]], lty = 2, lwd = 3, col = "grey50")
+```
+:::
+::::
+
+::: notes
+- The curves show the exact standard errors. They cross at x = 1.79.
+- Both methods use one random number per point, so the comparison at equal m is fair.
+- Answer: the fact compares two methods that sample the same box uniformly. Here the counting method samples from the normal distribution. For large x almost every z is a hit, and p(1 - p) goes to 0. The heights of the uniform method range from x down to nearly 0.
+- Lesson: the best method depends on the problem. Compute the standard error of both.
+:::
+
+## How Many Points? The $1/\sqrt m$ Law
+
+:::: {.columns}
+::: {.column width="54%"}
+For an error of at most $\varepsilon$ with confidence $1-\alpha$ we need
+
+$$
+z_{\alpha/2}\frac{\sigma}{\sqrt m}\le\varepsilon
+\;\Longleftrightarrow\;
+m\ge\Big(\frac{z_{\alpha/2}\,\sigma}{\varepsilon}\Big)^2 .
+$$
+
+The festival, with $\sigma$ from our 10,000 pairs:
+
+```{r}
+sigma <- sd(d)
+eps <- c(10, 1, 0.1)            # meters
+m <- (1.96 * 1000 * sigma / eps)^2
+data.frame(eps, m = ceiling(m))
+```
+
+::: alert
+One more digit costs **100 times** more points.
+:::
+:::
+::: {.column width="46%"}
+```{r}
+#| label: rate
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.82
+set.seed(4750); ms <- round(10^seq(1, 4.5, length = 15)); g <- function(u) exp(-u)
+s <- sapply(ms, function(m) sd(replicate(300, mean(g(runif(m))))))
+par(mfrow = c(1, 1), mar = c(5, 5.5, 3, 1), pty = "m")
+plot(ms, s, log = "xy", pch = 21, bg = gold, col = navy, cex = 2.4, lwd = 2, xlab = "m", ylab = "sd of the estimate", cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.7, main = "Slope -1/2 on the log-log scale")
+lines(ms, sqrt(v.mean / ms), lwd = 4, col = orange)
+```
+:::
+::::
+
+::: notes
+- A pilot sample gives sigma. The textbook uses the version without z: the standard error is at most e if m is at least sigma^2 / e^2.
+- In the plot each dot is the standard deviation of 300 repeated estimates of Example 6.1, the line is sigma / sqrt(m).
+- Going from 10 m to 1 m multiplies m by 100. Going from a standard error of 0.01 to 0.0001 would need 10,000 times more points.
+- Two ways out: buy more computers, or make sigma smaller. The second way is Lecture 12.
+:::
+
+## In One Dimension a Grid Wins
+
+The midpoint rule puts the $n$ points on a regular grid instead of random places:
+
+```{r}
+midpoint <- function(n) mean(exp(-(1:n - 0.5) / n))
+n <- c(10, 100, 1000)
+rbind(n = n,
+      error.grid = abs(sapply(n, midpoint) - (1 - exp(-1))),
+      se.random = sqrt(v.mean / n))
+```
+
+- For a smooth function the grid error falls like $1/n^2$, the random error only like $1/\sqrt n$.
+
+::: question
+So why do we use random points at all? How many points does a grid with 10 points per axis need for the festival problem, and how many in 10 dimensions?
+:::
+
+- For one-dimensional smooth integrals use `integrate()`. Numerical integration is Lecture 23.
+
+::: notes
+- Festival: 4 dimensions, 10^4 = 10,000 points. In 10 dimensions 10^10 points. At a million evaluations per second that is almost three hours for ten values per axis.
+- In statistics high dimensions are normal: an expected value over a sample of size n = 50 is a 50-dimensional integral.
+:::
+
+## Volume of a Ball in $d$ Dimensions
+
+```{r}
+ball <- function(d, N = 1e5) {
+  k <- floor(N^(1 / d))                                  # grid points per axis
+  s <- ((2 * (1:k) - 1) / k - 1)^2; r2 <- 0
+  for (j in 1:d) r2 <- as.vector(outer(r2, s, "+"))      # all k^d grid points
+  p <- mean(rowSums(matrix(runif(N * d, -1, 1), N)^2) <= 1)
+  c(d = d, k = k, grid = 2^d * mean(r2 <= 1), MC = 2^d * p,
+    se = 2^d * sqrt(p * (1 - p) / N), exact = pi^(d / 2) / gamma(d / 2 + 1))
+}
+set.seed(4750)
+round(t(sapply(c(2, 4, 6, 10), ball)), 3)
+```
+
+- Same budget: at most 100,000 points. The grid falls apart when only a few points per axis are left. Monte Carlo keeps the rate $1/\sqrt m$ in **every** dimension.
+- But for $d=10$ only `r round(100 * (pi^5 / gamma(6)) / 2^10, 2)`% of the points are hits, so the **relative** error is large. See Lecture 13.
+
+::: notes
+- For d = 10 the ball fills only 0.25% of the cube, so 100,000 points give about 250 hits. The relative error is sqrt((1 - p) / (p m)).
+- That is the weak point of simple Monte Carlo: rare hits. Importance sampling in Lecture 13 repairs it.
+- The code is to read at home. In class show only the table.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. A box has area 20. Of $m=400$ random points, 100 fall into the region $A$. Estimate the area of $A$ and its standard error.
+2. Four points from Uniform(1,3) give the values $g(x_i)=2,\,3,\,5,\,6$. Estimate $\int_1^3 g(x)\,dx$ and the standard error.
+3. With $m=1000$ points the standard error is 0.02. How many points are needed for 0.005?
+:::
+
+::: grad
+4. Let $0\le g(x)\le 1$ on $(0,1)$. Show that $\;\var(\hat\theta_{\text{hit}})-\var(\hat\theta_{\text{mean}})=\dfrac1m\displaystyle\int_0^1 g(x)\big(1-g(x)\big)\,dx\;$ and explain what follows.
+:::
+
+::: notes
+- 1: p-hat = 0.25, area 5, se = 20 * sqrt(0.25 * 0.75 / 400) = 0.433.
+- 2: average height 4, estimate 2 * 4 = 8. sd = sqrt(10/3) = 1.826, se = 2 * 1.826 / 2 = 1.826. With division by m instead of m - 1: sd = 1.581, se = 1.581. Both are accepted.
+- 3: four times smaller needs 16 times more points: 16,000.
+- 4: the variances are (theta - theta^2)/m and (integral of g^2 - theta^2)/m. The difference is (theta - integral of g^2)/m, which is the integral of g(1 - g) divided by m. It is never negative, and it is 0 only if g takes only the values 0 and 1.
+:::
+
+## Into the Package: `CompStat` 0.0.11
+
+::: checkpoint
+- `mc_integrate(g, a, b, m, level)`: mean-value estimate of $\int_a^b g(x)\,dx$ with standard error and confidence interval. The interval must be finite and `g` must accept a vector.
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+set.seed(4750)
+mc_integrate(function(x) sqrt(1 + cos(x)^2), 0, pi)
+mc_integrate(function(x) 1, 0, 2)          # error message: g must return m values
+```
+
+::: your-turn
+Look at the source with `mc_integrate` (no parentheses). Which lines do the statistics and which lines only protect the user?
+:::
+
+::: notes
+- function(x) 1 returns one number for the whole vector. Vectorize() or rep(1, length(x)) repairs it.
+:::
+
+## The Same Idea in Python
+
+```python
+import numpy as np
+
+def mc_integrate(g, a, b, m=10_000, rng=None):
+    rng = np.random.default_rng() if rng is None else rng
+    y = (b - a) * g(rng.uniform(a, b, size=m))
+    estimate, se = y.mean(), y.std(ddof=1) / np.sqrt(m)
+    return estimate, se, (estimate - 1.96 * se, estimate + 1.96 * se)
+
+rng = np.random.default_rng(4750)
+est, se, ci = mc_integrate(lambda x: np.exp(-x), 2, 4, rng=rng)
+print(f"Example 6.2: {est:.4f} (se {se:.4f})")
+```
+
+- `rng.uniform(a, b, size=m)` is `runif(m, a, b)`, and `ddof=1` gives R's `sd()`.
+- The full script also has the normal cdf, the lake and the ball: `python/11-mc-integration.py`.
+
+## Summary
+
+- **Integral = expected value**, estimated by a sample mean: $\;\int_a^b g=(b-a)\,\E[g(X)]$ with $X\sim$ Uniform$(a,b)$.
+- **Standard error** $=\sigma/\sqrt m$, estimated from the same simulated values. Report it every time.
+- **Hit-or-miss** needs only "inside or outside". The mean-value method uses more information.
+- One more digit costs 100 times more points, in every dimension.
+
+::: prep
+**Variance reduction (Lecture 12).** Read Rizzo, Section 6.3, Section 6.4 (you may skip the proof of Proposition 6.1) and Section 6.5 up to Example 6.7, and be ready to answer:
+
+1. $U_1$ and $U_2$ have the same variance. When is $\var\big(\frac{U_1+U_2}2\big)$ **smaller** than for independent variables?
+2. What do we have to **know** about $f(X)$ before we can use it as a control variate?
+
+Reading plan and more questions: [prep page](https://mmadoliat.github.io/compstat-s27/prep.html).
+:::

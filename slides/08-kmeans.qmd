@@ -1,0 +1,845 @@
+---
+title: "K-Means Clustering 🧲"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/08-kmeans/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 8: K-Means Clustering
+
+<h2> Groups that nobody has labeled </h2>
+<h2> A criterion, and why we cannot try everything </h2>
+<h2> The K-means algorithm: two easy steps, repeated </h2>
+<h2> Bad starts, scaling, outliers </h2>
+
+::: midi
+Based on Ryan Tibshirani's class notes on data mining
+:::
+
+::: notes
+- Source: our 2025 slides (first half of the clustering lecture), which are based on Ryan Tibshirani's data mining class notes. The figures are redrawn with live code; the n = 300 example uses the data of our old script kmeans-exmp.R (same seed), so it is the picture of the old slides.
+- Pacing (75 min, Thursday, no quiz): colors opening and goals ~6 | clustering vs classification ~4 | scatter and the five points ~8 | enumeration ~4 | rewriting the criterion ~7 | algorithm and animation ~9 | code ~4 | group activity and check ~14 | properties, bad start, many starts ~10 | scaling ~3 | K-medoids and wrong tool ~4 | wrap-up ~2.
+- To read at home, not in the plan: "Back to the Colors" (show the figure if there is a minute), "Quiz Practice".
+- If time is short, skip the code slide and "When K-Means Is the Wrong Tool" (it returns at the beginning of Lecture 9).
+:::
+
+```{r}
+#| include: false
+library(png)                        # reads the picture
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"; purple <- "#7A3E9D"; green <- "#2E8B57"
+pal <- c(navy, orange, green, pink)
+seal <- readPNG("mu-bg.png")[seq(44, 330, 2), seq(808, 1114, 2), 1:3]      # every 2nd pixel of the seal
+show_image <- function(P, main = "") { plot(NULL, xlim = c(0, dim(seal)[2]), ylim = c(0, dim(seal)[1]), axes = FALSE, asp = 1, xlab = "", ylab = "", main = main, cex.main = 2.2)
+  rasterImage(array(P, dim(seal)), 0, 0, dim(seal)[2], dim(seal)[1], interpolate = FALSE) }
+P <- matrix(seal, ncol = 3, dimnames = list(NULL, c("red", "green", "blue")))
+recolor <- function(k) { set.seed(4750); f <- kmeans(P, k, nstart = 5, iter.max = 50); f$centers[f$cluster, ] }
+```
+
+## How Few Colors Do You Need?
+
+```{r}
+#| label: colors-open
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.36
+#| out-width: 76%
+par(mfrow = c(1, 2), mar = c(0, 0, 3, 0)); show_image(P, sprintf("The original: %s colors", format(nrow(unique(round(255 * P))), big.mark = ","))); show_image(recolor(2), "The best 2 colors")
+```
+
+This picture has `r format(nrow(P), big.mark = ",")` pixels. Each pixel is three numbers (red, green, blue): a point in $\R^3$.
+
+::: question
+We may keep only $K$ colors, and every pixel gets the closest one. How large must $K$ be so that nobody in the last row sees a difference? Write down your guess.
+:::
+
+- We need $K$ **groups** of similar pixels. Nobody has labeled the pixels.
+
+::: notes
+- Collect guesses. Many say 50 or 100. K = 8 is hard to distinguish from the original (slide "Back to the Colors").
+- This is called vector quantization: we store one small number per pixel and a table with K colors.
+- The same problem with customers, genes or documents in place of pixels: find groups of similar objects.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. tell **clustering** from classification;
+2. compute the **within-cluster variation** in two ways, by hand and in R;
+3. run the **K-means** algorithm on paper, and program it;
+4. explain why it always **stops**, and why it may stop at a **bad** solution;
+5. use `kmeans()` with sensible choices: many starts, scaled variables.
+
+::: alert
+Next time: hierarchical clustering, which does not need $K$ in advance, and ways to choose $K$.
+:::
+
+## Don't Confuse Clustering and Classification!
+
+:::: {.columns}
+::: {.column width="50%"}
+**Classification (supervised)**
+
+- The groups are **known**.
+- We learn a rule to classify **future** data.
+- Example: images of digits with labels 0 to 9.
+:::
+::: {.column width="50%"}
+**Clustering (unsupervised)**
+
+- The groups are **unknown**.
+- We learn the groups themselves.
+- Example: customers of a new store.
+:::
+::::
+
+```{r}
+#| label: cluster-vs-class
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.27
+#| out-width: 82%
+set.seed(4750); B3 <- rbind(c(0, 2.6), c(3, 2.8), c(1.8, 0))[rep(1:3, each = 18), ] + matrix(rnorm(108, sd = .45), 54)
+par(mfrow = c(1, 2), mar = c(1, 1, 3, 1)); f <- kmeans(B3, 3, nstart = 10)
+plot(B3, pch = 22, bg = "grey75", cex = 2.4, axes = FALSE, frame = TRUE, main = "What we observe", cex.main = 1.8)
+plot(B3, pch = 22, bg = c(gold, orange, navy)[f$cluster], cex = 2.4, axes = FALSE, frame = TRUE, main = "What clustering finds", cex.main = 1.8)
+```
+
+::: question
+Can we compute an error rate for the picture on the right?
+:::
+
+::: notes
+- Answer: no. There is no truth to compare with. That makes clustering hard to judge, and it is why we need a criterion.
+- Ask for examples from their majors. Is it a clustering or a classification problem? "Spam or not" is classification; "types of spam" is clustering.
+:::
+
+## Dissimilarity and Within-Cluster Scatter
+
+- Observations $X_1,\dots,X_n$ and **dissimilarities** $d_{ij}=d(X_i,X_j)$. Think of $X_i\in\R^p$ and the **squared** distance $d_{ij}=\|X_i-X_j\|_2^2$.
+- $K$ is the number of clusters, fixed for now. A **clustering** $C$ gives each observation a group: $C(i)=k$ means that $X_i$ is in group $k\in\{1,\dots,K\}$. Group $k$ has $n_k$ points.
+
+A good clustering has small dissimilarities **within** the groups. The **within-cluster scatter** is
+
+$$
+W=\frac12\sum_{k=1}^K\frac1{n_k}\sum_{C(i)=k,\;C(j)=k}d_{ij}\qquad\text{(smaller is better).}
+$$
+
+::: question
+The inner sum contains $d_{12}$ **and** $d_{21}$. Which part of the formula repairs that? And why do we divide by $n_k$?
+:::
+
+::: notes
+- The factor 1/2 repairs the double counting.
+- A group with n_k points has n_k^2 pairs, so without 1/n_k large groups would dominate. Dividing by n_k makes each point count about once. It also gives the identity two slides later.
+- Write the version for one group on the board: sum of the distances of all pairs, divided by the size of the group.
+:::
+
+## Five Points, Two Clusterings
+
+:::: {.columns}
+::: {.column width="57%"}
+```{r}
+X5 <- rbind(c(0.7, 0), c(1, 0.4), c(0, 0.7),
+            c(0.3, 0.6), c(0.4, 1))
+D <- as.matrix(dist(X5))^2
+round(D, 2)
+scatter <- function(D, cl)
+  sum(sapply(unique(cl), function(k)
+    sum(D[cl == k, cl == k]) / sum(cl == k))) / 2
+c(orange = scatter(D, c(1, 1, 2, 1, 2)),
+  blue   = scatter(D, c(1, 1, 2, 2, 2)))
+```
+:::
+::: {.column width="43%"}
+```{r}
+#| label: five-points
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 1
+#| out-width: 88%
+par(mar = c(4.5, 4.5, .5, .5)); plot(X5, xlim = c(-.15, 1.15), ylim = c(-.15, 1.15), xlab = "Dimension 1", ylab = "Dimension 2", type = "n", asp = 1, cex.lab = 1.5, cex.axis = 1.3)
+blob <- function(i, col, r) { a <- seq(0, 2 * pi, length = 60); Q <- do.call(rbind, lapply(i, function(j) cbind(X5[j, 1] + r * cos(a), X5[j, 2] + r * sin(a)))); h <- chull(Q); polygon(Q[h, ], border = col, lwd = 5) }
+blob(c(1, 2, 4), orange, .07); blob(c(3, 5), orange, .07); blob(1:2, navy, .11); blob(3:5, navy, .11)
+points(X5, pch = 19, cex = 2); text(X5, labels = 1:5, pos = c(4, 4, 2, 1, 3), offset = 1.1, cex = 1.8, font = 2)
+```
+:::
+::::
+
+- Orange: $(0.25+0.52+0.53)/3+0.25/2$. Blue: $0.25/2+(0.10+0.25+0.17)/3$. **Blue wins.**
+
+::: notes
+- Let them compute the blue value by hand from the matrix before you show the result.
+- dist() returns distances (not squared) of all pairs, by default Euclidean. method = "manhattan" and others are possible.
+:::
+
+## Why Not Try All Clusterings?
+
+The number of ways to split $n$ points into $K$ nonempty groups is
+$$A(n,K)=\frac1{K!}\sum_{k=1}^K(-1)^{K-k}\binom Kk k^n .$$
+
+```{r}
+A <- function(n, K) sum((-1)^(K - 1:K) * choose(K, 1:K) * (1:K)^n) / factorial(K)
+ways <- c("A(5,2)" = A(5, 2), "A(10,4)" = A(10, 4), "A(25,4)" = A(25, 4))
+noquote(formatC(ways, format = "f", digits = 0, big.mark = ","))
+```
+
+For five points we can list all `r A(5, 2)` clusterings into two groups:
+
+```{r}
+all.cl <- as.matrix(expand.grid(1, 1:2, 1:2, 1:2, 1:2))[-1, ]     # point 1 is in group 1
+W.all <- apply(all.cl, 1, function(cl) scatter(D, cl))
+cat("best:", all.cl[which.min(W.all), ], "  W =", round(sort(W.all), 2)[1:5], "...")
+```
+
+::: question
+One billion clusterings per second: how long does it take for $n=25$, $K=4$? For $n=100$?
+:::
+
+::: notes
+- n = 25: 4.7e13 / 1e9 = 47,000 seconds, about 13 hours. n = 100: A(100, 4) is about 6.7e58, so never.
+- Why 15 = 2^4 - 1: fix point 1 in group 1, each of the other four chooses, minus the case that nobody is in group 2.
+- Conclusion: we settle for an approximation. A good algorithm that looks at a tiny part of the clusterings.
+:::
+
+## Rewriting the Within-Cluster Scatter
+
+For **squared Euclidean** distances there is a second formula, with the group averages $\bar X_k$:
+
+$$
+\frac12\sum_{k=1}^K\frac1{n_k}\sum_{C(i)=k}\sum_{C(j)=k}\|X_i-X_j\|_2^2=\sum_{k=1}^K\sum_{C(i)=k}\|X_i-\bar X_k\|_2^2 .
+$$
+
+Right-hand side: the **within-cluster variation**. It needs only $n$ distances, not all pairs.
+
+```{r}
+wcss <- function(X, cluster)
+  sum(sapply(unique(cluster), function(k)
+    sum(scale(X[cluster == k, , drop = FALSE], scale = FALSE)^2)))   # minus mean
+c(pairs = scatter(D, c(1, 1, 2, 2, 2)), centers = wcss(X5, c(1, 1, 2, 2, 2)))
+```
+
+::: grad
+Proof: $\|X_i-X_j\|^2=\|X_i-\bar X\|^2+\|X_j-\bar X\|^2-2(X_i-\bar X)^\T(X_j-\bar X)$. Sum over $i,j$. Which term is 0?
+:::
+
+::: notes
+- The first two terms add up to 2 n_k sum |X_i - Xbar|^2. The last term is zero because the deviations from the mean add up to zero.
+- In one dimension this is the known fact that the variance can be written with pairwise differences.
+- "wcss" = within-cluster sum of squares, the usual name in software. In R: kmeans()$tot.withinss.
+:::
+
+## Rewriting the Minimization
+
+We look for the clustering $C$ with the smallest within-cluster variation.
+
+::: fact
+For any points $Z_1,\dots,Z_m$, the sum $\sum_i\|Z_i-c\|_2^2$ is smallest when $c$ is their **average** $\bar Z$.
+:::
+
+So we may treat the centers as free, and minimize the **enlarged criterion**
+
+$$
+\sum_{k=1}^K\sum_{C(i)=k}\|X_i-c_k\|_2^2\qquad\text{over the clustering } C \textbf{ and } \text{the centers } c_1,\dots,c_K\in\R^p .
+$$
+
+- At the minimum, $c_k=\bar X_k$ automatically. So it is the **same** problem with more unknowns.
+- Both unknowns together: hard. **One of them given the other: easy.**
+
+::: question
+The centers are fixed. What is the best clustering? The clustering is fixed. What are the best centers?
+:::
+
+::: notes
+- This is the idea of the lecture. Take time for the two questions. Answers: each point goes to its closest center; each center goes to the average of its points.
+- We make the problem larger to make it easier. The same trick appears in the EM algorithm (Lecture 25), and coordinate descent for the lasso (Lecture 5) also fixed all but one unknown.
+:::
+
+# The Algorithm
+
+## The K-Means Algorithm
+
+::: algo
+Start with a guess for the centers $c_1,\dots,c_K$, for example $K$ randomly chosen observations. Repeat:
+
+1. **Minimize over $C$.** For each $i$, find the center $c_k$ closest to $X_i$ and set $C(i)=k$.
+2. **Minimize over $c_1,\dots,c_K$.** For each $k$, set $c_k=\bar X_k$, the average of the points in group $k$.
+
+Stop when the clustering does not change.
+:::
+
+In words:
+
+1. **Label** each point by the closest center.
+2. **Move** each center to the average of its points.
+
+- This version is called **Lloyd's algorithm**.
+- One round costs $n\times K$ distances. No pairs of points are needed.
+
+::: notes
+- Ask for a prediction before the animation: where will the three centers be at the end?
+- Stuart Lloyd, Bell Labs, 1957, for the quantization of signals. That is the color problem from the beginning.
+:::
+
+## K-Means at Work: $n=300$, $K=3$
+
+```{r}
+#| label: lloyd-anim
+#| opts.label: anim
+#| interval: 1.3
+#| fig-asp: 0.42
+#| fig-alt: The K-means algorithm alternates between coloring the points by the closest center and moving the centers, while the criterion goes down
+set.seed(0)
+X300 <- rbind(matrix(rnorm(200, sd = 0.2), ncol = 2), scale(matrix(rnorm(200, sd = 0.3), ncol = 2), center = -c(1, 1), scale = FALSE),
+              scale(matrix(rnorm(200, sd = 0.2), ncol = 2), center = -c(0, 1), scale = FALSE))
+C <- rbind(c(0.5, 1), c(1, 0), c(0, 0.5)); crit <- function(cl, C) sum((X300 - C[cl, ])^2); W <- NULL; cl <- NULL; par(mfrow = c(1, 2))
+draw <- function(main, old = NULL) {
+  par(mar = c(3, 3, 3.5, 1)); plot(X300, pch = 21, bg = if (is.null(cl)) "grey85" else adjustcolor(pal[cl], .45), col = "grey40", cex = 1.3, xlab = "", ylab = "", cex.axis = 1.3, main = main, cex.main = 1.5)
+  if (!is.null(old)) segments(old[, 1], old[, 2], C[, 1], C[, 2], lwd = 4)
+  points(C, pch = 23, bg = pal[1:3], col = "white", cex = 3.6, lwd = 3)
+  par(mar = c(5, 5, 3.5, 1)); plot(NULL, xlim = c(1, 16), ylim = c(0, 100), xlab = "step (1: label, 2: move, 1, 2, ...)", ylab = "criterion", cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.5, main = if (length(W)) sprintf("Criterion = %.1f", W[length(W)]) else "No clustering yet")
+  if (length(W)) { lines(W, lwd = 4, col = "grey70"); points(W, pch = 19, cex = 1.9, col = ifelse(seq_along(W) %% 2 == 1, gold, navy)) }
+}
+draw("Three starting centers")
+for (r in 1:9) {
+  new <- max.col(-sapply(1:3, function(k) colSums((t(X300) - C[k, ])^2)), ties.method = "first")
+  if (!is.null(cl) && all(new == cl)) { draw(sprintf("Round %d: no label changes. Stop.", r)); break }
+  moved <- if (is.null(cl)) 300 else sum(new != cl); cl <- new; W <- c(W, crit(cl, C)); draw(sprintf("Round %d, label: %s", r, if (r == 1) "closest center" else paste(moved, "points change")))
+  old <- C; C <- t(sapply(1:3, function(k) colMeans(X300[cl == k, ]))); W <- c(W, crit(cl, C)); draw(sprintf("Round %d, move: centers to the averages", r), old)
+}
+```
+
+- Gold: after labeling. Blue: after moving. **Neither step can increase the criterion**, because each one is a minimization.
+
+::: notes
+- Step by hand through rounds 1 and 2, then play. Point at the border between two colors: it is a straight line, halfway between two centers.
+- Ask: when does the criterion fall fastest? In rounds 4 and 5 (steps 8 to 10), when the blue center leaves the bridge between the two upper groups and takes the left one. After that only a few labels change.
+- The algorithm needs 9 rounds, the last one only to see that nothing changes. Same data and same starting centers as in the 2025 slides.
+:::
+
+## K-Means From Scratch
+
+::: midi
+```{r}
+kmeans_lloyd <- function(X, centers, max_iter = 100) {
+  K <- nrow(centers);  cluster <- rep(0, nrow(X));  W <- NULL
+  for (it in 1:max_iter) {
+    D <- sapply(1:K, function(k) colSums((t(X) - centers[k, ])^2))     # n x K squared distances
+    new <- max.col(-D, ties.method = "first")                          # 1. label
+    if (all(new == cluster)) break
+    cluster <- new
+    for (k in 1:K)
+      centers[k, ] <- colMeans(X[cluster == k, , drop = FALSE])        # 2. move
+    W <- c(W, wcss(X, cluster))
+  }
+  list(cluster = cluster, centers = centers, wcss = W, rounds = it)
+}
+```
+:::
+
+```{r}
+start <- rbind(c(0.5, 1), c(1, 0), c(0, 0.5))
+ours <- kmeans_lloyd(X300, start)
+builtin <- kmeans(X300, centers = start, algorithm = "Lloyd")
+c(rounds = ours$rounds, ours = tail(ours$wcss, 1), builtin = builtin$tot.withinss,
+  different.labels = sum(ours$cluster != builtin$cluster))
+```
+
+::: notes
+- max.col(-D) gives for each row the column with the largest value of -D, which is the smallest distance.
+- What if a center loses all its points? colMeans() of an empty matrix is NaN. The package version keeps the old center in that case, like our old kclust.R.
+- Our version agrees with the built-in function point by point.
+:::
+
+## Group Activity: K-Means on Paper
+
+:::: {.columns}
+::: {.column width="58%"}
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three. $K=2$, six points.
+
+- **Player I** starts with centers at $B$ and $D$.
+- **Player II** starts with centers at $A$ and $B$.
+- **Player III** draws both and checks the distances.
+
+1. Label the points (use **squared** distances), move the centers. Repeat until no label changes.
+2. Compute the final within-cluster variation $W$.
+3. Compare. Who won? Did anybody make a mistake?
+4. Is there an even better clustering? How could you be sure?
+:::
+:::
+::: {.column width="42%"}
+```{r}
+#| label: six-points
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.92
+six <- rbind(A = c(5, 6), B = c(6, 6), C = c(7, 6), D = c(3, 2), E = c(7, 2), F = c(8, 2))
+par(mar = c(4.5, 4.5, .5, .5)); plot(NULL, xlim = c(2, 9), ylim = c(1, 7), asp = 1, xlab = expression(x[1]), ylab = expression(x[2]), cex.lab = 1.6, cex.axis = 1.4, xaxp = c(0, 10, 10), yaxp = c(0, 10, 10))
+abline(h = 0:10, v = 0:12, col = "grey85"); points(six, pch = 21, bg = gold, col = navy, cex = 5, lwd = 3); text(six, labels = rownames(six), font = 2, cex = 1.6)
+```
+
+::: midi
+| | A | B | C | D | E | F |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| $x_1$ | 5 | 6 | 7 | 3 | 7 | 8 |
+| $x_2$ | 6 | 6 | 6 | 2 | 2 | 2 |
+:::
+:::
+::::
+
+::: notes
+- Player I, round 1: F to B is 4 + 16 = 20 and F to D is 25, so F goes to B. E to B is 1 + 16 = 17 and E to D is 16, so E goes to D (this is where mistakes happen). Groups {A, B, C, F} and {D, E}, centers (6.5, 5) and (5, 2). Round 2: F moves. Groups {A, B, C} and {D, E, F}, centers (6, 6) and (6, 2). W = 2 + 14 = 16.
+- Player II: round 1 groups {A, D} and {B, C, E, F}, centers (4, 4) and (7, 4). Round 2: no change. W = 10 + 18 = 28.
+- Nobody made a mistake. Both ran the algorithm correctly, and both results are stable. Player II is stuck in a local minimum.
+- Task 4 is for the next slide: 31 clusterings, we can list them all.
+- With pairs: each student takes one start, and both draw.
+:::
+
+## Checking the Activity
+
+:::: {.columns}
+::: {.column width="48%"}
+**The two players**
+
+```{r}
+six <- cbind(x1 = c(5, 6, 7, 3, 7, 8),
+             x2 = c(6, 6, 6, 2, 2, 2))
+I  <- kmeans_lloyd(six, six[c(2, 4), ])
+II <- kmeans_lloyd(six, six[c(1, 2), ])
+rbind(I = I$cluster, II = II$cluster)
+I$wcss
+II$wcss
+```
+:::
+::: {.column width="52%"}
+**All `r A(6, 2)` clusterings, all `r choose(6, 2)` starting pairs**
+
+```{r}
+cl <- as.matrix(expand.grid(1, 1:2, 1:2,
+                     1:2, 1:2, 1:2))[-1, ]
+W <- apply(cl, 1, function(k) wcss(six, k))
+sort(round(W, 1))[1:5]
+W.end <- combn(6, 2, function(i)
+  min(kmeans_lloyd(six, six[i, ])$wcss))
+table(round(W.end, 2))
+```
+:::
+::::
+
+- The best clustering has $W=16$, but only `r sum(abs(W.end - 16) < 1e-9)` of the 15 starts find it.
+
+::: notes
+- The other values in the table belong to stable solutions as well (local minima). A solution is stable if both steps leave it unchanged; that does not make it the best.
+- Ask which start leads to the best solution: one point from the top row and one from the bottom row helps, but it is not always enough.
+:::
+
+# Using K-Means Well
+
+## Properties of K-Means
+
+- **The criterion never increases.** Write $Q(C,c)$ for the enlarged criterion, and $C_t$, $c_t$ for the clustering and the centers after round $t$. Then $W_t=Q(C_t,c_t)$ and
+$$W_t=Q(C_t,c_t)\ \overset{\text{label}}{\ge}\ Q(C_{t+1},c_t)\ \overset{\text{move}}{\ge}\ Q(C_{t+1},c_{t+1})=W_{t+1}.$$
+- **The algorithm always stops**, after at most $K^n$ rounds (usually far fewer).
+- **The result depends on the starting centers.** Different starts can give very different clusterings.
+- **No guarantee.** The final clustering may not have the smallest possible $W$. For that we would have to look at all $A(n,K)$ clusterings.
+
+::: question
+Why does the algorithm have to stop? Hint: can the same clustering appear twice?
+:::
+
+::: tip
+Run K-means from many random starts (10 to 50) and keep the result with the **smallest** within-cluster variation.
+:::
+
+::: notes
+- The chain of inequalities is the whole proof: the new labels are the best labels for the old centers, and the new centers are the best centers for the new labels.
+- There are finitely many clusterings, at most K^n. As long as labels change, W goes down (ties aside), so no clustering comes back. A finite list without repetition ends.
+- Compare with the activity: several stable solutions for only six points.
+- The number of clusterings is a worst case bound. In practice 5 to 30 rounds.
+:::
+
+## A Good Start and a Bad Start
+
+```{r}
+#| label: start-anim
+#| opts.label: anim
+#| interval: 1.3
+#| fig-asp: 0.43
+#| fig-alt: Two runs of K-means on the same four groups; the left run finds the four groups and the right run is stuck with two centers in one group
+set.seed(4750); cen <- rbind(c(0, 0), c(1, 0), c(0.2, 0.62), c(1, 1)); g <- rep(1:4, c(55, 50, 55, 90))
+X250 <- cen[g, ] + matrix(rnorm(500, sd = c(.17, .19, .21, .2)[g]), 250)
+S <- list(good = rbind(c(.4, .1), c(.6, .5), c(.3, .9), c(1.1, .7)), bad = rbind(c(0, -.3), c(1.1, -.1), c(1.4, .2), c(.9, 1)))
+lab <- function(C) max.col(-sapply(1:4, function(k) colSums((t(X250) - C[k, ])^2)), ties.method = "first")
+runs <- lapply(S, function(C) { L <- list(list(C = C, cl = lab(C))); repeat { p <- L[[length(L)]]; C <- t(sapply(1:4, function(k) colMeans(X250[p$cl == k, ]))); n <- lab(C); L <- c(L, list(list(C = C, cl = n))); if (all(n == p$cl)) break }; L })
+m <- max(lengths(runs)); par(mfrow = c(1, 2))
+for (t in 1:m) for (s in 1:2) {
+  L <- runs[[s]]; done <- t >= length(L); z <- L[[min(t, length(L))]]; par(mar = c(3, 3, 3.5, 1))
+  plot(X250, pch = 21, bg = adjustcolor(pal[z$cl], .5), col = "grey40", cex = 1.3, xlab = "", ylab = "", cex.axis = 1.3, cex.main = 1.5,
+       main = if (t == 1) paste(c("Good", "Bad")[s], "start: label by the closest center") else sprintf("%s start, round %d: W = %.1f%s", c("Good", "Bad")[s], min(t, length(L)), wcss(X250, z$cl), if (done) " (stopped)" else ""))
+  if (t > 1) lines_ <- sapply(1:4, function(k) lines(t(sapply(L[1:min(t, length(L))], function(q) q$C[k, ])), lwd = 3, col = "black"))
+  points(z$C, pch = 23, bg = pal, col = "white", cex = 3.6, lwd = 3)
+}
+```
+
+- Same data, same algorithm. On the right the blue center must serve two groups, and the green one is wasted between the other two. **No single step can repair that.**
+
+::: notes
+- Stop at the last frame and compare the two W values. The right solution is clearly worse, but each point is with its closest center and each center is the average of its points.
+- Ask: which move would repair it? The green center would have to jump to the upper left group. The algorithm only makes small moves.
+- In the activity the same happened with six points.
+:::
+
+## Many Starts, One Winner
+
+:::: {.columns}
+::: {.column width="54%"}
+```{r}
+set.seed(4750)
+W <- replicate(1000, {
+  start <- X250[sample(250, 4), ]
+  tail(kmeans_lloyd(X250, start)$wcss, 1)
+})
+table(round(W, 1))
+```
+
+- About `r round(100 * mean(W > min(W) + 0.1))`% of the random starts end in a bad solution.
+- The chance that 10 starts are **all** bad is practically zero.
+
+::: question
+How does this change if $K$ is 20 and not 4?
+:::
+:::
+::: {.column width="46%"}
+```{r}
+#| label: three-runs
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 1.02
+par(mfrow = c(2, 1), mar = c(3, 3, 3, 1)); ends <- lapply(runs, function(L) L[[length(L)]])
+for (s in 1:2) { z <- ends[[s]]; plot(X250, pch = 21, bg = adjustcolor(pal[z$cl], .5), col = "grey40", cex = 1.2, xlab = "", ylab = "", cex.axis = 1.3, cex.main = 1.6, main = sprintf("%s: W = %.1f", c("Best solution", "A local minimum")[s], wcss(X250, z$cl))); points(z$C, pch = 23, bg = pal, col = "white", cex = 3.2, lwd = 3) }
+```
+:::
+::::
+
+::: notes
+- Answer: it gets much worse. To have one start in each of 20 groups by chance is very unlikely. Then use more starts, or choose the starting points far apart (K-means++).
+- Among the solutions we can compare W because K is the same. For different K we cannot. That is the topic at the end of Lecture 9.
+:::
+
+## `kmeans()` in R, and the Scale of the Variables
+
+```{r}
+kmeans(X250, centers = 4, nstart = 20)$tot.withinss      # 20 starts, keeps the best
+```
+
+K-means uses distances, so a variable with large numbers decides everything. Arrests in the 50 US states:
+
+```{r}
+explained <- function(cl) sapply(USArrests, function(x)        # R^2 of each variable
+  summary(lm(x ~ factor(cl)))$r.squared)
+set.seed(4750)
+round(rbind(variance = sapply(USArrests, var),
+  R2.raw    = explained(kmeans(USArrests, 3, nstart = 20)$cluster),
+  R2.scaled = explained(kmeans(scale(USArrests), 3, nstart = 20)$cluster)), 2)
+```
+
+- **Raw data:** the clusters are groups of similar `Assault` rates. `UrbanPop` hardly matters.
+
+::: alert
+Usually use `scale(X)` first. Exception: all variables have the same unit (colors of a picture).
+:::
+
+::: notes
+- The R^2 here is the part of the variation of one variable that is explained by the cluster labels.
+- set.seed() is needed because of the random starts. With nstart = 20 the result is nearly always the same, but the NUMBERS of the clusters can change. Cluster 1 today may be cluster 3 tomorrow.
+- The default algorithm of kmeans() is Hartigan-Wong. It moves one point at a time and often finds slightly better solutions than Lloyd.
+:::
+
+## K-Medoids: Centers That Are Data Points
+
+:::: {.columns}
+::: {.column width="50%"}
+A K-means center is an average, and one outlier can pull it away. **K-medoids** allows only **data points** as centers:
+
+1. label by the closest center;
+2. new center: the **member** with the smallest sum of dissimilarities to its group.
+
+It needs only a **dissimilarity matrix**, so it also works for text, ratings or mixed data.
+
+```{r}
+library(cluster)      # comes with R
+set.seed(4750)
+Z <- rbind(matrix(rnorm(30, 0, .5), 15),
+           matrix(rnorm(30, 3, .5), 15),
+           c(18, 3))      # an outlier
+pm <- pam(Z, k = 2)
+```
+:::
+::: {.column width="50%"}
+```{r}
+#| label: medoids
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.92
+par(mfrow = c(2, 1), mar = c(3, 3, 3, 1))
+km <- kmeans(Z, 2, nstart = 20)
+for (m in 1:2) { cl <- if (m == 1) km$cluster else pm$clustering; ce <- if (m == 1) km$centers else pm$medoids
+  plot(Z, pch = 21, bg = adjustcolor(pal[cl], .6), cex = 2, xlab = "", ylab = "", cex.axis = 1.3, main = c("K-means", "K-medoids")[m], cex.main = 1.7); points(ce, pch = 4, cex = 3.5, lwd = 7, col = gold); points(ce, pch = 4, cex = 3, lwd = 3) }
+```
+:::
+::::
+
+::: notes
+- With K-means the outlier becomes a cluster of its own, and the two real groups are merged. With K-medoids the crosses sit on data points in the middle of the two groups.
+- pam = partitioning around medoids. pam(d, k) accepts a dist object.
+- If the application needs an example for each group ("a typical customer"), a medoid is what we want.
+:::
+
+## When K-Means Is the Wrong Tool
+
+```{r}
+#| label: wrong-tool
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.29
+#| out-width: 92%
+set.seed(4750); a <- runif(200, 0, 2 * pi); rr <- rep(c(1, 3), each = 100) + rnorm(200, sd = .15); R1 <- cbind(rr * cos(a), rr * sin(a))
+R2 <- rbind(cbind(rnorm(100, 0, 3), rnorm(100, 0, .3)), cbind(rnorm(100, 0, 3), rnorm(100, 2.2, .3))); R3 <- rbind(matrix(rnorm(600, 0, 1), 300), cbind(rnorm(25, 3.3, .25), rnorm(25, 0, .25)))
+par(mfrow = c(1, 3), mar = c(1, 1, 3.5, 1)); lb <- list(rep(1:2, each = 100), rep(1:2, each = 100), rep(1:2, c(300, 25)))
+for (i in 1:3) { M <- list(R1, R2, R3)[[i]]; f <- kmeans(M, 2, nstart = 20); plot(M, asp = 1, pch = c(21, 24)[lb[[i]]], bg = adjustcolor(c(navy, gold)[f$cluster], .7), cex = 1.7, axes = FALSE, frame = TRUE, main = c("Rings", "Long, thin groups", "Large and small group")[i], cex.main = 2.1); points(f$centers, pch = 4, cex = 4, lwd = 6, col = orange) }
+```
+
+- Shapes: the groups we would like to see. Colors: what K-means finds with $K=2$.
+- K-means likes **round** groups of similar **size**: the border is a straight line halfway between centers.
+
+::: question
+For which of the three pictures would you prefer a method that follows chains of close neighbors?
+:::
+
+::: notes
+- For the rings, and for the long groups. Single linkage in Lecture 9 does exactly that.
+- Long groups and unequal sizes: mixture models with the EM algorithm (Lecture 25) can learn shape and size.
+- These are not bad starts. The bad solutions really have the smaller W. The criterion is wrong for these data, not the algorithm.
+:::
+
+## Back to the Colors
+
+```{r}
+#| label: colors-back
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.27
+#| out-width: 98%
+par(mfrow = c(1, 4), mar = c(0, 0, 3.5, 0)); for (k in c(2, 4, 8)) show_image(recolor(k), paste("K =", k)); show_image(P, "original")
+```
+
+```{r}
+#| eval: false
+seal <- png::readPNG("seal.png")[, , 1:3]      # any picture; package png
+P <- matrix(seal, ncol = 3)                    # one row per pixel: red, green, blue
+fit <- kmeans(P, centers = 8, nstart = 5)      # 8 groups of pixels
+new.image <- fit$centers[fit$cluster, ]        # each pixel gets the color of its center
+```
+
+- The centers are the $K$ colors. How close was your guess?
+- With 8 colors we store 3 bits per pixel and not 24, plus a small table: **8 times smaller**.
+
+::: notes
+- Not in the plan, but the figure is a nice end. 2^3 = 8, so 3 bits are enough for the number of the color.
+- The image array has dimensions height x width x 3, and matrix(seal, ncol = 3) makes one long column per color.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. Five numbers: 1, 2, 6, 7, 9. $K=2$, starting centers 1 and 2. Run K-means until it stops. Give the clusters, the centers and $W$.
+2. For the clusters $\{1,2\}$ and $\{6,7,9\}$ compute $W$ also from the pairwise squared distances. Do you get the same number?
+3. In a paper you read: "We ran K-means for $K=2,\dots,10$ and chose $K=10$ because it had the smallest within-cluster variation." What is wrong?
+:::
+
+::: grad
+4. Show that for fixed points $Z_1,\dots,Z_m$ the sum $\sum_i\|Z_i-c\|^2$ is minimized by $c=\bar Z$, by writing $Z_i-c=(Z_i-\bar Z)+(\bar Z-c)$. Which center would minimize $\sum_i\|Z_i-c\|_1$?
+:::
+
+::: notes
+- 1: labels {1}, {2, 6, 7, 9}, centers 1 and 6. Then 2 is closer to 1: {1, 2}, {6, 7, 9}, centers 1.5 and 7.33. No change. W = 0.5 + 4.667 = 5.167.
+- 2: pairs: 1/2 + (1 + 9 + 4)/3 = 0.5 + 4.667. The same.
+- 3: W always goes down when K goes up (it is 0 for K = n), so this rule always takes the largest K.
+- 4: the cross term vanishes, and we get sum |Z_i - Zbar|^2 + m |Zbar - c|^2. For the l1 norm: the median in each coordinate.
+:::
+
+## Into the Package: `CompStat` 0.0.8
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `wcss(X, cluster)`: within-cluster variation of any clustering
+- `kmeans_lloyd(X, K, n_start, max_iter)`: Lloyd's algorithm with several random starts; returns `cluster`, `centers`, `wcss` and the `trace` of the best run
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+set.seed(4750)
+fit <- kmeans_lloyd(scale(USArrests), K = 3, n_start = 20)
+fit$wcss
+split(rownames(USArrests), fit$cluster)
+```
+
+- `fit$trace` holds the criterion after every half step (label, move), as in the animation.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+
+def kmeans_lloyd(X, centers):
+    cluster = np.full(len(X), -1)
+    while True:
+        D = ((X[:, None, :] - centers[None, :, :])**2).sum(axis=2)     # n x K
+        new = D.argmin(axis=1)                                         # 1. label
+        if np.array_equal(new, cluster):
+            return cluster, centers, D.min(axis=1).sum()
+        cluster = new
+        centers = np.array([X[cluster == k].mean(axis=0)               # 2. move
+                            for k in range(len(centers))])
+six = np.array([[5, 6], [6, 6], [7, 6], [3, 2], [7, 2], [8, 2]])
+print(kmeans_lloyd(six, six[[1, 3]])[2], kmeans_lloyd(six, six[[0, 1]])[2])     # 16 and 28
+```
+:::
+
+- The full script also uses `sklearn.cluster.KMeans(n_clusters, n_init)`: `python/08-kmeans.py`.
+
+## Summary
+
+- **Clustering** finds groups without labels. The criterion: small **within-cluster variation** $W$.
+- There are far too many clusterings to try. **K-means** alternates two easy minimizations: label, move.
+- $W$ never increases, the algorithm always stops, but maybe in a **local** minimum: use many starts.
+- Scale the variables. For outliers or general dissimilarities, use **K-medoids**.
+
+::: prep
+**Hierarchical clustering (Lecture 9, with Quiz 4).** Read Section 12.4.2 of [ISLR](https://www.statlearning.com/), second edition (free PDF, about 20 minutes), see also the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html), and be ready to answer:
+
+1. What does the **height** at which two branches of a dendrogram join tell you?
+2. How do **single** and **complete** linkage measure the dissimilarity between two groups?
+:::

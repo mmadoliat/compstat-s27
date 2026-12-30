@@ -1,0 +1,820 @@
+---
+title: "Importance and Stratified Sampling ⚖️"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/13-importance-sampling/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 13: Importance and Stratified Sampling
+
+<h2> Rare events: why simple Monte Carlo returns 0 </h2>
+<h2> Importance sampling: draw where it matters, then weight </h2>
+<h2> Good and bad importance functions </h2>
+<h2> Stratified sampling, and both ideas together </h2>
+
+```{=html}
+```
+
+::: notes
+- Textbook: Rizzo, Sections 6.6 to 6.8. This finishes Chapter 6. Lecture 14 starts Chapter 7.
+- Pacing (Tuesday, 75 min): Quiz 6 ~10 | rare event and goals ~6 | importance sampling and animation ~10 | best importance function, Example 6.11 ~11 | group activity and check ~14 | heavy tails, a better function for the tail ~7 | stratified sampling and animation ~8 | Examples 6.12 and 6.13 ~4 | stratified importance sampling ~4 | wrap-up ~1.
+- The plan leaves out "Drawing From the Five Candidates" and "Example 6.12" (code to read at home). If time is still short, state Proposition 6.2 in words, play the animation, and show only the last table of the stratified part.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; grey <- "#E0E0E0"; pink <- "#F26BAA"; blue <- "#5BA7C7"
+```
+
+## A One-in-30,000 Event
+
+:::: {.columns}
+::: {.column width="50%"}
+The voltage error $Z$ of a chip is N(0,1). The chip fails if $Z>4$. We need the failure probability $\theta=\P(Z>4)$.
+
+Simple plan: simulate 10,000 chips and count.
+
+::: question
+How many of the 10,000 simulated chips will fail? What estimate and what standard error will you report?
+:::
+
+- A factory that makes a million chips per week cares about this number.
+:::
+::: {.column width="50%"}
+```{r}
+#| label: rare
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.8
+par(mfrow = c(1, 1), mar = c(5, 5, 3.5, 1), pty = "m"); xx <- seq(-4.5, 6.5, .02)
+plot(xx, dnorm(xx), type = "l", lwd = 5, col = navy, xlab = "z", ylab = "density", cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.8, main = "The failure region is far out in the tail")
+rect(4, -.01, 6.5, .06, col = "#e3641433", border = orange, lwd = 3); text(5.25, .085, "failure: z > 4", cex = 1.7, col = orange, font = 2)
+```
+:::
+::::
+
+::: notes
+- Let everybody write down three numbers: hits, estimate, standard error.
+- Expected number of hits: 0.32. So the most likely answer is 0 hits (probability about 73%).
+- Same type of problem: probability that a bridge fails, that an insurance company goes bankrupt, p-values far below 0.001.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. rewrite an integral with an **importance function** and compute the weighted average;
+2. explain why the ratio $g/f$ should be **nearly constant**;
+3. recognize importance functions with **infinite variance**;
+4. reduce the variance with **strata**, and compute the standard error of a stratified estimate;
+5. choose among all methods of Chapter 6 for a given integral.
+
+::: alert
+Lecture 12 combined the same uniform numbers in a better way. Today we change **where** the points fall.
+:::
+
+## Simple Monte Carlo Finds Nothing
+
+```{r}
+set.seed(4750)
+z <- rnorm(10000)
+hit <- (z > 4)
+c(hits = sum(hit), estimate = mean(hit), se = sd(hit) / sqrt(10000), largest.z = max(z))
+```
+
+- The estimate is 0 **and the standard error is 0**. We would report a wrong answer with perfect confidence.
+- The true value is `pnorm(4, lower = FALSE)` = `r sprintf("%.3g", pnorm(-4))`, about 1 in `r format(round(1 / pnorm(-4), -2), big.mark = ",")`.
+
+How many points give a **relative** error of 10%? With $\se(\hat\theta)=\sqrt{\theta(1-\theta)/m}$:
+
+$$
+\frac{\se(\hat\theta)}{\theta}=\sqrt{\frac{1-\theta}{\theta\,m}}\le 0.1
+\quad\Longleftrightarrow\quad
+m\ge\frac{100\,(1-\theta)}{\theta}\approx 3.2\text{ million}.
+$$
+
+::: danger
+No hits does not mean probability 0. It means that the method did not see the event.
+:::
+
+::: notes
+- With 3.2 million draws we would get about 100 hits, and all the other draws are wasted.
+- 100 hits always give about 10% relative error, whatever theta is. A good rule of thumb.
+- In Lecture 11 the ball in 10 dimensions had the same problem: few hits.
+:::
+
+## Look Where It Happens
+
+Draw from a normal distribution that is **centered at 4**. Then half of the points are in the failure region. But now they come from the wrong distribution, so each hit gets a **weight**. With $p(x)$ = density of N(0,1), the density of N(4,1) is $p(x-4)$:
+
+$$
+\P(Z>4)=\int_4^\infty p(x)\,dx=\int_4^\infty\underbrace{\frac{p(x)}{p(x-4)}}_{\text{weight}}\;p(x-4)\,dx .
+$$
+
+```{r}
+set.seed(4750)
+x <- rnorm(10000, mean = 4)                              # density: dnorm(x, 4)
+y <- (x > 4) * dnorm(x) / dnorm(x, mean = 4)             # hit times weight
+c(hits = sum(x > 4), estimate = mean(y), se = sd(y) / sqrt(10000), exact = pnorm(-4))
+```
+
+::: question
+The estimate is about 0.00003, although half of the points are hits. How is that possible?
+:::
+
+::: notes
+- Answer: the weights are tiny. At x = 4 the weight is exp(-8) = 0.000335, and it gets smaller further out. The weight is the ratio of the two densities at x: how likely the point is under N(0,1) compared with N(4,1).
+- The weight simplifies to exp(8 - 4x). Let the students check it: -x^2/2 + (x - 4)^2/2 = 8 - 4x.
+- 10,000 points give a relative error of about 2%. Simple Monte Carlo would need about 70 million points for that.
+:::
+
+## Importance Sampling
+
+Choose a density $f$ with $f(x)>0$ wherever $g(x)\neq0$. Multiply and divide by it:
+
+$$
+\theta=\int g(x)\,dx=\int\frac{g(x)}{f(x)}\,f(x)\,dx=\E\left[\frac{g(X)}{f(X)}\right],\qquad X\sim f .
+$$
+
+::: algo
+To estimate $\theta=\int g(x)\,dx$ with the **importance function** $f$:
+
+1. Generate $X_1,\dots,X_m$ from the density $f$ and compute $Y_i=g(X_i)/f(X_i)$.
+2. $\hat\theta=\overline Y$ and $\widehat{\se}(\hat\theta)=\text{sd}(Y)/\sqrt m$.
+:::
+
+::: midi
+| We want | Draw $X$ from | Average of |
+|:-----------------------------------|:---------------------|:------------------------------------------|
+| $\int_a^b g(x)\,dx$, Lecture 11 | Uniform$(a,b)$: $f=\frac1{b-a}$ | $g(X)/f(X)=(b-a)\,g(X)$ |
+| $\int g(x)\,dx$ | importance function $f$ | $g(X)/f(X)$ |
+| $\E_f[g(X)]=\int g(x)f(x)\,dx$ | envelope $\phi$ | $g(X)\,w(X)$ with **weight** $w=f/\phi$ |
+:::
+
+::: notes
+- Simple Monte Carlo on (a, b) is importance sampling with the uniform density. Nothing new to learn, only a freer choice of f.
+- The textbook uses two notations: f for the importance function when the integral is written as the integral of g, and phi (called the envelope) when we want an expected value under f. Say it explicitly, it confuses many students.
+- In the chip example: f = N(0,1) density, g = indicator of x > 4, envelope = N(4,1) density.
+:::
+
+## Naive Points and Important Points
+
+```{r}
+#| label: rare-anim
+#| opts.label: anim
+#| interval: 1.4
+#| fig-asp: 0.43
+#| fig-alt: Points from N(0,1) never reach the failure region, points from N(4,1) do and are weighted; the running estimates show 0 for the naive method and a quick convergence for importance sampling
+set.seed(4750); M <- 10000; z <- rnorm(M); x <- rnorm(M, 4); w <- (x > 4) * exp(8 - 4 * x)
+run <- 1e5 * cumsum(w) / 1:M; naive <- 1e5 * cumsum(z > 4) / 1:M; hz <- runif(M, .05, .38); hx <- runif(M, .05, .38)
+par(mfrow = c(1, 2)); gridx <- seq(-4, 8, .02)
+for (m in c(5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000)) {
+  par(mar = c(5, 2, 3.5, 1)); i <- 1:min(m, 400)
+  plot(NULL, xlim = c(-4, 8), ylim = c(0, 2.1), yaxt = "n", ylab = "", xlab = "value of the draw", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5,
+       main = sprintf("%d draws each: %d hits above, %d below", m, sum(z[1:m] > 4), sum(x[1:m] > 4)))
+  rect(4, -1, 9, 3, col = "#e3641422", border = NA); abline(v = 4, lwd = 3, col = orange); abline(h = 1.05, col = "grey60")
+  lines(gridx, 1.1 + 2.2 * dnorm(gridx), lwd = 3, col = navy); lines(gridx, 2.2 * dnorm(gridx, 4), lwd = 3, col = navy)
+  points(z[i], 1.1 + hz[i], pch = 21, bg = sky, col = navy, cex = if (m > 200) 1 else 1.5)
+  out <- i[x[i] <= 4]; hit <- i[x[i] > 4]; points(x[out], hx[out], pch = 4, col = "grey55", cex = 1.1, lwd = 2)
+  points(x[hit], hx[hit], pch = 21, bg = gold, col = navy, cex = .5 + 3.2 * sqrt(w[hit] / exp(-8)))
+  text(-3.9, c(2, .95), c("N(0,1)", "N(4,1)"), adj = 0, cex = 1.6, font = 2, col = navy)
+  par(mar = c(5, 5, 3.5, 1))
+  plot(NULL, xlim = c(5, M), ylim = c(0, 10), log = "x", xlab = "number of draws m (log scale)", ylab = "estimate x 100,000", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5,
+       main = sprintf("Naive: %.1f    Importance: %.2f", naive[m], run[m]))
+  abline(h = 1e5 * pnorm(-4), lwd = 3, lty = 2, col = navy); lines(5:m, naive[5:m], lwd = 5, col = blue); lines(5:m, run[5:m], lwd = 5, col = orange)
+  points(m, naive[m], pch = 19, cex = 2, col = blue, xpd = NA); points(m, run[m], pch = 19, cex = 2, col = orange)
+}
+```
+
+- Circle size = weight. Points just above 4 carry most of the probability. Crosses have weight 0.
+
+::: notes
+- Ask at m = 100: how many naive points are in the orange region? None. And none at m = 10,000 either (these are the same 10,000 draws as before).
+- With one lucky hit among 10,000 draws the naive estimate would be 10 on this scale, three times too large. It is either 0 or far too big.
+- The importance estimate is close to the dashed line (3.17) after a few hundred draws.
+- At most 400 points per distribution are drawn, the estimates use all of them.
+- The large circles are the points close to 4. Far out the points have almost no weight, so drawing them is a waste as well. We can do better, see "A Better Function for the Tail".
+:::
+
+# Choosing the Importance Function
+
+## Why $g/f$ Should Be Nearly Constant
+
+The estimate is a sample mean of $Y=g(X)/f(X)$, so
+
+$$
+\var(\hat\theta)=\frac{\var(Y)}m=\frac1m\left(\int\frac{g(x)^2}{f(x)}\,dx-\theta^2\right).
+$$
+
+- If $Y$ takes nearly the **same value everywhere**, its variance is nearly 0.
+- **Perfect choice** for $g\ge0$: $\;f^*(x)=g(x)/\theta$. Then $Y=\theta$ for every draw. But we do not know $\theta$.
+
+::: fact
+For any $g$ the best density is $f^*=|g|/\int|g|$. In practice: look for **the same shape** as $|g|$.
+:::
+
+**Checklist** for a good importance function $f$:
+
+1. positive exactly where $g\neq0$, so that no draws are wasted on zeros;
+2. the shape of $|g|$, with tails that are **not lighter** than those of $g$;
+3. easy to simulate.
+
+::: notes
+- Variance formula: E[Y^2] is the integral of (g/f)^2 f = g^2/f, and E[Y] = theta.
+- Show the perfect choice slowly. It is not practical, but it explains the goal.
+- If g/f is bounded, the variance is finite. The proof is a homework exercise, so only state it.
+:::
+
+## Example 6.11: Five Candidates
+
+Estimate $\theta=\displaystyle\int_0^1\frac{e^{-x}}{1+x^2}\,dx$. All five densities are easy to simulate:
+
+::: midi
+| | $f_0=1$ | $f_1=e^{-x}$ | $f_2=\frac1{\pi(1+x^2)}$ | $f_3=\frac{e^{-x}}{1-e^{-1}}$ | $f_4=\frac4{\pi(1+x^2)}$ |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| **where** | $(0,1)$ | $(0,\infty)$ | $(-\infty,\infty)$, Cauchy | $(0,1)$ | $(0,1)$ |
+:::
+
+```{r}
+#| label: candidates
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.27
+#| out-width: 90%
+g <- function(x) exp(-x - log(1 + x^2)) * (x > 0) * (x < 1)
+xx <- seq(.001, .999, length = 300); co <- c("grey40", blue, pink, orange, gold)
+fs <- list(f0 = function(x) rep(1, length(x)), f1 = function(x) exp(-x), f2 = function(x) dcauchy(x), f3 = function(x) exp(-x) / (1 - exp(-1)), f4 = function(x) 4 / ((1 + x^2) * pi))
+par(mfrow = c(1, 2), mar = c(5, 4, 3, 1), pty = "m")
+plot(xx, g(xx), type = "l", lwd = 6, col = navy, ylim = c(0, 2), xlab = "x", ylab = "", main = "g(x) and the five densities", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6)
+for (k in 1:5) lines(xx, fs[[k]](xx), lwd = 4, col = co[k], lty = c(3, 2, 4, 1, 1)[k]); legend("topright", c("g", names(fs)), col = c(navy, co), lwd = 5, lty = c(1, 3, 2, 4, 1, 1), ncol = 3, bty = "n", cex = 1.4)
+plot(NULL, xlim = 0:1, ylim = c(0, 3.4), xlab = "x", ylab = "", main = "Ratios g(x) / f(x)", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6)
+for (k in 1:5) lines(xx, g(xx) / fs[[k]](xx), lwd = 5, col = co[k], lty = c(3, 2, 4, 1, 1)[k]); legend("topright", names(fs), col = co, lwd = 5, lty = c(3, 2, 4, 1, 1), ncol = 3, bty = "n", cex = 1.4)
+```
+
+::: question
+Rank the five from best to worst before we run the code. Which two waste many draws?
+:::
+
+::: notes
+- Vote by hand for the best and for the worst.
+- The flattest ratio in the right panel is f3, then f4. f1 and f2 look not so bad on (0,1), but the figure hides the draws outside of (0,1), where g is 0.
+- f1: P(X > 1) = exp(-1), 37% zeros. f2: a Cauchy variable is in (0,1) with probability 1/4, 75% zeros.
+:::
+
+## Drawing From the Five Candidates
+
+$f_3$ and $f_4$ live on $(0,1)$. Use the **inverse transform** (Lecture 6):
+
+$$
+\begin{aligned}
+F_3(x)&=\frac{1-e^{-x}}{1-e^{-1}}=u &&\Rightarrow\quad x=-\log\big(1-u\,(1-e^{-1})\big)\\
+F_4(x)&=\frac4\pi\arctan(x)=u &&\Rightarrow\quad x=\tan(\pi u/4)
+\end{aligned}
+$$
+
+```{r}
+m <- 10000
+g <- function(x) exp(-x - log(1 + x^2)) * (x > 0) * (x < 1)
+set.seed(4750)
+x0 <- runif(m)                                 # f0
+x1 <- rexp(m, 1)                               # f1
+x2 <- rcauchy(m)                               # f2
+x2[x2 < 0 | x2 > 1] <- 2                       # avoid overflow in exp(-x); g(2) = 0
+x3 <- -log(1 - runif(m) * (1 - exp(-1)))       # f3
+x4 <- tan(pi * runif(m) / 4)                   # f4
+```
+
+- The line for `x2` changes nothing in the estimate: those draws contribute 0 anyway.
+
+::: notes
+- For a Cauchy draw of -800, exp(800) is Inf and Inf * 0 is NaN. One NaN destroys the mean. This is a typical numerical accident, more in Lecture 22.
+:::
+
+## Example 6.11: Comparing the Five Candidates
+
+```{r}
+imp <- function(x, f) {
+  fg <- g(x) / f
+  c(theta.hat = mean(fg), se = sd(fg) / sqrt(m), zeros = mean(fg == 0))
+}
+tab <- rbind(f0 = imp(x0, 1), f1 = imp(x1, exp(-x1)),
+             f2 = imp(x2, dcauchy(x2)),
+             f3 = imp(x3, exp(-x3) / (1 - exp(-1))),
+             f4 = imp(x4, 4 / ((1 + x4^2) * pi)))
+cbind(tab, percent.reduction = 100 * (1 - tab[, "se"]^2 / tab["f0", "se"]^2))
+```
+
+- $f_1$ and $f_2$ are **worse** than uniform sampling $f_0$: they waste 37% and 75% of the draws.
+
+::: question
+$f_1$ and $f_3$ have the same shape on $(0,1)$. Why is $f_3$ so much better?
+:::
+
+::: notes
+- Answer: f3 is f1 restricted to (0,1). The ratio g/f1 has the same shape there, but f1 mixes these values with 37% zeros, and that mixture has a large variance.
+- The textbook prints the standard errors 0.0024, 0.0042, 0.0097, 0.0010, 0.0014 for the same five functions.
+- Importance sampling with a bad f is not a small loss: f2 needs about 15 times more points than simple Monte Carlo.
+- In the textbook code se is the standard deviation of g/f, and it is divided by sqrt(m) at the end. Here it is the standard error directly.
+:::
+
+## Group Activity: Choose the Importance Function
+
+:::: {.columns}
+::: {.column width="58%"}
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three. $\;\theta=\int_0^1 x(3-x)\,dx$, four densities on $(0,1)$:
+
+$f_A=1$, $\quad f_B=2x$, $\quad f_C=2(1-x)$, $\quad f_D=3x^2$.
+
+1. Write down the four ratios $g/f$ and sketch them. Which density is best, which one is worst, and why?
+2. Five draws from $f_B$: $x=0.35,\,0.50,\,0.61,\,0.78,\,0.92$. Compute the five ratios, $\hat\theta$ and $\widehat{\se}(\hat\theta)$.
+3. Five draws from $f_A$: $g(x)=0.35,\,0.69,\,0.97,\,1.46,\,1.83$. Compute $\hat\theta$ and $\widehat{\se}(\hat\theta)$.
+4. On the board: your **ranking** and both estimates $\pm\,\widehat{\se}$. How many times more points does $f_A$ need?
+:::
+:::
+::: {.column width="42%"}
+```{r}
+#| label: four-densities
+#| echo: false
+#| fig-width: 7.6
+#| fig-asp: 1.02
+ga <- function(x) x * (3 - x); fa <- list(A = function(x) rep(1, length(x)), B = function(x) 2 * x, C = function(x) 2 * (1 - x), D = function(x) 3 * x^2); xx <- seq(0, 1, .01)
+par(mfrow = c(2, 2), mar = c(3, 3, 3, 1), pty = "m")
+for (k in names(fa)) { plot(xx, ga(xx), type = "l", lwd = 5, col = navy, ylim = c(0, 3), xlab = "", ylab = "", main = paste0("g (solid) and f", k), cex.axis = 1.4, cex.main = 1.7); lines(xx, fa[[k]](xx), lwd = 5, lty = 2, col = orange) }
+```
+:::
+::::
+
+::: notes
+- One person sketches, one computes task 2, one computes task 3. In pairs: do task 1 together, then split.
+- Hint for groups that are stuck: x(3 - x)/(2x) = (3 - x)/2. The algebra is short for all four.
+- We can solve this integral by hand (7/6). That is on purpose, so that the groups can judge their estimates.
+- Expected wrong answer: D is best, "because it also starts at 0 and increases". Its ratio (3 - x)/(3x) goes to infinity at 0.
+- Collect rankings first, then the numbers. Remind them: the standard error is sd / sqrt(5).
+:::
+
+## Checking the Activity
+
+```{r}
+u <- c(0.12, 0.25, 0.37, 0.61, 0.85)          # both samples come from these
+yA <- u * (3 - u)                             # f_A: x = u
+yB <- (3 - sqrt(u)) / 2                       # f_B: F(x) = x^2, so x = sqrt(u)
+est <- function(y) c(estimate = mean(y), se = sd(y) / sqrt(5))
+rbind(A = est(yA), B = est(yB))
+h <- list(A = function(x) x^2 * (3 - x)^2, B = function(x) x * (3 - x)^2 / 2,
+          D = function(x) (3 - x)^2 / 3)                     # g^2 / f
+v <- sapply(h, function(h) integrate(h, 0, 1)$value) - (7/6)^2
+round(c(v, C = Inf), 4)                                      # exact variances of g / f
+```
+
+- Ranking: $B$, $A$, $D$, $C$. $f_A$ needs about `r round(v[["A"]] / v[["B"]])` times more points than $f_B$. (True value: $7/6$.)
+- $g/f_C$ explodes at $x=1$, and the variance is **infinite**. $g/f_D$ explodes at 0, but slowly enough for a finite variance.
+
+::: notes
+- The ratios: A: x(3 - x), from 0 to 2. B: (3 - x)/2, from 1.5 to 1. C: x(3 - x)/(2(1 - x)), infinite at 1. D: (3 - x)/(3x), infinite at 0.
+- The list h contains g^2/f. For C it behaves like 2/(1 - x) near 1, so the integral diverges (logarithm). For D it is (3 - x)^2/3, which is bounded.
+- So an unbounded ratio is a warning sign, not a proof. Bounded implies finite variance, the converse is false.
+:::
+
+## Too Light Tails: Infinite Variance
+
+:::: {.columns}
+::: {.column width="54%"}
+$\theta=\int_0^\infty e^{-x}dx=1$ with $f_\lambda(x)=\lambda e^{-\lambda x}$. Then
+
+$$
+\int_0^\infty\!\frac{g^2}{f_\lambda}\,dx=\frac1\lambda\!\int_0^\infty\!\!e^{(\lambda-2)x}dx=
+\begin{cases}\frac1{\lambda(2-\lambda)} & \lambda<2\\[2mm]\infty & \lambda\ge2\end{cases}
+$$
+
+How often does $\hat\theta\pm1.96\,\widehat{\se}$ contain 1, for $\lambda=0.5,\,1.5,\,3$?
+
+```{r}
+covers <- function(lambda, m = 1000) {
+  x <- rexp(m, lambda)
+  y <- dexp(x) / dexp(x, lambda)
+  abs(mean(y) - 1) < 1.96 * sd(y) / sqrt(m)
+}
+set.seed(4750)
+sapply(c(0.5, 1.5, 3), function(la)
+  mean(replicate(2000, covers(la))))
+```
+:::
+::: {.column width="46%"}
+```{r}
+#| label: infinite
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 1.02
+set.seed(4759); M <- 10000
+par(mfrow = c(2, 1), mar = c(4.5, 5, 3, 1), pty = "m")
+for (la in c(.5, 3)) { plot(NULL, xlim = c(1, M), ylim = c(.6, 1.4), xlab = "m", ylab = "estimate", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7, main = if (la < 2) "lambda = 0.5: heavier tail, safe" else "lambda = 3: lighter tail, jumps")
+  for (r in 1:4) { x <- rexp(M, la); lines(cumsum(dexp(x) / dexp(x, la)) / 1:M, lwd = 3, col = c(navy, blue, orange, gold)[r]) }
+  abline(h = 1, lwd = 3, lty = 2) }
+```
+:::
+::::
+
+::: notes
+- With lambda = 3 large x values are drawn too rarely. When one finally appears, its weight exp(2x)/3 is huge and the estimate jumps.
+- Most of the time, between the jumps, the estimates are too low, and the estimated standard error looks small. The standard error itself is not reliable, because it estimates something infinite. This is why the coverage for lambda = 3 is well below 95%.
+- lambda = 1 is the perfect choice: g/f = 1.
+- Practical check: look at the largest weight. If one draw contributes several percent of the whole sum, do not trust the result.
+:::
+
+## A Better Function for the Tail
+
+Failure probability again: use an **exponential distribution that starts at 4**, $f(x)=4e^{-4(x-4)}$ for $x>4$. No draw is wasted, and $g/f$ is proportional to $e^{-(x-4)^2/2}$, which is almost flat near 4.
+
+```{r}
+mc_importance <- function(g, r_phi, d_phi, m = 10000) {
+  x <- r_phi(m)                                   # draws from the importance function
+  y <- g(x) / d_phi(x)
+  list(estimate = mean(y), se = sd(y) / sqrt(m))
+}
+tail4 <- function(x) dnorm(x) * (x > 4)
+set.seed(4750)
+a <- mc_importance(tail4, function(m) rnorm(m, 4), function(x) dnorm(x, 4))
+b <- mc_importance(tail4, function(m) 4 + rexp(m, 4), function(x) dexp(x - 4, 4))
+rbind(normal.at.4 = unlist(a), exponential = unlist(b), exact = c(pnorm(-4), 0))
+```
+
+- The standard error of the second choice is about **20 times** smaller: a relative error of 0.1%.
+
+::: notes
+- With the N(0,1) density p(x) we have g(x) = p(x) I(x > 4), so g/f = exp(-8) exp(-(x - 4)^2/2) / (4 sqrt(2 pi)). Derivation: -x^2/2 + 4(x - 4) = -(x - 4)^2/2 - 8.
+- Why rate 4? Near 4 the normal density falls like exp(-4(x - 4)), because the derivative of log p(x) at 4 is -4.
+- phi in the argument names is the textbook's name for the importance sampling function (envelope).
+- The same idea with rate a works for P(Z > a) for every large a.
+:::
+
+# Stratified Sampling
+
+## Divide the Interval
+
+Split $(0,1)$ into $k$ strata of equal length and put $M/k$ uniform points into **each** of them. With $\hat\theta_j$ = average of $g$ in stratum $j$, and $\theta_j$, $\sigma_j^2$ the mean and variance of $g(U)$ there:
+
+$$
+\hat\theta_S=\frac1k\sum_{j=1}^k\hat\theta_j,\qquad
+\var(\hat\theta_S)=\frac1{k^2}\sum_{j=1}^k\frac{\sigma_j^2}{M/k}=\frac1M\cdot\underbrace{\frac1k\sum_{j=1}^k\sigma_j^2}_{\text{within strata}} .
+$$
+
+Simple Monte Carlo has the **total** variance (conditional variance formula, $J$ = random stratum):
+
+$$
+\var(\hat\theta_M)=\frac{\sigma^2}M=\var(\hat\theta_S)+\frac1M\,\underbrace{\var(\theta_J)}_{\text{between strata}}\;\ge\;\var(\hat\theta_S).
+$$
+
+::: fact
+**Proposition 6.2.** Stratification removes the variance **between** the strata. It never hurts, and it helps most when the strata means $\theta_j$ are very different, for example for a monotone $g$.
+:::
+
+::: notes
+- This is the ANOVA decomposition: total = within + between.
+- Divide by k^2 because theta-hat-S is an average of k independent estimates, each based on M/k points.
+- Equality only if all strata have the same mean of g.
+- Survey sampling uses the same idea: a fixed number of students from each class year, instead of hoping for a balanced sample.
+:::
+
+## Clumps and Gaps
+
+```{r}
+#| label: strata-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.43
+#| fig-alt: Twenty uniform points clump in some strata, while stratified sampling puts five points in each; the last frame compares the distributions of 2000 estimates
+set.seed(4753); M <- 20; S <- 6; xx <- seq(.001, .999, length = 200); th <- integrate(g, 0, 1)$value
+A <- matrix(runif(M * S), M); B <- matrix((rep(0:3, 5 * S) + runif(M * S)) / 4, M)
+draw <- function(x, m, s, lab) { x <- x[1:m]
+  plot(NULL, xlim = 0:1, ylim = c(-.12, 1), xaxs = "i", xlab = "x", ylab = "g(x)", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5, main = sprintf("%s, sample %d: %d points, estimate %.3f", lab, s, m, mean(g(x))))
+  rect(c(0, .5), -1, c(.25, .75), 2, col = "#E0E0E077", border = NA); abline(v = 1:3 / 4, col = "grey60", lwd = 2); lines(xx, g(xx), lwd = 4, col = navy)
+  segments(x, 0, x, g(x), lwd = 3, col = "#00336677"); points(x, g(x), pch = 21, bg = gold, col = navy, cex = 2, lwd = 2)
+  n <- tabulate(ceiling(4 * x), 4); text(1:4 / 4 - .125, -.075, n, cex = 1.8, font = 2, col = ifelse(n == m / 4, navy, orange)) }
+par(mfrow = c(1, 2))
+for (f in list(c(4, 1), c(8, 1), c(12, 1), c(16, 1), c(20, 1), c(20, 2), c(20, 3), c(20, 4), c(20, 5), c(20, 6))) { par(mar = c(5, 5, 3.5, 1))
+  draw(A[, f[2]], f[1], f[2], "Simple"); draw(B[, f[2]], f[1], f[2], "Stratified") }
+est <- cbind(replicate(2000, mean(g(runif(M)))), replicate(2000, mean(g((rep(0:3, 5) + runif(M)) / 4))))
+for (k in 1:2) { hist(est[, k], breaks = seq(.3, .76, .01), col = c(sky, gold)[k], border = "white", ylim = c(0, 620), yaxt = "n", ylab = "", xlab = "estimate", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5,
+  main = sprintf("%s: 2000 samples, sd = %.3f", c("Simple", "Stratified")[k], sd(est[, k]))); abline(v = th, lwd = 3, lty = 2, col = navy) }
+```
+
+- The numbers at the bottom count the points per stratum. Orange: not a quarter of the points.
+
+::: notes
+- Ask for each new sample: too many points on the left means that the estimate is too high or too low? Too high, because g is decreasing.
+- On the right the counts are always equal, so this kind of error cannot happen. What remains is the random position inside a stratum.
+- Last frame: the variance is reduced by about 94%.
+:::
+
+## Example 6.12: Four Strata, 20 Points
+
+```{r}
+M <- 20; T2 <- numeric(4)                      # M = number of replicates
+estimates <- matrix(0, 10000, 2)
+set.seed(4750)
+for (i in 1:10000) {
+  estimates[i, 1] <- mean(g(runif(M)))
+  for (j in 1:4) T2[j] <- mean(g(runif(M / 4, (j - 1) / 4, j / 4)))
+  estimates[i, 2] <- mean(T2)
+}
+colnames(estimates) <- c("simple", "stratified")
+v <- apply(estimates, 2, var)
+rbind(mean = colMeans(estimates), var = v, reduction = 100 * (1 - v / v[1]))
+```
+
+- The textbook repeats this only 10 times and sees a factor of about 10 in the variance. With 10,000 repetitions the factor is about `r round(v[1] / v[2])`.
+
+::: notes
+- Theory: 93.7% reduction, a factor of 15.9.
+- 20 evaluations of g with four strata are as good as about 320 without strata.
+:::
+
+## Example 6.13: Any Number of Strata
+
+```{r}
+mc_stratified <- function(g, a, b, m = 10000, k = 10) {
+  r <- m / k                                             # replicates per stratum
+  left <- rep(a + (b - a) * (0:(k - 1)) / k, each = r)   # left ends of the strata
+  y <- matrix((b - a) * g(left + runif(m) * (b - a) / k), r, k)
+  list(estimate = mean(y), se = sqrt(sum(apply(y, 2, var)) / r) / k)
+}
+set.seed(4750)
+se <- sapply(c(k1 = 1, k2 = 2, k5 = 5, k10 = 10, k50 = 50),
+             function(k) mc_stratified(g, 0, 1, m = 10000, k = k)$se)
+round(rbind("1000 x se" = 1000 * se, "reduction (%)" = 100 * (1 - se^2 / se[1]^2)), 3)
+```
+
+- The textbook uses $k=10$: about **99%** reduction. Twice as many strata halve the standard error.
+- `var` in **each** stratum needs at least two points per stratum, so $k\le m/2$.
+
+::: question
+What would the usual formula `sd(y) / sqrt(m)` report, and why is it wrong here?
+:::
+
+::: notes
+- y is a matrix with one column per stratum.
+- For a smooth g the variance inside a stratum is about (g'(x)/k)^2/12, so the standard error falls like 1/k.
+- Answer to the question: sd of all m values contains the variance between the strata, so it reports the standard error of simple Monte Carlo and hides the gain. It is conservative, but useless.
+- The extreme case k = m/2 is close to a regular grid with a random shift inside each cell.
+:::
+
+## Stratified Importance Sampling
+
+Choose $f$, then divide the range of $X$ into $k$ intervals with **equal probability** $1/k$ under $f$.
+
+:::: {.columns}
+::: {.column width="55%"}
+1. End points $a_j=F^{-1}(j/k)$, $\;j=1,\dots,k-1$.
+2. In $I_j=[a_{j-1},a_j)$ draw from the conditional density $f_j(x)=k\,f(x)$: take $U$ uniform on $\big(\frac{j-1}k,\frac jk\big)$ and $X=F^{-1}(U)$.
+3. $\hat\theta_j$ = average of $\dfrac{g(X)}{k\,f(X)}$ from $r$ draws, and
+$$\hat\theta^{SI}=\sum_{j=1}^k\hat\theta_j,\qquad \var(\hat\theta^{SI})=\frac1r\sum_{j=1}^k\sigma_j^2 .$$
+
+   Here $\sigma_j^2$ is the variance of $g(X)/(k\,f(X))$ in $I_j$.
+:::
+::: {.column width="45%"}
+```{r}
+#| label: sis
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.68
+q3 <- function(p) -log(1 - p * (1 - exp(-1))); f3 <- function(x) exp(-x) / (1 - exp(-1)); ends <- q3(0:5 / 5); xx <- seq(0, 1, .005)
+par(mfrow = c(1, 1), mar = c(5, 3, 3.5, 1), pty = "m")
+plot(NULL, xlim = 0:1, ylim = c(0, 1.65), xaxs = "i", yaxs = "i", xlab = "x", ylab = "", cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.7, main = "k = 5 strata with area 1/5 under f3")
+for (j in 1:5) { s <- seq(ends[j], ends[j + 1], length = 40); polygon(c(s, rev(s)), c(f3(s), 0 * s), col = c(sky, "#FFCC0099")[1 + j %% 2], border = navy, lwd = 2); text(mean(ends[j + 0:1]), .3, "1/5", cex = 1.6, font = 2) }
+lines(xx, f3(xx), lwd = 5, col = orange); text(.3, 1.45, "f3", cex = 2, col = orange, font = 2)
+```
+
+::: fact
+**Proposition 6.3.** $\;\var(\hat\theta^{SI})\le\var(\hat\theta^{I})$ for the same number of draws $M=kr$.
+:::
+:::
+::::
+
+::: notes
+- The strata are narrow where f is large and wide where f is small.
+- theta-hat-SI is a sum, not an average, because theta is the sum of the integrals over the intervals.
+- Proposition 6.3 is the same total = within + between argument, applied to g/f.
+- For f = uniform we get back the stratified sampling of the previous slides.
+:::
+
+## Example 6.14: One Integral, Every Method
+
+```{r}
+k <- 5; r <- 2000; set.seed(4750)                       # M = k * r = 10000
+u <- (rep(0:(k - 1), each = r) + runif(k * r)) / k      # r uniforms per stratum
+x <- -log(1 - u * (1 - exp(-1)))                        # inverse transform for f3
+fg <- matrix(g(x) / (k * exp(-x) / (1 - exp(-1))), r)   # one column per stratum
+SI <- c(sum(colMeans(fg)), sqrt(sum(apply(fg, 2, var)) / r))
+```
+
+```{r}
+#| echo: false
+set.seed(4750); u <- runif(10000); h <- exp(-.5) / (1 + u^2); L <- lm(g(u) ~ h); mu <- exp(-.5) * pi / 4; s5 <- mc_stratified(g, 0, 1, k = 5)
+all <- rbind("simple Monte Carlo (L11)" = tab["f0", 1:2], "control variate, Example 6.8 (L12)" = c(sum(coef(L) * c(1, mu)), summary(L)$sigma / 100),
+  "importance sampling with f3" = tab["f3", 1:2], "stratified, k = 5" = unlist(s5), "stratified importance, f3, k = 5" = SI)
+out <- data.frame(estimate = sprintf("%.5f", all[, 1]), se = sprintf("%.6f", all[, 2]), reduction = sprintf("%.1f%%", 100 * (1 - all[, 2]^2 / all[1, 2]^2)), row.names = rownames(all)); out
+```
+
+- All with $M=10{,}000$ evaluations of $g$. True value: `r sprintf("%.5f", th)`.
+- Each of the three methods alone removes 84% to 96%, the combination more than **99%**.
+
+::: notes
+- In the textbook, Example 6.14 leaves the implementation as an exercise and describes the strata as five intervals of equal length with density 5 f3 on each. That function is a density only on intervals with probability 1/5 under f3, that is with the end points of the previous slide. We use those.
+- In Section 6.8 the printed estimator has a factor 1/k in front of the sum. It does not belong there: the k integrals add up to theta.
+- Exact reductions: control variate 94.8%, f3 84.4%, five strata 96.0%, both together 99.3%.
+- Antithetic variables also work here, because g is decreasing. That is Exercise 6.10.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. $\theta=\int_0^1 3x^2\,dx$ with importance function $f(x)=2x$. Compute $\hat\theta$ from the draws $x=0.4,\,0.6,\,0.8,\,1.0$. Is $f(x)=3x^2$ a better choice?
+2. For $\int_0^\infty e^{-2x}\,dx$ a student uses $f(x)=5e^{-5x}$. What is the problem? Name a better choice.
+3. Two strata of equal length: $\sigma_1^2=1$, $\sigma_2^2=3$, $\theta_1=2$, $\theta_2=6$. Compute $\sigma^2$ and the percent reduction by stratification.
+:::
+
+::: grad
+4. Use $\big(\E|Y|\big)^2\le\E[Y^2]$ to show that $f^*(x)=|g(x)|/\int|g|$ has the smallest variance among all importance functions.
+:::
+
+::: notes
+- 1: g/f = 1.5x: 0.6, 0.9, 1.2, 1.5, mean 1.05. True value 1. Yes, f = 3x^2 gives g/f = 1 with variance 0.
+- 2: g^2/f = exp(x)/5, the integral is infinite, so the variance is infinite: the tail of f is too light. Any rate below 4 has finite variance; rate 2 is perfect.
+- 3: within = (1 + 3)/2 = 2. Between: theta_J is 2 or 6 with probability 1/2, variance 4. sigma^2 = 6, reduction 4/6 = 66.7%.
+- 4: Y = g(X)/f(X), E|Y| = integral of |g| for every f. So E[Y^2] is at least (integral of |g|)^2, and for f* we have |Y| = integral of |g| always, which gives equality. The term theta^2 does not depend on f.
+:::
+
+## Into the Package: `CompStat` 0.0.13
+
+::: checkpoint
+Both functions return `list(estimate, se)`:
+
+- `mc_importance(g, r_phi, d_phi, m)`: `r_phi(m)` draws from the importance function, `d_phi(x)` is its density. Values that are not finite give an error, not a silent `NaN`.
+- `mc_stratified(g, a, b, m, k)`: $k$ strata of equal length on a finite interval
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+set.seed(4750)
+mc_importance(function(x) dnorm(x) * (x > 4),
+              r_phi = function(m) 4 + rexp(m, 4), d_phi = function(x) dexp(x - 4, 4))
+mc_stratified(function(x) exp(-x) / (1 + x^2), 0, 1, m = 10000, k = 10)
+```
+
+::: notes
+- All functions of Chapter 6 are now in the package: mc_integrate, mc_antithetic, mc_control, mc_importance, mc_stratified.
+:::
+
+## The Same Idea in Python
+
+```python
+import numpy as np
+from scipy import stats
+rng, m = np.random.default_rng(4750), 10_000
+
+x = 4 + rng.exponential(scale=1 / 4, size=m)                 # scale = 1 / rate
+y = stats.norm.pdf(x) / stats.expon.pdf(x - 4, scale=1 / 4)
+print("P(Z > 4):", y.mean(), "se:", y.std(ddof=1) / np.sqrt(m))
+k, r = 10, m // 10                                           # 10 strata
+u = (np.arange(k) + rng.uniform(size=(r, k))) / k            # one column per stratum
+v = np.exp(-u) / (1 + u**2)
+print(v.mean(), np.sqrt(v.var(axis=0, ddof=1).sum() / r) / k)
+```
+
+- `numpy` uses the **scale** $1/\lambda$, R uses the **rate** $\lambda$. This is the most common translation error.
+- The five candidates of Example 6.11 and the infinite variance: `python/13-importance-sampling.py`.
+
+## Summary
+
+- **Importance sampling:** draw from $f$, average $g/f$. Good if $g/f$ is nearly constant.
+- Bad signs: many zeros, a tail of $f$ that is lighter than the tail of $g$, one draw with a huge weight.
+- **Stratified sampling:** fixed numbers per stratum remove the variance **between** strata.
+- For every method: report the estimate **and** its standard error.
+
+::: prep
+**Monte Carlo methods in inference (Lecture 14).** Read Rizzo, Section 7.1, Section 7.2 up to Example 7.2, and Example 7.4 (details on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html)), and be ready to answer:
+
+1. In Example 7.1, what is **one replicate**, and how many replicates does the book use?
+2. What is the **mean squared error** of an estimator, and which value must we know to estimate it by simulation?
+:::

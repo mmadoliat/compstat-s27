@@ -1,0 +1,1067 @@
+---
+title: "Interactive Apps with Shiny ✨"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+library(shiny)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/17-shiny/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 17: Interactive Apps with Shiny
+
+<h2> Why an app? User interface and server </h2>
+<h2> Inputs, outputs, and the Old Faithful explorer </h2>
+<h2> Reactivity: what runs again, and when </h2>
+<h2> Case study: a k-NN regression explorer </h2>
+<h2> Debugging and sharing </h2>
+
+::: notes
+- Source: our own short courses STAR-DS (Maadooliat, Choi, Cirkovic) and SCoRT, plus the 2025 Old Faithful example.
+- Pacing (75 min, no quiz): opening, goals ~6 | what Shiny is, structure, hello app ~9 | inputs, outputs, geyser app, testing ~13 | reactivity with the animation and the button ~15 | group activity and check ~18 | k-NN case study ~8 | debugging and sharing ~4 | wrap-up ~2.
+- If time is short, skip "Layouts", "Ideas for a Project App" and "Step 1: The Computations, Without Shiny" (code to read at home). If the activity takes longer, show only the running k-NN app (3 minutes) and leave "Step 2: The Server" for home.
+- Before class: create the shared class document (one section per group) and give the link to the students. Turn off "smart quotes" in it (in Google Docs: Tools, Preferences), because curly quotes break R code that is copied back.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+- All apps are in the folder slides/apps of the course repository. Start one before class: shiny::runApp("slides/apps/geyser"). The slides show code, results of the same code, and screenshots of the running apps.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"
+```
+
+## How Smooth Is Too Smooth?
+
+:::: {.columns}
+::: {.column width="44%"}
+272 eruptions of the **Old Faithful** geyser. The curve is a smoothed histogram.
+
+- The **bandwidth** controls the smoothing. "Adjustment 1" is the default in R; a larger value gives a smoother curve.
+- I made this picture. I chose the bins **and** the bandwidth for you.
+
+::: question
+At which bandwidth adjustment do the two humps merge into **one**? Commit to a guess: 1.5, 2.5, 5, or never?
+:::
+:::
+::: {.column width="56%"}
+```{r}
+#| label: geyser-static
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.68
+par(mar = c(5, 5, 2.5, 1))
+hist(faithful$eruptions, breaks = 20, probability = TRUE, col = sky, border = "white", xlab = "eruption duration (minutes)",
+     main = "bandwidth adjustment = 1", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5)
+lines(density(faithful$eruptions), lwd = 4, col = navy)
+```
+:::
+::::
+
+::: notes
+- Collect a show of hands for each option and keep the result. The answer comes with the slide "The Same Computation Without Shiny".
+- The point of the question: with a static figure you have to ask me for a new figure. With an app you move a slider.
+- Kernel density estimation itself is Lecture 21. Today it is only a curve with one tuning constant.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. read an app and say which part is the **user interface** and which part is the **server**;
+2. connect an **input** and an **output** through their IDs;
+3. predict **which code runs again** when an input changes;
+4. choose between `reactive()`, `eventReactive()` and `observe()`;
+5. **extend** a small app, test it, and share it.
+
+::: alert
+An app does not contain new statistics. It puts sliders and buttons on R functions that you already have. Your group project may include one.
+:::
+
+## What Is Shiny?
+
+:::: {.columns}
+::: {.column width="68%"}
+- An R package for **interactive web applications**. You write R; no HTML, CSS or JavaScript is needed.
+- The user moves a slider in the browser. An R session on the other side recomputes and sends back a new plot.
+- Good for exploring a model, tuning a parameter, teaching a concept, and showing results to people who do not use R.
+- Two examples: the [k-means app](https://gallery.shinyapps.io/050-kmeans-example/) in the Shiny gallery, and the [regression app](http://dna.mscsnet.mu.edu:3838/mlab/Regression/) on our department server.
+
+::: question
+Which figure from Lectures 6 to 16 would you like to "play with", and which **one** number would be on the slider?
+:::
+:::
+::: {.column width="32%"}
+![](images/shiny/shiny.png){width="78%" fig-align="center" fig-alt="Shiny logo"}
+:::
+::::
+
+::: notes
+- Ideas that usually come up: the constant c in acceptance-rejection, the number of clusters K, m in Monte Carlo integration, B or n in the bootstrap.
+- Keep two or three answers. The slide "Ideas for a Project App" returns to them.
+- From the preparation: the user interface describes what the user sees, the server computes.
+:::
+
+## The Structure of an App
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.r}
+library(shiny)
+
+ui <- fluidPage(
+  ...
+)
+
+server <- function(input, output, session) {
+  ...
+}
+
+shinyApp(ui, server)
+```
+:::
+::: {.column width="50%"}
+```{r}
+#| label: app-structure
+#| echo: false
+#| fig-width: 9.5
+#| fig-asp: 0.56
+par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(0, 10), ylim = c(0, 5.2), axes = FALSE, xlab = "", ylab = "")
+rect(.1, .5, 3.7, 4.7, col = sky, border = navy, lwd = 3); rect(6.3, .5, 9.9, 4.7, col = gold, border = navy, lwd = 3)
+text(1.9, 4.2, "Browser", cex = 2, font = 2, col = navy); text(8.1, 4.2, "R session", cex = 2, font = 2, col = navy)
+text(1.9, 2.4, "ui\n\nsliders, buttons,\nplaces for output", cex = 1.6); text(8.1, 2.4, "server\n\nyour R code", cex = 1.6)
+arrows(3.8, 3.3, 6.2, 3.3, lwd = 4, col = orange, length = .15); text(5, 3.65, "input$n", cex = 1.6, col = orange, font = 2)
+arrows(6.2, 1.6, 3.8, 1.6, lwd = 4, col = orange, length = .15); text(5, 1.95, "output$hist", cex = 1.6, col = orange, font = 2)
+```
+:::
+::::
+
+- **`ui`**: layout, **inputs** (what the user can change), and empty places for **outputs**.
+- **`server`**: a function. It reads `input$...`, computes, and assigns to `output$...`.
+- `shiny::runApp("folder")` starts the app. RStudio and Positron also show a **Run App** button.
+
+::: notes
+- The server function runs once for every browser tab that opens the app. Each run is called a session. Two users do not see each other's sliders.
+- Your R console is busy while the app runs. Stop the app with Esc in the console or with the red Stop button of RStudio.
+:::
+
+## Hello Shiny
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.r}
+ui <- fluidPage(
+  titlePanel("Hello Shiny"),
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("obs", "Observations:",
+                  1, 100, value = 50)),
+    mainPanel(plotOutput("distPlot"))))
+server <- function(input, output, session) {
+  output$distPlot <- renderPlot(
+    hist(rnorm(input$obs)))
+}
+```
+:::
+::: {.column width="50%"}
+![](images/shiny/helloshiny.png){width="100%" fig-alt="The Hello Shiny app with a slider and a histogram"}
+:::
+::::
+
+::: question
+Find the two IDs in this code. Where does each of them appear a **second** time?
+:::
+
+::: notes
+- "obs" is defined in sliderInput and read as input$obs. "distPlot" is announced in plotOutput and filled by output$distPlot. These two pairs are the whole communication between ui and server.
+- The preparation used shiny::runExample("01_hello") with the waiting times of Old Faithful: moving the slider runs only the code inside renderPlot() again, not the whole file. Recent versions of that example use page_sidebar() from the package bslib in place of fluidPage() and sidebarLayout(); the server part looks the same.
+- Ask: do we see the same data when we move the slider from 50 to 51 and back to 50? No, rnorm() draws a new sample each time.
+:::
+
+## Inputs and Outputs
+
+:::: {.columns}
+::: {.column width="47%"}
+::: midi
+| Input function | `input$id` contains |
+|:--|:--|
+| `sliderInput()`, `numericInput()` | a number (a slider with two handles: two numbers) |
+| `selectInput()`, `radioButtons()` | a **character** string |
+| `checkboxInput()` | `TRUE` or `FALSE` |
+| `textInput()` | a character string |
+| `dateInput()` | a date |
+| `fileInput()` | a data frame with the path |
+| `actionButton()` | number of clicks so far |
+:::
+:::
+::: {.column width="53%"}
+::: midi
+| In the `ui` | In the `server` | Shows |
+|:--|:--|:--|
+| `plotOutput("id")` | `renderPlot()` | a figure |
+| `tableOutput("id")` | `renderTable()` | a data frame |
+| `textOutput("id")` | `renderText()` | a string |
+| `verbatimTextOutput("id")` | `renderPrint()` | printed R output |
+| `uiOutput("id")` | `renderUI()` | new inputs |
+:::
+:::
+::::
+
+::: alert
+Every output needs **two** functions: `xyzOutput("id")` in the user interface and `output$id <- renderXyz({ ... })` in the server, with the same `id`.
+:::
+
+::: notes
+- All input functions start with inputId and label. The other arguments differ.
+- selectInput returns text, even when the choices look like numbers. That is why the geyser app needs as.numeric().
+:::
+
+## The Old Faithful Explorer: User Interface
+
+:::: {.columns}
+::: {.column width="57%"}
+```{.r}
+ui <- fluidPage(
+  titlePanel("Old Faithful explorer"),
+  selectInput("n_breaks", "Number of bins ...:",
+              choices = c(10, 20, 35, 50),
+              selected = 20),
+  checkboxInput("individual_obs", "Show ..."),
+  checkboxInput("density", "Show density ..."),
+  plotOutput("main_plot", height = "300px"),
+  conditionalPanel("input.density == true",
+    sliderInput("bw_adjust", "Bandwidth ...:",
+                0.2, 4, value = 1, step = 0.2)))
+```
+
+- `conditionalPanel()` shows the slider only if the box is checked. Its condition is written in **JavaScript**: a dot, not a `$`.
+:::
+::: {.column width="43%"}
+![](images/shiny/geyser-1.png){width="88%" fig-align="center" fig-alt="Screenshot of the Old Faithful explorer with density estimate"}
+:::
+::::
+
+::: notes
+- Switch to the running app here and use it for two minutes. Show 10 and 50 bins, then switch on the density and move the slider.
+- Labels are shortened on the slide. The complete file is slides/apps/geyser/app.R; it is the example of 2025 with a wider range for the bandwidth slider.
+:::
+
+## The Old Faithful Explorer: Server
+
+```{.r}
+server <- function(input, output, session) {
+  output$main_plot <- renderPlot({
+    x <- faithful$eruptions
+    hist(x, probability = TRUE, breaks = as.numeric(input$n_breaks),
+         xlab = "Duration (minutes)", main = "Geyser eruption duration")
+    if (input$individual_obs) rug(x)
+    if (input$density) {
+      lines(density(x, adjust = input$bw_adjust), col = "blue", lwd = 2)
+    }
+  })
+}
+```
+
+- One output, four inputs. The code between `{` and `}` is ordinary R code for one figure.
+- Nobody says "if the slider moves, redraw". Shiny **notices** which inputs the code reads.
+
+::: question
+The density box is **not** checked. The value of `bw_adjust` changes. Does the plotting code run again?
+:::
+
+::: notes
+- Let the class vote: yes or no. The answer comes with the slide "Testing the Server Without a Browser".
+- Most students say yes, because bw_adjust appears in the code.
+:::
+
+## The Same Computation Without Shiny
+
+```{r}
+humps <- function(adjust) {
+  y <- density(faithful$eruptions, adjust = adjust)$y
+  sum(diff(sign(diff(y))) == -2)                    # number of local maxima
+}
+adj <- c(0.4, 1, 2, 2.6)
+setNames(sapply(adj, humps), adj)
+```
+
+```{r}
+#| label: geyser-four
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.21
+#| out-width: 80%
+par(mfrow = c(1, 4), mar = c(4.5, 1, 3, 1))
+for (a in adj) {
+  hist(faithful$eruptions, probability = TRUE, breaks = 20, col = "grey88", border = "white", yaxt = "n", ylab = "",
+       main = paste("adjust =", a), xlab = "minutes", cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.9)
+  lines(density(faithful$eruptions, adjust = a), col = navy, lwd = 4)
+}
+```
+
+```{r}
+#| include: false
+grid <- seq(1, 6, 0.05); merge.at <- grid[which(sapply(grid, humps) == 1)[1]]
+```
+
+- On a grid with step 0.05, the first value with a **single** hump is `r merge.at`. Compare it with your guess.
+- **Rule:** write and test the computation as a function **first**. Then wrap it in an app.
+
+::: notes
+- diff(sign(diff(y))) is -2 exactly where the curve changes from increasing to decreasing.
+- The rule in the last bullet is the most useful sentence of the lecture. An app that mixes computation and layout from the start is hard to debug.
+:::
+
+## Testing the Server Without a Browser
+
+`testServer()` runs the server and plays the user. We set inputs and look at outputs.
+
+```{r}
+testServer("apps/geyser", {
+  session$setInputs(n_breaks = "20", individual_obs = FALSE, density = FALSE,
+                    bw_adjust = 1)
+  first <- output$main_plot$src                       # the picture as text
+  session$setInputs(bw_adjust = 3)
+  cat("box off, slider moved: new plot?", !identical(first, output$main_plot$src), "\n")
+  session$setInputs(density = TRUE)
+  second <- output$main_plot$src
+  session$setInputs(bw_adjust = 1)
+  cat("box on,  slider moved: new plot?", !identical(second, output$main_plot$src), "\n")
+})
+```
+
+- Shiny records a dependency **while the code runs**. With the box off, the code never reads `input$bw_adjust`, so the slider does not matter.
+- Such checks can go into a test file, like any other R code (Lecture 19).
+
+::: notes
+- This answers the vote: no, the code does not run again when the box is off.
+- The argument is the folder of the app or a server function.
+- For a check of the whole app in a real browser there is the package shinytest2.
+:::
+
+## Layouts
+
+:::: {.columns}
+::: {.column width="50%"}
+**Sidebar, or a grid of 12 columns**
+
+```{.r}
+fluidPage(
+  sidebarLayout(
+    sidebarPanel(...),   # inputs
+    mainPanel(...)       # outputs
+  )
+)
+
+fluidPage(fluidRow(
+  column(4, ...),
+  column(8, ...)
+))
+```
+:::
+::: {.column width="50%"}
+**Tabs, or several pages**
+
+```{.r}
+mainPanel(tabsetPanel(
+  tabPanel("Plot", plotOutput("p")),
+  tabPanel("Summary",
+           verbatimTextOutput("s"))
+))
+
+navbarPage("My app",
+  tabPanel("Data", ...),
+  tabPanel("Model", ...)
+)
+```
+:::
+::::
+
+- The layout functions only write HTML. Changing the layout never changes the server.
+- The package `bslib` has a more modern look: `page_sidebar(title = "...", sidebar = sidebar(...), ...)`.
+
+::: notes
+- Skippable. It is a reference slide for the project.
+- Draw the page before you program: where are the inputs, what is the one thing that the user should see first?
+:::
+
+# Reactivity
+
+## Two Outputs, Two Samples
+
+A histogram with its mean in the title, and the mean again as text below the plot.
+
+```{r}
+#| echo: false
+set.seed(4750)
+```
+
+```{r}
+server.bug <- function(input, output, session) {
+  output$title <- renderText(mean(rnorm(input$n)))
+  output$mean  <- renderText(mean(rnorm(input$n)))
+}
+testServer(server.bug, {
+  session$setInputs(n = 50)
+  cat("in the title:", output$title, "   below the plot:", output$mean)
+})
+```
+
+::: question
+Both outputs report "the mean of the sample". Why do they disagree?
+:::
+
+- Each `render` function runs its **own** code, so there are two calls of `rnorm()` and two samples.
+- No error and no warning appears. Only a user who compares the two numbers will notice.
+
+::: notes
+- The same bug appears with train/test splits: the plot shows one split and the table reports the error of another one.
+- Assigning x <- rnorm(input$n) at the top of the server does not help. It stops with "Can't access reactive value 'n' outside of reactive consumer".
+:::
+
+## One `reactive()`, One Sample
+
+```{r}
+#| echo: false
+set.seed(4750)
+```
+
+```{r}
+server.ok <- function(input, output, session) {
+  x <- reactive({
+    message("rnorm() runs")
+    rnorm(input$n)
+  })
+  output$title <- renderText(mean(x()))          # call it like a function
+  output$mean  <- renderText(mean(x()))
+}
+```
+
+```{r}
+#| echo: false
+#| message: true
+#| collapse: true
+#| comment: "#"
+testServer(server.ok, {
+  session$setInputs(n = 50)
+  cat("in the title:", output$title, "   below the plot:", output$mean, "\n")
+})
+```
+
+`x` is a **reactive expression**. It is
+
+- **shared**: every output that calls `x()` gets the same value;
+- **cached**: `rnorm()` ran once for two outputs;
+- **lazy**: it runs only if some output asks for it.
+
+::: danger
+Write `x()`, not `x`. The name alone is the function, not its value.
+:::
+
+::: notes
+- Compare with a normal function: f() would run its code at every call. A reactive runs again only after an input that it has read has changed.
+- What happens without the parentheses depends on the code: x + 1 and x$mean stop with an error ("object of type 'closure' is not subsettable" for x$mean), but mean(x) only returns NA, with a warning in the R console.
+:::
+
+## The Reactive Graph, Step by Step
+
+```{r}
+#| label: reactive-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.41
+#| out-width: 86%
+#| fig-alt: Boxes for two inputs, one reactive expression and two outputs. Changing an input marks dependents as out of date, then they are recomputed on demand.
+trace <- data.frame(node = character(), what = character(), from = character())
+note <- function(node, what, from = "") trace[nrow(trace) + 1, ] <<- list(node, what, from)
+begin <- function(node) { note(node, "run"); shiny:::getCurrentContext()$onInvalidate(function() note(node, "stale")) }
+app <- function(input, output, session) {          # the "simulate" app with a logbook
+  x <- reactive({ begin("x"); note("x", "read", "n"); v <- rnorm(input$n); note("x", "done"); v })
+  output$hist <- renderText({ begin("hist"); note("hist", "read", "x"); v <- x(); note("hist", "read", "bins"); input$bins; note("hist", "done"); length(v) })
+  output$mean <- renderText({ begin("mean"); note("mean", "read", "x"); v <- x(); note("mean", "done"); mean(v) })
+}
+testServer(app, { note("user", "start"); session$setInputs(n = 50, bins = 10); note("user", "bins"); session$setInputs(bins = 20)
+  note("user", "n"); session$setInputs(n = 200); note("user", "end"); trace.done <<- trace })
+trace <- trace.done[seq_len(which(trace.done$what == "end") - 1), ]
+# x() itself is marked first and then tells its readers; its logbook entry is only written last
+i <- tail(which(trace$what == "stale"), 3); trace[i, ] <- trace[i[order(trace$node[i] != "x")], ]
+pos <- list(n = c(1.5, 3.3), bins = c(1.5, 1), x = c(5.6, 3.3), hist = c(10, 3.3), mean = c(10, 1))
+lab <- c(n = "input$n", bins = "input$bins", x = "x()", hist = "output$hist", mean = "output$mean")
+state <- c(n = "ok", bins = "ok", x = "none", hist = "none", mean = "none"); val <- c(n = 50, bins = 10); edges <- list(); runs <- 0
+followed <- c(trace$what[-1] == "done" & trace$node[-1] == trace$node[-nrow(trace)], FALSE)       # "read" and "done" in one frame
+for (s in seq_len(nrow(trace))) {
+  a <- trace$node[s]; w <- trace$what[s]; f <- trace$from[s]; hot <- a; new <- NULL
+  if (w == "done" && a != "x" && followed[s - 1]) next
+  if (w == "start") msg <- "The app starts: no output has a value yet"
+  if (w == "bins") { val["bins"] <- 20; hot <- "bins"; msg <- "The user moves the slider for the bins" }
+  if (w == "n") { val["n"] <- 200; hot <- "n"; msg <- "The user moves the slider for the sample size" }
+  if (w == "run") { state[a] <- "run"; msg <- if (a == "x") "x() has no valid value, so its code runs" else paste(lab[a], "needs a value: its code runs") }
+  if (w == "read") { new <- c(f, a); edges[[paste(f, a)]] <- new
+    msg <- if (f != "x") sprintf("%s reads %s: Shiny records the arrow", lab[a], lab[f]) else if (state["x"] == "ok")
+      sprintf("%s asks for x(): the stored value is still valid, no new rnorm()", lab[a]) else sprintf("%s asks for x(), which is not ready", lab[a])
+    if (a != "x" && followed[s]) state[a] <- "ok" }
+  if (w == "done") { state[a] <- "ok"; runs <- runs + (a == "x"); msg <- if (a == "x") "rnorm() is done: x() keeps its value" else paste(lab[a], "is ready") }
+  if (w == "stale") { state[a] <- "stale"; edges <- edges[!vapply(edges, function(e) e[2] == a, NA)]
+    msg <- paste(lab[a], "is out of date: the arrows that lead to it are deleted") }
+  par(mar = c(0, 0, 3, 0)); plot(NULL, xlim = c(0, 11.6), ylim = c(-.1, 4.1), axes = FALSE, xlab = "", ylab = "", main = msg, cex.main = 1.7, col.main = navy)
+  for (e in edges) { p <- pos[[e[1]]]; q <- pos[[e[2]]]; h <- identical(e, new)
+    x0 <- p[1] + 1.45; x1 <- q[1] - 1.5; arrows(x0, p[2], x1, q[2] + if (e[1] == "bins") -.25 else 0, lwd = if (h) 6 else 3, col = if (h) orange else "grey45", length = .16) }
+  for (k in names(pos)) { p <- pos[[k]]
+    rect(p[1] - 1.4, p[2] - .5, p[1] + 1.4, p[2] + .5, col = c(ok = sky, run = gold, stale = "grey92", none = "white")[state[k]],
+         border = if (k == hot) orange else navy, lwd = if (k == hot) 5 else 2, lty = if (state[k] %in% c("stale", "none")) 2 else 1)
+    text(p[1], p[2] + if (k %in% names(val)) .14 else 0, lab[k], cex = 1.7, font = 2, col = if (state[k] == "stale") "grey50" else "black")
+    if (k %in% names(val)) text(p[1], p[2] - .27, val[k], cex = 1.5) }
+  text(5.6, .75, sprintf("rnorm() has run %d time%s", runs, if (runs == 1) "" else "s"), cex = 1.6, col = navy)
+  legend("bottom", c("value is valid", "running", "out of date"), fill = c(sky, gold, "grey92"), horiz = TRUE, bty = "n", cex = 1.4)
+}
+```
+
+- Two phases: first everything that depends on the change is **marked** out of date, then the outputs **ask** for what they need.
+
+::: notes
+- The frames come from a logbook of the real app (apps/simulate), not from a drawing.
+- Pause when the user changes the bins and ask: how often will rnorm() run in total after this change? Still once. Only output$hist is marked.
+- Pause when the user changes n: x() is marked first, then both outputs. Now rnorm() runs a second time, once and not twice, although two outputs need it.
+- The names in the Shiny documentation: inputs are sources, reactive expressions are conductors, outputs are endpoints.
+:::
+
+## Who Runs Again, and When?
+
+::: midi
+| Function | Returns a value | Runs again when | Typical use |
+|:--|:-:|:--|:--|
+| `reactive({ ... })` | yes | an input that it reads changes | results shared by several outputs |
+| `eventReactive(event, { ... })` | yes | only the `event` happens, e.g. a click | expensive or random computations |
+| `observe({ ... })` | no | an input that it reads changes | side effects: messages, updating a slider |
+| `observeEvent(event, { ... })` | no | only the `event` happens | reset button, saving a file |
+| `isolate( ... )` | yes | never by itself | read an input **without** an arrow |
+
+: {tbl-colwidths="[29,13,28,30]"}
+:::
+
+::: question
+Which one would you use? (a) A click saves the data to a file. (b) Three outputs use the same fitted model. (c) 10,000 bootstrap replicates, only when the user is ready.
+:::
+
+::: notes
+- Answers: (a) observeEvent, because something is done and no value is needed; (b) reactive; (c) eventReactive.
+- Rule of thumb: do you need the value? Then reactive or eventReactive. Do you want something to happen? Then observe or observeEvent.
+:::
+
+## A Button for Expensive Code
+
+:::: {.columns}
+::: {.column width="55%"}
+```{.r}
+minutes <- c(5, 8, 10, 14, 20, 45)
+server <- function(input, output, session) {
+  reps <- eventReactive(input$go, {
+    replicate(input$B, stats[[input$stat]](
+      sample(minutes, replace = TRUE)))
+  }, ignoreNULL = FALSE)   # also at the start
+  output$se <- renderText(sprintf(
+    "B = %d, standard error = %.2f",
+    length(reps()), sd(reps())))
+  output$hist <- renderPlot(hist(reps(), ...))
+}
+```
+:::
+::: {.column width="45%"}
+![](images/shiny/bootstrap-app.png){width="100%" fig-alt="Screenshot of the bootstrap explorer app"}
+:::
+::::
+
+::: question
+The app shows $B=1000$. You move the slider to 200 and do **not** click. What does the text say?
+:::
+
+::: fragment
+```{r}
+#| echo: false
+set.seed(4750)
+testServer("apps/bootstrap", {
+  session$setInputs(stat = "mean", B = 1000, go = 0); cat("start:            ", output$se, "\n")
+  session$setInputs(B = 200); cat("slider at 200:    ", output$se, "\n")
+  session$setInputs(go = 1); cat("after the click:  ", output$se, "\n")
+})
+```
+:::
+
+::: notes
+- These are the commute times and the exact standard error 5.47 of the mean from Lecture 16.
+- The output appears with the next click, so let the students answer first. The text still says B = 1000, because the arrow goes from the button to reps(), not from the slider.
+- ignoreNULL = FALSE makes the code run once at the start, before the first click.
+:::
+
+## Group Activity: Extend the Old Faithful App
+
+::: activity
+[ ]{.timer minutes="15"} &nbsp; Groups of two or three, **one** app. The **driver** types and shows the code to the others. They read, predict and test. Change the driver after every step that works.
+
+```{.r}
+file.copy(system.file("shiny/geyser/app.R", package = "CompStat"), "app.R")
+```
+
+1. Run the app: `shiny::runApp("app.R")`. Then choose **one** extension (d and e are harder):
+
+    A.  choose the variable: `eruptions` or `waiting`
+    B.  show $n$, the mean and the sd as text below the plot
+    C.  choose the `kernel` of `density()`
+    D.  a range slider for `waiting`: plot only these eruptions
+    E.  a button that adds the density of one **bootstrap** sample (Lecture 16)
+
+2. Before you type: which new IDs do you need? Which code will the new input run again?
+3. Program it and run it. Then misspell one ID **on purpose** and write down what you see.
+4. Copy your new lines into the shared class document. Be ready to show the running app.
+:::
+
+::: notes
+- Time plan: 3 minutes until the app runs, 2 for step 2, 6 to program one of the extensions a, b or c, 2 for the misspelled ID, 2 for step 4. Extensions d and e need about 5 minutes more, so they fit only for groups that start quickly.
+- In the first 3 minutes ask every group if the app runs. file.copy() must print TRUE. FALSE means that a file app.R exists already or that CompStat is not installed; then take the file from slides/apps/geyser on GitHub.
+- The smallest solution of (a) changes one line in the server: x <- faithful[[input$variable]]. (e) is a good one for MSSC 5750 students.
+- Misspelled output ID: the place stays empty and there is no error message. Misspelled input ID: input$xyz is NULL, and the error depends on what the code does with NULL, for example "argument is of length zero" in an if().
+- Common problems: a missing comma between two elements of the ui (Shiny prints "Possible missing comma at" and the line), = instead of <- in output$..., and a text output without its textOutput() in the ui.
+:::
+
+## Checking the Activity: Extensions a and b
+
+:::: {.columns}
+::: {.column width="60%"}
+Four new pieces, `apps/geyser-plus/app.R`:
+
+```{.r}
+# in the ui
+selectInput("variable", "Variable:",
+            choices = names(faithful))
+textOutput("summary")
+
+# in the server; the plot now uses x()
+x <- reactive(faithful[[input$variable]])
+output$summary <- renderText(sprintf(
+  "n = %d, mean = %.2f, sd = %.2f",
+  length(x()), mean(x()), sd(x())))
+```
+
+```{r}
+#| echo: false
+testServer("apps/geyser-plus", {
+  session$setInputs(variable = "eruptions", n_breaks = "20", individual_obs = FALSE, density = FALSE, bw_adjust = 1)
+  cat("eruptions: ", output$summary, "\n"); session$setInputs(variable = "waiting"); cat("waiting:   ", output$summary, "\n")
+})
+```
+
+- Plot and text share one `reactive()`, so they always describe the same variable.
+:::
+::: {.column width="40%"}
+![](images/shiny/geyser-plus.png){width="84%" fig-align="center" fig-alt="Screenshot of the extended Old Faithful explorer"}
+:::
+::::
+
+::: notes
+- Ask one group with extension (c) or (d) to show its app as well.
+- The waiting times also have two humps: a short eruption is followed by a short waiting time.
+- For extension (e), the bootstrap sample must be in an eventReactive() on the button. Otherwise it changes whenever another input changes.
+:::
+
+## Case Study: A k-NN Regression Explorer
+
+:::: {.columns}
+::: {.column width="36%"}
+Predict `mpg` from `wt` and `qsec` (`mtcars`) by the mean of the $k$ nearest cars (Lecture 4).
+
+- **Inputs:** `k`, and a button `resample` for a new train/test split.
+- **Outputs:** the plot with the neighbors, a table, training and test error.
+
+::: question
+Set $k=1$. What is the **training** error? Is $k=1$ the best model?
+:::
+:::
+::: {.column width="64%"}
+![](images/shiny/knn-explorer.png){width="100%" fig-alt="Screenshot of the k-NN regression explorer"}
+:::
+::::
+
+::: notes
+- Start the app: shiny::runApp("slides/apps/knn-explorer"). Numbers are test cars; dotted lines go to their neighbors.
+- With k = 1 every training car is its own nearest neighbor, so the training error is 0. The test error is not.
+- Press the button a few times with k fixed: the test error of one split is very noisy (only 7 test cars). That is why the slide "What the Slider Should Teach" averages over 200 splits.
+:::
+
+## Step 1: The Computations, Without Shiny
+
+```{r}
+knn_pred <- function(train_x, train_y, test_x, k) {
+  train_x <- scale(as.matrix(train_x))
+  test_x <- scale(as.matrix(test_x), attr(train_x, "scaled:center"),
+                  attr(train_x, "scaled:scale"))         # scale of the TRAINING data
+  ids <- matrix(apply(test_x, 1, function(x0) {
+    order(colSums((t(train_x) - x0)^2))[seq_len(k)]
+  }), nrow = k)                                         # column j: neighbors of point j
+  list(preds = colMeans(matrix(train_y[ids], nrow = k)), ids = ids)
+}
+```
+
+```{r}
+make_split <- function(data, prop = 0.8) {
+  idx <- sample(nrow(data), size = floor(prop * nrow(data)))
+  list(train = data[idx, ], test = data[-idx, ])
+}
+set.seed(4750); sp <- make_split(mtcars); v <- c("wt", "qsec")
+p <- knn_pred(sp$train[, v], sp$train$mpg, sp$test[, v], k = 5)
+c(cars = nrow(sp$test), test.mse = mean((sp$test$mpg - p$preds)^2))
+```
+
+::: notes
+- Skippable. The test MSE agrees with the screenshot. These functions can be tested, timed and reused in a report or a package.
+- Scaling with the mean and sd of the training data is important: the test data must not influence the model.
+:::
+
+## What the Slider Should Teach
+
+```{r}
+#| label: knn-mse
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.34
+#| out-width: 88%
+set.seed(4750); ks <- 1:20
+err <- replicate(200, { sp <- make_split(mtcars); tr <- sp$train; te <- sp$test
+  sapply(ks, function(k) c(mean((tr$mpg - knn_pred(tr[, v], tr$mpg, tr[, v], k)$preds)^2), mean((te$mpg - knn_pred(tr[, v], tr$mpg, te[, v], k)$preds)^2))) })
+m <- apply(err, 1:2, mean); best <- which.min(m[2, ])
+par(mar = c(5, 5, 1, 1))
+plot(ks, m[2, ], type = "b", pch = 19, lwd = 3, cex = 1.6, col = navy, ylim = range(0, m), xlab = "number of neighbors k", ylab = "average MSE", cex.lab = 1.5, cex.axis = 1.4)
+lines(ks, m[1, ], type = "b", pch = 21, bg = gold, lwd = 3, cex = 1.6, col = orange); abline(v = best, lty = 2, lwd = 2, col = "grey50")
+legend("topleft", c("test data", "training data"), col = c(navy, orange), pch = 19, lwd = 3, cex = 1.5, bty = "n")
+```
+
+- Average over 200 random splits: the test error is smallest at $k=$ `r best`; the training error starts at `r m[1, 1]` for $k=1$.
+- Small $k$ follows the noise; large $k$ averages over cars that are not similar.
+- An app should answer **one** question. Here it is "Which $k$ predicts best?"
+
+::: notes
+- This is the bias-variance trade-off of Lectures 4 and 5 again.
+- With one split, students will find different best values of k. Good opportunity: press the button and collect the best k from several students.
+:::
+
+## Step 2: The Server
+
+```{.r}
+server <- function(input, output, session) {
+  vars <- c("wt", "qsec")
+  split <- eventReactive(input$resample, make_split(mtcars), ignoreNULL = FALSE)
+  predicted <- reactive({
+    tr <- split()$train
+    knn_pred(tr[, vars], tr$mpg, split()$test[, vars], input$k)
+  })
+  output$testPerf <- renderPrint(
+    report("Test set", split()$test$mpg, predicted()$preds))
+  output$predPlot <- renderPlot({ ... predicted()$ids ... })     # and predTable
+}
+```
+
+::: question
+The user changes $k$. Which of `split`, `predicted`, `testPerf`, `predPlot` run again? And after a click on the button?
+:::
+
+- The complete app is in `apps/knn-explorer/app.R`. Its user interface has the same structure as Hello Shiny.
+
+::: notes
+- After a change of k: predicted, testPerf and predPlot. The split stays the same, which is what we want when we compare values of k.
+- After a click: split first, and then everything that depends on it.
+- The files in STAR-DS also have a switch between an R and a C++ version of knn_pred. We leave it out because it needs a compiler.
+:::
+
+## Debugging an App
+
+::: midi
+| What you see | Usual cause | What to do |
+|:--|:--|:--|
+| Output stays empty, no error | IDs in `plotOutput("p")` and `output$p` differ | compare the IDs |
+| `Can't access reactive value 'n' outside of reactive consumer` | `input$n` is read directly in the server | move it into `reactive()` or `render...()` |
+| `object of type 'closure' is not subsettable` | `x$mean` instead of `x()$mean` | add the parentheses |
+| `argument is of length zero` | an input is `NULL`: wrong ID, or not ready yet | compare the IDs; or first line `req(input$n)` |
+| Two outputs disagree | random code in two `render` functions | one shared `reactive()` |
+:::
+
+- `message("k = ", input$k)` inside the server writes to the R console. `browser()` stops there.
+- `validate(need(nrow(d) > 0, "No data selected"))` shows **your** message instead of a red error.
+- The package `reactlog` draws the reactive graph of a running app, like our animation.
+
+::: notes
+- Ask which of these messages the groups met during the activity.
+- First question when an app fails: does the function work in the console, without Shiny?
+- req(input$n) stops quietly while the input is empty. It also hides a misspelled ID, so compare the IDs first.
+:::
+
+## Sharing an App
+
+:::: {.columns}
+::: {.column width="50%"}
+**On a server that runs R**
+
+- [shinyapps.io](https://www.shinyapps.io/): `rsconnect::deployApp("folder")`
+- Posit Connect, or a Shiny server of a department
+
+![](images/shiny/traditional.png){width="76%" fig-align="center" fig-alt="Traditional deployment: R runs on the server"}
+:::
+::: {.column width="50%"}
+**In the browser: Shinylive**
+
+- `shinylive::export("folder", "site")` writes a static web page, e.g. for GitHub Pages
+- Slow first start; not every package is available
+
+![](images/shiny/shinylive.png){width="76%" fig-align="center" fig-alt="Shinylive deployment: R runs in the browser of each user"}
+:::
+::::
+
+- **As a folder or on GitHub:** `shiny::runGitHub("repo", "user", subdir = "folder")`
+- **Inside a package:** the app is in `inst/shiny/`, and a function starts it. `CompStat` does this (Lecture 19).
+
+::: notes
+- The two pictures are from the Shinylive documentation. Traditional: R runs on the server for all users. Shinylive: each user downloads R (webR, compiled to WebAssembly) and runs it in their own browser.
+- For the project, a folder on GitHub is enough.
+- Do not put private data into a shared app. With Shinylive, the user can download everything.
+:::
+
+## Ideas for a Project App
+
+::: midi
+| App | Inputs | Output that answers the question | Lecture |
+|:--|:--|:--|:-:|
+| Acceptance-rejection | target Beta($a$, $b$), constant $c$ | accepted and rejected points, acceptance rate | 6 |
+| $k$-means | number of clusters, new start | clusters, within-cluster sum of squares | 8 |
+| Monte Carlo integral | integrand, $m$, method | running estimate with error band | 11, 12 |
+| Coverage of a confidence interval | $n$, distribution, level | 100 intervals, percent that cover | 14 |
+| Bootstrap | statistic, $B$, own data file | replicates, standard error, interval | 16 |
+| Bandwidth | bandwidth, kernel | density curve and its error | 21 |
+
+: {tbl-colwidths="[27,27,37,9]"}
+:::
+
+- Start with the function, then **one** input and **one** output, then add.
+- A good app has a title that asks a question, sensible starting values, and no more than about five controls.
+
+::: notes
+- Skippable. Point to it when the groups choose their project components.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+```{.r}
+server <- function(input, output, session) {
+  d <- reactive(rexp(input$n))
+  output$p <- renderPlot(hist(d(), breaks = input$bins))
+  output$t <- renderText(mean(d))
+}
+```
+
+::: question
+1. Which function calls belong in the `ui` for this server? Name at least two inputs and two outputs with their IDs.
+2. The app runs, but it shows `NA` in place of the mean. Which line is wrong, and how do you repair it?
+3. After the repair the user changes `bins`. Which code runs again? Does the mean change?
+:::
+
+::: grad
+4. The app starts, then the user changes `n` twice and `bins` three times, one change at a time. How many times has `rexp()` run? What would the number be if both outputs called `rexp(input$n)` themselves?
+:::
+
+::: notes
+- 1: for example sliderInput("n", ...), sliderInput("bins", ...), plotOutput("p"), textOutput("t").
+- 2: mean(d) must be mean(d()). Without the parentheses mean() gets a function and returns NA, with a warning in the R console and no message in the app.
+- 3: only renderPlot; d() is cached, the mean stays.
+- 4: with the reactive: 1 at the start + 2 = 3. With two separate calls: the plot runs at the start, after 2 changes of n and 3 changes of bins = 6, the text at the start and after 2 changes of n = 3, together 9.
+:::
+
+## Into the Package: `CompStat` 0.0.17
+
+::: checkpoint
+Two apps of today are part of the package:
+
+- `run_app()` lists the apps, `run_app("geyser")` starts the Old Faithful explorer
+- `run_app("knn-explorer")` starts the k-NN regression explorer
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+run_app()                                   # "geyser" "knn-explorer"
+run_app("knn-explorer")
+
+# the source file, to copy and change
+system.file("shiny/geyser/app.R", package = "CompStat")
+```
+
+- The apps need the packages `shiny` and, for the k-NN explorer, `ggplot2`. `run_app()` says so if one is missing.
+
+## The Same Idea in Python
+
+:::: {.columns}
+::: {.column width="50%"}
+::: midi
+```python
+from shiny import App, reactive, render, ui
+
+app_ui = ui.page_sidebar(
+    ui.sidebar(
+        ui.input_select("variable", "Variable",
+                        ["eruptions", "waiting"]),
+        ui.input_slider("bw", "Bandwidth adjustment",
+                        0.2, 4, 1, step=0.2)),
+    ui.output_text("summary"),
+    ui.output_plot("density_plot"))
+```
+:::
+:::
+::: {.column width="50%"}
+::: midi
+```python
+def server(input, output, session):
+    @reactive.calc
+    def x():                # shared, cached, lazy
+        return DATA[input.variable()]
+    @render.text
+    def summary():
+        return summary_text(x())
+    @render.plot
+    def density_plot():
+        return draw_density(x(), input.bw())
+
+app = App(app_ui, server)
+```
+:::
+:::
+::::
+
+- `pip install shiny`, then `shiny run python/17-shiny.py`. The ideas are the same: user interface, server, IDs, reactivity.
+- An input is a function: `input.bw()`, not `input$bw`.
+- `@reactive.calc` is `reactive()`, `@render.plot` is `renderPlot()`, and the **name** of the function is the output ID.
+
+## Summary
+
+- An app = `ui` (what the user sees) + `server` (what is computed), connected by **IDs**.
+- Shiny records which inputs the code **reads**. Only that code runs again.
+- `reactive()` shares one result; `eventReactive()` waits for a click; `observe()` is for side effects.
+- First write and test the function, then the app. `testServer()` checks the server without a browser.
+- Share as a folder, on a server, in the browser with Shinylive, or inside a package.
+
+::: prep
+**Object-oriented programming in R (Lecture 18).** Read Sections 13.2 and 13.3 of *Advanced R*, linked on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html), and be ready to answer:
+
+1. What turns an ordinary list into an S3 object?
+2. You type `print(fit)`. How does R decide which function does the work?
+:::

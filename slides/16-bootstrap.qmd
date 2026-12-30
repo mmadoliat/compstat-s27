@@ -1,0 +1,875 @@
+---
+title: "The Bootstrap 👢"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/16-bootstrap/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 16: The Bootstrap
+
+<h2> One sample, and still a standard error </h2>
+<h2> Bootstrap estimates of standard error and bias </h2>
+<h2> Confidence intervals: normal, basic, percentile, $t$, BCa </h2>
+<h2> Leave-one-out cross-validation for model selection </h2>
+
+::: notes
+- Textbook: Rizzo, Sections 8.1 and 8.3 to 8.5. The jackknife (8.2) and jackknife-after-bootstrap (9.1) are Lecture 20.
+- Pacing (75 min, Thursday, no quiz): opening and the idea ~9 | animation ~5 | standard error ~6 | group activity and check ~14 | `boot()`, bias, patch data ~8 | simple intervals and coverage animation ~13 | bootstrap t and BCa ~7 | when it fails ~4 | cross-validation ~6 | wrap-up ~3.
+- The 7 minutes for bootstrap t and BCa are for the ideas and the results. The code on "Example 8.11" and "Examples 8.13 - 8.15" is for reading at home.
+- If time is short, skip "Example 8.12" and "Examples 8.13 - 8.15" completely, and show only the table of the cross-validation part.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+law <- data.frame(
+  LSAT = c(576, 635, 558, 578, 666, 580, 555, 661, 651, 605, 653, 575, 545, 572, 594),
+  GPA = c(3.39, 3.30, 2.81, 3.03, 3.44, 3.07, 3.00, 3.43, 3.36, 3.13, 3.12, 2.74, 2.76, 2.88, 2.96))
+patch <- data.frame(
+  subject = 1:8,
+  z = c(8406, 2342, 8187, 8459, 4795, 3516, 4796, 10238),         # oldpatch - placebo
+  y = c(-1200, 2601, -2705, 1982, -1290, 351, -638, -2719))       # newpatch - oldpatch
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"
+big <- list(cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+```
+
+## One Sample, One Number
+
+:::: {.columns}
+::: {.column width="46%"}
+Average LSAT score and GPA of the entering class at **15 law schools** (`law` data).
+
+```{r}
+cor(law$LSAT, law$GPA)
+```
+
+::: question
+Another research team samples 15 **other** law schools. How far from 0.776 could their correlation be? Write down an interval **before** we continue.
+:::
+
+- We have one sample, so we have **one** value of $\hat\theta$. How can we see its variability?
+:::
+::: {.column width="54%"}
+```{r}
+#| label: law-plot
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.72
+par(mar = c(5, 5, 1, 1))
+plot(GPA ~ LSAT, law, pch = 21, bg = gold, col = navy, cex = 2.6, lwd = 2, cex.lab = 1.6, cex.axis = 1.4)
+```
+:::
+::::
+
+::: notes
+- Collect three intervals on the board and keep them. We compare them with the bootstrap interval later.
+- Many students write something like 0.7 to 0.85. The bootstrap answer is much wider.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. explain what is **resampled**, from what, and why **with replacement**;
+2. compute a bootstrap **standard error** and **bias** with a loop and with `boot()`;
+3. build and compare bootstrap **confidence intervals**;
+4. recognize a problem where the bootstrap **fails**;
+5. choose between models by **leave-one-out cross-validation**.
+
+::: alert
+In Lectures 14 and 15 we simulated from a **known** model. Today the model is unknown, and the data have to play its role.
+:::
+
+## Two Worlds
+
+```{r}
+#| label: two-worlds
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.29
+#| out-width: 90%
+par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(0, 14), ylim = c(0, 4.2), axes = FALSE, xlab = "", ylab = "")
+box3 <- function(x, y, lab, bg, tc = "black", w = 1.55) {
+  rect(x - w, y - .62, x + w, y + .62, col = bg, border = navy, lwd = 2); text(x, y, lab, cex = 1.75, col = tc) }
+arr <- function(a, b, y, lab) { arrows(a, y, b, y, lwd = 3, col = orange, length = .15); text((a + b) / 2, y + .32, lab, cex = 1.4, col = orange) }
+text(0.1, 3.95, "Real world: we see it once", adj = 0, cex = 1.7, font = 2, col = navy)
+text(0.1, 1.85, "Bootstrap world: we can repeat it as often as we like", adj = 0, cex = 1.7, font = 2, col = navy)
+box3(1.7, 2.95, expression(paste("unknown ", F)), "grey90"); box3(7, 2.95, expression(x[1] * ", ..., " * x[n]), sky); box3(12.2, 2.95, expression(hat(theta) == s(x)), sky)
+arr(3.35, 5.35, 2.95, "sample n"); arr(8.65, 10.55, 2.95, "compute")
+box3(1.7, .85, expression(paste("known ", F[n])), gold); box3(7, .85, expression(x[1]^"*" * ", ..., " * x[n]^"*"), gold); box3(12.2, .85, expression(hat(theta)^"*" == s(x^"*")), gold)
+arr(3.35, 5.35, .85, "resample n"); arr(8.65, 10.55, .85, "compute")
+```
+
+- $F_n$, the **empirical distribution**, puts probability $1/n$ on each observed value.
+- Sampling $n$ values from $F_n$ = sampling from the data **with replacement**.
+- The variation of $\hat\theta^*$ around $\hat\theta$ imitates the variation of $\hat\theta$ around $\theta$ (Efron, 1979).
+
+::: question
+What would happen if we resampled all $n$ observations **without** replacement?
+:::
+
+::: notes
+- Answer: we would get the same data in a different order, so every replicate equals theta-hat and the estimated standard error is 0.
+- "Pulling oneself up by one's bootstraps": no formula and no new data.
+:::
+
+## Example 8.1: $F_n$ Is a Distribution
+
+For $x=\{2,2,1,1,5,4,4,3,1,2\}$, one resampled value is 1, 2, 3, 4, 5 with probability 0.3, 0.3, 0.1, 0.2, 0.1.
+
+```{r}
+x <- c(2, 2, 1, 1, 5, 4, 4, 3, 1, 2)
+set.seed(4750)
+xstar <- replicate(10000, sample(x, replace = TRUE))
+rbind(Fn = table(x) / length(x), resampled = table(xstar) / length(xstar))
+```
+
+- If $F$ is Poisson(2), the value 0 has probability 0.135, but this $F_n$ gives it probability **zero**.
+
+::: alert
+Resampling cannot create information that the sample does not contain. The bootstrap estimates **variability**; it does not repair a bad or tiny sample.
+:::
+
+::: notes
+- The sample in Example 8.1 is the textbook's. It uses the Poisson(2) comparison to show that resampling from Fn is not the same as sampling from F.
+:::
+
+## Bootstrapping the Correlation, Step by Step
+
+```{r}
+#| label: boot-anim
+#| opts.label: anim
+#| interval: 1.4
+#| fig-asp: 0.43
+#| fig-alt: Each frame resamples the 15 law schools with replacement and adds one correlation to a histogram
+set.seed(4750); B <- 2000; n <- nrow(law)
+I <- replicate(B, sample(1:n, n, replace = TRUE)); R <- apply(I, 2, function(i) cor(law[i, 1], law[i, 2]))
+steps <- c(0:10, 25, 50, 100, 200, 500, 2000); br <- seq(-0.4, 1, by = 0.04)
+par(mfrow = c(1, 2))
+for (b in steps) {
+  k <- if (b == 0) rep(1, n) else tabulate(I[, b], n)
+  par(mar = c(5, 5, 3.5, 1))
+  plot(GPA ~ LSAT, law, type = "n", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+       main = if (b == 0) "The original 15 schools" else sprintf("Bootstrap sample %d: %d schools are missing", b, sum(k == 0)))
+  points(law, pch = 21, cex = 1.6 + 1.5 * k, bg = ifelse(k == 0, "white", gold), col = ifelse(k == 0, "grey75", navy), lwd = 2)
+  text(law, labels = ifelse(k == 0, "", k), cex = 1.3, font = 2)
+  if (b == 0) {
+    plot(NULL, xlim = c(0, 1), ylim = c(0, 4), xlab = "r*", ylab = "", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+         main = sprintf("Observed r = %.3f", cor(law)[1, 2]), yaxt = "n")
+  } else {
+    hist(R[1:b], breaks = br, col = sky, border = "white", xlim = c(0, 1), xlab = "r*", ylab = "", yaxt = "n", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+         main = if (b == 1) sprintf("r* = %.3f", R[1]) else sprintf("%d replicates, sd = %.3f", b, sd(R[1:b])))
+    points(R[b], 0, pch = 17, cex = 2.2, col = orange, xpd = NA)
+  }
+  abline(v = cor(law)[1, 2], lwd = 3, col = navy, lty = 2)
+}
+```
+
+::: notes
+- Step through the first frames by hand. The number in a circle says how often the school was drawn; empty circles were not drawn.
+- Ask: which school has the most influence on r\*? The one at the upper left (LSAT 576, GPA 3.39). Without it the correlation of the other 14 schools is 0.89, so r\* is large when it is missing (sample 7) and small when it is drawn several times.
+- The lower left corner works in the other direction: when these schools are missing, r\* drops.
+- After about 200 replicates the sd changes only in the second or third decimal place.
+- On average about 36% of the schools are missing in each sample: (1 - 1/15)^15 = 0.355, close to the limit exp(-1) = 0.368.
+:::
+
+## Bootstrap Estimate of a Standard Error
+
+::: algo
+1. For $b=1,\dots,B$: draw $x^{*(b)}$, a sample of size $n$ **with replacement** from $x$, and compute $\hat\theta^{(b)}=s(x^{*(b)})$.
+2. The estimate is the sample standard deviation of the replicates:
+$$\widehat{\se}(\hat\theta^*)=\sqrt{\frac1{B-1}\sum_{b=1}^B\Big(\hat\theta^{(b)}-\overline{\hat\theta^*}\Big)^2},\qquad \overline{\hat\theta^*}=\frac1B\sum_{b=1}^B\hat\theta^{(b)}.$$
+:::
+
+- $B=50$ to $200$ is usually enough for a standard error. Confidence intervals need $B\ge 1000$.
+
+::: danger
+Do not divide by $\sqrt{B}$ (or by $\sqrt n$). The standard deviation of the replicates **is** the estimated standard error of $\hat\theta$.
+:::
+
+::: notes
+- Ask: what happens to this estimate if we take B = 1,000,000? It does not go to 0. It settles at the value for infinitely many replicates, which depends on the data and on n.
+- Common mistake: dividing by sqrt(B), as in a Monte Carlo standard error (Lecture 11). There we wanted the error of an average of B values. Here we want the spread of one estimate.
+- Intervals need more replicates than a standard error because they use the tails: with B = 200 only 5 replicates lie below the 2.5% quantile.
+:::
+
+## Example 8.2: Standard Error of a Correlation
+
+```{r}
+B <- 200                            # number of replicates
+n <- nrow(law)                      # sample size
+R <- numeric(B)                     # storage for replicates
+set.seed(4750)
+for (b in 1:B) {
+  i <- sample(1:n, size = n, replace = TRUE)     # randomly select the indices
+  R[b] <- cor(law$LSAT[i], law$GPA[i])           # i is a vector of indices
+}
+c(theta.hat = cor(law$LSAT, law$GPA), se.R = sd(R))
+```
+
+- We resample **rows**: a school keeps its LSAT score and its GPA together.
+- Normal theory gives $(1-r^2)/\sqrt{n-3}=$ `r round((1 - cor(law)[1, 2]^2) / sqrt(12), 3)`, a little smaller.
+
+::: question
+What goes wrong if we use `law$LSAT[i]` with one index vector and `law$GPA[j]` with a second, independent one?
+:::
+
+::: notes
+- Answer: the pairs are broken, so the resampled data have correlation near 0. That is the right thing to do for a permutation test of "no correlation", but not for a standard error.
+:::
+
+## Group Activity: A Bootstrap With One Die
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: a **roller**, a **recorder**, a **calculator**. You need one die (or `sample(1:6, 1)`).
+
+Commute times in minutes of six students. The die chooses the student.
+
+| Die | 1 | 2 | 3 | 4 | 5 | 6 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| Minutes $x_i$ | 5 | 8 | 10 | 14 | 20 | 45 |
+
+1. Roll six times. The six times you get are **one** bootstrap sample. Record its **median** and its **mean**.
+2. Repeat until your group has **five** samples (about 1 minute per sample).
+3. Write your five medians and five means on the board.
+4. Which statistic varies more in your samples? When does the value 45 change the **median**?
+:::
+
+::: notes
+- The observed median is 12 and the observed mean is 17. Pool the values from all groups on the board and compute sd() of each column live.
+- Common mistake: re-rolling when a number repeats. Repeats are the point.
+- Many students expect the median to be the more stable one, because it is robust. Here both vary a lot, and the median even more (exact answer on the next slide): with six values it jumps from one data value to another.
+- The value 45 enters the median only when it is drawn at least three times. That happens in about 6% of the samples. The mean changes every time 45 is drawn.
+- With 5 groups the class has 25 replicates. That is too few for a reliable comparison: in about 4 of 10 classes the mean will look more variable than the median. Say so, and let the next slide decide with all 6^6 samples.
+- In pairs: one rolls, the other records, both calculate.
+:::
+
+## Checking the Activity: All $6^6$ Samples
+
+With $n=6$ we do not need random resampling. We can list **every** bootstrap sample.
+
+```{r}
+minutes <- c(5, 8, 10, 14, 20, 45)
+all.samples <- expand.grid(rep(list(minutes), 6))      # one row per sample
+medians <- apply(all.samples, 1, median)
+means <- rowMeans(all.samples)
+c(samples = nrow(all.samples), se.median = sd(medians), se.mean = sd(means))
+```
+
+```{r}
+#| label: activity-check
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.24
+#| out-width: 78%
+par(mfrow = c(1, 2), mar = c(5, 1, 2.5, 1))
+hist(medians, breaks = seq(4, 46, 1), col = gold, border = "white", main = "Exact bootstrap distribution: median", xlab = "minutes", yaxt = "n", ylab = "", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5)
+hist(means, breaks = seq(4, 46, 1), col = sky, border = "white", main = "Exact bootstrap distribution: mean", xlab = "minutes", yaxt = "n", ylab = "", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5)
+```
+
+- For $n=15$ there are $15^{15}\approx 4.4\times10^{17}$ ordered samples, so we draw $B$ of them **at random**.
+
+::: notes
+- Two sources of error: (1) Fn is not F, which only more data can fix, and (2) B is finite, which more computing can fix.
+:::
+
+## Example 8.3: The Function `boot()`
+
+```{r}
+#| output.lines: !expr 9:11
+library(boot)
+r <- function(x, i) cor(x[i, 1], x[i, 2])      # correlation of columns 1 and 2
+set.seed(4750)
+obj <- boot(data = law, statistic = r, R = 2000)
+obj
+```
+
+- The statistic must have the **data** and an **index vector** as its first two arguments.
+- `obj$t0` holds $\hat\theta$, and `obj$t` holds the $B$ replicates. The printed table is just `sd(obj$t)` and the bias of the next slide.
+
+::: notes
+- The most common error with boot(): a statistic without the index argument, or one that ignores it. Then all replicates are equal and the standard error is 0.
+- The book has bias -0.0048 and standard error 0.1303: other random numbers, same conclusion.
+- `obj$t` is a matrix with B rows, because the statistic may return several numbers.
+:::
+
+## Bootstrap Estimate of Bias
+
+$$
+\bias(\hat\theta)=\E[\hat\theta]-\theta
+\qquad\text{is estimated by}\qquad
+\widehat{\bias}(\hat\theta)=\overline{\hat\theta^*}-\hat\theta .
+$$
+
+In the bootstrap world, $\hat\theta$ plays the role of the unknown $\theta$.
+
+**Example 8.4 (law data):**
+
+```{r}
+theta.hat <- cor(law$LSAT, law$GPA)
+bias <- mean(obj$t) - theta.hat
+c(bias = bias, se = sd(obj$t), ratio = bias / sd(obj$t))
+```
+
+- If $|\widehat{\bias}|/\widehat{\se}\le 0.25$, it is usually not necessary to correct for bias. Correcting adds variance.
+
+::: notes
+- Positive bias means that theta-hat overestimates theta on average, so a bias-corrected estimate is theta-hat minus the estimated bias.
+:::
+
+## Example 8.5: Bias of a Ratio Estimate
+
+Eight subjects wore a placebo, an old and a new hormone patch. The new patch is **bioequivalent** if $|\theta|\le 0.20$, where
+$\theta=\dfrac{\E(\text{new})-\E(\text{old})}{\E(\text{old})-\E(\text{placebo})}$, estimated by $\hat\theta=\bar y/\bar z$.
+
+```{r}
+n <- nrow(patch)                    # in bootstrap package: data(patch)
+B <- 2000
+theta.b <- numeric(B)
+theta.hat <- mean(patch$y) / mean(patch$z)
+set.seed(4750)
+for (b in 1:B) {
+  i <- sample(1:n, size = n, replace = TRUE)
+  theta.b[b] <- mean(patch$y[i]) / mean(patch$z[i])
+}
+c(est = theta.hat, bias = mean(theta.b) - theta.hat, se = sd(theta.b))
+```
+
+- A ratio of unbiased estimates is in general **not** unbiased. Here the bias is small compared with the standard error.
+
+::: notes
+- The numerator and the denominator come from the same subjects, so we resample subjects (rows).
+- The book has bias 0.0079 and standard error 0.1046. The ratio bias / se is below 0.1, far from the limit 0.25, so no correction.
+- Why biased: the mean of 1/Z is not 1 divided by the mean of Z.
+:::
+
+# Bootstrap Confidence Intervals
+
+## Four Simple Intervals
+
+Let $\hat\theta^*_{q}$ be the $q$ quantile of the replicates $\hat\theta^{(1)},\dots,\hat\theta^{(B)}$.
+
+::: midi
+| Interval | Formula | Comment |
+|:--|:--|:--|
+| **Standard normal** | $\hat\theta\pm z_{1-\alpha/2}\,\widehat{\se}(\hat\theta)$ | needs $\hat\theta$ nearly normal and unbiased |
+| **Basic** | $\big(2\hat\theta-\hat\theta^*_{1-\alpha/2},\; 2\hat\theta-\hat\theta^*_{\alpha/2}\big)$ | uses the error $\hat\theta^*-\hat\theta$; can leave the parameter space |
+| **Percentile** | $\big(\hat\theta^*_{\alpha/2},\;\hat\theta^*_{1-\alpha/2}\big)$ | simple; follows transformations of $\theta$ |
+| **Bootstrap $t$** | $\big(\hat\theta-t^*_{1-\alpha/2}\widehat{\se}(\hat\theta),\;\hat\theta-t^*_{\alpha/2}\widehat{\se}(\hat\theta)\big)$ | needs a standard error for **every** replicate |
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+- All of them start from the **same** replicates.
+:::
+::: {.column width="50%"}
+- They differ in what they **assume** about $\hat\theta$.
+:::
+::::
+
+::: notes
+- "Follows transformations": if (L, U) is the percentile interval for theta, then (log L, log U) is the percentile interval for log(theta). The normal and the basic interval do not have this property.
+- Do not derive the formulas here. The basic interval comes on the slide after the next one, the bootstrap t after the coverage animation.
+:::
+
+## Example 8.10: Intervals for the Correlation (Law Data)
+
+```{r}
+alpha <- 0.05; th0 <- obj$t0
+q <- unname(quantile(obj$t, c(alpha / 2, 1 - alpha / 2), type = 1))
+rbind(normal     = th0 + c(-1, 1) * qnorm(1 - alpha / 2) * sd(obj$t),
+      basic      = 2 * th0 - rev(q),
+      percentile = q)
+```
+
+::: question
+A correlation is between $-1$ and 1. Which of these intervals have a problem, and why?
+:::
+
+- All 82 law schools together have correlation **0.760** (data `law82`). All three intervals contain it.
+- `quantile(..., type = 1)` returns one of the replicates. For large $B$ the type hardly matters.
+
+::: notes
+- The normal and the basic interval go above 1. The percentile interval cannot, because every replicate is a correlation.
+- Go back to the intervals that the students guessed at the beginning. Which of them contain 0.760? Most are too short.
+- One interval that contains the truth proves nothing about the method. The coverage animation comes in three slides.
+:::
+
+## Why Is the Basic Interval Flipped?
+
+Replace the unknown distribution of $\hat\theta-\theta$ by the distribution of $\hat\theta^*-\hat\theta$:
+
+$$
+1-\alpha\approx \P\big(\hat\theta^*_{\alpha/2}-\hat\theta\;\le\;\hat\theta-\theta\;\le\;\hat\theta^*_{1-\alpha/2}-\hat\theta\big)
+=\P\big(2\hat\theta-\hat\theta^*_{1-\alpha/2}\;\le\;\theta\;\le\;2\hat\theta-\hat\theta^*_{\alpha/2}\big).
+$$
+
+```{r}
+#| label: flipped
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.3
+#| out-width: 85%
+par(mar = c(4.5, 1, 0.5, 1))
+hist(obj$t, breaks = 60, col = "grey88", border = "white", main = "", xlab = "r*", yaxt = "n", ylab = "", xlim = c(0.1, 1.15), ylim = c(0, 215), cex.lab = 1.5, cex.axis = 1.4)
+abline(v = th0, lwd = 3, lty = 2, col = navy)
+seg <- function(a, y, col, lab) { segments(a[1], y, a[2], y, lwd = 9, col = col, lend = 1); text(a[1] - .01, y, lab, adj = 1, cex = 1.5, col = col, font = 2) }
+seg(q, 185, navy, "percentile"); seg(2 * th0 - rev(q), 155, orange, "basic")
+```
+
+- The replicates have a long **left** tail: $\hat\theta$ is sometimes much too **small**. So $\theta$ may be well **above** $\hat\theta$, and the basic interval reaches to the right.
+
+::: notes
+- The two intervals are mirror images around theta-hat. For a symmetric bootstrap distribution they agree.
+:::
+
+## Example 8.9: `boot.ci()` for the Patch Data
+
+```{r}
+#| output.lines: !expr 8:9
+theta.boot <- function(dat, ind) mean(dat[ind, "y"]) / mean(dat[ind, "z"])
+set.seed(4750)
+boot.obj <- boot(patch, statistic = theta.boot, R = 2000)
+boot.ci(boot.obj, type = c("basic", "norm", "perc"))
+```
+
+::: question
+Is $|\theta|\le 0.20$ supported by these intervals?
+:::
+
+- No. All three intervals extend outside $(-0.20,\,0.20)$, although the point estimate $\hat\theta=$ `r round(theta.hat, 3)` is close to 0.
+
+::: notes
+- "Not supported" does not mean that the patches differ. With eight subjects the data cannot decide.
+- boot.ci() centers the normal interval at theta-hat minus the estimated bias. Our formula on the slide "Four Simple Intervals" does not, so the two normal intervals differ by the bias (R Note 8.3).
+:::
+
+## Does a 95% Interval Really Cover 95%?
+
+```{r}
+#| label: coverage-anim
+#| opts.label: anim
+#| interval: 0.9
+#| fig-asp: 0.42
+#| fig-alt: Percentile bootstrap intervals for an exponential mean, one new sample per frame, with a running count of coverage
+set.seed(4753); M <- 1000; n <- 10; mu <- 1
+CI <- t(replicate(M, { x <- rexp(n, 1 / mu)
+  quantile(colMeans(matrix(sample(x, n * 500, replace = TRUE), n)), c(.025, .975)) }))
+hit <- CI[, 1] <= mu & mu <= CI[, 2]
+par(mar = c(5, 1, 3.5, 1))
+for (m in c(1:12, 20, 30, 40, 60)) {
+  plot(NULL, xlim = c(0, 3), ylim = c(60, 0), yaxt = "n", ylab = "", xlab = expression(mu), cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+       main = sprintf("Sample %d: the interval %s the true mean. Covered so far: %d of %d", m, if (hit[m]) "covers" else "MISSES", sum(hit[1:m]), m))
+  segments(CI[1:m, 1], 1:m, CI[1:m, 2], 1:m, lwd = 5, col = ifelse(hit[1:m], sky, orange))
+  segments(CI[m, 1], m, CI[m, 2], m, lwd = 8, col = if (hit[m]) navy else orange)
+  abline(v = mu, lwd = 3, lty = 2, col = navy)
+}
+par(mar = c(5, 6, 3.5, 1), las = 1)
+plot(cumsum(hit) / seq_len(M), type = "l", lwd = 4, col = navy, ylim = c(.7, 1), xlab = "number of samples", ylab = "", yaxt = "n", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+     main = sprintf("After %d samples: coverage %.1f%%, not 95%%", M, 100 * mean(hit)))
+axis(2, c(.7, .8, .9, 1), c("70%", "80%", "90%", "100%"), cex.axis = 1.4)
+abline(h = .95, lwd = 3, lty = 2, col = orange); text(M, .965, "promised: 95%", adj = 1, cex = 1.5, col = orange, font = 2)
+```
+
+- Here we **know** the truth: samples of size $n=10$ from an exponential distribution with mean 1, percentile intervals with $B=500$.
+
+::: notes
+- This is Lecture 14 (empirical confidence level) applied to today's method.
+- Most misses are on the same side: the whole interval lies below 1 (12% of the samples; only 2% lie above).
+- Two reasons. (1) With n = 10 the interval is too short: the bootstrap standard error of a mean has n instead of n - 1 in it, and nothing plays the role of the t quantile. (2) The data are skewed: a sample without large values has a small mean **and** a small spread, so the interval is short exactly when it is too low.
+- The approximation improves with n (for n = 50 the coverage is about 94%). This is also the motivation for the better intervals on the next slides.
+:::
+
+## Example 8.11: The Bootstrap $t$ Interval
+
+Like Student's $t$ interval, but the quantiles of $t$ come from the data. Each replicate needs its **own** standard error: a bootstrap **inside** the bootstrap.
+
+```{r}
+boot.t.ci <- function(x, statistic, B = 500, R = 100, level = .95) {
+  resample <- function(y) y[sample(nrow(y), replace = TRUE), , drop = FALSE]
+  stat0 <- statistic(x); stat <- se <- numeric(B)
+  for (b in 1:B) {
+    y <- resample(x)
+    stat[b] <- statistic(y)
+    se[b] <- sd(replicate(R, statistic(resample(y))))     # inner bootstrap
+  }
+  p <- (1 + c(level, -level)) / 2
+  stat0 - quantile((stat - stat0) / se, p, type = 1) * sd(stat)
+}
+```
+
+- Cost: $B\times R$ evaluations of the statistic. With $B=2000$, $R=200$ that is 400,000.
+
+::: notes
+- Point at three things only: the outer loop, the inner bootstrap from the resampled data y (not from x), and the last line. The upper quantile of t gives the **lower** limit, that is why p starts with 0.975.
+- For a mean the inner bootstrap is not necessary, because we have the formula s / sqrt(n).
+- Same algorithm as in the book, shorter code.
+:::
+
+## Example 8.12: Bootstrap $t$ for the Patch Ratio
+
+```{r}
+dat <- as.matrix(patch[, c("y", "z")])
+ratio <- function(dat) mean(dat[, 1]) / mean(dat[, 2])
+set.seed(4750)
+ci.t <- unname(boot.t.ci(dat, statistic = ratio, B = 2000, R = 200))
+rbind(bootstrap.t = ci.t, percentile = unname(quantile(boot.obj$t, c(.025, .975))))
+```
+
+- The upper limit is much larger than before. With $n=8$ some resamples have very little variation. Their standard error is tiny, so $|t^{(b)}|$ is large.
+- **Strength:** accurate coverage for location parameters such as a mean. **Weakness:** erratic for small $n$, expensive, and it does not follow transformations.
+
+::: question
+Why is the interval not symmetric around $\hat\theta=$ `r round(theta.hat, 3)`?
+:::
+
+::: notes
+- Answer: the distribution of t is not symmetric. Its 2.5% and 97.5% quantiles are about -5.0 and 1.8. The long lower tail of t gives the long upper part of the interval.
+- Where the tail comes from: resamples with a low ratio also have a small standard error (about 0.03 instead of the usual 0.10).
+- The book has (-0.255, 0.406). The upper limit changes a lot from seed to seed. That is what "erratic" means.
+:::
+
+## Better Intervals: BCa
+
+Percentile intervals with **adjusted** percentiles: use $\hat\theta^*_{\alpha_1}$ and $\hat\theta^*_{\alpha_2}$ instead of $\hat\theta^*_{\alpha/2}$ and $\hat\theta^*_{1-\alpha/2}$, where
+
+$$
+\alpha_1=\Phi\!\left(\hat z_0+\frac{\hat z_0+z_{\alpha/2}}{1-\hat a(\hat z_0+z_{\alpha/2})}\right),\qquad
+\alpha_2=\Phi\!\left(\hat z_0+\frac{\hat z_0+z_{1-\alpha/2}}{1-\hat a(\hat z_0+z_{1-\alpha/2})}\right).
+$$
+
+- **Bias correction** $\hat z_0=\Phi^{-1}\big(\text{proportion of } \hat\theta^{(b)}<\hat\theta\big)$. It is 0 if $\hat\theta$ is the median of the replicates.
+- **Acceleration** $\hat a$ measures skewness: how the standard error changes with $\theta$. It uses the leave-one-out values $\theta_{(i)}$ of the **jackknife** (Lecture 20).
+
+::: fact
+If $\hat z_0=\hat a=0$, BCa **is** the percentile interval. BCa follows transformations, and the coverage error of each limit shrinks like $1/n$. For the normal and percentile intervals it shrinks only like $1/\sqrt n$.
+:::
+
+::: notes
+- Say it in words: we still read two percentiles from the same replicates, but not exactly the 2.5% and the 97.5% ones.
+- Example for the acceleration: a sample proportion has standard error sqrt(p(1 - p)/n), which changes with p.
+- "Shrinks like 1/n" is the book's "second order accurate". The bootstrap t interval has it too, but it does not follow transformations.
+- BCa is not a cure for tiny samples. In the experiment of the coverage animation (exponential, n = 10) BCa covers about 88% and the bootstrap t about 94%.
+:::
+
+## Examples 8.13 - 8.15: Computing BCa
+
+```{r}
+boot.BCa <- function(x, th0, th, stat, conf = .95) {
+  n <- nrow(x)
+  zalpha <- qnorm((1 + c(-conf, conf)) / 2)
+  z0 <- qnorm(sum(th < th0) / length(th))                      # bias correction
+  th.jack <- sapply(1:n, function(i) stat(x[-i, , drop = FALSE]))
+  L <- mean(th.jack) - th.jack
+  a <- sum(L^3) / (6 * sum(L^2)^1.5)                           # acceleration
+  adj.alpha <- pnorm(z0 + (z0 + zalpha) / (1 - a * (z0 + zalpha)))
+  quantile(th, adj.alpha, type = 6)
+}
+boot.BCa(dat, th0 = ratio(dat), th = boot.obj$t, stat = ratio)
+boot.ci(boot.obj, type = "bca")$bca[4:5]                       # from the boot package
+```
+
+- Close, but not identical: `boot` estimates $\hat a$ in another way. The names of our result show the **adjusted** percentiles.
+
+::: notes
+- boot.ci() uses empirical influence values from a regression instead of the jackknife (R Note 8.4). The book's intervals are (-0.225, 0.192) and (-0.222, 0.218).
+- With z0 = a = 0: alpha1 = Phi(z_{alpha/2}) = alpha/2. If more than half of the replicates are below theta-hat, then z0 > 0 and both percentiles move up.
+:::
+
+## When the Bootstrap Fails
+
+:::: {.columns}
+::: {.column width="48%"}
+Estimate $\theta$ from a Uniform$(0,\theta)$ sample with $\hat\theta=\max(x)$.
+
+```{r}
+#| label: boot-fails
+set.seed(4750)
+x <- runif(50)                # theta = 1
+bmax <- replicate(2000,
+  max(sample(x, replace = TRUE)))
+mean(bmax == max(x))
+```
+
+- $\P(\hat\theta^*=\hat\theta)=1-(1-\tfrac1n)^n\approx 0.63$. The true distribution of $\hat\theta$ has no such spike.
+- No replicate is ever **above** $\hat\theta$, but $\theta$ always is.
+:::
+::: {.column width="52%"}
+```{r}
+#| label: boot-fails-plot
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.62
+par(mar = c(5, 1, 3, 1)); true <- replicate(2000, max(runif(50)))
+hist(true, breaks = seq(.8, 1, .004), col = "#A7D5E8", border = "white", ylim = c(0, 1350), main = "2000 maxima: truth (blue), bootstrap (gold)", xlab = expression(hat(theta)), yaxt = "n", ylab = "", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5)
+hist(bmax, breaks = seq(.8, 1, .004), col = "#FFCC00AA", border = "white", add = TRUE)
+```
+:::
+::::
+
+::: danger
+Means, correlations and regression coefficients are fine. Extremes, and means of data with infinite variance, are not.
+:::
+
+::: notes
+- Ask before you show the figure: how many different values can the bootstrap maximum have? At most 50, and the largest one appears in 63% of the resamples.
+- The probability: the largest value is missing only if all n draws miss it, (1 - 1/n)^n. For n = 50 the result is 1 - 0.364 = 0.636.
+- More data do not repair this: the spike stays at about 63% for every n. In the examples before, more data did help.
+- Nobody needs the bootstrap here: the distribution of max(x)/theta is known, and it gives an exact interval.
+:::
+
+# Application: Cross-Validation
+
+## Example 8.16: Four Models for the Iron Data
+
+53 measurements of iron content in slag: magnetic test $Y$ (cheap), chemical test $X$ (accurate).
+
+```{r}
+#| label: iron-models
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.29
+#| out-width: 94%
+iron <- as.data.frame(matrix(scan("data/iron.dat", quiet = TRUE), ncol = 2, byrow = TRUE)); names(iron) <- c("chemical", "magnetic")
+a <- data.frame(chemical = seq(10, 33, .1)); par(mfrow = c(1, 4), mar = c(5, 5, 3, 1))
+f <- list(Linear = lm(magnetic ~ chemical, iron), Quadratic = lm(magnetic ~ chemical + I(chemical^2), iron),
+          Exponential = lm(log(magnetic) ~ chemical, iron), "Log-log" = lm(log(magnetic) ~ log(chemical), iron))
+for (k in 1:4) { plot(iron, pch = 16, col = "#00336688", cex = 1.6, main = names(f)[k], cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.9)
+  p <- predict(f[[k]], a); lines(a$chemical, if (k > 2) exp(p) else p, lwd = 4, col = orange) }
+```
+
+::: midi
+| Linear | Quadratic | Exponential | Log-log |
+|:-:|:-:|:-:|:-:|
+| $\beta_0+\beta_1X$ | $\beta_0+\beta_1X+\beta_2X^2$ | $\log Y=\log\beta_0+\beta_1X$ | $\log Y=\beta_0+\beta_1\log X$ |
+:::
+
+::: question
+All four look reasonable. Why is it unfair to choose the model with the smallest **residual** sum of squares?
+:::
+
+::: notes
+- Answer: the residuals come from the same data that were used to fit. A more flexible model always looks better on them. The quadratic model contains the linear one, so its RSS can never be larger.
+:::
+
+## Example 8.17: Leave-One-Out Cross-Validation
+
+Predict every observation with a model that has **never seen** it.
+
+```{r}
+models <- list(linear      = magnetic ~ chemical,
+               quadratic   = magnetic ~ chemical + I(chemical^2),
+               exponential = log(magnetic) ~ chemical,
+               loglog      = log(magnetic) ~ log(chemical))
+loocv <- function(formula, data, back = identity) {
+  e <- sapply(1:nrow(data), function(k)          # leave out row k, predict row k
+    data$magnetic[k] - back(predict(lm(formula, data[-k, ]), data[k, ])))
+  mean(e^2)
+}
+back <- list(identity, identity, exp, exp)       # back to the scale of Y
+round(mapply(loocv, models, back = back, MoreArgs = list(data = iron)), 2)
+```
+
+- The **quadratic** model has the smallest estimated prediction error.
+- Compare all models on the **same scale**: predictions of $\log Y$ are transformed back first.
+
+::: notes
+- The numbers agree with the book: 19.56, 17.85, 18.44, 20.45.
+- The differences are small. "Smallest estimated error" is not a proof that the quadratic model is true.
+- Ask: how many regressions did we fit? 4 * 53 = 212. For linear models there is a shortcut with one fit (residual divided by 1 - leverage), see the test file of our package.
+- The connection to the bootstrap and the jackknife: we use the data again and again to judge a method.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. A student has $n=20$ values, draws $B=1000$ resamples of size **1000**, and reports the standard deviation of the 1000 means as the standard error of $\bar x$. What is wrong, and is the reported value too small or too large?
+2. $\hat\theta=4.0$. The 2.5% and 97.5% quantiles of the replicates are 3.1 and 5.8. Compute the percentile and the basic interval.
+3. In one bootstrap sample of size $n$, what is the probability that observation 7 does not appear? What is the limit for large $n$?
+:::
+
+::: grad
+4. How many **different** bootstrap samples (ignoring the order) are there for $n$ distinct observations? Evaluate it for $n=3$ and list them.
+:::
+
+::: notes
+- 1: the resample size must be n = 20. With size 1000 the means vary too little, by a factor sqrt(20/1000), so the value is about 7 times too small.
+- 2: percentile (3.1, 5.8); basic (8 - 5.8, 8 - 3.1) = (2.2, 4.9).
+- 3: (1 - 1/n)^n, limit exp(-1), about 0.368.
+- 4: choose(2n - 1, n); for n = 3 it is 10.
+:::
+
+## Into the Package: `CompStat` 0.0.16
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `boot_se(x, statistic, B)`: replicates, standard error and bias
+- `boot_ci(x, statistic, B, level, type)`: normal, basic, percentile and BCa intervals
+- `loocv(formula, data, back)`: leave-one-out prediction error of a linear model
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+set.seed(4750)
+boot_ci(law, function(d) cor(d[, 1], d[, 2]), B = 2000, type = "bca")
+```
+
+- The argument `statistic` takes the resampled **data**, not an index vector. That is easier to write, and a little slower.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+
+lsat = np.array([576, 635, 558, 578, 666, 580, 555, 661, 651, 605, 653, 575, 545, 572, 594])
+gpa = np.array([3.39, 3.30, 2.81, 3.03, 3.44, 3.07, 3.00, 3.43, 3.36, 3.13, 3.12, 2.74, 2.76, 2.88, 2.96])
+
+rng = np.random.default_rng(4750)
+B, n = 2000, len(lsat)
+r_star = np.empty(B)
+for b in range(B):
+    i = rng.integers(0, n, size=n)              # indices with replacement
+    r_star[b] = np.corrcoef(lsat[i], gpa[i])[0, 1]
+
+print("se        :", r_star.std(ddof=1))        # ddof=1: divide by B - 1
+print("percentile:", np.quantile(r_star, [0.025, 0.975]))
+```
+:::
+
+- `np.std()` divides by $B$ unless you say `ddof=1`. The full script also has the basic and BCa intervals: `python/16-bootstrap.py`.
+
+## Summary
+
+- **Bootstrap** = put $F_n$ in the place of $F$: resample $n$ observations with replacement, recompute, repeat.
+- **Standard error:** `sd()` of the replicates. **Bias:** their mean minus $\hat\theta$.
+- **Intervals:** normal and basic are simple, percentile stays in the parameter space, BCa corrects the percentile interval for bias and skewness.
+- Small samples and extremes: check the **coverage** before you trust an interval.
+- **Leave-one-out cross-validation** compares models by prediction error.
+
+::: prep
+**Interactive apps with Shiny (Lecture 17).** Run `install.packages("shiny")` and `shiny::runExample("01_hello")`, read the page linked on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html), and be ready to answer:
+
+1. Which part of an app describes what the user **sees**, and which part **computes**?
+2. What happens in the "hello" app when you move the slider? Which code runs again?
+:::

@@ -1,0 +1,919 @@
+---
+title: "Optimization in R ⛰️"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/24-optimization/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 24: Optimization in R
+
+<h2> One parameter: `optimize()` and golden-section search </h2>
+<h2> Maximum likelihood with `mle()` and `optim()` </h2>
+<h2> Newton's method, starting values, local optima </h2>
+<h2> Linear constraints: the simplex method </h2>
+
+::: notes
+- Textbook: Rizzo, Chapter 14, without Section 14.5 (the EM algorithm is Lecture 25). Golden-section code, Newton's method, gradient descent and the slide on starting values are our additions.
+- Pacing (Tuesday: 10 min quiz + 65 min): opening 4 | toolbox, `optimize()` and golden-section animation 10 | gamma MLE and `mle()` 8 | Newton and animation 9 | group activity and check 14 | `optim()`, reparametrization 8 | local optima 5 | linear programming 6 | wrap-up 1.
+- If time is short, skip "Golden-Section Search in Ten Lines", "Simulated Annealing", "Example 14.4", and the two Morra slides. All of them are meant for reading at home.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+library(stats4); library(boot)
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+```
+
+## Two Students, Two Answers
+
+Five readings of a sensor that sometimes fails: 2.1, 2.9, 3.4, 9.6, 10.1. Ana and Ben use the heavy-tailed **Cauchy** model with center $\theta$, density $\frac{1}{\pi\{1+(x-\theta)^2\}}$, and minimize minus the log-likelihood.
+
+```{r}
+x <- c(2.1, 2.9, 3.4, 9.6, 10.1)
+nll <- function(theta) sum(log(1 + (x - theta)^2))      # minus log-likelihood + constant
+ana <- optim(par = mean(x), fn = nll, method = "BFGS")  # Ana starts at the mean
+ben <- optim(par = max(x), fn = nll, method = "BFGS")   # Ben starts at the last reading
+rbind(ana = unlist(ana[c("par", "convergence")]),
+      ben = unlist(ben[c("par", "convergence")]))
+```
+
+- `convergence = 0` means "success". Same data, same model, same function, and **both** runs succeed.
+
+::: question
+Which number is the maximum likelihood estimate? Write down your choice, and **one** more number that you want to see before you are sure.
+:::
+
+::: notes
+- Let the students vote: Ana, Ben, neither. Many vote for Ana because three readings are near 3.
+- The number to ask for is the value of the function at the two answers: `ana$value` is 8.49, `ben$value` is 11.77. Smaller is better, so Ana has the better point. It still does not prove that hers is the global minimum.
+- Do not show the curve yet. It comes on the slide "Local Optima".
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. choose the right R function for an optimization problem, and give it the **sign** that it expects;
+2. find a maximum likelihood estimate with `mle()` and `optim()`, including **standard errors**;
+3. do a **Newton step** by hand and say why starting values matter;
+4. recognize a **local** optimum and protect yourself against it;
+5. write a small **linear program** and solve it with `simplex()`.
+
+::: alert
+Lecture 23 solved $g(\theta)=0$. Today we maximize or minimize $f(\theta)$. The two problems meet at $f'(\theta)=0$, but not every solution of $f'(\theta)=0$ is the point that we want.
+:::
+
+## The Optimization Toolbox in R
+
+::: midi
+| Function | Problem | You provide | Method |
+|:--|:--|:--|:--|
+| `optimize()` | one parameter in an interval | function, interval | golden section, parabolas |
+| `optim()` | $p$ parameters | function, start, (gradient) | Nelder-Mead, BFGS, SANN, ... |
+| `nlm()`, `nlminb()` | $p$ parameters | function, start | Newton-type |
+| `stats4::mle()` | maximum likelihood | $-\ell(\theta)$, start | calls `optim()` with BFGS |
+| `constrOptim()` | linear inequality constraints | function, start, constraints | calls `optim()` with a barrier |
+| `boot::simplex()` | everything is linear | coefficients | simplex method |
+:::
+
+- You have met such problems all semester: least squares, ridge and lasso (Lectures 4, 5), $K$-means (8), the bandwidth of a density estimate (21). Next week: the weights of a neural network.
+
+::: danger
+All of these functions **minimize** by default. To maximize $\ell(\theta)$, minimize $-\ell(\theta)$. Some have a switch: `maximum = TRUE` in `optimize()`, `maxi = TRUE` in `simplex()`, `control = list(fnscale = -1)` in `optim()`.
+:::
+
+::: notes
+- Ask: which of the columns can go wrong most easily? The sign of the function and the start.
+- Nelder-Mead uses only function values, so it also works for functions with jumps and corners. BFGS builds an approximation of the second derivatives from the gradients it has seen.
+:::
+
+## Example 14.1: One-Dimensional Optimization
+
+:::: {.columns}
+::: {.column width="48%"}
+Maximize
+$$f(x)=\frac{\log(x+\log x)}{\log(1+x)} .$$
+
+```{r}
+f <- function(x)
+  log(x + log(x)) / log(1 + x)
+o <- optimize(f, lower = 4, upper = 8,
+              maximum = TRUE)
+unlist(o)
+```
+
+- The interval $(4,8)$ comes from **looking at the graph**.
+:::
+::: {.column width="52%"}
+```{r}
+#| label: ex141
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.72
+par(mfrow = c(1, 1), mar = c(5, 5, 1, 1))
+curve(f(x), from = 2, to = 15, ylab = "f(x)", lwd = 4, col = navy, cex.lab = 1.6, cex.axis = 1.4, n = 300)
+rect(4, 0, 8, 2, col = "#A7D5E855", border = NA)
+abline(v = o$maximum, lty = 2, lwd = 3, col = orange); points(o$maximum, o$objective, pch = 19, cex = 2.2, col = orange)
+```
+:::
+::::
+
+::: question
+The derivative of $f$ is not pleasant. Did `optimize()` need it?
+:::
+
+::: notes
+- Answer: no. It uses function values only. The next slide shows how function values can shrink an interval.
+- The displayed formula in the textbook has log(1 + log x) in the numerator, but its code and its result (5.792299, 1.055122) belong to log(x + log x). We use the version of the code.
+- optimize() mixes golden-section steps with steps to the vertex of a parabola through three points. If the function has one peak in the interval, it finds it. With several peaks it finds one of them.
+:::
+
+## Golden-Section Search, Step by Step
+
+```{r}
+#| label: golden-anim
+#| opts.label: anim
+#| interval: 2
+#| fig-asp: 0.44
+#| fig-alt: The bracket around the minimum of minus f shrinks by the factor 0.618 in every step, with one new function evaluation per step
+g <- function(x) -f(x); phi <- (sqrt(5) - 1) / 2
+a <- 2.5; b <- 12; x1 <- b - phi * (b - a); x2 <- a + phi * (b - a); new <- "both"
+par(mfrow = c(1, 1), mar = c(5, 5.5, 3.5, 1))
+for (k in 0:9) {
+  left <- g(x1) < g(x2)
+  curve(g(x), from = 2.5, to = 12, n = 400, lwd = 4, col = navy, ylim = c(-1.0575, -1.005), ylab = "g(x) = -f(x)", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5,
+        main = sprintf("Step %d: bracket [%.2f, %.2f]. g(x1) %s g(x2), so drop the part %s", k, a, b, if (left) "<" else ">", if (left) "right of x2" else "left of x1"))
+  rect(a, -2, b, 0, col = "#A7D5E855", border = NA); abline(v = c(a, b), lwd = 3, col = navy)
+  drop <- if (left) c(x2, b) else c(a, x1); rect(drop[1], -2, drop[2], 0, col = "#80808055", border = NA)
+  p <- c(x1, x2); col <- if (new == "both") c(orange, orange) else if (new == "x1") c(orange, gold) else c(gold, orange)
+  segments(p, -2, p, g(p), lwd = 2, lty = 2); points(p, g(p), pch = 21, bg = col, cex = 2.8, lwd = 2)
+  if (k < 4) text(p, g(p) + .0042, c("x1", "x2"), cex = 1.5, font = 2)
+  legend("topright", c("new evaluation", "reused from the last step"), pch = 21, pt.bg = c(orange, gold), pt.cex = 2.2, cex = 1.35, bg = "white", box.col = "grey80", inset = .01)
+  if (left) { b <- x2; x2 <- x1; x1 <- b - phi * (b - a); new <- "x1" } else { a <- x1; x1 <- x2; x2 <- a + phi * (b - a); new <- "x2" }
+}
+```
+
+- The minimum cannot be in the gray part if $g$ has **one** valley. Every step keeps 61.8% of the bracket.
+
+::: notes
+- Step through slowly. Ask at every frame: which side can we drop? If g(x1) < g(x2), the valley cannot lie to the right of x2.
+- Why the golden ratio? The point that survives must again be at the correct relative position in the shorter bracket. That gives phi^2 = 1 - phi, so phi = 0.618. Then every step costs only one new function evaluation (orange).
+- We draw -f, because the rule is stated for a minimum.
+:::
+
+## Golden-Section Search in Ten Lines
+
+```{r}
+golden <- function(f, a, b, tol = 1e-6) {                  # minimize f on [a, b]
+  phi <- (sqrt(5) - 1) / 2;  k <- 0
+  x1 <- b - phi * (b - a);   f1 <- f(x1)
+  x2 <- a + phi * (b - a);   f2 <- f(x2)
+  while (b - a > tol) {
+    if (f1 < f2) { b <- x2; x2 <- x1; f2 <- f1; x1 <- b - phi * (b - a); f1 <- f(x1) }
+    else         { a <- x1; x1 <- x2; f1 <- f2; x2 <- a + phi * (b - a); f2 <- f(x2) }
+    k <- k + 1
+  }
+  c(par = (a + b) / 2, iter = k)
+}
+```
+
+```{r}
+golden(function(x) -f(x), 4, 8)
+```
+
+- After $k$ steps the bracket has length $0.618^k(b-a)$. From length 4 to $10^{-6}$ we need $k\ge\log(10^{-6}/4)/\log(0.618)=$ `r round(log(1e-6 / 4) / log((sqrt(5) - 1) / 2), 1)`, so `r ceiling(log(1e-6 / 4) / log((sqrt(5) - 1) / 2))` steps.
+- Like bisection in Lecture 23: slow and safe. The number of steps is known **before** we start.
+
+::: notes
+- Skippable. The package version `golden_section()` also returns the brackets.
+:::
+
+# Maximum Likelihood
+
+## Example 14.2: The Gamma Distribution
+
+A sample $x_1,\dots,x_n$ from Gamma$(r,\lambda)$, shape $r$ and rate $\lambda$:
+
+$$
+\ell(r,\lambda)=nr\log\lambda-n\log\Gamma(r)+(r-1)\sum_{i=1}^n\log x_i-\lambda\sum_{i=1}^n x_i .
+$$
+
+Set both partial derivatives to zero, with the digamma function $\psi(t)=\Gamma'(t)/\Gamma(t)$:
+
+$$
+\frac{\partial\ell}{\partial\lambda}=\frac{nr}{\lambda}-\sum x_i=0
+\;\Rightarrow\; \hat r=\hat\lambda\bar x,
+\qquad
+\frac{\partial\ell}{\partial r}=n\log\lambda-n\,\psi(r)+\sum\log x_i=0 .
+$$
+
+Substitute $r=\lambda\bar x$. **One** equation in **one** unknown is left:
+
+$$
+\psi(\lambda\bar x)-\frac1n\sum_{i=1}^n\log x_i-\log\lambda=0 .
+$$
+
+::: question
+`optim()` can handle two parameters. What do we gain from these three lines of algebra?
+:::
+
+::: notes
+- Answer: a one-dimensional root in a bracket, which uniroot() cannot miss (Lecture 23). No starting value, no local optimum.
+- "Reduce the dimension by algebra first" is good advice for every likelihood. If we put lambda = r / xbar into the log-likelihood, a function of r alone is left, the profile log-likelihood. We solve for its peak.
+:::
+
+## Example 14.2: How Good Is the MLE?
+
+:::: {.columns}
+::: {.column width="52%"}
+```{r}
+m <- 20000; est <- matrix(0, m, 2)
+obj <- function(lambda, xbar, logx.bar)
+  digamma(lambda * xbar) -
+    logx.bar - log(lambda)
+set.seed(4750)
+for (i in 1:m) {
+  s <- rgamma(200, 5, 2); xbar <- mean(s)
+  u <- uniroot(obj, c(.001, 10e5), xbar,
+               mean(log(s)))$root
+  est[i, ] <- c(xbar * u, u)
+}
+```
+
+```{r}
+ML <- colMeans(est); ML
+apply(est, 2, sd)
+```
+:::
+::: {.column width="48%"}
+```{r}
+#| label: ex142
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.8
+par(mfrow = c(2, 1), mar = c(4.8, 5, 1, 1))
+hist(est[, 1], breaks = "scott", freq = FALSE, xlab = "r", main = "", col = sky, border = "white", cex.lab = 1.6, cex.axis = 1.4)
+points(ML[1], 0, cex = 2, pch = 19, col = orange, xpd = NA); abline(v = 5, lwd = 3, lty = 2, col = navy)
+hist(est[, 2], breaks = "scott", freq = FALSE, xlab = expression(lambda), main = "", col = gold, border = "white", cex.lab = 1.6, cex.axis = 1.4)
+points(ML[2], 0, cex = 2, pch = 19, col = orange, xpd = NA); abline(v = 2, lwd = 3, lty = 2, col = navy)
+```
+:::
+::::
+
+- Truth: $r=5$, $\lambda=2$ (dashed). The averages (orange) are a little too large: the MLE is **biased**, but not much.
+
+::: notes
+- The textbook reports 5.068 and 2.030 for its own 20,000 samples.
+- This is Lecture 14 again: simulate, estimate, average.
+- The correlation of the two estimates is about 0.95: if r is too large, lambda is too large as well, because the mean r / lambda is estimated well. We will see this as a long narrow valley in a moment.
+:::
+
+## `mle()`: Estimates With Standard Errors
+
+```{r}
+library(stats4);  set.seed(4750)
+x <- rgamma(200, shape = 5, rate = 2)                     # one sample
+minuslogl <- function(r, lambda)
+  -sum(dgamma(x, shape = r, rate = lambda, log = TRUE))
+start <- list(r = mean(x)^2 / var(x), lambda = mean(x) / var(x))    # method of moments
+fit <- mle(minuslogl, start = start)
+cbind(summary(fit)@coef, confint(profile(fit)))
+```
+
+- `minuslogl` has the parameters as **named arguments**. `mle()` passes it to `optim()`.
+- The standard errors come from the curvature: $\widehat{\cov}(\hat\theta)=\{\nabla^2(-\ell)(\hat\theta)\}^{-1}$, the inverse of the **Hessian** matrix (all second derivatives).
+
+- **Starting values:** the method of moments (Lecture 3) is easy to compute and usually close to the MLE.
+
+::: notes
+- A flat log-likelihood means small curvature, so a large standard error. A sharp peak means a small standard error.
+- confint() uses the profile likelihood, so the intervals need not be symmetric around the estimate.
+- Compare with the simulation: the standard deviation of the 20,000 estimates of r is about 0.50, and the standard error here is 0.45.
+:::
+
+## Newton's Method: Replace $\ell$ by a Parabola
+
+:::: {.columns}
+::: {.column width="49%"}
+At the current value $\theta_k$, take the parabola with the same value, slope and curvature as $\ell$. Its peak is $\theta_{k+1}$:
+
+$$
+\theta_{k+1}=\theta_k-\frac{\ell'(\theta_k)}{\ell''(\theta_k)} .
+$$
+
+With $p$ parameters: gradient $\nabla\ell$ and Hessian $\nabla^2\ell$ (matrix of second derivatives),
+
+$$
+\theta_{k+1}=\theta_k-\big[\nabla^2\ell(\theta_k)\big]^{-1}\nabla\ell(\theta_k).
+$$
+
+- This is Newton's **root finder** for $\ell'(\theta)=0$.
+:::
+::: {.column width="51%"}
+```{r}
+#| label: newton-parabola
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.75
+par(mfrow = c(1, 1), mar = c(5, 5, 3, 1))
+l <- function(t) log(t) - 4 * t; t0 <- .13; d1 <- 1 / t0 - 4; d2 <- -1 / t0^2; t1 <- t0 - d1 / d2
+curve(l(x), .06, .42, lwd = 4, col = navy, xlab = expression(theta), ylab = expression(l(theta)), ylim = c(-3.1, -2.2), cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5, main = "One Newton step")
+curve(l(t0) + d1 * (x - t0) + d2 * (x - t0)^2 / 2, add = TRUE, lwd = 4, lty = 2, col = orange)
+points(c(t0, t1), c(l(t0), l(t0) + d1 * (t1 - t0) + d2 * (t1 - t0)^2 / 2), pch = 19, cex = 2.2, col = c(navy, orange))
+segments(c(t0, t1), -4, c(t0, t1), c(l(t0), l(t0) + d1 * (t1 - t0) + d2 * (t1 - t0)^2 / 2), lty = 3, lwd = 3)
+text(c(t0, t1), -3.08, c(expression(theta[k]), expression(theta[k + 1])), pos = 4, cex = 1.7)
+legend("topright", c("log-likelihood", "parabola"), col = c(navy, orange), lwd = 4, lty = 1:2, cex = 1.4, bty = "n")
+```
+:::
+::::
+
+::: question
+What happens if the parabola opens **upward**, that is, if $\ell''(\theta_k)>0$?
+:::
+
+::: notes
+- Answer: then the vertex is a minimum of the parabola and Newton moves toward a minimum of the log-likelihood. Newton looks for a point with derivative zero, of any kind.
+- The curve in the figure is the exponential log-likelihood of the group activity.
+:::
+
+## Newton and Its Relatives
+
+::: midi
+| Method | Uses | Error near the solution | Cost of one step |
+|:--|:--|:--|:--|
+| Gradient ascent / descent | $\nabla\ell$ | shrinks by a constant factor | cheap |
+| Newton-Raphson | $\nabla\ell$ and $\nabla^2\ell$ | is **squared** | Hessian, linear system |
+| Fisher scoring | $\nabla\ell$ and its variance $\mathcal I(\theta)$ | between the two | expected information |
+| Quasi-Newton (BFGS) | $\nabla\ell$, builds up the curvature | faster than any constant factor | cheap |
+| Nelder-Mead | $\ell$ only | slow, no guarantee | 1 or 2 function values |
+:::
+
+- **Gradient descent** for $f=-\ell$: $\;\theta_{k+1}=\theta_k-s\,\nabla f(\theta_k)$ with a step size $s$ that **we** must choose.
+- `glm()` (logistic regression, for example) runs Fisher scoring. A neural network (Lecture 27) learns with gradient descent, because a Hessian for a million weights does not fit into memory.
+
+::: question
+The error is 0.1 now. How large is it after three more steps if every step **halves** it? And if every step **squares** it?
+:::
+
+::: notes
+- Answer: halving gives 0.0125. Squaring gives 0.01, 0.0001, 0.00000001.
+- A Hessian for one million weights has 10^12 entries, about 8 terabytes.
+:::
+
+## Gradient Descent and Newton on the Gamma Likelihood
+
+```{r}
+#| label: paths-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.44
+#| fig-alt: Paths of Newton's method and gradient descent on the contours of the gamma negative log-likelihood, with the distance to the minimum on a log scale
+sl <- mean(log(x)); mx <- mean(x)
+fn <- function(t) -(t[1] * log(t[2]) - lgamma(t[1]) + (t[1] - 1) * sl - t[2] * mx)
+gr <- function(t) c(digamma(t[1]) - log(t[2]) - sl, mx - t[1] / t[2])
+he <- function(t) matrix(c(trigamma(t[1]), -1 / t[2], -1 / t[2], t[1] / t[2]^2), 2)
+t0 <- c(2, .5); K <- 400; GD <- NT <- matrix(t0, K + 1, 2, byrow = TRUE)
+for (k in 1:K) { GD[k + 1, ] <- GD[k, ] - .5 * gr(GD[k, ]); NT[k + 1, ] <- NT[k, ] - solve(he(NT[k, ]), gr(NT[k, ])) }
+best <- fn(NT[K + 1, ]); gG <- apply(GD, 1, fn) - best; gN <- pmax(apply(NT, 1, fn) - best, 1e-16)
+rr <- seq(.8, 7, length = 120); ll <- seq(.25, 3, length = 120); z <- outer(rr, ll, Vectorize(function(a, b) fn(c(a, b)) - best))
+par(mfrow = c(1, 2))
+for (k in c(0:6, 10, 20, 50, 100, 200, 400)) {
+  kn <- min(k, 6); par(mar = c(5, 5, 3.5, 1))
+  contour(rr, ll, z, levels = c(.002, .01, .03, .08, .2, .4, .8, 1.5, 3), drawlabels = FALSE, col = "grey60", xlab = "r", ylab = expression(lambda), cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.45,
+          main = if (k == 0) "Same start for both: (2, 0.5)" else if (k <= 6) sprintf("Step %d: Newton is at (%.2f, %.2f)", k, NT[k + 1, 1], NT[k + 1, 2]) else sprintf("Step %d: gradient descent at (%.2f, %.2f)", k, GD[k + 1, 1], GD[k + 1, 2]))
+  points(NT[K + 1, 1], NT[K + 1, 2], pch = 3, cex = 2.5, lwd = 4)
+  lines(GD[1:(k + 1), 1], GD[1:(k + 1), 2], type = "o", pch = 19, col = orange, lwd = 2, cex = 1.2); lines(NT[1:(kn + 1), 1], NT[1:(kn + 1), 2], type = "o", pch = 17, col = navy, lwd = 4, cex = 1.8)
+  legend("topleft", c("gradient descent, step 0.5", "Newton"), col = c(orange, navy), pch = c(19, 17), lwd = 3, cex = 1.25, bty = "n")
+  par(mar = c(5, 7, 3.5, 1))
+  plot(0:k, gG[1:(k + 1)], log = "y", type = "o", pch = 19, col = orange, lwd = 2, xlim = c(0, max(10, k)), ylim = c(1e-10, 1), xlab = "step", ylab = "", yaxt = "n", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.45,
+       main = sprintf("Gap: Newton %s, gradient descent %.0e", if (gN[kn + 1] < 1e-10) "< 1e-10" else sprintf("%.0e", gN[kn + 1]), gG[k + 1]))
+  axis(2, 10^c(0, -2, -4, -6, -8, -10), c("1", "1e-2", "1e-4", "1e-6", "1e-8", "1e-10"), las = 1, cex.axis = 1.2); mtext("f - minimum", 2, line = 5, cex = 1.5)
+  lines(0:kn, pmax(gN[1:(kn + 1)], 1e-10), type = "o", pch = 17, col = navy, lwd = 4, cex = 1.6)
+}
+```
+
+- The valley is **narrow**: steep across, nearly flat along $r=\lambda\bar x$. Newton knows the curvature, the gradient does not.
+
+::: notes
+- Function: minus the log-likelihood divided by n, for the sample of the mle() slide.
+- Step 1: gradient descent jumps across the valley, and the function even gets larger. Up to about step 6 it jumps from side to side, because the slope across the valley is large. After that it creeps along the floor, where the slope is almost zero.
+- The largest eigenvalue of the Hessian at the minimum is about 73 times the smallest one. A step size that is safe across the valley is tiny along it.
+- Newton is not magic: from the start (1, 1) the first Newton step goes to a negative value of lambda. The group activity shows the same effect in one dimension.
+:::
+
+## Group Activity: Newton by Hand
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three with one calculator each. **Everybody has a different starting value** (in pairs: A and C).
+
+Waiting times are exponential with rate $\lambda$, and the sample mean is $\bar x=4$ minutes: $\;\ell(\lambda)=n\,(\log\lambda-\lambda\bar x)$.
+
+1. Together: find $\ell'(\lambda)$, $\ell''(\lambda)$, and $\hat\lambda$. Show that a Newton step is $\;\lambda_{k+1}=\lambda_k\,(2-\lambda_k\bar x)$.
+2. Alone: do **four** steps (4 decimals). Person A starts at 0.10, person B at 0.40, person C at 0.60.
+3. Together: write $\lambda_0,\dots,\lambda_4$ and the errors $\lambda_k-\hat\lambda$ in one table. How is an error related to the **previous** error?
+4. For which starting values does the method work? Write your rule on the board, with one start that you have **not** tried.
+:::
+
+::: notes
+- Derivatives: l' = n(1/lambda - xbar), l'' = -n/lambda^2, so the step is lambda + lambda^2 (1/lambda - xbar) = lambda (2 - lambda xbar). The MLE is 1/4.
+- A: 0.1000, 0.1600, 0.2176, 0.2458, 0.2499. B: 0.4000, 0.1600, 0.2176, 0.2458, 0.2499. C: 0.6000, -0.2400, -0.7104, -3.4395, -54.2. A and B meet after one step: ask why (0.10 and 0.40 are at the same distance from 0.25).
+- Errors of A: -0.15, -0.09, -0.0324, -0.0042, -0.00007. The rule: new error = -xbar (old error)^2 = -4 (old error)^2.
+- The method converges for 0 < lambda_0 < 2/xbar = 0.5. At 0.5 the next value is exactly 0. Above 0.5 the next value is negative and never comes back.
+- Common mistakes: forgetting the minus sign in front of l'/l'', and rounding to two decimals (then the squaring cannot be seen).
+- At minute 8 ask every group for its rule and test one of the proposed starts live in R.
+:::
+
+## Checking the Activity
+
+```{r}
+xbar <- 4; lambda <- c(A = 0.10, B = 0.40, C = 0.60); eta <- log(0.60)
+tab <- c(k = 0, lambda, error.A = 0.10 - 1 / xbar, C.log = 0.60)
+for (k in 1:4) {
+  lambda <- lambda * (2 - lambda * xbar)         # Newton step for lambda
+  eta <- eta - 1 + 1 / (xbar * exp(eta))         # Newton step for eta = log(lambda)
+  tab <- rbind(tab, c(k, lambda, lambda["A"] - 1 / xbar, exp(eta)))
+}
+rownames(tab) <- NULL; round(tab, 5)
+```
+
+- $\lambda_{k+1}-\hat\lambda=-\bar x\,(\lambda_k-\hat\lambda)^2$: the error is **squared**, so the number of correct digits roughly doubles.
+- It works for $0<\lambda_0<2/\bar x$. Person C left the parameter space and never came back.
+
+- `C.log`: the same start 0.6, but Newton steps for $\eta=\log\lambda$. Then $\lambda=e^\eta$ is always positive.
+
+::: notes
+- Proof of the error rule: put lambda = 1/xbar + e into lambda (2 - lambda xbar). The result is 1/xbar - xbar e^2.
+- On the log scale: l(eta) = n(eta - xbar exp(eta)), first derivative n(1 - xbar exp(eta)), second derivative -n xbar exp(eta).
+- Message: starting values matter, and a good parametrization makes them matter less.
+:::
+
+## Example 14.3: Two-Dimensional Optimization
+
+```{r}
+LL <- function(theta, sx, slogx, n) {
+  r <- theta[1]
+  lambda <- theta[2]
+  loglik <- n * r * log(lambda) + (r - 1) * slogx -
+    lambda * sx - n * log(gamma(r))
+  - loglik
+}
+out <- optim(c(1, 1), LL, sx = sum(x), slogx = sum(log(x)), n = length(x))
+c(par = out$par, value = out$value, convergence = out$convergence)
+```
+
+- `optim(par, fn, ...)`: the **first** argument of `fn` is the parameter **vector**. The other arguments (`sx`, `slogx`, `n`) are passed on.
+- Always read three things: `par`, `value`, and `convergence`. The code 0 means success, 1 means that the maximum number of iterations was reached.
+
+::: question
+Why do we pass `sum(x)` and `sum(log(x))` to `LL()`, and not the sample `x`?
+:::
+
+::: notes
+- Answer: optim() calls LL() 73 times here. The two sums are the sufficient statistics, so it is enough to compute them once.
+- The estimates agree with mle(). The default method is Nelder-Mead. It stops when the value of the function hardly changes; for more digits use control = list(reltol = 1e-12).
+- The function in the textbook uses log(gamma(r)). It overflows for r > 171. In our own code we use lgamma(r) (Lecture 22).
+:::
+
+## Which Method Should I Use?
+
+```{r}
+gr.LL <- function(theta, sx, slogx, n)          # gradient of LL
+  c(n * digamma(theta[1]) - n * log(theta[2]) - slogx, sx - n * theta[1] / theta[2])
+run <- function(...) {
+  o <- optim(c(2, 0.5), LL, sx = sum(x), slogx = sum(log(x)), n = length(x), ...)
+  c(r = o$par[1], lambda = o$par[2], value = o$value, o$counts, code = o$convergence)
+}
+rbind("Nelder-Mead"      = run(),  "BFGS" = run(method = "BFGS"),
+      "BFGS + gradient"  = run(gr = gr.LL, method = "BFGS"),
+      "L-BFGS-B, bounds" = run(gr = gr.LL, method = "L-BFGS-B", lower = c(.01, .01)))
+```
+
+- Without `gr`, BFGS computes **four** more function values (two per parameter) for every gradient. `counts` does not show them.
+- Rough function: Nelder-Mead. Smooth: BFGS, with a gradient if you have one. Bounds: L-BFGS-B.
+
+::: notes
+- Tip for homework: check a hand-written gradient against numDeriv::grad() or the central difference from Lecture 22.
+- With hessian = TRUE, optim() also returns the Hessian matrix. sqrt(diag(solve(hessian))) are the standard errors that mle() prints.
+:::
+
+## Reparametrize Instead of Constraining
+
+$r$ and $\lambda$ must be positive. Optimize over $\eta=(\log r,\log\lambda)$, which can be **any** pair of numbers.
+
+```{r}
+LL2 <- function(eta)
+  -sum(dgamma(x, shape = exp(eta[1]), rate = exp(eta[2]), log = TRUE))
+fit2 <- optim(c(0, 0), LL2, method = "BFGS", hessian = TRUE)
+theta.hat <- exp(fit2$par)                          # back to r and lambda
+se.eta <- sqrt(diag(solve(fit2$hessian)))           # se of log r and log lambda
+rbind(estimate = theta.hat, se = theta.hat * se.eta)
+```
+
+- No warnings about `log()` of a negative number, no bounds, and every start is legal.
+- Standard errors with the **delta method**: $\se(e^{\hat\eta})\approx e^{\hat\eta}\,\se(\hat\eta)$. They agree with `mle()`.
+
+::: midi
+| Constraint | Use | Back |
+|:--|:--|:--|
+| $\theta>0$ | $\eta=\log\theta$ | $\theta=e^\eta$ |
+| $0<p<1$ | $\eta=\log\frac{p}{1-p}$ | $p=\frac{1}{1+e^{-\eta}}$ |
+| $p_1+p_2+p_3=1$ | $\eta_j=\log(p_j/p_3)$, $j=1,2$ | $p_j=e^{\eta_j}/(1+e^{\eta_1}+e^{\eta_2})$ |
+:::
+
+::: notes
+- Maximum likelihood estimates are invariant: the MLE of log r is the log of the MLE of r. So the change of parameters is free.
+- The last row of the table is the softmax function that returns in Lecture 28.
+:::
+
+## Local Optima: Back to Ana and Ben
+
+```{r}
+#| label: local-optima
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.215
+#| out-width: 88%
+xs <- c(2.1, 2.9, 3.4, 9.6, 10.1); nll <- function(theta) sum(log(1 + (xs - theta)^2))
+par(mfrow = c(1, 2), mar = c(5, 5, 3, 1))
+th <- seq(-4, 16, .02); plot(th, -sapply(th, nll), type = "l", lwd = 4, col = navy, xlab = expression(theta), ylab = "log-likelihood", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6, main = "Two peaks", ylim = c(-22, -7))
+rug(xs, lwd = 4, col = orange, ticksize = .06); points(c(ana$par, ben$par), -c(ana$value, ben$value), pch = 19, cex = 2.2, col = c(gold, pink)); text(c(ana$par, ben$par), -c(ana$value, ben$value), c("Ana", "Ben"), pos = 4, cex = 1.6, offset = 1)
+s <- seq(-4, 16, .1); e <- sapply(s, function(a) optim(a, nll, method = "BFGS")$par)
+plot(s, e, pch = 19, cex = .8, col = navy, xlab = "starting value", ylab = "answer of optim()", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6, main = "The start decides", ylim = c(1, 12)); abline(v = c(mean(xs), max(xs)), lty = 2, lwd = 3, col = c(gold, pink))
+text(c(mean(xs), max(xs)), 1.6, c("Ana", "Ben"), pos = 4, cex = 1.5)
+```
+
+```{r}
+fits <- lapply(seq(-2, 14, by = 2), optim, fn = nll, method = "BFGS")   # 9 starts
+best <- fits[[which.min(sapply(fits, function(o) o$value))]]            # keep the best
+c(best = best$par, value = best$value, optimize = optimize(nll, c(0, 15))$minimum)
+```
+
+::: danger
+`convergence = 0` says "I cannot improve from here", not "this is the best point of all".
+:::
+
+- `optimize()` on $(0,15)$ is fooled, too. **Protect yourself:** plot, use several starts, compare the `value`s.
+
+::: notes
+- Ana was right, but only because of her start.
+- Between about 7.2 and 12 every start leads to Ben's peak. For larger starts BFGS sometimes jumps over the small peak and sometimes not. It is not easy to predict.
+- Ask: is Ben's peak nonsense? No, it is the center of the two high readings. The likelihood says that it is less plausible than Ana's.
+- The next lecture has the same problem: the EM algorithm also climbs to the nearest peak.
+:::
+
+## Simulated Annealing: `method = "SANN"`
+
+For functions with **many** local minima: propose a random move, accept every improvement, and accept a worse point with probability $e^{-\Delta/T}$, where $\Delta$ is the increase and the "temperature" $T$ goes down.
+
+```{r}
+rough <- function(u) sum(u^2) / 20 - cos(3 * u[1]) * cos(3 * u[2])     # minimum: -1
+set.seed(4750)
+starts <- matrix(runif(40, -4, 4), 20)                                 # 20 starts
+value <- function(...) apply(starts, 1, function(s) optim(s, rough, ...)$value)
+bfgs <- value(method = "BFGS")
+sann <- value(method = "SANN", control = list(maxit = 5000))
+```
+
+```{r}
+#| label: sann
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.165
+#| out-width: 82%
+par(mfrow = c(1, 1), mar = c(4.8, 6, .5, 1))
+boxplot(list(BFGS = bfgs, SANN = sann), horizontal = TRUE, col = c(sky, gold), las = 1, cex.axis = 1.5, xlab = "value of the function at the end", cex.lab = 1.5)
+```
+
+- BFGS stops in a valley near its start. SANN can climb out, but it needs many function values (here 5000 per run) and gives a **rough** answer: polish it with BFGS.
+
+::: notes
+- Skippable. The acceptance rule is the one of the Metropolis algorithm.
+:::
+
+## Example 14.4: A Mixture of Three Gamma Distributions
+
+$Y$ comes from Gamma$\big(\tfrac12,\tfrac1{2\lambda_j}\big)$ with probability $\tfrac13$ for $j=1,2,3$; $\lambda_1+\lambda_2+\lambda_3=1$. Truth: $(0.60, 0.25, 0.15)$.
+
+```{r}
+#| warning: false
+LL <- function(lambda, y) {
+  lambda3 <- 1 - sum(lambda)                 # the lambdas add to 1
+  f1 <- dgamma(y, shape = 1/2, rate = 1 / (2 * lambda[1]))
+  f2 <- dgamma(y, shape = 1/2, rate = 1 / (2 * lambda[2]))
+  f3 <- dgamma(y, shape = 1/2, rate = 1 / (2 * lambda3))
+  -sum(log(f1 / 3 + f2 / 3 + f3 / 3))        # minus log-likelihood of the mixture
+}
+set.seed(543, sample.kind = "Rounding")      # sampler of R < 3.6, data of the book
+lam <- sample(c(.6, .25, .15), size = 2000, replace = TRUE)
+y <- rgamma(2000, shape = .5, rate = 1 / (2 * lam))
+```
+
+```{r}
+#| warning: false
+opt <- optim(c(.5, .3), LL, y = y)
+c(lambda = c(opt$par, 1 - sum(opt$par)), value = opt$value, code = opt$convergence)
+```
+
+```{r}
+#| include: false
+RNGkind(sample.kind = "Rejection")
+```
+
+::: question
+Is $Y$ the same as the sum $\lambda_1X_1^2+\lambda_2X_2^2+\lambda_3X_3^2$ with standard normal $X_j$? Compare the two means.
+:::
+
+::: notes
+- Skippable. The point is that optim() works for a likelihood with a sum inside the log. In Lecture 25 the EM algorithm solves the same problem (Example 14.5).
+- The textbook introduces this mixture as the distribution of the quadratic form in the question. Answer: the sum has mean lambda1 + lambda2 + lambda3 = 1, the mixture has mean 1/3 (the sample mean here is 0.34). So the two are not the same distribution. A sum of independent variables is a convolution, not a mixture (Lecture 7). The likelihood on the slide is correct for the mixture, and the data are generated from the mixture.
+:::
+
+# Linear Programming
+
+## Example 14.6: The Simplex Method
+
+Maximize $\;2x+2y+3z\;$ subject to $\;-2x+y+z\le1,\;\;4x-y+3z\le3,\;\;x,y,z\ge0$.
+
+:::: {.columns}
+::: {.column width="58%"}
+```{r}
+library(boot)                 # for simplex()
+A1 <- rbind(c(-2, 1, 1), c(4, -1, 3))
+b1 <- c(1, 3)
+a <- c(2, 2, 3)
+s <- simplex(a = a, A1 = A1, b1 = b1,
+             maxi = TRUE)
+c(s$soln, value = unname(s$value))
+```
+
+- Constraints: `A1 x <= b1`, `A2 x >= b2`, `A3 x = b3`, `x >= 0`.
+:::
+::: {.column width="42%"}
+All corners of the feasible region:
+
+```{r}
+#| echo: false
+M <- rbind(A1, diag(3)); rhs <- c(b1, 0, 0, 0)
+V <- t(apply(combn(5, 3), 2, function(k) if (abs(det(M[k, ])) > 1e-9) solve(M[k, ], rhs[k]) else rep(NA, 3)))
+ok <- apply(V, 1, function(v) !anyNA(v) && all(v >= -1e-9) && all(A1 %*% v <= b1 + 1e-9))
+V <- unique(round(V[ok, ], 6)); V <- cbind(V, V %*% a); V <- V[order(V[, 4]), ]
+dimnames(V) <- list(rep("", nrow(V)), c("x", "y", "z", "value")); V
+```
+:::
+::::
+
+::: fact
+If a linear program has a maximum, it has one at a **corner** of the region. The simplex method walks from corner to neighboring corner, always uphill, and stops when no neighbor is higher.
+:::
+
+::: question
+Check by hand: at $(2,5,0)$ both inequality constraints are **equalities**. Why does that not surprise you?
+:::
+
+::: notes
+- -4 + 5 + 0 = 1 and 8 - 5 + 0 = 3. In three dimensions a corner is where three of the five planes meet: here the two constraints and z = 0.
+- There is no local optimum problem here. For a linear program every local maximum is a global maximum.
+- With 5 planes there are at most choose(5, 3) = 10 corners, so we can list them. With 100 constraints and 50 variables we cannot; the simplex method visits only a few.
+- lpSolve::lp() solves larger problems and integer problems.
+:::
+
+## Example 14.7: The Morra Game (Read at Home)
+
+Each player shows 1, 2, or 3 fingers and **guesses** the number of the opponent. If exactly one guess is right, that player wins the **total** number of fingers. Nine strategies "show-guess": 1-1, 1-2, ..., 3-3.
+
+```{r}
+S <- expand.grid(guess = 1:3, show = 1:3)
+payoff <- function(i, j) {                       # gain of player 1
+  right1 <- S$guess[i] == S$show[j];  right2 <- S$guess[j] == S$show[i]
+  (right1 - right2) * (S$show[i] + S$show[j])
+}
+A <- outer(1:9, 1:9, payoff)                     # Table 14.1
+dimnames(A) <- rep(list(paste0(S$show, "-", S$guess)), 2)
+A[1:4, ]
+```
+
+- A **mixed strategy** plays strategy $i$ with probability $x_i$. Player 1 wants the largest $v$ with $\sum_i x_iA_{ij}\ge v$ for **every** strategy $j$ of player 2, and $\sum_i x_i=1$, $x_i\ge0$. This is a linear program.
+
+::: notes
+- Skippable. A linear program with 10 unknowns: nine probabilities and v.
+- A player who always uses the same strategy loses against an opponent who notices it: every row of A has a negative entry.
+:::
+
+## Example 14.7: Solving the Game (Read at Home)
+
+```{r}
+solve.player1 <- function(A) {               # first half of solve.game() in the book
+  min.A <- min(A);  max.A <- max(A - min.A)
+  B <- (A - min.A) / max.A                   # payoffs in [0, 1], so v >= 0
+  m <- nrow(B);  n <- ncol(B)
+  s <- simplex(a = c(rep(0, m), 1), maxi = TRUE, n.iter = n^3,
+               A1 = cbind(-t(B), 1), b1 = rep(0, n),       # gain >= v for all j
+               A3 = t(c(rep(1, m), 0)), b3 = 1)            # probabilities add to 1
+  list(x = unname(s$soln[1:m]), v = unname(s$soln[m + 1]) * max.A + min.A)
+}
+sol <- solve.player1(A)
+data.frame(strategy = colnames(A), x = sol$x, x.61 = 61 * sol$x)[sol$x > 1e-8, ]
+```
+
+- The game is symmetric: its value is $v=$ `r round(sol$v, 6)`, and both players have the same optimal strategies.
+- Play only 1-3, 2-2, 3-1 with probabilities $\frac{25}{61},\frac{20}{61},\frac{16}{61}$: always guess that the **total** is 4. The textbook lists three more optimal strategies of this kind.
+
+::: notes
+- Skippable. The scaling step does not change the optimal strategies. It makes v nonnegative, because simplex() assumes that all variables are nonnegative.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. Poisson counts with mean $\bar x=5$: $\ell(\lambda)=n(\bar x\log\lambda-\lambda)$. Do **one** Newton step from $\lambda_0=4$.
+2. Golden-section search for a **minimum** on $[0,10]$: $x_1=3.82$, $x_2=6.18$, $f(x_1)=2.1$, $f(x_2)=1.7$. What is the next bracket, which point is reused, and where is the new point?
+3. A student runs `optim(c(1, 1), loglik)` for the gamma model. R returns `par` = $(4.6\times10^{-37},\,1.88)$ and `value` = $-17829$. What is the mistake?
+:::
+
+::: grad
+4. $\eta=\log\lambda$ and $\ell'(\hat\lambda)=0$. Show that $\dfrac{d^2\ell}{d\eta^2}=\hat\lambda^2\,\ell''(\hat\lambda)$ at the maximum, and conclude that $\se(\hat\eta)=\se(\hat\lambda)/\hat\lambda$.
+:::
+
+::: notes
+- 1: l' = n(5/lambda - 1), l'' = -5n/lambda^2. The step is 4 + (0.25)/(5/16) = 4.8. The MLE is 5.
+- 2: f(x1) > f(x2), so drop [0, 3.82]. New bracket [3.82, 10], the point 6.18 is reused as x1, the new x2 is 3.82 + 0.618 * 6.18 = 7.64.
+- 3: the log-likelihood was minimized, so R walked to the edge of the parameter space (convergence = 1, iteration limit). optim() needs -loglik, or control = list(fnscale = -1). These numbers are from our sample of the mle() slide.
+- 4: chain rule: dl/d eta = lambda l'(lambda); second derivative lambda l' + lambda^2 l''. The first term is 0 at the maximum. The se is one over the square root of minus the second derivative.
+:::
+
+## Into the Package: `CompStat` 0.0.24
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests. Each returns `list(par, iter, trace)`:
+
+- `golden_section(f, a, b, tol)`: minimum of a function with one valley; the trace has the brackets
+- `newton_opt(gr, hess, x0, tol, max_iter)`: Newton's method for one or several parameters
+- `grad_descent(gr, x0, step, tol, max_iter)`: gradient descent with a fixed step
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+newton_opt(gr   = function(l) -(1 / l - 4),       # gradient of minus the log-likelihood
+           hess = function(l) 1 / l^2,            # and its second derivative
+           x0   = 0.1)$trace
+```
+
+- `newton_opt()` stops with an error if the iterates run away, instead of returning a useless number. Try `x0 = 0.6`.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+from scipy import optimize
+
+x = np.array([2.1, 2.9, 3.4, 9.6, 10.1])                      # Ana and Ben again
+
+def nll(theta):
+    return np.sum(np.log(1 + (x - theta) ** 2))
+
+for start in (x.mean(), x.max()):
+    fit = optimize.minimize(nll, x0=start, method="BFGS")
+    print(f"start {start:5.2f}: theta = {fit.x[0]:.3f}, value = {fit.fun:.3f}, {fit.success}")
+
+lp = optimize.linprog(c=[-2, -2, -3], A_ub=[[-2, 1, 1], [4, -1, 3]], b_ub=[1, 3])
+print(lp.x, -lp.fun)                                          # Example 14.6: linprog minimizes
+```
+:::
+
+- `scipy.optimize` has the same methods, mostly under the same names. The full script also has the gamma MLE, golden-section search and Newton: `python/24-optimization.py`.
+
+## Summary
+
+- **One parameter:** `optimize()` on an interval that you chose from a graph.
+- **Several parameters:** `optim()` with $-\ell(\theta)$. The Hessian gives standard errors, and `mle()` does both.
+- **Newton** squares the error, but only near the solution. **Gradient descent** needs no Hessian, but many steps.
+- **Starting values:** method of moments, several starts, compare the `value`. `convergence = 0` is not a proof.
+- **Constraints:** reparametrize if you can; if everything is linear, use the simplex method.
+
+::: prep
+**The EM algorithm (Lecture 25).** Read Rizzo, Section 14.5, and slides 3 to 8 of Lecture 25 (link on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html)), and be ready to answer:
+
+1. A two-way table has one empty cell. Which number would you write there, and how do the row and column means help you?
+2. Which quantity does the EM algorithm compute in the E step, and what does it do in the M step?
+:::

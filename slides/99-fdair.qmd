@@ -1,5 +1,5 @@
 ---
-title: "A Journey Through Functional Data with R 〰️"
+title: "Functional Data with R 🌊"
 subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
 format: 
   revealjs:
@@ -117,309 +117,741 @@ knitr::knit_hooks$set(output = function(x, options) {
   hook_output(x, options)
 })
 ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ```
 
-# A Journey Through Functional Data with R
+# Functional Data with R {style="text-align: left;"}
 
-<h2> What is functional data? </h2>
-<h2> Representing functional data: basis expansions (monomial, Fourier, splines) </h2>
-<h2> Smoothing penalties and choosing $\lambda$ </h2>
-<h2> Bivariate bases: tensor products </h2>
-<h2> Dimension reduction: SVD, PCA, ICA, and functional PCA </h2>
+<h2> When one observation is a whole curve </h2>
+<h2> From points to functions: basis expansions </h2>
+<h2> How smooth? Roughness penalties and cross-validation </h2>
+<h2> Variation between curves: SVD, PCA and functional PCA </h2>
+<h2> The `fda` package </h2>
 
 ::: notes
-- Supplementary deck (converted from 2-FDAiR.pdf). Main sources: Ramsay and Silverman (2005) *Functional Data Analysis*; Ramsay, Hooker and Graves (2009) *Functional Data Analysis with R and Matlab*; G. Hooker's short course handout; Huang, Shen and Buja (2008) for FPCA.
-- Everything is implemented with base R (splines, svd) so the ideas are visible; the fda package (`fda-lab.r`) packages them.
-- Interactive companion: <https://fpca.shinyapps.io/fpca/>
+- Supplementary deck for self-study, about 90 minutes. It is not on a quiz. It is a good source of project ideas (Option B) and of material for the MSSC 5750 extension.
+- Source: our own slides "A Journey Through Functional Data with R". They follow G. Hooker's short course and the books by Ramsay and Silverman (2005) and Ramsay, Hooker and Graves (2009). Functional PCA with a penalty: Huang, Shen and Buja (2008).
+- You need: least squares (Lecture 4), ridge regression (Lecture 5), PCA (Lecture 10), cross-validation (Lecture 16).
+- Questions are in the blue boxes. The answers are in the speaker notes (press S).
 :::
 
 ```{r}
 #| include: false
-temp <- as.matrix(read.csv("data/temp_ca.csv", check.names = FALSE))      # 365 days x 35 stations
+library(splines)
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"; grey <- "#E0E0E0"
+temp <- as.matrix(read.csv("data/temp_ca.csv", check.names = FALSE))       # 365 days x 35 stations
 precip <- as.matrix(read.csv("data/precip_ca.csv", check.names = FALSE))
 day <- (1:365) - 0.5
+one <- list(cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.8)
 ```
 
 # What Is Functional Data?
 
-## Functional Data: Repeated Measures of a Smooth Process
+## 35 Weather Stations
+
+Average temperature and precipitation for every day of the year, Canada. Orange: Vancouver.
+
+```{r}
+#| label: weather
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.31
+#| out-width: 92%
+par(mfrow = c(1, 2), mar = c(5, 5, 3, 1))
+for (v in 1:2) { M <- list(temp, precip)[[v]]; graphics::matplot(day, M, type = "l", lty = 1, lwd = 1.5, col = "#00336655", xlab = "day", ylab = c("degrees C", "mm per day")[v], main = c("Temperature", "Precipitation")[v], cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.8); lines(day, M[, "Vancouver"], lwd = 5, col = orange) }
+```
+
+::: question
+How many observations are in the temperature data: $365\times35=12{,}775$ numbers, or 35?
+:::
+
+- If we compare **stations**, one station is one observation, and it is a **function** of time.
+
+::: notes
+- Both answers can be right. For the question "which stations have a similar climate?" the number of observations is 35, and each of them is a curve.
+- The data are averages over many years. They come with the R package fda (CanadianWeather).
+:::
+
+## What Makes Data Functional?
 
 :::: {.columns}
-::: {.column width="50%"}
-- Data are measurements of **smooth processes** over a continuum (usually time).
-- We do not want parametric assumptions about those processes.
-- Often **multiple** curves of the same process; we describe the **variation** between curves.
-- Frequently high resolution and low noise.
+::: {.column width="54%"}
+- We measure a **smooth process** $x_i(t)$ at discrete times, with error: $\;y_{ij}=x_i(t_{ij})+\epsilon_{ij}$.
+- There is an **order** in the measurements: day 100 is close to day 101.
+- We do **not** assume a formula for $x_i(t)$.
+- Often there are several curves of the same process, and we want to describe how they **differ**.
+- Growth curves of children, EEG and heart signals, pollution during a day, traffic on a road
 :::
-::: {.column width="50%"}
-*"Functional data is multivariate data with an ordering on the dimensions."* (Müller, 2006)
-
-$$
-y_{ij} = x_i(t_{ij}) + \epsilon_{ij},\qquad x_i(t)\ \text{smooth}.
-$$
-
-**Functional data** = the functions $x_i(t)$.
+::: {.column width="46%"}
+```{r}
+#| label: vancouver
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.8
+par(mfrow = c(2, 1), mar = c(4.5, 5, 2.5, 1))
+plot(day, temp[, "Vancouver"], pch = 20, col = navy, xlab = "day", ylab = "degrees C", main = "Vancouver: little noise", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+plot(day, precip[, "Vancouver"], pch = 20, col = navy, xlab = "day", ylab = "mm per day", main = "Vancouver: a lot of noise", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+```
 :::
 ::::
 
-Applications: medical monitoring (EEG, ECG, fMRI), biology (growth curves), environmental monitoring (weather, pollution), traffic.
+::: question
+Which two goals are in conflict when we draw a curve through the precipitation data?
+:::
 
-## Canadian Weather Data
+::: notes
+- The curve should be close to the data (small sum of squares), and it should be smooth. The whole middle part of this deck is about the compromise.
+- Challenges: a function has infinitely many values, but the computer stores finitely many numbers; the number of "variables" is larger than the number of curves.
+:::
 
-Average daily temperature and precipitation at 35 Canadian weather stations (classical and much used).
+# From Points to Functions
+
+## Two Problems, Two Tools
+
+1. **How do we store a function?** As a combination of known functions, a **basis expansion**:
+$$
+x(t)=\sum_{k=1}^{K}c_k\,\phi_k(t).
+$$
+The function is now $K$ numbers $c_1,\dots,c_K$.
+
+2. **How do we remove the noise?** By a **roughness penalty**:
+$$
+\widehat{\mathbf c}=\argmin_{\mathbf c}\;\sum_{i=1}^{n}\big(y_i-x(t_i)\big)^2+\lambda\int\big[x''(t)\big]^2dt .
+$$
+
+::: question
+You know two methods that minimize "sum of squares + $\lambda\,\times$ penalty". Which ones?
+:::
+
+::: notes
+- Ridge regression and the lasso, Lecture 5. Here the penalty is not on the size of the coefficients but on the curvature of the function.
+:::
+
+## A Basis Expansion Is a Regression
+
+Put $\phi_k(t_i)$ into column $k$ of a matrix $\boldsymbol\Phi$. Then $\by=\boldsymbol\Phi\mathbf c+\boldsymbol\epsilon$ is a linear regression:
+
+$$
+\widehat{\mathbf c}=(\boldsymbol\Phi^\T\boldsymbol\Phi)^{-1}\boldsymbol\Phi^\T\by,\qquad
+\widehat{\by}=\underbrace{\boldsymbol\Phi(\boldsymbol\Phi^\T\boldsymbol\Phi)^{-1}\boldsymbol\Phi^\T}_{\bS}\,\by .
+$$
+
+**First try, the monomials** $1,t,t^2,\dots,t^7$ for the temperature in Vancouver:
 
 ```{r}
-#| fig-asp: 0.38
-par(mfrow = c(1, 2))
-matplot(day, temp, type = "l", lty = 1, col = adjustcolor("#2E5BBA", .5), xlab = "day", ylab = "deg C", main = "Temperature")
-lines(day, temp[, "Vancouver"], lwd = 3, col = "red")
-matplot(day, precip, type = "l", lty = 1, col = adjustcolor("#2E5BBA", .5), xlab = "day", ylab = "mm", main = "Precipitation")
-lines(day, precip[, "Vancouver"], lwd = 3, col = "red")
-```
-
-## Weather in Vancouver and the Challenges
-
-```{r}
-#| fig-asp: 0.33
-par(mfrow = c(1, 2))
-plot(day, temp[, "Vancouver"], pch = 20, col = "#2E5BBA", xlab = "Day", ylab = "Temperature (deg C)", main = "Vancouver")
-plot(day, precip[, "Vancouver"], pch = 1, col = "#2E5BBA", xlab = "Day", ylab = "Precipitation (mm)", main = "Vancouver")
-```
-
-**Challenges:** estimating functions from noisy discrete observations; numerical representation of infinite-dimensional objects; representing variation in infinite dimensions; relationships between functional objects; $n < p = \infty$ (we need smoothness); measures of variation in estimates.
-
-# Representing Functional Data
-
-## From Discrete to Functional Data
-
-Two problems, two methods:
-
-1. **Represent** non-parametric continuous-time functions: **basis expansions**
-$$
-x(t) = \sum_{k=1}^K c_k\phi_k(t) = \boldsymbol\Phi(t)\mathbf c,\quad \phi_k \text{ pre-defined}.
-$$
-2. **Reduce noise** in measurements: **smoothing penalties**
-$$
-\hat{\mathbf c} = \argmin_{\mathbf c}\sum_{i=1}^n\big(y_i - x(t_i)\big)^2 + \lambda\int[Lx(t)]^2dt,
-$$
-where $Lx$ measures the "roughness" of $x$ (e.g. $Lx = x''$) and $\lambda$ trades fit for smoothness.
-
-## Basis Expansions Are Just Regression
-
-From multiple regression $y_i = \beta_0 + \beta_1x_{1i} + \cdots + \epsilon_i$, or with curvature $y_i = \beta_0 + \beta_1t_i + \beta_2t_i^2 + \cdots$. For one record, $y_i = x(t_i) + \epsilon_i$ with $x(t) = \boldsymbol\Phi(t)\mathbf c$:
-
-$$
-\hat{\mathbf c} = (\boldsymbol\Phi^\T\boldsymbol\Phi)^{-1}\boldsymbol\Phi^\T\by,\qquad \hat\by = \bS\by,\ \ \bS = \boldsymbol\Phi(\boldsymbol\Phi^\T\boldsymbol\Phi)^{-1}\boldsymbol\Phi^\T.
-$$
-
-## The Monomial Basis and Its Problems
-
-$\boldsymbol\Phi(t) = (1, t, t^2, t^3, \dots)$
-
-```{r}
-#| fig-asp: 0.36
 y <- temp[, "Vancouver"]; tt <- day / 365
-Phi_mono <- outer(tt, 0:7, `^`)
-kappa(Phi_mono); kappa(cbind(1, poly(tt, 7)))            # monomials are badly conditioned (Ch 13)
-fit_mono <- lm(y ~ poly(tt, 7))
-par(mfrow = c(1, 2))
-matplot(day, Phi_mono[, 2:6], type = "l", lty = 1, lwd = 2, ylab = "basis", main = "Monomial basis")
-plot(day, y, pch = 20, col = "red", main = "Vancouver: degree 7 polynomial"); lines(day, fitted(fit_mono), lwd = 3, col = "#003366")
+c(monomials = kappa(outer(tt, 0:7, `^`)), orthogonal = kappa(cbind(1, poly(tt, 7))))
 ```
 
-- Monomial fits have derivatives that behave badly (the second derivative explodes at the ends), and the basis is nearly collinear.
+- The columns $t^6$ and $t^7$ are almost equal, so the condition number is huge (Lecture 22). `poly()` gives an orthogonal basis for the same polynomials.
+- Polynomials behave badly at the ends, and their derivatives even more. We need better bases.
 
-## The Fourier Basis
+::: notes
+- S is called the smoothing matrix. In Lecture 4 it was called the hat matrix.
+- Its trace is the number of basis functions K, the degrees of freedom of the fit.
+:::
 
-$$
-1,\ \sin(\omega t),\ \cos(\omega t),\ \sin(2\omega t),\ \cos(2\omega t),\ \dots,\qquad \omega = 2\pi/P.
-$$
+## The Fourier Basis: For Periodic Data
+
+Basis: $\;1,\;\sin(\omega t),\;\cos(\omega t),\;\sin(2\omega t),\;\cos(2\omega t),\;\dots$ with $\omega=2\pi/P$ and the period $P$.
 
 ```{r}
-#| fig-asp: 0.36
 fourier_basis <- function(t, K, P = 365) {
   B <- matrix(1, length(t), 1)
-  for (k in 1:K) B <- cbind(B, sin(2 * pi * k * t / P), cos(2 * pi * k * t / P))
+  for (k in seq_len(K)) B <- cbind(B, sin(2 * pi * k * t / P), cos(2 * pi * k * t / P))
   B
 }
-Phi_f <- fourier_basis(day, 3)
-fit_f <- lm.fit(Phi_f, y)
-par(mfrow = c(1, 2))
-matplot(day, Phi_f[, 2:5], type = "l", lty = c(1, 2, 1, 2), col = c(2, 4, 2, 4), lwd = 2, ylab = "", main = "Fourier basis (k = 1, 2)")
-plot(day, y, pch = 20, col = "red", main = "Vancouver: 7 Fourier functions"); lines(day, Phi_f %*% fit_f$coefficients, lwd = 3, col = "#003366")
+fit <- lm.fit(fourier_basis(day, 3), y)                  # 7 basis functions
 ```
-
-- Advantages: excellent computational properties (orthogonal on equally spaced points; FFT), natural for **periodic** data. But representations are periodic: a problem if the data are not.
-
-## Spline Bases
-
-**Truncated power basis** of degree $d$ with knots $\kappa_1,\dots,\kappa_K$:
-$$
-1, t, \dots, t^d, (t-\kappa_1)_+^d, \dots, (t-\kappa_K)_+^d.
-$$
-Piecewise polynomials, joined smoothly ($d-1$ continuous derivatives) at the knots. **B-splines** span the same space with a well-conditioned, compactly supported basis.
 
 ```{r}
-#| fig-asp: 0.36
-library(splines)
-kn <- seq(0, 365, length = 9)[-c(1, 9)]
-Phi_b <- bs(day, knots = kn, degree = 3, intercept = TRUE)
-fit_b <- lm.fit(Phi_b, y)
-par(mfrow = c(1, 2))
-matplot(day, Phi_b, type = "l", lty = 1, lwd = 2, ylab = "", main = "Cubic B-spline basis"); abline(v = kn, lty = 3)
-plot(day, y, pch = 20, col = "red", main = "Vancouver: B-spline fit"); lines(day, Phi_b %*% fit_b$coefficients, lwd = 3, col = "#003366")
+#| label: fourier
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.225
+#| out-width: 90%
+par(mfrow = c(1, 2), mar = c(4.5, 5, 2.5, 1))
+graphics::matplot(day, fourier_basis(day, 2)[, 2:5], type = "l", lty = c(1, 2, 1, 2), col = c(navy, navy, orange, orange), lwd = 4, xlab = "day", ylab = "", main = "sine and cosine, once and twice per year", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.7)
+plot(day, y, pch = 20, col = "#00336666", xlab = "day", ylab = "degrees C", main = "Vancouver with 7 basis functions", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.7); lines(day, fit$fitted.values, lwd = 5, col = orange)
 ```
 
-## Smoothing Penalties: Roughness and $\lambda$
+::: question
+Why is this basis natural for the temperature, but a bad choice for the height of a growing child?
+:::
 
-Use **many** basis functions, then penalize roughness. With a B-spline basis, Eilers and Marx's **P-splines** replace $\int[x'']^2$ by a difference penalty on the coefficients:
+::: notes
+- Every combination of these functions has the same value and the same slope at the start and at the end of the year. A child does not go back to its birth size on day 365.
+- On equally spaced points the columns are orthogonal, which makes the computation fast and stable.
+:::
+
+## Splines: Polynomials in Pieces
+
+:::: {.columns}
+::: {.column width="50%"}
+- Cut the interval at **knots**. Use a cubic polynomial in each piece, joined smoothly.
+- Simplest version, a broken line: $\;x(t)=\beta_0+\beta_1t+\sum_k b_k(t-\kappa_k)_+$
+- **B-splines** are a better basis for such piecewise polynomials: each one is nonzero only near its own knots, so the matrix $\boldsymbol\Phi$ is mostly zeros.
+
+```{r}
+kn <- seq(0, 365, length.out = 9)[2:8]
+Phi <- bs(day, knots = kn,
+          intercept = TRUE)
+c(functions = ncol(Phi),
+  zeros = mean(Phi == 0))
+```
+:::
+::: {.column width="50%"}
+```{r}
+#| label: bspline
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.8
+fit <- lm.fit(Phi, y); par(mar = c(5, 5, 3, 1)); plot(day, y, pch = 20, col = "#00336655", xlab = "day", ylab = "degrees C", ylim = c(0, 20), main = "11 B-splines and their weighted sum", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.8)
+abline(v = kn, lty = 3, col = "grey60"); for (k in 1:11) lines(day, ifelse(Phi[, k] > 0, Phi[, k] * fit$coefficients[k], NA), lwd = 3, col = hcl.colors(11, "Dark 3")[k]); lines(day, fit$fitted.values, lwd = 6, col = orange)
+```
+:::
+::::
+
+::: question
+A cubic spline basis has 4 + (number of interior knots) functions. Check the 11.
+:::
+
+::: notes
+- 4 + 7 = 11. The 4 is the order of the spline, the degree plus 1.
+- (t - kappa)_+ means max(0, t - kappa). You know this function as ReLU from Lecture 27: a neural network with one hidden ReLU layer is a broken line with learned knots.
+- Rules of thumb: more knots where the curve bends a lot, at least one data point between two knots, equally spaced knots are a good default.
+:::
+
+## How Many Basis Functions?
+
+```{r}
+#| label: how-many
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.28
+#| out-width: 92%
+yp <- precip[, "Vancouver"]; ocv <- sapply(0:20, function(K) { P <- fourier_basis(day, K); f <- lm.fit(P, yp); mean((f$residuals / (1 - rowSums(qr.Q(f$qr)^2)))^2) }); nb <- 2 * (0:20) + 1; best <- nb[which.min(ocv)]
+par(mfrow = c(1, 3), mar = c(5, 5, 3, 1))
+for (K in c(1, 60)) { plot(day, yp, pch = 20, col = "#00336655", xlab = "day", ylab = "mm per day", main = sprintf("%d functions: too %s", 2 * K + 1, if (K == 1) "few" else "many"), cex.lab = 1.7, cex.axis = 1.5, cex.main = 2); lines(day, lm.fit(fourier_basis(day, K), yp)$fitted.values, lwd = 4, col = orange) }
+plot(nb[-1], ocv[-1], type = "b", pch = 21, bg = gold, col = navy, lwd = 3, cex = 2, xlab = "number of functions", ylab = "", main = "cross-validation error", cex.lab = 1.7, cex.axis = 1.5, cex.main = 2); abline(v = best, lty = 2, lwd = 3, col = orange)
+```
+
+- **Leave-one-out cross-validation** (Lecture 16) without refitting: $\;\text{CV}=\dfrac1n\sum_{i=1}^{n}\Big(\dfrac{y_i-\hat y_i}{1-S_{ii}}\Big)^2$
+- The smallest error is at `r best` functions, but all values from 13 to 31 are about equally good.
+
+::: question
+Compare with the ridge penalty. What plays the role of $\lambda$ here?
+:::
+
+::: notes
+- The number of basis functions. But it can only change in jumps, and the curve changes with it everywhere. The penalty on the next slides is a finer tool.
+- The shortcut formula is exact for least squares and for every linear smoother of this deck.
+:::
+
+## A Band Around the Curve
+
+Independent errors with variance $\sigma^2$: $\;\var(\widehat{\by})=\sigma^2\bS$. We estimate $\sigma^2$ by $\text{RSS}/(n-K)$.
+
+```{r}
+P <- fourier_basis(day, 6)                                     # 13 functions
+f <- lm.fit(P, yp); S.diag <- rowSums(qr.Q(f$qr)^2)
+se <- sqrt(sum(f$residuals^2) / (365 - 13) * S.diag)
+```
+
+```{r}
+#| label: band
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.29
+#| out-width: 86%
+par(mar = c(4.5, 5, 2.5, 1)); plot(day, yp, pch = 20, col = "grey60", xlab = "day", ylab = "mm per day", main = "Vancouver precipitation, fit and fit +/- 2 standard errors", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.7)
+polygon(c(day, rev(day)), c(f$fitted.values + 2 * se, rev(f$fitted.values - 2 * se)), col = "#FFCC0099", border = NA); lines(day, f$fitted.values, lwd = 5, col = navy)
+```
+
+::: question
+Most of the points are outside of this 95% band. What is wrong?
+:::
+
+::: notes
+- Nothing is wrong. The band is for the mean curve x(t), not for single measurements. For new measurements we need sigma^2 (1 + S_ii), a prediction interval.
+- The band is pointwise: 95% for one fixed day, not for the whole curve at once. It also ignores the bias of the smooth curve.
+:::
+
+# How Smooth?
+
+## Measuring Roughness
+
+A straight line is perfectly smooth, and its second derivative is 0. So we measure roughness by the total **curvature** $\;J(x)=\int\big[x''(t)\big]^2dt$.
+
+```{r}
+#| label: roughness
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.32
+#| out-width: 94%
+curv <- function(K) { B <- matrix(0, 365, 1); for (k in seq_len(K)) { w <- 2 * pi * k / 365; B <- cbind(B, -w^2 * sin(w * day), -w^2 * cos(w * day)) }; drop(B %*% lm.fit(fourier_basis(day, K), yp)$coefficients) }
+par(mfrow = c(1, 2), mar = c(4.5, 5, 3, 1)); J <- c(sum(curv(3)^2), sum(curv(26)^2))
+plot(day, yp, pch = 20, col = "grey70", xlab = "day", ylab = "mm per day", main = "7 and 53 Fourier functions", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.8); lines(day, lm.fit(fourier_basis(day, 26), yp)$fitted.values, lwd = 3, col = orange); lines(day, lm.fit(fourier_basis(day, 3), yp)$fitted.values, lwd = 6, col = navy)
+plot(day, curv(26), type = "l", lwd = 3, col = orange, xlab = "day", ylab = "", main = sprintf("their second derivatives: J = %.4f and %.2f", J[1], J[2]), cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.8); lines(day, curv(3), lwd = 6, col = navy)
+```
+
+::: question
+Which functions have $J(x)=0$? What happens to the penalized fit when $\lambda\to\infty$?
+:::
+
+::: notes
+- J = 0 only for straight lines. For lambda to infinity the fit becomes the ordinary regression line, not a constant.
+- Small wiggles are hardly visible in the curve, but very visible in the second derivative. That is why the penalty works.
+:::
+
+## Penalized Least Squares
+
+Use a **rich** basis (here 40 cubic B-splines), and let $\lambda$ control the smoothness. For $x=\sum_kc_k\phi_k$ the penalty is $\int[x'']^2dt=\mathbf c^\T\mathbf R\,\mathbf c$ with $R_{jk}=\int\phi_j''\phi_k''\,dt$, so
+$$\widehat{\mathbf c}_\lambda=(\boldsymbol\Phi^\T\boldsymbol\Phi+\lambda\,\mathbf R)^{-1}\boldsymbol\Phi^\T\by .$$
+
+```{r}
+kn <- seq(-3, 40) * 365 / 37; Phi <- splineDesign(kn, day)     # 40 cubic B-splines
+R <- crossprod(splineDesign(kn, day, derivs = rep(2, 365)))    # sum over days = integral
+psmooth <- function(y, lambda) {
+  S <- Phi %*% solve(crossprod(Phi) + lambda * R, t(Phi))
+  df <- sum(diag(S)); fit <- drop(S %*% y); n <- length(y)
+  list(fit = fit, df = df, gcv = n * sum((y - fit)^2) / (n - df)^2)
+}
+sapply(c(0, 1000, 1e12), function(l) psmooth(yp, l)$df)
+```
+
+- **Degrees of freedom** $=\text{trace}(\bS_\lambda)$: between 40 ($\lambda=0$) and 2 (a straight line).
+
+::: question
+What is the only difference between this formula and ridge regression?
+:::
+
+::: notes
+- The matrix R instead of the identity matrix. Ridge shrinks the coefficients to 0. This penalty shrinks the curve toward a straight line.
+- splineDesign() from the package splines evaluates B-splines and their derivatives. The measurements are one day apart, so a sum over the days approximates the integral.
+- The estimate stays linear in y, so the cross-validation shortcut still works.
+- The fda package does the same calculation: smooth.basis(day, yp, fdPar(create.bspline.basis(c(0, 365), 40), 2, 1000)) gives the same curve.
+- P-splines (Eilers and Marx, 1996) are a popular shortcut: they replace R by D'D, where D takes second differences of the coefficients.
+:::
+
+## From Too Wiggly to Too Smooth
+
+```{r}
+#| label: lambda-anim
+#| opts.label: anim
+#| interval: 1.2
+#| fig-asp: 0.42
+#| fig-alt: Penalized spline fits of the Vancouver precipitation for increasing lambda, next to the generalized cross-validation curve
+L <- seq(1, 9, by = 0.5); fits <- lapply(10^L, function(l) psmooth(yp, l)); g <- sapply(fits, `[[`, "gcv"); b <- which.min(g); par(mfrow = c(1, 2))
+for (k in seq_along(L)) {
+  say <- if (k == b) "The GCV choice" else if (k < b - 1) "The curve follows the noise" else if (abs(k - b) <= 2) "Almost as good" else if (fits[[k]]$df > 3.5) "Real features disappear" else if (fits[[k]]$df > 2.3) "Only a slow trend is left" else "Almost a straight line"
+  par(mar = c(5, 5, 3.5, 1)); plot(day, yp, pch = 20, col = "grey65", xlab = "day", ylab = "mm per day", main = say, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.8); lines(day, fits[[k]]$fit, lwd = 6, col = if (k == b) navy else orange)
+  plot(L, g, type = "l", lwd = 4, col = "grey75", xlab = expression(log[10](lambda)), ylab = "GCV", log = "y", main = sprintf("log lambda = %.1f: %.1f degrees of freedom", L[k], fits[[k]]$df), cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7); abline(v = L[b], lty = 2, col = navy, lwd = 2); points(L[k], g[k], pch = 21, cex = 3, bg = if (k == b) navy else orange, col = navy, lwd = 2)
+}
+```
+
+- **GCV:** $\;\text{GCV}(\lambda)=\dfrac{n\,\text{RSS}(\lambda)}{\big(n-\text{trace}\,\bS_\lambda\big)^2}$: cross-validation with the average of the $S_{ii}$.
+
+::: notes
+- Step through the frames. On the left side the residual sum of squares always increases with lambda. GCV first decreases, because the degrees of freedom decrease faster.
+- The minimum is flat. All values of lambda near the minimum give almost the same curve, so the exact choice is not important.
+- Check yourself: which end of the animation has large bias, which end has large variance? Left end (small lambda): variance. Right end: bias.
+:::
+
+## The Same With `smooth.spline()`
+
+:::: {.columns}
+::: {.column width="52%"}
+```{r}
+ss <- smooth.spline(day, yp)     # base R
+ours <- psmooth(yp, 1000)
+c(df.spline = ss$df, df.ours = ours$df,
+  gcv.spline = ss$cv.crit,
+  gcv.ours = ours$gcv)
+mean(abs(fitted(ss) - ours$fit))
+```
+
+::: fact
+Among **all** smooth functions, the minimizer of $\sum(y_i-x(t_i))^2+\lambda\int[x'']^2$ is a (natural) cubic spline with a knot at every $t_i$.
+:::
+:::
+::: {.column width="48%"}
+```{r}
+#| label: smooth-spline
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.72
+par(mar = c(5, 5, 1, 1)); plot(day, yp, pch = 20, col = "grey70", xlab = "day", ylab = "mm per day", cex.lab = 1.6, cex.axis = 1.4); lines(day, fitted(ss), lwd = 8, col = sky); lines(day, ours$fit, lwd = 3, col = navy, lty = 1)
+legend("top", c("smooth.spline()", "40 B-splines, lambda = 1000"), lwd = c(8, 3), col = c(sky, navy), bty = "n", cex = 1.6)
+```
+:::
+::::
+
+- `smooth.spline()` uses this theorem. Our version with 40 functions gives nearly the same curve.
+
+::: question
+The precipitation cannot be negative. Does our method know that?
+:::
+
+::: notes
+- "Natural" means linear beyond the first and the last knot. For more than 49 points smooth.spline() uses fewer knots, to save time. It chooses lambda by GCV and measures it on another scale than our function.
+- Answer: no. A smooth curve can go below 0. Trick: write x(t) = exp(W(t)) and expand W in a basis. In the same way one can force a curve to increase (x' = exp(W)) or to be a density (divide by the integral). The fda package has functions for these cases.
+:::
+
+## Surfaces: Tensor Products
+
+Basis $\phi_i(x)$ in one direction, $\psi_j(y)$ in the other: the products $\phi_i(x)\,\psi_j(y)$ are a basis for surfaces.
+
+```{r}
+zv <- volcano; xg <- seq(0, 1, length.out = 87); yg <- seq(0, 1, length.out = 61)
+B <- kronecker(bs(yg, df = 8, intercept = TRUE), bs(xg, df = 10, intercept = TRUE))
+fit <- lm.fit(B, as.vector(zv))
+c(values = length(zv), coefficients = ncol(B), R2 = cor(fit$fitted.values, c(zv))^2)
+```
+
+```{r}
+#| label: volcano
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.28
+#| out-width: 88%
+par(mfrow = c(1, 2), mar = c(.5, .5, 2.5, .5))
+persp(xg, yg, zv, theta = 130, phi = 30, expand = .5, col = gold, border = NA, shade = .5, box = FALSE, main = "volcano: 5307 values", cex.main = 1.7); persp(xg, yg, matrix(fit$fitted.values, 87), theta = 130, phi = 30, expand = .5, col = sky, border = NA, shade = .5, box = FALSE, main = "80 tensor product B-splines", cex.main = 1.7)
+```
+
+::: notes
+- For irregular regions (a lake, a state) one uses splines on triangles that fit together smoothly.
+- kronecker(By, Bx) has 5307 rows and 80 columns. Column (i, j) is the product of the two one-dimensional functions.
+- Triangulations: inside each triangle the position is given by barycentric coordinates (three weights that add up to 1), and the polynomials are written in these weights. Smoothness across an edge is a linear condition on the coefficients.
+:::
+
+# Variation Between Curves
+
+## Mean Curve and Covariance Surface
+
+:::: {.columns}
+::: {.column width="46%"}
+Mean of the 35 stations, and the covariance between day $s$ and day $t$:
 
 $$
-\hat{\mathbf c}_\lambda = (\boldsymbol\Phi^\T\boldsymbol\Phi + \lambda\bD^\T\bD)^{-1}\boldsymbol\Phi^\T\by,\qquad \bD = \text{second-difference matrix}.
+C(s,t)=\frac{\sum_i(x_i(s)-\bar x(s))(x_i(t)-\bar x(t))}{n-1}
 $$
 
 ```{r}
-#| fig-asp: 0.36
-yp <- precip[, "Vancouver"]
-Phi <- bs(day, df = 40, degree = 3, intercept = TRUE); D <- diff(diag(ncol(Phi)), differences = 2)
-psmooth <- function(lambda) { S <- Phi %*% solve(crossprod(Phi) + lambda * crossprod(D), t(Phi)); list(fit = S %*% yp, df = sum(diag(S))) }
-plot(day, yp, col = "gray50", main = "Vancouver precipitation: P-spline smooths", xlab = "day", ylab = "mm")
-cols <- c("#C0392B", "#003366", "#27AE60")
-for (k in 1:3) lines(day, psmooth(c(0.1, 100, 1e5)[k])$fit, lwd = 3, col = cols[k])
-legend("top", paste("lambda =", c(0.1, 100, 1e5)), col = cols, lwd = 3, bty = "n", horiz = TRUE)
+Xt <- t(temp)        # row = station
+C <- cov(Xt)
+range(diag(C))       # variances
 ```
 
-## Choosing $\lambda$: Generalized Cross-Validation
-
-$$
-\text{GCV}(\lambda) = \frac{n\,\text{RSS}(\lambda)}{\big(n - \text{tr}\,\bS_\lambda\big)^2}
-$$
-
+::: question
+In which season do the stations differ the most?
+:::
+:::
+::: {.column width="54%"}
 ```{r}
-#| fig-asp: 0.33
-lams <- 10^seq(-2, 6, length = 40)
-gcv <- sapply(lams, function(l) { s <- psmooth(l); 365 * sum((yp - s$fit)^2) / (365 - s$df)^2 })
-par(mfrow = c(1, 2))
-plot(lams, gcv, log = "x", type = "l", lwd = 3, xlab = expression(lambda), ylab = "GCV"); abline(v = lams[which.min(gcv)], lty = 2)
-best <- psmooth(lams[which.min(gcv)])
-plot(day, yp, col = "gray50", main = sprintf("GCV choice: df = %.1f", best$df)); lines(day, best$fit, lwd = 3, col = "#003366")
+#| label: covariance
+#| echo: false
+#| fig-width: 10
+#| fig-asp: 0.72
+k <- seq(3, 363, by = 5); par(mar = c(5, 5, 3, 1)); image(day[k], day[k], C[k, k], col = hcl.colors(40, "YlOrRd", rev = TRUE), xlab = "day s", ylab = "day t", main = "covariance surface C(s, t)", cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.9); contour(day[k], day[k], C[k, k], add = TRUE, levels = seq(20, 100, 20), labcex = 1.6, lwd = 2, col = navy)
 ```
+:::
+::::
 
-- The same idea as ridge regression (deck 04) with a structured penalty; LOOCV shortcut via the smoother matrix (deck 14).
-
-## Bivariate Case: Tensor Product Bases
-
-If $\{\phi_i(x)\}_{i=1}^N$ and $\{\psi_j(y)\}_{j=1}^M$ are bases in each dimension, the $NM$ tensor product functions $\phi_i(x)\psi_j(y)$ form a basis for surfaces: $\bB = \bB_x\otimes\bB_y$.
-
-```{r}
-#| fig-asp: 0.38
-zv <- volcano; xg <- seq(0, 1, length = nrow(zv)); yg <- seq(0, 1, length = ncol(zv))
-Bx <- bs(xg, df = 10, intercept = TRUE); By <- bs(yg, df = 8, intercept = TRUE)
-B <- kronecker(By, Bx)                                   # (87*61) x (10*8) tensor product design
-cf <- qr.coef(qr(B), as.vector(zv)); zhat <- matrix(B %*% cf, nrow(zv))
-par(mfrow = c(1, 2), mar = c(1, 1, 2, 1))
-persp(xg, yg, zv, theta = 130, phi = 30, col = "#FFCC00", border = NA, shade = .5, main = "volcano (5307 values)")
-persp(xg, yg, zhat, theta = 130, phi = 30, col = "#88A0C8", border = NA, shade = .5, main = "80 tensor B-spline coefficients")
-```
-
-- Irregular domains: bivariate splines on **triangulations** (smoothness conditions across triangle edges).
-
-# Dimension Reduction
+::: notes
+- In winter: the largest values are in the corners. January and December are neighbors, which is why all four corners are high.
+- In summer the variance is small: Vancouver and Yellowknife have similar temperatures in July.
+- For functions the covariance matrix becomes a surface. The next step is to summarize it by a few functions, as PCA does with a covariance matrix.
+:::
 
 ## Singular Value Decomposition
 
 $$
-\bX_{n\times m} = \bU\bS\bV^\T,\qquad \bU^\T\bU = \bI,\ \bV^\T\bV = \bI,\ \bS = \text{diag}(s_1\ge s_2\ge\cdots).
+\bX_{n\times m}=\bU\bS\bV^\T,\qquad \bU^\T\bU=\bI,\quad\bV^\T\bV=\bI,\quad \bS=\text{diag}(s_1\ge s_2\ge\cdots\ge 0)
 $$
 
-**Truncated SVD:** $\bX_k = \bU_k\bS_k\bV_k^\T$ is the closest rank-$k$ matrix to $\bX$ (Eckart-Young).
+**Truncated SVD:** keep $k$ columns. $\bX_k=\bU_k\bS_k\bV_k^\T$ is the best approximation of $\bX$ with rank $k$.
 
 ```{r}
-#| fig-asp: 0.33
-sv <- svd(volcano)
-par(mfrow = c(1, 4), mar = c(1, 1, 2, 1))
-for (k in c(1, 2, 5, 20)) {
-  Xk <- sv$u[, 1:k, drop = FALSE] %*% diag(sv$d[1:k], k) %*% t(sv$v[, 1:k, drop = FALSE])
-  image(Xk, axes = FALSE, col = terrain.colors(60), main = sprintf("rank %d (%.1f%% energy)", k, 100 * sum(sv$d[1:k]^2) / sum(sv$d^2)))
-}
+#| label: svd-volcano
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.21
+#| out-width: 94%
+Z <- volcano - mean(volcano); sv <- svd(Z); par(mfrow = c(1, 5), mar = c(1, 1, 3, 1))
+for (k in c(1, 2, 5, 20)) image(sv$u[, 1:k, drop = FALSE] %*% diag(sv$d[1:k], k) %*% t(sv$v[, 1:k, drop = FALSE]), axes = FALSE, col = hcl.colors(60, "Terrain 2"), main = sprintf("rank %d: %.1f%%", k, 100 * sum(sv$d[1:k]^2) / sum(sv$d^2)), cex.main = 2)
+image(Z, axes = FALSE, col = hcl.colors(60, "Terrain 2"), main = "original", cex.main = 2)
 ```
 
-## PCA, Its Geometry, and the SVD Connection
+- The percentage is $\sum_{j\le k}s_j^2\,/\,\sum_j s_j^2$ for the centered heights.
 
-- Find the direction $\bv$ with the greatest variation: $\argmax_{\|\bv\|=1}\bv^\T\bX^\T\bX\bv = \argmax\|\bX\bv\|^2$ (centered $\bX$): the leading eigenvector of $\bX^\T\bX$.
-- From $\bX = \bU\bS\bV^\T$: $\ \bX^\T\bX = \bV\bS^2\bV^\T$, $\ \bX\bX^\T = \bU\bS^2\bU^\T$, and $\bU = \bX\bV\bS^{-1}$.
+::: question
+How many numbers do we store for rank 5 instead of the $87\times61=5307$ heights?
+:::
+
+::: notes
+- 5 x (87 + 61 + 1) = 745 numbers, about 14%.
+- The optimality of the truncated SVD is the theorem of Eckart and Young (1936).
+:::
+
+## PCA Is an SVD of Centered Data
+
+- PCA looks for the direction $\bv$ with the largest variance: $\;\argmax_{\|\bv\|=1}\|\bX\bv\|^2$, with $\bX$ **centered**.
+- $\bX=\bU\bS\bV^\T$ gives $\bX^\T\bX=\bV\bS^2\bV^\T$: eigenvectors in $\bV$, variances $s_k^2/(n-1)$.
+- The **scores**, the new coordinates of the observations, are $\bX\bV=\bU\bS$.
 
 ```{r}
-Xc <- scale(t(temp), scale = FALSE)                       # 35 stations x 365 days, centered
-s <- svd(Xc); e <- eigen(crossprod(Xc), symmetric = TRUE)
-c(max_eigenvalue_diff = max(abs(e$values[1:5] - s$d[1:5]^2)), PC_variance_share = round(s$d[1:3]^2 / sum(s$d^2), 3))
+Xc <- scale(Xt, scale = FALSE)                          # 35 stations x 365 days
+s <- svd(Xc)
+flip <- diag(sign(colSums(s$v))); s$v <- s$v %*% flip; s$u <- s$u %*% flip
+e <- eigen(cov(Xt), symmetric = TRUE)$values[1:4]
+v <- s$d[1:4]^2; round(rbind(eigen = e, svd = v / 34, percent = 100 * v / sum(s$d^2)), 1)
 ```
 
-## Functional PCA of Canadian Temperatures
+- 365 variables, but **two** directions hold more than 96% of the variation.
 
-Treat each station's curve as one observation; the right singular vectors are the **eigenfunctions** $\xi_k(t)$.
+::: question
+Why do we flip the signs, and why is this allowed?
+:::
+
+::: notes
+- If v is an eigenvector, then -v is one too. The software returns one of them. We choose the sign so that a positive score on the first component means "warmer".
+- With 365 variables and 35 stations at most 34 singular values are positive.
+:::
+
+## Functional PCA: The Directions Are Curves
 
 ```{r}
+#| label: fpca
+#| echo: false
+#| fig-width: 16
+#| fig-asp: 0.31
+#| out-width: 94%
+par(mfrow = c(1, 3), mar = c(5, 5, 3, 1)); mu <- colMeans(Xt); share <- 100 * s$d^2 / sum(s$d^2)
+graphics::matplot(day, s$v[, 1:3], type = "l", lty = 1, lwd = 5, col = c(navy, orange, sky), xlab = "day", ylab = "", main = "eigenfunctions", cex.lab = 1.7, cex.axis = 1.5, cex.main = 2, ylim = c(-.12, .17)); abline(h = 0, col = "grey60"); legend("top", sprintf("PC%d: %.1f%%", 1:3, share[1:3]), lwd = 5, col = c(navy, orange, sky), bty = "n", cex = 1.5, ncol = 2)
+for (k in 1:2) { a <- 2 * s$d[k] / sqrt(34) * s$v[, k]; plot(day, mu, type = "l", lwd = 5, ylim = c(-36, 26), xlab = "day", ylab = "degrees C", main = sprintf("mean +/- 2 sd of PC%d", k), cex.lab = 1.7, cex.axis = 1.5, cex.main = 2); lines(day, mu + a, lwd = 4, col = orange, lty = 2); lines(day, mu - a, lwd = 4, col = navy, lty = 3); legend("topleft", c("+", "-"), col = c(orange, navy), lwd = 4, lty = 2:3, bty = "n", cex = 1.6) }
+```
+
+Station = mean + combination of eigenfunctions: $\;x_i(t)\approx\bar x(t)+f_{i1}\,\xi_1(t)+f_{i2}\,\xi_2(t)+\cdots$
+
+- The scores are $f_{ik}=\int\xi_k(t)\big(x_i(t)-\bar x(t)\big)dt$.
+
+::: question
+Describe in words a station with a high score on PC1, and one with a high score on PC2.
+:::
+
+::: notes
+- PC1: warmer than average during the whole year, and especially in winter.
+- PC2, high score (orange): colder winter and warmer summer than the mean, a continental climate (Winnipeg). Low score: mild winter and cool summer, a maritime climate (Prince Rupert).
+- The infinite version of this formula is called the Karhunen-Loeve expansion. The covariance surface has the same eigenfunctions: C(s, t) = sum over k of d_k xi_k(s) xi_k(t), where d_k is the variance of the scores on component k.
+:::
+
+## The Map That PCA Finds
+
+```{r}
+#| label: scores
+#| echo: false
+#| fig-width: 16
 #| fig-asp: 0.36
-par(mfrow = c(1, 2))
-mu <- colMeans(t(temp))
-matplot(day, s$v[, 1:3] * -1, type = "l", lty = 1, lwd = 3, col = c("#003366", "#C0392B", "#27AE60"),
-        ylab = expression(xi[k](t)), main = "First three eigenfunctions")
-legend("bottom", sprintf("PC%d (%.1f%%)", 1:3, 100 * s$d[1:3]^2 / sum(s$d^2)), col = c("#003366", "#C0392B", "#27AE60"), lwd = 3, bty = "n")
-plot(day, mu, type = "l", lwd = 3, ylim = c(-35, 25), ylab = "deg C", main = "Mean +/- 2 sd along PC1")
-lines(day, mu + 2 * s$d[1] / sqrt(34) * s$v[, 1], lty = 2, lwd = 2); lines(day, mu - 2 * s$d[1] / sqrt(34) * s$v[, 1], lty = 3, lwd = 2)
+#| out-width: 88%
+sc <- s$u[, 1:2] %*% diag(s$d[1:2]); par(mar = c(4.5, 5, 1, 1)); west <- colnames(temp) %in% c("Vancouver", "Victoria", "Pr. Rupert"); north <- colnames(temp) %in% c("Resolute", "Iqaluit", "Inuvik", "Churchill", "Yellowknife", "Dawson")
+plot(sc, type = "n", xlab = "score on PC1 (right: warm)", ylab = "score on PC2", cex.lab = 1.6, cex.axis = 1.4, xlim = c(-370, 215), ylim = c(-112, 66)); abline(h = 0, v = 0, col = "grey80"); cl <- ifelse(west, orange, ifelse(north, "#16a5f5", navy)); points(sc, pch = 21, bg = cl, col = "white", cex = 1.8)
+show <- colnames(temp) %in% c("Vancouver", "Victoria", "Pr. Rupert", "Resolute", "Iqaluit", "Inuvik", "Churchill", "Yellowknife", "Dawson", "Winnipeg", "Toronto", "Kamloops", "Whitehorse", "Halifax", "St. Johns", "Montreal", "Edmonton"); text(sc[show, ], labels = colnames(temp)[show], pos = c(Vancouver = 3, Dawson = 3, Kamloops = 4, Winnipeg = 3, Montreal = 4, Edmonton = 1, Toronto = 1)[colnames(temp)[show]] |> (\(p) ifelse(is.na(p), 1, p))(), cex = 1.35, font = 2, col = cl[show])
 ```
 
-- PC1 is roughly "overall warmth" (more variation in winter); PC2 contrasts winter and summer (continental vs maritime climate).
+- Each station is now **two numbers** instead of 365. Orange: Pacific coast. Light blue: far north.
 
-## Station Scores
+::: question
+We never told the method where the stations are. Which method of this course would find groups in this plot?
+:::
+
+::: notes
+- k-means or hierarchical clustering (Lectures 8 and 9) on the two scores: a Pacific group, an Arctic group, and the rest divided into the Atlantic coast and the inland stations.
+- Resolute is the coldest station, far away from all others.
+:::
+
+## Smooth Eigenfunctions and Missing Data
+
+Noisy curves give noisy eigenfunctions. **Regularized functional PCA** (Huang, Shen and Buja, 2008) puts the roughness penalty into the SVD criterion:
+
+$$
+\min_{\bu,\bv}\;\|\bX-\bu\bv^\T\|_F^2+\lambda\,(\bu^\T\bu)\,(\bv^\T\boldsymbol\Omega\,\bv),\qquad \bv^\T\boldsymbol\Omega\,\bv\approx\int[v'']^2
+$$
 
 ```{r}
-#| fig-asp: 0.45
-sc <- s$u[, 1:2] %*% diag(s$d[1:2])
-par(mar = c(4, 4, 1, 1))
-plot(-sc, type = "n", xlab = "PC1 score (warm ->)", ylab = "PC2 score")
-text(-sc, labels = colnames(temp), cex = .8, col = ifelse(colnames(temp) %in% c("Vancouver", "Victoria", "Pr. Rupert"), "red", "#003366"))
+Om <- crossprod(diff(diag(365), differences = 2)); set.seed(4750)
+N <- Xc + rnorm(length(Xc), sd = 8)              # add a lot of noise
+v <- svd(N)$v[, 1]; v.raw <- v
+for (it in 1:50) {
+  u <- N %*% v
+  v <- solve(diag(365) + 1e4 * Om, crossprod(N, u)); v <- v / sqrt(sum(v^2))
+}
+abs(c(raw = cor(v.raw, s$v[, 1]), smooth = cor(v, s$v[, 1])))     # compare with PC1
 ```
 
-## FPCA with Smoothing and Missing Data
+- Missing values: use only the observed cells in the first term.
 
-- Raw SVD eigenfunctions are noisy when curves are noisy or sparsely observed.
-- **Regularized FPCA** (Huang, Shen and Buja, 2008): penalized rank-one approximation
-$$
-\min_{\bu,\bv}\ \|\bX - \bu\bv^\T\|_F^2 + \lambda\,\bu^\T\bu\ \bv^\T\boldsymbol\Omega\bv,
-$$
-solved by alternating ridge-type updates; handles missing entries by fitting only observed cells.
-- Integrating data transformation, smoothing and missing data: <https://fpca.shinyapps.io/fpca/> and the course code in `FDAiR/shiny/`.
+::: notes
+- With lambda = 0 the loop is the power method for the ordinary SVD.
+- For fixed v the best u is proportional to X v. For fixed u the best v is a ridge-type solution. We alternate, like the k-means and the EM algorithm.
+- Try it: the interactive app https://fpca.shinyapps.io/fpca/ .
+- Check yourself: why do we divide v by its length? Because u v' does not change if we multiply u by 5 and divide v by 5. The factor u'u makes sure that the penalty does not change either. So the length of v is free, and we fix it at 1.
+:::
 
-## Independent Component Analysis (ICA) vs. PCA
+## A Relative of PCA: Independent Components
 
+:::: {.columns}
+::: {.column width="42%"}
+**Cocktail party:** two microphones record two people who talk at the same time. Can we separate the voices?
+
+::: midi
 | | PCA | ICA |
-|---|---|---|
-| Model | $\bX = \bU\bS$, $\bU^\T\bU = \bI$ | $\bX = \mathbf A\bS$, $\mathbf A$ invertible |
-| Removes | correlations | correlations **and** higher-order dependence |
-| Components | ordered by importance | equally important |
-| Directions | orthogonal | not orthogonal |
+|:--|:--|:--|
+| makes the parts | uncorrelated | independent |
+| directions | orthogonal | any |
+| order | by variance | none |
+:::
 
-- The **cocktail party problem**: unmix several microphone recordings into the original voices (course code: `ICA/audio-demo.R`, `fastICA`).
+- Model: $\bx(t)=\mathbf A\,\mathbf s(t)$. We see only $\bx$, and want the sources $\mathbf s$ **and** the mixing matrix $\mathbf A$.
+- ICA needs sources that are **not normal**.
+
+:::
+::: {.column width="58%"}
+```{r}
+#| label: ica
+#| echo: false
+#| eval: !expr requireNamespace("fastICA", quietly = TRUE)
+#| fig-width: 11
+#| fig-asp: 0.68
+set.seed(4750); tm <- seq(0, 10, length.out = 1000); src <- cbind(sin(2 * tm), sign(sin(3 * tm))); mix <- src %*% matrix(c(1, 1, -1, 2), 2); ica <- fastICA::fastICA(mix, n.comp = 2)$S; pcs <- prcomp(mix)$x
+par(mfcol = c(2, 4), mar = c(.5, .5, 3, .5)); nm <- c("sources", "microphones", "PCA", "ICA"); L4 <- list(src, mix, scale(pcs), ica)
+for (j in 1:4) for (i in 1:2) { plot(tm, L4[[j]][, i], type = "l", lwd = 4, col = c(navy, orange)[i], axes = FALSE, xlab = "", ylab = "", main = if (i == 1) nm[j] else "", cex.main = 2); box(col = "grey70") }
+```
+:::
+::::
+
+::: question
+Compare the last two columns with the sources. Which method recovers them?
+:::
+
+::: notes
+- ICA. The order and the sign of the components are arbitrary. PCA finds uncorrelated combinations that are still mixtures.
+- The figure needs the package fastICA. An audio demonstration is in the CompStat repository on GitHub, branch master, folder R/ICA.
+:::
+
+# The `fda` Package
+
+## Objects of the `fda` Package
+
+::: midi
+| Object | Contains | Made by |
+|:--|:--|:--|
+| **basis** | type, range, number of functions | `create.bspline.basis()`, ... |
+| **fd**, functional data | coefficients and basis | `smooth.basis()`, `fd()` |
+| **Lfd**, a derivative operator | what is penalized | `int2Lfd(2)` for $x''$ |
+| **fdPar** | basis + Lfd + $\lambda$ | `fdPar()` |
+
+: {tbl-colwidths="[28,32,40]"}
+:::
 
 ```{r}
-#| eval: !expr requireNamespace("fastICA", quietly = TRUE)
-#| fig-asp: 0.3
-set.seed(4750); tt2 <- seq(0, 10, length = 1000)
-S <- cbind(sin(2 * tt2), sign(sin(3 * tt2)))                 # two sources
-X <- S %*% matrix(c(1, 1, -1, 2), 2)                         # two mixed "microphones"
-ica <- fastICA::fastICA(X, n.comp = 2)
-par(mfrow = c(1, 3), mar = c(2, 2, 2, 1))
-matplot(S, type = "l", lty = 1, main = "sources"); matplot(X, type = "l", lty = 1, main = "mixtures")
-matplot(ica$S, type = "l", lty = 1, main = "ICA estimates")
+#| eval: !expr requireNamespace("fda", quietly = TRUE)
+suppressPackageStartupMessages(library(fda))
+basis <- create.fourier.basis(rangeval = c(0, 365), nbasis = 65)
+smooth <- smooth.basis(day, temp, fdPar(basis, int2Lfd(2), lambda = 10))
+c(df = smooth$df, mean.gcv = mean(smooth$gcv))
+tempfd <- smooth$fd                          # 35 functions in one object
+round(eval.fd(c(15, 196), tempfd)[, c("Vancouver", "Resolute")], 1)      # Jan 15, Jul 15
 ```
 
-## Summary
+- Compute with functions: `mean.fd(tempfd)`, `deriv.fd(tempfd, 2)`, `tempfd[3] - tempfd[5]`.
 
-::: instructions
-- Functional data: smooth curves observed discretely with noise; think of each curve as **one** observation.
-- Represent with basis expansions (Fourier for periodic, B-splines in general); control roughness with a penalty and choose $\lambda$ by GCV.
-- Surfaces: tensor-product bases; irregular domains: triangulations.
-- Variation: SVD/PCA $\rightarrow$ functional PCA (eigenfunctions and scores); regularize for noisy or incomplete curves.
+::: notes
+- Install the package once with install.packages("fda"). It also contains the data: CanadianWeather, daily.
+- Other bases in fda: constant, monomial, power, exponential. Wavelets, for sharp local features, need another package.
+- A B-spline basis has nbasis = number of breaks + order - 2 (the breaks include both ends of the interval).
+- Another common penalty for periodic data: harmonic acceleration, x''' + (2 pi / 365)^2 x', made with vec2Lfd(c(0, (2 * pi / 365)^2, 0), c(0, 365)). It does not penalize a constant plus a yearly sine wave.
+:::
+
+## Functional PCA With `fda`
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| eval: !expr requireNamespace("fda", quietly = TRUE)
+pc <- pca.fd(tempfd, nharm = 3)
+share <- s$d[1:3]^2 / sum(s$d^2)
+round(rbind(fda = pc$varprop,
+            svd = share), 3)
+abs(cor(pc$scores[, 1], s$u[, 1]))
+```
+
+- `pc$harmonics`: the eigenfunctions
+- `pc$scores`: the scores
+- `pc$varprop`: the shares of the variance
+
+::: question
+Why does PC1 have a larger share here?
+:::
+:::
+::: {.column width="50%"}
+```{r}
+#| label: deriv
+#| echo: false
+#| eval: !expr requireNamespace("fda", quietly = TRUE)
+#| fig-width: 9
+#| fig-asp: 0.8
+V <- deriv.fd(smooth.basis(day, temp, fdPar(basis, int2Lfd(2), lambda = 1e5))$fd, 1); g <- seq(0, 365, length.out = 200); M <- eval.fd(g, V)[, c("Vancouver", "Winnipeg", "Resolute")]; par(mar = c(5, 5, 3, 1))
+graphics::matplot(g, M, type = "l", lty = 1, lwd = 5, col = c(orange, navy, "#16a5f5"), xlab = "day", ylab = "degrees C per day", main = "first derivative: how fast does it warm up?", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6); abline(h = 0, col = "grey60"); legend("topright", colnames(M), lwd = 5, col = c(orange, navy, "#16a5f5"), bty = "n", cex = 1.5)
+```
+:::
+::::
+
+- Because the data are functions, we can analyze their **derivatives** (here $\lambda=10^5$).
+
+::: notes
+- Smoothing removed a part of the small day-to-day noise. The noise belongs to none of the first components.
+- Derivatives need more smoothing than the curves, because small wiggles have large slopes.
+- Winnipeg warms up fastest at the end of March, Resolute in May. In Vancouver the temperature changes slowly during the whole year.
+:::
+
+## Check Yourself
+
+::: question
+1. A spline basis of order 4 (cubic) has 12 interior knots. How many basis functions are there? How many degrees of freedom does the least squares fit have?
+2. A smoother has $n=100$, $\text{RSS}=80$ and $\text{trace}(\bS)=10$. Compute GCV. A second smoother has $\text{RSS}=70$ and trace 25. Which one do you prefer?
+3. We multiply $\lambda$ by 1000. What happens to the degrees of freedom, to the residual sum of squares, and to the variance of the fitted curve?
+4. The first two eigenfunctions explain 88% and 8.5% of the variation. The scores of a station are both 0. What does its temperature curve look like?
+:::
+
+::: grad
+5. Show that the shortcut $y_i-\hat y_i^{(-i)}=\dfrac{y_i-\hat y_i}{1-S_{ii}}$ is exact for linear regression. Hint: replace $y_i$ by its own leave-one-out prediction and fit again. What changes?
+:::
+
+::: notes
+- 1: 4 + 12 = 16, and 16 degrees of freedom.
+- 2: 100 x 80 / 90^2 = 0.988 and 100 x 70 / 75^2 = 1.244. The first one.
+- 3: fewer degrees of freedom, larger RSS, smaller variance (and more bias).
+- 4: like the mean curve of the 35 stations.
+- 5: if y_i is replaced by the prediction from the fit without i, the fit does not change, because the new point has residual 0. So yhat_i(-i) = yhat_i + S_ii (yhat_i(-i) - y_i). Solve for y_i - yhat_i(-i).
+:::
+
+## Summary and Resources
+
+- **Functional data:** each observation is a smooth curve, measured at discrete points with noise.
+- **Basis expansion** = regression. Fourier for periodic data, B-splines in general.
+- **Roughness penalty** = ridge regression for functions. Choose $\lambda$ by (generalized) cross-validation.
+- **Functional PCA** = SVD of the centered curves. A few eigenfunctions and scores describe the variation.
+
+::: your-turn
+Project idea: smooth the precipitation of all 35 stations, compute the functional principal components, and compare the clusters of stations with those from the temperature.
+:::
+
+- J. O. Ramsay and B. W. Silverman (2005), *Functional Data Analysis*, 2nd ed., Springer
+- J. O. Ramsay, G. Hooker and S. Graves (2009), *Functional Data Analysis with R and MATLAB*, Springer
+- J. Z. Huang, H. Shen and A. Buja (2008), *Electronic Journal of Statistics* 2, 678-695
+
+::: notes
+- Interactive companion for functional PCA: https://fpca.shinyapps.io/fpca/ .
+- Dr. Maadooliat works on these methods. Ask him about research projects.
 :::

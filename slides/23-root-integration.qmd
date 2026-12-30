@@ -1,0 +1,877 @@
+---
+title: "Roots, Integrals and MLE 🔍"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/23-root-integration/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 23: Roots, Integrals and MLE
+
+<h2> Bisection, Newton and Brent's method: `uniroot()` </h2>
+<h2> Trapezoid, Simpson and `integrate()` </h2>
+<h2> The density of a sample correlation </h2>
+<h2> Maximum likelihood as a root of the score </h2>
+
+::: notes
+- Textbook: Rizzo, Sections 13.2 to 13.5 (Examples 13.6 to 13.13). Newton's method and Simpson's rule are only mentioned in the book; we add them because students meet them everywhere.
+- Pacing (75 min, Thursday, no quiz): opening ~5 | bisection and Example 13.6 ~9 | animation and Newton ~8 | group activity and check ~14 | `uniroot()`, power solved ~5 | trapezoid and Simpson ~9 | quadrature against Monte Carlo ~4 | `integrate()` and its traps ~6 | density of the correlation ~5 | maximum likelihood ~7 | application ~1 | wrap-up ~2.
+- If time is short, skip "Application" (Examples 13.11 - 13.12) and "Example 13.13" (code to read at home; one sentence is enough), and show only the figure for Example 13.9.
+- "Quiz Practice" is not in the plan. Students solve it at home.
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+P <- function(...) par(cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6, ...)
+```
+
+## Which Difference Can We Detect?
+
+A two-sample $t$ test with $n=20$ patients per group, level 0.05. The **power** depends on the true difference $d$ (in standard deviations). R can compute it for any $d$:
+
+```{r}
+power <- function(d, n = 20, alpha = 0.05) {
+  df <- 2 * n - 2; q <- qt(1 - alpha / 2, df)
+  ncp <- d * sqrt(n / 2)                          # noncentral t distribution
+  1 - pt(q, df, ncp) + pt(-q, df, ncp)
+}
+power(c(0, 2))
+```
+
+The sponsor asks the **opposite** question: for which $d$ is the power 0.80?
+
+::: question
+There is no formula for $d$. You may call `power(d)` **five** times. Which $d$ do you try first? Write down your plan and your final guess.
+:::
+
+::: notes
+- Play it live: a student names d, you type power(d), the class decides whether to go up or down. After five calls write the interval on the board.
+- Most groups start with d = 1 (power 0.87) and then try 0.5 (0.34). Without knowing it, they use bisection.
+- The answer is 0.909. We compute it later with uniroot().
+- In Lecture 15 we estimated power by simulation. Here it is exact, because the distribution of t under the alternative is known.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. find a root by **bisection**, and say in advance how many steps you need;
+2. compare bisection, **Newton** and **Brent**, and use `uniroot()` safely;
+3. compute an integral with the **trapezoid** and **Simpson** rules, and know their errors;
+4. use `integrate()`, and recognize when its answer is wrong;
+5. compute a **maximum likelihood estimate** as the root of the score.
+
+::: alert
+Many questions in statistics have the form "solve $g(\theta)=0$": quantiles, sample size, confidence limits, maximum likelihood.
+:::
+
+::: notes
+- Solving f(x) = c is the same as finding a root of g(x) = f(x) - c. For the opening: g(d) = power(d) - 0.8.
+- Quantile: solve F(x) = p. That is how many q-functions in R work internally.
+:::
+
+# Root Finding
+
+## Bisection
+
+If $f$ is continuous on $[a,b]$ and $f(a)$, $f(b)$ have **opposite signs**, then there is a root between $a$ and $b$ (intermediate value theorem).
+
+::: algo
+Repeat until the interval is short enough:
+
+1. Compute the midpoint $m=(a+b)/2$ and the sign of $f(m)$.
+2. If $f(a)$ and $f(m)$ have opposite signs, the root is on the left: set $b=m$. Otherwise set $a=m$.
+:::
+
+- Each step halves the interval. After $k$ steps its length is $(b-a)/2^k$.
+- It **cannot fail**, and the number of steps is known before we start. It uses only the **sign** of $f(m)$, not its size.
+- If there are several roots in $[a,b]$, it finds one of them.
+
+::: question
+The interval has length 1. How many steps do we need for **three** more decimal places?
+:::
+
+::: notes
+- Answer: 10 steps, because 2^10 = 1024. So one decimal digit costs 3.3 steps, always. This is called linear convergence.
+- Ask: what happens if f touches zero without changing the sign, for example f(x) = x^2? Bisection cannot start.
+:::
+
+## Example 13.6: Solving $f(y)=0$
+
+Solve $\;a^2+y^2+\dfrac{2ay}{n-1}=n-2\;$ for $y>0$, with $a=0.5$, $n=20$. Start with the interval $(0,5n)$.
+
+```{r}
+f <- function(y, a, n) a^2 + y^2 + 2 * a * y / (n - 1) - (n - 2)
+a <- 0.5; n <- 20; b0 <- 0; b1 <- 5 * n
+it <- 0; eps <- .Machine$double.eps^0.25
+r <- seq(b0, b1, length = 3); y <- f(r, a, n)      # left end, midpoint, right end
+while (it < 1000 && abs(y[2]) > eps) {
+  it <- it + 1
+  if (y[1] * y[2] < 0) { r[3] <- r[2]; y[3] <- y[2] }
+  else                 { r[1] <- r[2]; y[1] <- y[2] }
+  r[2] <- (r[1] + r[3]) / 2; y[2] <- f(r[2], a, n)
+}
+print(c(root = r[2], f.root = y[2], steps = it), digits = 7)
+```
+
+::: question
+This loop stops when $|f(m)|$ is small. Is this the same as "$m$ is close to the root"?
+:::
+
+::: notes
+- The numbers agree with the book: root 4.186845, f(root) = 2.98e-05, 21 steps.
+- Answer to the question: no. If f is flat near the root, |f(m)| is small far away from the root. If f is steep, |f(m)| is large although m is very close. A bound on the length of the interval is safer; our package function uses it.
+:::
+
+## Check Against the Exact Solution
+
+It is a quadratic equation in $y$, so we know the answer:
+$\quad y=-\dfrac a{n-1}\pm\sqrt{\,n-2-a^2+\Big(\dfrac a{n-1}\Big)^2}$
+
+```{r}
+sgn <- c(plus.a2 = 1, minus.a2 = -1)
+exact <- -a / (n - 1) + sqrt(n - 2 + sgn * a^2 + (a / (n - 1))^2)
+print(rbind(y = exact, f.of.y = f(exact, a, n)), digits = 7)
+```
+
+::: danger
+The formula printed in the textbook has a sign error: $+a^2$ under the root. Correct is $-a^2$, only then $f(y)=0$. The numbers in the book (4.186841 and $-4.239473$) come from the correct formula.
+:::
+
+- Even when you have a formula, check it: put the answer **into the equation**.
+- The distance between our bisection result and the exact root is `r format(abs(r[2] - exact[["minus.a2"]]), digits = 2)`.
+
+::: notes
+- Derive it on the board: y^2 + (2a/(n-1)) y + a^2 - (n-2) = 0, then complete the square.
+- This is a good example of a cheap test: f(exact) = 0.5 = 2 a^2 for the misprinted formula.
+:::
+
+## Bisection and Newton, Step by Step
+
+```{r}
+#| label: bisection-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.43
+#| fig-alt: Bisection halves the bracket for the power equation on the left; the error of bisection and Newton on a log scale on the right
+g <- function(d) power(d) - 0.8; dg <- function(d) (g(d + 1e-5) - g(d - 1e-5)) / 2e-5
+root <- uniroot(g, c(0, 2), tol = 1e-14)$root
+S <- 16; A <- B <- M <- numeric(S); lo <- 0; hi <- 2
+for (k in 1:S) { A[k] <- lo; B[k] <- hi; M[k] <- (lo + hi) / 2; if (g(M[k]) > 0) hi <- M[k] else lo <- M[k] }
+newton <- function(d) { for (k in 1:S) d[k + 1] <- d[k] - g(d[k]) / dg(d[k]); abs(d - root) }
+eb <- abs(M - root); e1 <- pmax(newton(1.2), 1e-16); e2 <- newton(1.4)
+for (k in 0:S) {
+  P(mfrow = c(1, 2), mar = c(5, 5, 3.5, 1))
+  z <- if (k <= 4) c(0, 2) else { w <- 2^(-(k - 4) + 1); root + c(-1, 1) * w / 2 * 1.6 }
+  x <- seq(z[1], z[2], length = 201); yl <- if (k <= 4) c(-.8, .25) else range(g(x))
+  plot(x, g(x), type = "n", ylim = yl, xlab = "d", ylab = "power(d) - 0.8",
+       main = if (k == 0) "Start: opposite signs at 0 and 2" else sprintf("Step %d: power(%.4f) too %s, go %s", k, M[k], if (g(M[k]) > 0) "high" else "low", if (g(M[k]) > 0) "left" else "right"))
+  if (k == 0) rect(0, -9, 2, 9, col = "#FFCC0055", border = NA) else { keep <- if (g(M[k]) > 0) c(A[k], M[k]) else c(M[k], B[k])
+    rect(A[k], -9, B[k], 9, col = "grey92", border = NA); rect(keep[1], -9, keep[2], 9, col = "#FFCC0077", border = NA) }
+  abline(h = 0, lwd = 2, lty = 2); lines(x, g(x), lwd = 5, col = navy)
+  if (k > 0) points(M[k], g(M[k]), pch = 21, bg = orange, cex = 2.8, lwd = 2) else points(c(0, 2), g(c(0, 2)), pch = 21, bg = orange, cex = 2.8, lwd = 2)
+  plot(NULL, xlim = c(0, S), ylim = c(1e-16, 20), log = "y", xlab = "step", ylab = "distance to the root", main = if (k == 0) "Error on a log scale" else sprintf("Error: bisection %.0e, Newton %s", eb[k], if (e1[k + 1] <= 1e-15) "< 1e-15" else sprintf("%.0e", e1[k + 1])))
+  lines(1:S, 2 / 2^(1:S), lty = 3, lwd = 3, col = "grey60"); i <- 0:k
+  lines(i, e2[i + 1], type = "b", pch = 15, cex = 1.6, lwd = 4, col = pink); lines(i, e1[i + 1], type = "b", pch = 17, cex = 1.7, lwd = 4, col = orange)
+  if (k > 0) lines(1:k, eb[1:k], type = "b", pch = 19, cex = 1.7, lwd = 4, col = navy)
+  legend(7, 1e-7, c("bisection", "its bound", "Newton from 1.2", "Newton from 1.4"), col = c(navy, "grey60", orange, pink), lwd = 4, lty = c(1, 3, 1, 1), pch = c(19, NA, 17, 15), bty = "n", cex = 1.3)
+}
+```
+
+::: notes
+- This is the opening problem. Gold: the half that we keep. Grey: the half that we throw away. From step 5 on the left picture zooms in.
+- Before each click ask: too high or too low, left or right?
+- Right: the bisection error is irregular, but it stays below the dotted line, which falls by a factor 2 per step. On a log scale this is a straight line.
+- Newton from 1.2 (orange): slow at first, then the number of correct digits doubles in each step. After 6 steps it cannot get better, because of rounding (Lecture 22).
+- Then ask: if Newton is so much better, why does anybody use bisection? Look at the start 1.4 (pink): the error stays at 1.8. The power curve is almost flat at 1.4, so the tangent jumps far to the left, and Newton finds the other root, d = -0.909. From 1.3 or 1.5 it runs away to infinity.
+:::
+
+## Newton's Method: Fast, but No Guarantee
+
+:::: {.columns}
+::: {.column width="50%"}
+Follow the **tangent** to zero: $\;y_{k+1}=y_k-\dfrac{f(y_k)}{f'(y_k)}$
+
+Example 13.6 again, from $y_0=100$:
+
+```{r}
+y <- 100; err <- numeric(9)
+for (k in 1:9) {
+  y <- y - f(y, a, n) / (2*y + 2*a/(n-1))
+  err[k] <- abs(y - exact[["minus.a2"]])
+}
+signif(err, 2)
+```
+:::
+::: {.column width="50%"}
+A function where it fails: $\arctan(y)=0$, root 0.
+
+```{r}
+y <- 1.5
+for (k in 1:5) {
+  y <- y - atan(y) * (1 + y^2); cat(y, "")
+}
+```
+
+```{r}
+#| label: newton-fails
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.41
+P(mar = c(4, 4.5, .5, 1)); curve(atan(x), -6, 4, lwd = 5, col = navy, ylab = "arctan(y)", xlab = "y", n = 300); abline(h = 0, lty = 2, lwd = 2)
+y <- 1.5; for (k in 1:3) { z <- y - atan(y) * (1 + y^2); segments(y, atan(y), z, 0, lwd = 3, col = orange); segments(z, 0, z, atan(z), lwd = 2, lty = 3, col = orange); points(y, atan(y), pch = 21, bg = gold, cex = 2.4, lwd = 2); y <- z }
+```
+:::
+::::
+
+- Near the root the error is roughly **squared** in each step: quadratic convergence.
+- Newton needs a derivative and a **good start**. No bracket protects it.
+
+::: notes
+- Left: far away from the root the error is only halved (y^2 looks like a parabola with root 0). Close to the root: 0.038, 0.00017, 3.6e-9, 0.
+- Right: with start 1.3 it converges, with start 1.5 it jumps further away each time. The limit is about 1.39.
+- Newton comes back in Lecture 24 as an optimization method, applied to the derivative of the log-likelihood.
+:::
+
+## Group Activity: When Does the Second Customer Come?
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: **evaluator** (calculator), **bracket keeper**, **recorder**. Customers arrive at rate 1 per minute. The waiting time $X$ for the **second** customer has $\;F(x)=1-(1+x)e^{-x}$.
+
+Find the **median** $x$: the root of $F(x)-0.5$. Start with $[0,4]$ and fill in:
+
+::: midi
+| Step | $a$ | $b$ | midpoint $m$ | $F(m)$ | $F(m)$ too high or too low? | new interval |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | 0 | 4 | 2 | | | |
+:::
+
+1. Do **five** steps. Four decimals for $F(m)$ are enough. Change roles after each step.
+2. How many steps **in total** until the interval is shorter than $10^{-6}$? Compute it, do not count.
+3. A friend starts with $[2,4]$. What goes wrong, and how can a program notice it?
+4. On the board: your interval after five steps, and the answers to 2 and 3.
+:::
+
+::: notes
+- Values: F(2) = 0.5940, F(1) = 0.2642, F(1.5) = 0.4422, F(1.75) = 0.5221, F(1.625) = 0.4831. Interval after five steps: [1.625, 1.75].
+- Task 2: 4 / 2^k <= 1e-6, so k >= log2(4e6) = 21.93, that is 22 steps.
+- Task 3: F(2) - 0.5 and F(4) - 0.5 are both positive, so there is no sign change. The program must check f(a) * f(b) < 0 before the loop.
+- Common mistakes: keeping the wrong half (F is increasing: too high means go left); e^(-x) typed as e^x; using the value of F(m) to jump to a "better" point. The last one is a good idea, it leads to the secant method and Brent.
+- In pairs: one person evaluates, the other keeps the bracket and the table.
+- The mean waiting time is 2, the median is smaller, because the distribution is skewed to the right.
+:::
+
+## Checking the Activity
+
+:::: {.columns}
+::: {.column width="55%"}
+```{r}
+bisection <- function(f, a, b, tol = 1e-6) {
+  if (f(a) * f(b) > 0) stop("no sign change")
+  trace <- NULL
+  while (b - a > tol) {
+    m <- (a + b) / 2; fm <- f(m)
+    trace <- rbind(trace, c(a, b, m, fm))
+    if (f(a) * fm <= 0) b <- m else a <- m
+  }
+  list(root = (a + b) / 2,
+       iter = nrow(trace), trace = trace)
+}
+```
+:::
+::: {.column width="45%"}
+```{r}
+Fx <- function(x) 1 - (1 + x) * exp(-x)
+out <- bisection(function(x)
+  Fx(x) - 0.5, a = 0, b = 4)
+head(out$trace, 5)
+```
+:::
+::::
+
+```{r}
+c(root = out$root, iter = out$iter, qgamma = qgamma(0.5, shape = 2), log2 = log2(4e6))
+```
+
+- The waiting time for the second customer has a **Gamma(2, 1)** distribution, so `qgamma()` gives the same median.
+
+::: notes
+- The columns are a, b, m and F(m) - 0.5. Compare with the table on the board.
+- `out <- bisection(..., 2, 4)` stops with our error message. Try it live.
+:::
+
+## Example 13.7: Brent's Method, `uniroot()`
+
+**Brent's idea:** guess the root from a curve through the last points (inverse quadratic interpolation). If the guess leaves the bracket, take a bisection step. So it is fast **and** safe.
+
+```{r}
+a <- 0.5; n <- 20                                     # f(y, a, n) from Example 13.6
+out <- uniroot(function(y) f(y, a, n), lower = 0, upper = n * 5)
+print(unlist(out[c("root", "f.root", "iter", "estim.prec")]), digits = 7)
+out10 <- uniroot(function(y) f(y, a, n), lower = 0, upper = n * 5, tol = 1e-10)
+c(default = out$root, small.tol = out10$root) - exact[["minus.a2"]]          # errors
+```
+
+- The default tolerance is only $\epsilon^{1/4}\approx10^{-4}$. If you need more digits, set `tol`.
+- Now the opening question. (**Plot** a new function before you choose the interval.)
+
+```{r}
+uniroot(function(d) power(d) - 0.8, lower = 0, upper = 2, tol = 1e-8)$root
+```
+
+::: notes
+- The book has the same output: root 4.186870, 14 iterations.
+- power.t.test(n = 20, power = 0.8)$delta gives the same 0.9091. Internally it also calls uniroot().
+- Compare with the guesses of the class.
+- extendInt = "yes" lets uniroot() search for a sign change outside the interval.
+:::
+
+# Numerical Integration
+
+## Trapezoid and Simpson
+
+Divide $[a,b]$ into $n$ intervals of width $h=(b-a)/n$ and replace $f$ by something simple.
+
+- **Trapezoid**, a line on each interval: $\;T_n=h\big[\tfrac12f(x_0)+f(x_1)+\cdots+f(x_{n-1})+\tfrac12f(x_n)\big]$
+- **Simpson**, a parabola on each pair ($n$ even): $\;S_n=\tfrac h3\big[f(x_0)+4f(x_1)+2f(x_2)+\cdots+f(x_n)\big]$
+
+```{r}
+#| label: quad-rules
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.23
+#| out-width: 88%
+P(mfrow = c(1, 2), mar = c(4.5, 1, 2.6, 1)); h2 <- function(x) dnorm(x, 0, .55) + .15; xs <- seq(-1, 1.4, length = 5)
+for (rule in c("Trapezoid: lines, n = 4", "Simpson: parabolas, n = 4")) {
+  plot(NULL, xlim = c(-1.1, 1.5), ylim = c(0, .95), yaxt = "n", ylab = "", xlab = "x", main = rule)
+  u <- seq(-1, 1.4, length = 400)
+  v <- if (grepl("Trap", rule)) approx(xs, h2(xs), u)$y else { p1 <- lm(h2(xs[1:3]) ~ poly(xs[1:3], 2, raw = TRUE)); p2 <- lm(h2(xs[3:5]) ~ poly(xs[3:5], 2, raw = TRUE)); ifelse(u <= xs[3], cbind(1, u, u^2) %*% coef(p1), cbind(1, u, u^2) %*% coef(p2)) }
+  polygon(c(u, rev(u)), c(v, 0 * v), col = "#FFCC0066", border = NA); lines(u, v, lwd = 3, col = orange); lines(u, h2(u), lwd = 5, col = navy); segments(xs, 0, xs, h2(xs), lwd = 2, lty = 2); points(xs, h2(xs), pch = 21, bg = "white", cex = 2, lwd = 2)
+}
+```
+
+- $\P(0<Z<2)$ with $n=4$: the heights of $\phi$ are `r paste(sprintf("%.4f", dnorm(0:4 / 2)), collapse = ", ")`.
+
+::: question
+Compute $T_4$. The exact value is 0.4772. Can you explain the sign of the error from the shape of $\phi$?
+:::
+
+::: notes
+- T_4 = 0.5 * (0.3989/2 + 0.3521 + 0.2420 + 0.1295 + 0.0540/2) = 0.4750, too small.
+- Reason: a chord lies below the curve where the curve is concave (0 < x < 1) and above it where it is convex (x > 1). Here the concave part is more important.
+- The weights of Simpson's rule are 1, 4, 2, 4, 2, ..., 4, 1.
+- S_4 = (0.5/3) * (0.3989 + 4 * 0.3521 + 2 * 0.2420 + 4 * 0.1295 + 0.0540) = 0.4772.
+- The book describes the trapezoidal rule; Simpson's rule is our addition. Nice identity: S_(2n) = (4 T_(2n) - T_n) / 3.
+:::
+
+## How Fast Does the Error Fall?
+
+:::: {.columns}
+::: {.column width="48%"}
+```{r}
+trapezoid <- function(f, a, b, n) {
+  x <- seq(a, b, length.out = n + 1)
+  w <- c(1, rep(2, n - 1), 1)
+  (b - a) / n / 2 * sum(w * f(x))
+}
+```
+:::
+::: {.column width="52%"}
+```{r}
+simpson <- function(f, a, b, n) {   # n even
+  x <- seq(a, b, length.out = n + 1)
+  w <- c(1, rep(c(4, 2), length = n - 1), 1)
+  (b - a) / n / 3 * sum(w * f(x))
+}
+```
+:::
+::::
+
+```{r}
+exact.p <- pnorm(2) - pnorm(0)
+n <- c("n=4" = 4, "n=8" = 8, "n=16" = 16, "n=32" = 32)
+error <- function(rule) sapply(n, function(k) rule(dnorm, 0, 2, k) - exact.p)
+signif(rbind(trapezoid = error(trapezoid), simpson = error(simpson)), 3)
+```
+
+- **Trapezoid:** error proportional to $h^2f''$. Twice as many points, error divided by **4**.
+- **Simpson:** error proportional to $h^4f^{(4)}$. Twice as many points, error divided by **16**.
+
+::: notes
+- Let the students check the factors: 0.00224 / 0.00056 = 4, and 4.9e-05 / 2.5e-06 is about 19, then about 17, then 16.
+- Full formulas for (rule minus exact value): (b-a) h^2 f''(c) / 12 and (b-a) h^4 f''''(c) / 180, with some point c between a and b. The minus sign in many books belongs to (exact value minus rule).
+- Why is Simpson exact for polynomials of degree 3, not only 2? By symmetry, the cubic error cancels. Good question for MSSC students.
+:::
+
+## Quadrature or Monte Carlo?
+
+:::: {.columns}
+::: {.column width="54%"}
+```{r}
+#| label: quad-mc
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.68
+set.seed(4750); mm <- 2^(1:13); P(mar = c(5, 5, 1, 1)); par(las = 1)
+mc <- sapply(mm, function(m) sqrt(mean(replicate(40, (2 * mean(dnorm(runif(m, 0, 2))) - exact.p)^2))))
+plot(mm, mc, log = "xy", type = "b", pch = 15, lwd = 4, col = "grey50", ylim = c(1e-16, 1), xlab = "number of function values", ylab = "", yaxt = "n", cex = 1.5)
+axis(2, 10^c(0, -4, -8, -12, -16), c("1", "1e-4", "1e-8", "1e-12", "1e-16"), cex.axis = 1.3)
+lines(mm, abs(sapply(mm, function(m) trapezoid(dnorm, 0, 2, m)) - exact.p), type = "b", pch = 19, lwd = 4, col = navy, cex = 1.5)
+lines(mm, pmax(1e-16, abs(sapply(mm, function(m) simpson(dnorm, 0, 2, m)) - exact.p)), type = "b", pch = 17, lwd = 4, col = orange, cex = 1.5)
+legend("bottomleft", c("Monte Carlo", "trapezoid", "Simpson"), col = c("grey50", navy, orange), pch = c(15, 19, 17), lwd = 4, bty = "n", cex = 1.6)
+```
+:::
+::: {.column width="46%"}
+Error for $\int_0^2\phi(x)dx$ (Lecture 11 again).
+
+With $m$ function values in $d$ dimensions:
+
+::: midi
+| Method | Error |
+|:--|:-:|
+| Monte Carlo | $m^{-1/2}$ |
+| Trapezoid | $m^{-2/d}$ |
+| Simpson | $m^{-4/d}$ |
+:::
+
+- In one dimension quadrature wins easily.
+- A grid with 10 points per axis in $d=10$ has $10^{10}$ points.
+:::
+::::
+
+::: question
+From which dimension on does Monte Carlo have a better rate than the trapezoidal rule? And than Simpson's rule?
+:::
+
+::: notes
+- Answer: 2/d < 1/2 gives d > 4; 4/d < 1/2 gives d > 8. In practice Monte Carlo is preferred earlier, because it also gives a standard error and does not need a smooth function.
+- Simpson flattens out near 1e-16: rounding error, Lecture 22.
+- Monte Carlo curve: root mean squared error of 40 repetitions.
+:::
+
+## Example 13.8: `integrate()`
+
+`integrate()` uses **adaptive** quadrature: more points where the function is difficult. Limits may be infinite.
+
+$$\int_0^\infty(\cosh y-\rho r)^{-(n-1)}\,dy\qquad\text{for }n=10,\ r=0.5,\ \rho=0.2$$
+
+```{r}
+f <- function(y, N, r, rho) (cosh(y) - rho * r)^(1 - N)
+out <- integrate(f, lower = 0, upper = Inf, rel.tol = .Machine$double.eps^0.25,
+                 N = 10, r = 0.5, rho = 0.2)
+print(out, digits = 7)
+```
+
+- Extra arguments (`N`, `r`, `rho`) are passed on to `f`. The result is a list: use `$value` in further computations.
+- `f` must accept a **vector** and return a vector of the same length.
+
+::: question
+`integrate()` reports an "absolute error". Is this the true error?
+:::
+
+::: notes
+- Answer: no, it is an estimate, based on two rules of different accuracy. The next slide shows a case where it is completely wrong.
+- The book has 1.053305 as well. R Note 13.4 warns about a conflict between our argument r and rel.tol. In current R the call also works without rel.tol, because arguments after the dots in integrate() are never abbreviated. A clear name for your own arguments is still a good idea.
+- Values of the integral as a function of rho are in Figure 13.1 of the book. It grows quickly when rho * r approaches 1.
+:::
+
+## When `integrate()` Fails
+
+```{r}
+integrate(dnorm, 0, 20000)                       # should be 0.5
+integrate(dnorm, 0, Inf)
+```
+
+- The function is almost 0 on nearly the whole interval. None of the first points hits the peak, so R believes that the integral is 0. The reported error is 0, too.
+- With `Inf` the interval is transformed, and there are many points near 0.
+
+```{r}
+try(integrate(function(x) 1, 0, 1))              # not vectorized
+```
+
+::: danger
+Do not replace `Inf` by "a large number". **Plot** the integrand, split the interval at peaks and corners, and check the result in a second way, for example by Monte Carlo.
+:::
+
+::: notes
+- Last example: R calls the function with 21 points and gets one value back. Repair: function(x) rep(1, length(x)), or Vectorize().
+- integrate() evaluates 21 points in the first round (Gauss-Kronrod). On (0, 20000) the closest one to 0 is far away from the region where dnorm() is not 0.
+:::
+
+## Example 13.9: Density of the Sample Correlation
+
+For bivariate normal data with correlation $\rho$, the sample correlation $r$ of $n$ pairs has density
+
+$$
+f(r)=\frac{(n-2)(1-\rho^2)^{(n-1)/2}(1-r^2)^{(n-4)/2}}{\pi}\int_0^\infty\frac{dw}{(\cosh w-\rho r)^{n-1}},\qquad-1<r<1 .
+$$
+
+```{r}
+.dcorr <- function(r, N, rho = 0) {
+  if (abs(r) > 1 || abs(rho) > 1) return(0)
+  if (N < 4) return(NA)
+  if (isTRUE(all.equal(rho, 0.0)))                   # see Example 13.2
+    return(exp(lgamma((N-1)/2) - lgamma((N-2)/2)) / sqrt(pi) * (1 - r^2)^((N-4)/2))
+  f <- function(w, R, N, rho) (cosh(w) - rho * R)^(1 - N)
+  i <- integrate(f, lower = 0, upper = Inf, R = r, N = N, rho = rho)$value
+  (N-2) * (1 - rho^2)^((N-1)/2) * (1 - r^2)^((N-4)/2) / pi * i
+}
+dcorr <- function(r, N, rho = 0) sapply(r, .dcorr, N = N, rho = rho)     # vectorized
+```
+
+::: notes
+- Everything from Lecture 22 and today is in this function: logs of gamma functions, all.equal, a numerical integral, vectorization.
+- The argument is called R inside f, as in the book, to avoid a mix-up with rel.tol (R Note 13.4).
+- For rho = 0 this density gives the usual t test for a correlation.
+:::
+
+## Is It a Density? Two Checks
+
+```{r}
+sapply(c(0, 0.5, -0.5), function(rho) integrate(dcorr, -1, 1, N = 10, rho = rho)$value)
+```
+
+```{r}
+#| label: dcorr-plot
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.3
+#| out-width: 88%
+set.seed(4750); N <- 10; m <- 20000; X <- matrix(rnorm(N * m), N); Y <- .5 * X + sqrt(.75) * matrix(rnorm(N * m), N)
+cx <- sweep(X, 2, colMeans(X)); cy <- sweep(Y, 2, colMeans(Y)); rs <- colSums(cx * cy) / sqrt(colSums(cx^2) * colSums(cy^2))
+P(mfrow = c(1, 2), mar = c(5, 5, 3, 1)); u <- seq(-1, 1, .01)
+plot(u, dcorr(u, 10, .5), type = "l", lwd = 5, col = navy, xlab = "r", ylab = "density", main = "n = 10", ylim = c(0, 2.4)); lines(u, dcorr(u, 10), lwd = 5, col = "grey55"); lines(u, dcorr(u, 10, -.5), lwd = 5, col = orange)
+legend("top", c("rho = -0.5", "rho = 0", "rho = 0.5"), col = c(orange, "grey55", navy), lwd = 5, bty = "n", cex = 1.4, horiz = TRUE)
+hist(rs, breaks = 60, freq = FALSE, col = gold, border = "white", main = "rho = 0.5: 20,000 simulated samples", xlab = "r", ylab = "density", xlim = c(-1, 1)); lines(u, dcorr(u, 10, .5), lwd = 5, col = navy)
+```
+
+- The total probability is 1, and simulated correlations have the same distribution.
+
+::: question
+The density for $\rho=0.5$ is not symmetric. What does this mean for a confidence interval $r\pm1.96\,\widehat{\se}(r)$?
+:::
+
+::: notes
+- Answer: the symmetric interval has the wrong shape, and it can go beyond 1. This is why the bootstrap intervals for the law data (Lecture 16) were not symmetric. Fisher's z-transformation repairs it.
+- The left picture is Figure 13.2 of the book.
+:::
+
+# Maximum Likelihood
+
+## Example 13.10: MLE for an Exponential Rate
+
+$Y_1,Y_2$ iid with density $\theta e^{-\theta y}$. $\;\ell(\theta)=2\log\theta-\theta(y_1+y_2)$, and the **score** is $\ell'(\theta)=\dfrac2\theta-(y_1+y_2)$.
+
+```{r}
+y <- c(0.04304550, 0.50263474)
+mlogL <- function(theta = 1) -(length(y) * log(theta) - theta * sum(y))
+library(stats4); fit <- mle(mlogL)                       # minimizes minus log-likelihood
+score <- function(theta) 2 / theta - sum(y)
+c(coef(fit), se = sqrt(vcov(fit)[1]), formula = 2 / sum(y),
+  root.of.score = uniroot(score, c(0.01, 100), tol = 1e-9)$root)
+```
+
+- Three ways, one answer: **minimize** $-\ell$, the **formula** $\hat\theta=1/\bar y$, the **root of the score**.
+- `mle()` also returns a standard error, from the curvature of $\ell$ at the maximum.
+
+::: question
+A root of the score can also be a minimum. How do we check that $\hat\theta$ is a maximum?
+:::
+
+::: notes
+- Answer: the second derivative, -2 / theta^2, is negative for all theta. In general: plot the log-likelihood, or check the sign of the score on both sides of the root (from + to -).
+- The book has 3.66515 and standard error 2.591652. The standard error is large: n = 2.
+- mle() needs the negative log-likelihood because the optimizer minimizes by default (Lecture 24).
+:::
+
+## No Formula: The Gamma Shape
+
+Hours between failures of an air conditioner (`aircondit` in `boot`). Is $r=1$ (exponential)?
+
+:::: {.columns}
+::: {.column width="54%"}
+For the Gamma$(r,\lambda)$ log-likelihood, $\ell_\lambda=0$ gives $\hat\lambda=\hat r/\bar x$. Put it into $\ell_r=0$:
+
+$$g(r)=\log r-\psi(r)-\big(\log\bar x-\overline{\log x}\,\big)=0$$
+
+with $\psi$ = `digamma()`. **Two** unknowns became **one** root.
+
+```{r}
+x <- boot::aircondit$hours
+g <- function(r) log(r) - digamma(r) -
+  (log(mean(x)) - mean(log(x)))
+r <- uniroot(g, c(0.01, 100),
+             tol = 1e-9)$root
+c(r = r, lambda = r / mean(x))
+```
+:::
+::: {.column width="46%"}
+```{r}
+#| label: gamma-score
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.82
+P(mar = c(5, 5, 3, 1)); u <- seq(.25, 2, .01)
+plot(u, g(u), type = "l", lwd = 5, col = navy, xlab = "shape r", ylab = "g(r)", main = "The score equation has one root"); abline(h = 0, lwd = 2, lty = 2); points(r, 0, pch = 21, bg = orange, cex = 3, lwd = 2)
+```
+:::
+::::
+
+- $\hat r<1$: the failure rate seems to decrease with time. With $n=12$, this is weak evidence.
+
+::: notes
+- g is decreasing, from + infinity at r = 0 to a negative value for large r, so there is exactly one root and any wide bracket works.
+- Log-likelihoods: -67.65 for the gamma and -68.19 for the exponential model. The likelihood ratio statistic is about 1.1, far below the critical value 3.84.
+- Lecture 24 (Example 14.2) uses the same equation for simulated data, and then solves the problem in two dimensions with optim().
+:::
+
+## Application: $\E|y-X|^\beta$ in Three Ways (13.11 - 13.12)
+
+$X$ is Pareto: $\P(X>x)=\sigma/x$ for $x\ge\sigma$, so $\E X=\infty$, but $\E|y-X|^\beta$ is finite for $0<\beta<1$. It appears in goodness-of-fit tests.
+
+```{r}
+f1 <- function(x, y, s, a, b) (abs(y - x))^b * a * s^a / x^(a + 1)      # |y-x|^b f(x)
+g2 <- function(y, s, b) {                                # formula (13.9)
+  y0 <- (y - s) / y; k <- 0:20000
+  c0 <- sum((b + 1) / (b + 1 + k) * y0^k)                # Gauss hypergeometric function
+  (y - s)^b - s * b * y^(b-1) * (y0^b / b + c0 * y0^(b+1) / (b+1)) +
+    s * y^(b-1) * beta(b+1, 1-b)
+}
+set.seed(4750)
+int <- integrate(f1, lower = 1, upper = Inf, y = 2, s = 1, a = 1, b = 0.5)$value
+mc <- mean(abs(2 - 1 / runif(1e6))^0.5)
+print(c(integrate = int, formula = g2(2, s = 1, b = 0.5), monte.carlo = mc), digits = 7)
+```
+
+::: question
+With one million values, Monte Carlo has only two correct digits after the point. What is special here?
+:::
+
+::: notes
+- Answer: the variance of |y - X|^0.5 is infinite, because E|y - X| is infinite. The estimate converges, but slowly, and the usual standard error is meaningless.
+- The book uses hyperg_2F1() from the package gsl and gets 1.487495 for both methods.
+- The formula is also a numerical approximation: we stop the series after 20,000 terms. For y close to s it converges quickly, for very large y slowly.
+- The integrand has a corner at x = y. Splitting the integral there improves the accuracy.
+:::
+
+## Example 13.13: The Expected Distance Function
+
+```{r}
+p <- c(ppoints(50) / 100, ppoints(50))
+x <- 1 / (1 - p)                                         # Pareto quantiles, sigma = 1
+ex <- sapply(x, g2, s = 1, b = 0.5)
+num <- sapply(x, function(y) integrate(f1, 1, y, y = y, s = 1, a = 1, b = 0.5)$value +
+                             integrate(f1, y, Inf, y = y, s = 1, a = 1, b = 0.5)$value)
+```
+
+```{r}
+#| label: expected-distance
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.28
+#| out-width: 82%
+P(mar = c(4.8, 5, .5, 1))
+plot(log(x), log(ex), type = "l", lwd = 5, col = navy, xlab = "log(y)", ylab = expression(log ~ E ~ "|" * y - X * "|"^0.5)); points(log(x), log(num), pch = 21, bg = gold, cex = 1.5)
+legend("topleft", c("formula", "integrate(), split at y"), col = c(navy, "black"), lwd = c(5, NA), pch = c(NA, 21), pt.bg = gold, pt.cex = 1.8, bty = "n", cex = 1.5)
+```
+
+- Largest relative difference of the two methods: `r format(max(abs(num / ex - 1)), digits = 2)`. At $y=\sigma$ the exact value is $\pi/2$.
+- The point $y$ with the smallest expected distance is larger than $\sigma$.
+
+::: notes
+- Two methods that share no code and agree: that is the best evidence that both are right.
+- The book draws the same plot on a log-log scale (Figure 13.4).
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, a pocket calculator is enough.
+
+::: question
+1. Do three bisection steps for $f(x)=x^2-3$ on $[1,2]$. Give the final interval. How many steps do you need for an interval shorter than $10^{-3}$?
+2. $h(0)=1$, $h(1)=3$, $h(2)=2$, $h(3)=5$, $h(4)=4$. Estimate $\int_0^4h(x)dx$ with the trapezoid rule and with Simpson's rule ($n=4$).
+3. The trapezoid rule with $n=10$ has error 0.02. Which error do you expect for $n=40$?
+:::
+
+::: grad
+4. $X_1,\dots,X_n$ have density $\theta x^{\theta-1}$ on $(0,1)$. Write down the score equation and its root. Then write one Newton step for the score, starting at $\theta_0$.
+:::
+
+::: notes
+- 1: f(1) < 0 < f(2). m = 1.5: -0.75, so [1.5, 2]; m = 1.75: 0.0625, so [1.5, 1.75]; m = 1.625: -0.36, so [1.625, 1.75]. Steps: 1/2^k < 0.001, k = 10.
+- 2: T = 1/2 + 3 + 2 + 5 + 4/2 = 12.5. S = (1/3)(1 + 12 + 4 + 20 + 4) = 41/3 = 13.67.
+- 3: n is 4 times larger, so the error is 16 times smaller: 0.00125.
+- 4: score n/theta + sum(log x) = 0, root -n / sum(log x). Newton: theta_1 = theta_0 + (n/theta_0 + sum(log x)) * theta_0^2 / n.
+:::
+
+## Into the Package: `CompStat` 0.0.23
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `bisection(f, a, b, tol)`: the root, the number of steps, and a `trace` of all brackets
+- `trapezoid(f, a, b, n)` and `simpson(f, a, b, n)`: the two rules with $n$ intervals
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+out <- bisection(function(x) pgamma(x, shape = 2) - 0.5, a = 0, b = 4, tol = 1e-6)
+out$root; out$iter; head(out$trace, 5)                    # the activity
+simpson(dnorm, a = 0, b = 2, n = 4)                       # 0.4772
+```
+
+- `bisection()` stops with a clear message if there is no sign change. `simpson()` does the same if $n$ is odd.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+from scipy import integrate, optimize, stats
+
+def power(d, n=20, alpha=0.05):
+    df, ncp = 2 * n - 2, d * np.sqrt(n / 2)
+    q = stats.t.ppf(1 - alpha / 2, df)
+    return 1 - stats.nct.cdf(q, df, ncp) + stats.nct.cdf(-q, df, ncp)
+
+print(optimize.brentq(lambda d: power(d) - 0.8, 0, 2))      # uniroot(): 0.909
+print(integrate.quad(stats.norm.pdf, 0, np.inf))            # integrate(): 0.5
+x = np.linspace(0, 2, 5)
+y = stats.norm.pdf(x)
+print(integrate.trapezoid(y, x), integrate.simpson(y, x=x))   # 0.4750  0.4772
+```
+:::
+
+- `brentq` is Brent's method and `quad` is the same Fortran library (QUADPACK) as in R, so it has the same weakness with narrow peaks.
+- The full script has bisection, Newton and the gamma MLE: `python/23-root-integration.py`.
+
+## Summary
+
+- **Bisection:** needs a sign change, never fails, $\log_2\big((b-a)/\text{tol}\big)$ steps. **Newton:** fast, no guarantee. **Brent** (`uniroot()`): fast and safe. Set `tol`.
+- **Trapezoid** error $\propto h^2$, **Simpson** $\propto h^4$. For more than a few dimensions: Monte Carlo.
+- `integrate()`: vectorized function, `Inf` instead of large numbers, and always a second check.
+- The **MLE** is a root of the score. A quick check: does the sign change from $+$ to $-$?
+
+::: prep
+**Optimization (Lecture 24, starts with Quiz 10).** Read Rizzo 14.1 and 14.2, 14.3 up to equation (14.4), and 14.4 up to the first `optim()` output, see the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html), and be ready to answer:
+
+1. `optimize()` and `optim()` both search for an optimum. Which one is for a single parameter, and does each of them minimize or maximize by default?
+2. You want the maximum likelihood estimate of a parameter with `optim()`. Which function do you pass to it, and what else must you provide?
+:::

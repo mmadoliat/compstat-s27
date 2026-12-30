@@ -1,5 +1,5 @@
 ---
-title: "Methods for Generating Random Variables 🎲"
+title: "Generating Random Variables 🎲"
 subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
 format: 
   revealjs:
@@ -117,549 +117,849 @@ knitr::knit_hooks$set(output = function(x, options) {
   hook_output(x, options)
 })
 ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ```
 
-# Methods for Generating Random Variables
+# Lecture 6: Generating Random Variables
 
-<h2> Lecture A: pseudo-random numbers, sampling, inverse transform, acceptance-rejection </h2>
-<h2> Lecture B: transformations, sums and mixtures, multivariate normal, the sphere </h2>
+<h2> Pseudo-random numbers and seeds </h2>
+<h2> The inverse transform method, continuous and discrete </h2>
+<h2> Acceptance-rejection: why it works and what it costs </h2>
+<h2> Checking a generator against the theory </h2>
 
 ::: notes
-- Rizzo Chapter 3. Two 75-minute lectures. Part A ends after acceptance-rejection (Example 3.8 can be started if time permits).
-- Every generator we write is validated: compare to the theoretical density/pmf, QQ-plots, and moments.
+- Textbook: Rizzo, Sections 3.1 to 3.3. Transformations, mixtures and multivariate generators (3.4 to 3.6) are Lecture 7.
+- Pacing (75 min, Thursday, no quiz): opening and goals ~5 | pseudo-random numbers, sample(), checking ~8 | inverse transform and animation ~10 | Examples 3.2, 3.3 and the table ~8 | discrete case, Examples 3.4 to 3.6 ~11 | acceptance-rejection, animation, proof, cost ~13 | Example 3.7 ~5 | group activity and check ~13 | wrap-up ~2.
+- If time is short, skip "A Generator You Can Run by Hand", "More Inverses in Closed Form" and the code of Example 3.6. "Acceptance-Rejection as a Function" is code to read at home.
+- "Quiz Practice" is not in the plan. Students solve it at home.
 :::
 
-# Lecture A: Inverse Transform and Acceptance-Rejection {#part-a}
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+```
 
-## Why Generate Random Variables?
+## One Random Button
 
-- Every simulation in this course (Monte Carlo integration, power studies, bootstrap, MCMC) needs random variates from a specified distribution.
-- R already has `rnorm`, `rgamma`, `rbeta`, ... **but**
-  + many distributions of interest have no built-in generator (mixtures, truncated, multivariate, user-defined),
-  + knowing *how* generators work tells you when they are efficient and when they fail.
-- Everything starts from **Uniform(0,1)** pseudo-random numbers.
+:::: {.columns}
+::: {.column width="50%"}
+The time between two customers in a coffee shop is exponential with mean **5 minutes**. Your calculator has one random button, `RAND`: a uniform number between 0 and 1. You press it and see **0.80**.
+
+Three rules to turn 0.80 into a waiting time:
+
+- **A:** $5\times 0.80=4.0$ minutes
+- **B:** the time that 80% of the waits **do not exceed**: 8.0 minutes
+- **C:** the time that 80% of the waits **exceed**: 1.1 minutes
+
+::: question
+Exactly one of these rules is **wrong** as a random generator. Which one? Write down your choice and a reason.
+:::
+:::
+::: {.column width="50%"}
+```{r}
+#| label: opening-plot
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.75
+par(mar = c(5, 1, 1, 1))
+curve(dexp(x, 1/5), 0, 22, lwd = 5, col = navy, ylim = c(0, .215), xlab = "waiting time (minutes)", ylab = "", yaxt = "n", cex.lab = 1.6, cex.axis = 1.5)
+z <- c(4, qexp(.8, 1/5), qexp(.2, 1/5)); lab <- c("A", "B", "C")
+segments(z, 0, z, dexp(z, 1/5), lwd = 3, lty = 2, col = orange)
+points(z, rep(0, 3), pch = 21, bg = gold, col = navy, cex = 3, lwd = 2, xpd = NA)
+text(z, dexp(z, 1/5) + .014, sprintf("%s: %.1f", lab, z), cex = 1.8, font = 2, col = orange, adj = c(0, .3))
+```
+:::
+::::
+
+::: notes
+- Take a vote and write the counts on the board. Many students choose C as the wrong one, because a large random number gives a short time.
+- The answer comes in Example 3.3: A is wrong. Rule A can never give more than 5 minutes, and all times below 5 would be equally likely. B is the inverse transform, C is the same with 1 - u in the place of u. Do not tell yet.
+- Values: 5 * 0.8 = 4; qexp(0.8, 1/5) = 8.05; -5 log(0.8) = 1.12.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. explain what a **pseudo-random** number is and what a **seed** does;
+2. turn uniform numbers into any distribution with a known $F^{-1}$ (**inverse transform**), continuous or discrete;
+3. generate from a density that you can only evaluate (**acceptance-rejection**), and prove that it works;
+4. predict how many **tries** acceptance-rejection needs;
+5. **check** a generator against the theory.
+
+::: alert
+Every simulation in this course (integration, tests, bootstrap) starts with random numbers from a chosen distribution. R has `rnorm()` and `rexp()`, but not a generator for every distribution that you will meet.
+:::
 
 ## Pseudo-Random Numbers
 
-- Computers produce deterministic sequences that *look* iid Uniform(0,1).
-- R's default is the Mersenne-Twister (period $2^{19937}-1$); see `?RNGkind`.
-- `set.seed()` makes a simulation reproducible.
-
 ```{r}
-RNGkind()
+RNGkind()[1]                          # the default generator in R
 set.seed(4750); u1 <- runif(3)
-set.seed(4750); u2 <- runif(3)
-identical(u1, u2)
+u2 <- runif(3)                        # continues the sequence
+set.seed(4750); u3 <- runif(3)        # starts the sequence again
+rbind(u1, u2, u3)
 ```
 
-A toy **linear congruential generator** $x_{k+1} = (a x_k + c) \bmod m$, $u_k = x_k/m$:
+- `runif()` is an **algorithm**: the numbers are computed, but they look like independent Uniform(0,1) values.
+- The **seed** fixes the starting point, so another person can reproduce your results.
+- The sequence repeats only after $2^{19937}-1$ numbers.
 
+::: question
+A classmate tries ten seeds and reports the run with the smallest p-value. What is wrong with that?
+:::
+
+::: notes
+- Answer: the seed must not depend on the results. Picking the best of ten seeds is picking the best of ten experiments. Choose one seed before you look, or report all runs.
+- In this course we use set.seed(4750) or a neighbor.
+:::
+
+## A Generator You Can Run by Hand
+
+A **linear congruential generator** computes $x_{k+1}=(a\,x_k+c) \bmod m$ and delivers $u_k=x_k/m$.
+
+:::: {.columns}
+::: {.column width="56%"}
 ```{r}
-lcg <- function(n, seed = 1, a = 16807, c = 0, m = 2^31 - 1) {
+#| R.options: !expr list(width = 48)
+lcg <- function(n, seed, a, c, m) {
   x <- numeric(n); x[1] <- seed
-  for (k in 2:n) x[k] <- (a * x[k - 1] + c) %% m
-  x / m
+  for (k in 2:n)
+    x[k] <- (a * x[k - 1] + c) %% m
+  x
 }
-round(lcg(6, seed = 4750), 4)
+lcg(18, seed = 7, a = 5, c = 3, m = 16)
 ```
 
-## Sampling from a Finite Population (Example 3.1)
+::: question
+Start at 7 and compute the next two numbers by hand. When does the sequence repeat, and why must it?
+:::
+:::
+::: {.column width="44%"}
+```{r}
+#| label: lcg-pairs
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.8
+par(mar = c(5, 5, 3, 1))
+v <- lcg(2048, 7, 5, 3, 2048) / 2048
+plot(v[-2048], v[-1], pch = 16, cex = .7, col = navy, xlab = expression(u[k]), ylab = expression(u[k + 1]), main = "Neighbors for a = 5, c = 3, m = 2048", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7)
+```
+:::
+::::
+
+- Each $u_k$ looks uniform, but **pairs** of neighbors fall on five lines: a bad choice of $a$. We meet a famous bad generator in Lecture 10.
+
+::: notes
+- By hand: 5 * 7 + 3 = 38, 38 mod 16 = 6; 5 * 6 + 3 = 33, 33 mod 16 = 1.
+- There are only m = 16 possible values, and each value determines the next one. As soon as a value comes back, everything repeats. Here all 16 values appear before 7 returns, the best possible period.
+- The plot uses the same a and c with a larger m. If you know one number, there are only few places for the next one. Real generators use a large a, a huge m, or a different idea.
+:::
+
+## Example 3.1: `sample()` for a Finite Population
 
 ```{r}
 set.seed(4750)
 sample(0:1, size = 10, replace = TRUE)                 # toss some coins
 sample(1:100, size = 6, replace = FALSE)               # lottery numbers
-sample(toupper(letters))                               # a random permutation
+sample(letters)                                        # a random permutation
 x <- sample(1:3, size = 100, replace = TRUE, prob = c(.2, .3, .5))
 table(x)                                               # multinomial sampling
 ```
 
+::: question
+What goes wrong with `sample(0:1, size = 10)`? What should the last table look like **on average**?
+:::
+
+::: notes
+- sample(0:1, size = 10) stops with an error, because the default is replace = FALSE and there are only two values.
+- On average 20, 30, 50. The table is one draw from a multinomial distribution. Our 18 is 2.6 standard errors below 30 (se = sqrt(100 * 0.3 * 0.7) = 4.6). That is unusual, but not a bug. Ask how to find out: draw a much larger sample.
+- One trap: sample(x) with a single number x, for example sample(10), permutes 1:10.
+:::
+
+## How Do We Check a Generator?
+
+R has four functions per distribution. For the exponential distribution:
+
+::: midi
+| `dexp(x, rate)` | `pexp(q, rate)` | `qexp(p, rate)` | `rexp(n, rate)` |
+|:-:|:-:|:-:|:-:|
+| density $f(x)$ | cdf $F(x)$ | quantile $F^{-1}(p)$ | random numbers |
+:::
+
+We compare **our** random numbers with the theory:
+
+1. **Continuous:** density histogram with the curve $f(x)$ on top, or sample quantiles next to theoretical quantiles.
+2. **Discrete:** relative frequencies $\hat p$ next to the probabilities $p$, with $\se(\hat p)=\sqrt{p(1-p)/n}$.
+3. **Moments:** sample mean and variance next to $\E(X)$ and $\var(X)$.
+
+::: alert
+A difference of one or two standard errors is normal. A difference of five is a bug.
+:::
+
+::: notes
+- The same pattern works for norm, gamma, beta, binom, geom, pois, t, chisq, f (Table 3.1 in the textbook).
+- With 10 cells in a table, one difference larger than 2 se is not surprising.
+:::
+
 ## The Inverse Transform Method
 
 ::: fact
-**Probability integral transformation.** If $X$ is continuous with cdf $F_X$, then $U = F_X(X)\sim\text{Uniform}(0,1)$.
+**Probability integral transformation.** If $X$ is continuous with cdf $F_X$, then $U=F_X(X)\sim$ Uniform(0,1).
 :::
 
-Define $F_X^{-1}(u) = \inf\{x: F_X(x) = u\}$, $0<u<1$. If $U\sim\text{Uniform}(0,1)$, then
+Now go backwards. Define $F_X^{-1}(u)=\inf\{x: F_X(x)\ge u\}$ for $0<u<1$. If $U\sim$ Uniform(0,1), then
 
 $$
-P(F_X^{-1}(U)\le x) = P(U\le F_X(x)) = F_X(x),
+\P\big(F_X^{-1}(U)\le x\big)=\P\big(U\le F_X(x)\big)=F_X(x),
 $$
 
-so $F_X^{-1}(U)$ has the same distribution as $X$.
+so $F_X^{-1}(U)$ has **the same distribution as $X$**.
 
 ::: algo
-1. Derive the inverse $F_X^{-1}(u)$.
-2. Write a command or function to compute $F_X^{-1}(u)$.
-3. For each random variate: generate $u$ from Uniform(0,1) and deliver $x = F_X^{-1}(u)$.
+To generate from a distribution with a known cdf:
+
+1. Derive the inverse function $F_X^{-1}(u)$ and write a command that computes it.
+2. For each random variate: generate $u$ from Uniform(0,1) and deliver $x=F_X^{-1}(u)$.
 :::
 
-## Example 3.2: Continuous Case
+::: notes
+- Read the display slowly. First step: F is increasing, so "F inverse of U is at most x" says the same as "U is at most F(x)". Second step: P(U <= a) = a for a uniform number.
+- The textbook writes inf{x : F(x) = u}. With >= the same definition also covers the discrete case.
+- In words: x is the u-quantile.
+:::
 
-Simulate from $f_X(x) = 3x^2$, $0<x<1$. Here $F_X(x) = x^3$, so $F_X^{-1}(u) = u^{1/3}$.
+## The Inverse Transform, Step by Step
 
 ```{r}
-#| fig-asp: 0.4
-set.seed(4750)
+#| label: inverse-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.45
+#| fig-alt: Uniform points on the vertical axis go across to the exponential cdf and down to the x axis, and the histogram of the x values fills the exponential density
+set.seed(4750); u <- c(0.80, runif(4999)); x <- qexp(u, 1/5); xmax <- 20
+draw <- function(k, main, band = FALSE, single = FALSE) {
+  layout(matrix(1:2, 2), heights = c(1.2, 1)); par(mar = c(0.6, 6, 3, 1))
+  plot(NULL, xlim = c(0, xmax), ylim = c(0, 1), xaxt = "n", xlab = "", ylab = "u = F(x)", las = 1, cex.lab = 1.5, cex.axis = 1.3, main = main, cex.main = 1.7)
+  if (band) for (j in seq(1, 9, 2)) { q <- qexp(c(j - 1, j) / 10, 1/5)
+    rect(-1, (j - 1) / 10, q[1], j / 10, col = "#FFCC0066", border = NA); polygon(c(q[1], q[1], q[2], q[2]), c(-1, (j - 1) / 10, j / 10, -1), col = "#FFCC0066", border = NA) }
+  curve(pexp(x, 1/5), 0, xmax, add = TRUE, lwd = 5, col = navy)
+  i <- seq_len(min(k, 200)); points(rep(0, length(i)), u[i], pch = 16, col = "#e3641499", cex = 1.6, xpd = NA)
+  if (single) { arrows(0, u[k], x[k], u[k], lwd = 4, col = orange, length = .12); arrows(x[k], u[k], x[k], -.03, lwd = 4, col = orange, length = .12) }
+  par(mar = c(4.2, 6, 0.6, 1))
+  h <- hist(x[seq_len(k)][x[seq_len(k)] < xmax], breaks = 0:20, plot = FALSE); dens <- h$counts / k
+  plot(NULL, xlim = c(0, xmax), ylim = c(0, if (k < 40) max(dens) * 1.15 else .23), xlab = "x (minutes)", ylab = "", yaxt = "n", cex.lab = 1.5, cex.axis = 1.3)
+  rect(0:19, 0, 1:20, dens, col = sky, border = "white")
+  if (k >= 40) curve(dexp(x, 1/5), 0, xmax, add = TRUE, lwd = 4, col = navy)
+  if (band) for (j in seq(1, 9, 2)) { q <- qexp(c(j - 1, j) / 10, 1/5); rect(q[1], 0, q[2], .012, col = gold, border = NA) }
+  if (single) points(x[k], 0, pch = 17, cex = 2.4, col = orange, xpd = NA)
+}
+for (k in 1:6) draw(k, sprintf("u = %.2f: go across to the curve, then down to x = %.2f", u[k], x[k]), single = TRUE)
+for (k in c(20, 50, 100, 200, 500, 1000, 5000)) draw(k, sprintf("%d points: the heights u are uniform, the x values follow the density f", k))
+draw(5000, "Every gold band catches 10% of the u's. A steep F squeezes it into a short x interval", band = TRUE)
+```
+
+::: notes
+- The first point is the 0.80 from the opening slide: it becomes 8.05, rule B.
+- Ask before pressing play: where will most of the arrows land? Below 5, because the curve is steep there.
+- The last frame is the reason why the method works. Five bands of height 0.1 on the vertical axis. Each one catches 10% of the uniform points. Where F is steep, the 10% fall into a short interval, so the density is high. The slope of F is the density.
+:::
+
+## Example 3.2: The Density $f(x)=3x^2$ on (0, 1)
+
+:::: {.columns}
+::: {.column width="50%"}
+Here $F_X(x)=x^3$ for $0<x<1$, so $F_X^{-1}(u)=u^{1/3}$.
+
+```{r}
+#| label: ex32
+#| fig-show: hide
 n <- 1000
+set.seed(4750)
 u <- runif(n)
 x <- u^(1/3)
-hist(x, prob = TRUE, breaks = 30, col = "#FFCC00", main = expression(f(x) == 3 * x^2))
+hist(x, prob = TRUE)  # sample
 y <- seq(0, 1, .01)
-lines(y, 3 * y^2, lwd = 3, col = "#003366")    # density curve f(x)
+lines(y, 3 * y^2)     # density f(x)
 ```
 
-## Example 3.3: Exponential Distribution
-
-$X\sim\text{Exp}(\lambda)$: $F_X(x) = 1-e^{-\lambda x}$, so $F_X^{-1}(u) = -\frac1\lambda\log(1-u)$.
-
-- Since $1-U\sim U$, use the cheaper `-log(runif(n)) / lambda`.
-
+- `prob = TRUE` makes the total area of the bars 1. Only then can we draw the density on top.
+- Moment check: $\E(X)=3/4$, sample mean `r round(mean(x), 3)`.
+:::
+::: {.column width="50%"}
 ```{r}
-#| fig-asp: 0.38
-set.seed(4750); lambda <- 2
-x <- -log(runif(1e4)) / lambda
-par(mfrow = c(1, 2))
-hist(x, prob = TRUE, breaks = 50, col = "#88A0C8", main = "Exp(2) by inverse transform")
-curve(dexp(x, lambda), add = TRUE, lwd = 3, col = "red")
-qqplot(qexp(ppoints(1e4), lambda), x, pch = ".", xlab = "theoretical", ylab = "sample", main = "QQ plot")
-abline(0, 1, col = "red", lwd = 2)
-```
-
-## More Continuous Inverses
-
-```{r}
+#| label: ex32-plot
 #| echo: false
-inv <- data.frame(
-  Distribution = c("Exponential(λ)", "Pareto(a, b)", "Cauchy(θ, η)", "Logistic", "Weibull(k, λ)", "Rayleigh(σ)"),
-  `F(x)` = c("1 - exp(-λx)", "1 - (b/x)^a, x ≥ b", "1/2 + arctan((x-θ)/η)/π", "1/(1 + exp(-x))", "1 - exp(-(x/λ)^k)", "1 - exp(-x²/(2σ²))"),
-  `F⁻¹(u)` = c("-log(1-u)/λ", "b (1-u)^(-1/a)", "θ + η tan(π(u - 1/2))", "log(u/(1-u))", "λ(-log(1-u))^(1/k)", "σ sqrt(-2 log(1-u))"),
-  check.names = FALSE)
-knitr::kable(inv)
+#| fig-width: 9
+#| fig-asp: 0.75
+par(mar = c(5, 5, 3, 1))
+hist(x, prob = TRUE, breaks = 25, col = sky, border = "white", main = expression(f(x) == 3 * x^2), xlim = c(0, 1), ylim = c(0, 3.4), cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.8)
+lines(y, 3 * y^2, lwd = 5, col = navy)
 ```
+:::
+::::
 
 ::: question
-Which common continuous distributions do **not** have a closed-form $F^{-1}$? (Normal, gamma, beta, ...) We need other methods for these.
+A student uses $u^3$ instead of $u^{1/3}$. What would the histogram look like?
+:::
+
+::: notes
+- With u^3 most values are pushed toward 0, so the histogram is highest at 0. The density of U^3 is (1/3) x^(-2/3). The picture shows the mistake at once, which is why we always draw it.
+- E(X) = integral of 3x^3 = 3/4.
+:::
+
+## Example 3.3: The Exponential Distribution
+
+$F_X(x)=1-e^{-\lambda x}$, so $F_X^{-1}(u)=-\frac1\lambda\log(1-u)$. The mean is $1/\lambda$, so the coffee shop has $\lambda=1/5$.
+
+```{r}
+n <- 10000; lambda <- 1 / 5
+set.seed(4750); u <- runif(n)
+B <- -log(1 - u) / lambda             # rule B: the inverse transform
+C <- -log(u) / lambda                 # rule C: 1 - U is uniform, too
+A <- 5 * u                            # rule A
+p <- c(.1, .25, .5, .75, .9, .99)
+round(rbind(exact = qexp(p, lambda), B = quantile(B, p),
+            C = quantile(C, p), A = quantile(A, p)), 2)
+```
+
+- **A is the wrong rule**: 5 minutes would be the longest possible wait.
+- B and C give different times for the same $u$, but the same **distribution**. The textbook uses C, which saves a subtraction: `-log(runif(n)) / lambda`.
+
+::: notes
+- Go back to the vote. Rule A gives Uniform(0, 5), mean 2.5.
+- Why is 1 - U uniform? P(1 - U <= x) = P(U >= 1 - x) = x.
+- Point at the 99% quantile: the tails are the hardest part, and still B and C are close to the exact value.
+:::
+
+## More Inverses in Closed Form
+
+| Distribution | cdf $F(x)$ | $F^{-1}(u)$ |
+|:--|:--|:--|
+| Uniform$(a,b)$ | $\dfrac{x-a}{b-a}$ | $a+(b-a)u$ |
+| Exponential$(\lambda)$ | $1-e^{-\lambda x}$ | $-\log(1-u)/\lambda$ |
+| Weibull$(k,\lambda)$ | $1-e^{-(x/\lambda)^k}$ | $\lambda\{-\log(1-u)\}^{1/k}$ |
+| Logistic | $1/(1+e^{-x})$ | $\log\{u/(1-u)\}$ |
+| Cauchy | $\frac12+\frac1\pi\arctan(x)$ | $\tan\{\pi(u-\frac12)\}$ |
+
+::: question
+Derive the logistic row with your neighbor: solve $u=1/(1+e^{-x})$ for $x$. Which common distributions are **not** in this table, and why?
+:::
+
+::: notes
+- 1/u = 1 + exp(-x), so exp(-x) = (1 - u)/u and x = log(u/(1 - u)), the logit.
+- Normal, gamma, beta and t have no closed form for F inverse. For these we need other methods: acceptance-rejection (today) or transformations (Lecture 7). qnorm() is a numerical approximation, and R's rnorm() uses it by default.
+- Homework 2 asks for two distributions that are not in the table.
 :::
 
 ## Inverse Transform: Discrete Case
 
-If $\cdots < x_{i-1} < x_i < \cdots$ are the points of discontinuity of $F_X$, then $F_X^{-1}(u) = x_i$ where $F_X(x_{i-1}) < u \le F_X(x_i)$.
+:::: {.columns}
+::: {.column width="50%"}
+Now $F_X$ is a **staircase** with jumps at $\cdots<x_{i-1}<x_i<\cdots$
 
 ::: algo
-For each random variate: generate $u\sim$ Uniform(0,1) and deliver $x_i$ such that $F(x_{i-1}) < u \le F(x_i)$.
+For each random variate:
+
+1. Generate $u$ from Uniform(0,1).
+2. Deliver $x_i$ where $F(x_{i-1})<u\le F(x_i)$.
 :::
 
-**Example 3.4 (two-point distribution).** $P(X=1) = p = 0.4$, $P(X=0) = 0.6$:
+- The step at $x_i$ has height $f(x_i)$, so $x_i$ is delivered with probability $f(x_i)$.
+- Count the steps that are **below** $u$:
 
 ```{r}
-set.seed(4750); n <- 1000; p <- 0.4
-u <- runif(n)
-x <- as.integer(u > 0.6)          # (u > 0.6) is a logical vector
-c(mean = mean(x), var = var(x), theory_var = p * (1 - p))
+Fk <- cumsum(c(.2, .5, .3))
+u <- 0.45
+sum(u > Fk) + 1
 ```
+:::
+::: {.column width="50%"}
+```{r}
+#| label: staircase
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.8
+par(mar = c(5, 5, 1, 1))
+plot(NULL, xlim = c(0, 4), ylim = c(0, 1.04), xlab = "x", ylab = "F(x)", las = 1, xaxt = "n", cex.lab = 1.6, cex.axis = 1.4); axis(1, 1:3, cex.axis = 1.5)
+Fx <- c(0, Fk); rect(-1, Fx[1:3], 1:3, Fx[2:4], col = c("#A7D5E855", "#FFCC0044", "#F26BAA33"), border = NA)
+segments(0:3, Fx, 1:4, Fx, lwd = 5, col = navy); segments(1:3, Fx[1:3], 1:3, Fx[2:4], lwd = 3, lty = 3, col = navy)
+for (z in list(c(.45, 2), c(.12, 1), c(.86, 3))) { arrows(0, z[1], z[2], z[1], col = orange, lwd = 4, length = .14); arrows(z[2], z[1], z[2], 0, col = orange, lwd = 4, length = .14); text(.32, z[1] + .035, paste("u =", z[1]), cex = 1.4, col = orange) }
+```
+:::
+::::
+
+::: notes
+- The probabilities are 0.2, 0.5, 0.3 for the values 1, 2, 3. The colored bands on the vertical axis have exactly these heights.
+- u > Fk is a logical vector: 0.45 > 0.2 is TRUE, 0.45 > 0.7 and 0.45 > 1 are FALSE. TRUE counts as 1.
+:::
+
+## Example 3.4: Two Point Distribution
+
+Bernoulli with $p=0.4$: $F_X(0)=0.6$ and $F_X(1)=1$. So $F_X^{-1}(u)=1$ if $u>0.6$, and 0 otherwise.
+
+```{r}
+n <- 1000
+p <- 0.4
+set.seed(4750); u <- runif(n)
+x <- as.integer(u > 0.6)              # (u > 0.6) is a logical vector
+rbind(sample = c(mean = mean(x), var = var(x)),
+      theory = c(p, p * (1 - p)))
+```
+
+- Standard error of the mean: $\sqrt{0.24/1000}=$ `r round(sqrt(.24 / 1000), 4)`. Is our sample mean close enough to 0.4?
+
+::: question
+Would `as.integer(u < 0.4)` also be correct? And `as.integer(u > 0.4)`?
+:::
+
+::: notes
+- u < 0.4 is correct: P(U < 0.4) = 0.4. It is the C-type rule of the coffee shop. u > 0.4 is wrong, it gives p = 0.6.
+- The distance of the sample mean from 0.4, divided by the standard error, is what matters. Compute it with the class.
+- Other ways in R: rbinom(n, 1, p) and sample(0:1, n, replace = TRUE, prob = c(.6, .4)).
+:::
 
 ## Example 3.5: Geometric Distribution
 
-$f(x) = pq^x$, $x = 0,1,2,\dots$ and $F(x) = 1-q^{x+1}$. Solve $1 - q^x < u \le 1 - q^{x+1}$:
+$f(x)=pq^x$ for $x=0,1,2,\dots$ (failures before the first success), $q=1-p$, and $F(x)=1-q^{x+1}$. Solve $F(x-1)<u\le F(x)$:
 
 $$
-x = \lceil \log(1-u)/\log(q)\rceil - 1 \quad\Rightarrow\quad x = \lfloor \log(u)/\log(q)\rfloor\ \ (\text{since } 1-U\sim U)
+1-q^x<u\le 1-q^{x+1}\;\Longleftrightarrow\; x<\frac{\log(1-u)}{\log q}\le x+1
+\;\Longrightarrow\; x=\Big\lceil\frac{\log(1-u)}{\log q}\Big\rceil-1 .
 $$
 
 ```{r}
-#| fig-asp: 0.35
-set.seed(4750); n <- 1e4; p <- 0.25
-x <- floor(log(runif(n)) / log(1 - p))
-k <- 0:15
-barplot(rbind(table(factor(x, levels = k)) / n, dgeom(k, p)), beside = TRUE, names.arg = k,
-        col = c("#FFCC00", "#003366"), legend.text = c("generated", "dgeom"), main = "Geometric(0.25)")
+n <- 1000; p <- 0.25
+set.seed(4750); u <- runif(n)
+k <- floor(log(u) / log(1 - p))       # 1 - U is uniform, and ceiling - 1 = floor
+f <- dgeom(0:6, p); se <- sqrt(f * (1 - f) / n)
+round(rbind(p.hat = tabulate(k + 1, nbins = 7) / n, f, se), 3)
 ```
 
-## Example 3.6: Logarithmic Distribution
+::: question
+Why does the inequality sign flip when we divide by $\log q$?
+:::
+
+::: notes
+- Because q < 1, log q is negative.
+- Ceiling minus 1 equals floor except when the ratio is a whole number, which has probability 0.
+- tabulate() counts the values 1, 2, 3, ..., so we shift k by 1.
+- We can solve the inequality here because F has a formula. The next example has no such formula.
+:::
+
+## Example 3.6: The Logarithmic Distribution
 
 $$
-f(x) = \frac{a\,\theta^x}{x},\quad x = 1,2,\dots,\quad a = \big(-\log(1-\theta)\big)^{-1}
+f(x)=\P(X=x)=\frac{a\,\theta^x}{x},\quad x=1,2,\dots,\quad 0<\theta<1,\qquad a=\big(-\log(1-\theta)\big)^{-1}.
 $$
 
-- No closed-form inverse. Store the cdf on a grid; `sum(u > F) + 1` counts how many $F(x) < u$.
-- Compute $f(x)$ as `exp(log(a) + x*log(theta) - log(x))` for numerical accuracy.
+There is no formula for $F^{-1}$. **Store the cdf** and count how many values are below $u$.
+
+```{r}
+theta <- 0.5; k <- 1:7
+a <- -1 / log(1 - theta)
+fk <- exp(log(a) + k * log(theta) - log(k))      # safer than a * theta^k / k
+Fk <- cumsum(fk)
+round(rbind(k, fk, Fk), 3)
+```
+
+::: question
+Which $x$ belongs to $u=0.93$? Read it off the table, then write one line of R that finds it.
+:::
+
+- R. A. Fisher (1943) used it for the number of individuals per species in a sample of butterflies.
+
+::: notes
+- F(2) = 0.902 < 0.93 <= F(3) = 0.962, so x = 3: sum(0.93 > Fk) + 1.
+- R has no rlogarithmic(), that is why the textbook uses this example. A Poisson generator works in the same way, with f(x + 1) = lambda f(x) / (x + 1).
+- exp(log(...)) avoids the product of a very small and a very large number when k is large.
+:::
+
+## Example 3.6: The Generator and Its Check
 
 ```{r}
 rlogarithmic <- function(n, theta) {
   u <- runif(n)
-  N <- ceiling(-16 / log10(theta))               # initial length of cdf vector
+  N <- ceiling(-16 / log10(theta))               # length of the stored cdf
   k <- 1:N
   a <- -1 / log(1 - theta)
-  fk <- exp(log(a) + k * log(theta) - log(k))
-  Fk <- cumsum(fk)
-  x <- integer(n)
-  for (i in 1:n) {
-    x[i] <- as.integer(sum(u[i] > Fk))           # F^{-1}(u) - 1
-    while (x[i] == N) {                          # extend the cdf if needed
-      logf <- log(a) + (N + 1) * log(theta) - log(N + 1)
-      fk <- c(fk, exp(logf)); Fk <- c(Fk, Fk[N] + fk[N + 1]); N <- N + 1
-      x[i] <- as.integer(sum(u[i] > Fk))
-    }
-  }
-  x + 1
+  Fk <- cumsum(exp(log(a) + k * log(theta) - log(k)))
+  sapply(u, function(ui) sum(ui > Fk)) + 1       # F^{-1}(u)
 }
+set.seed(4750); n <- 1000; x <- rlogarithmic(n, theta = 0.5)
+p <- fk[1:7]; se <- sqrt(p * (1 - p) / n)
+round(rbind(p.hat = tabulate(x, nbins = 7) / n, p, se), 3)
 ```
 
-## Checking the Logarithmic Generator
-
-```{r}
-set.seed(4750); n <- 1000; theta <- 0.5
-x <- rlogarithmic(n, theta)
-k <- sort(unique(x))
-p <- -1 / log(1 - theta) * theta^k / k
-se <- sqrt(p * (1 - p) / n)
-round(rbind(observed = table(x) / n, p = p, se = se), 3)
-```
-
-The observed relative frequencies are within about two standard errors of the theoretical probabilities.
+- With this $N$ we have $\theta^N\le 10^{-16}$: the tail that we do not store is negligible. The textbook version extends the cdf if it is ever needed.
+- Every value searches the whole table. Lecture 7 has a version **without** a loop or a table.
 
 # The Acceptance-Rejection Method
 
-## The Acceptance-Rejection Method
+## The Idea: Throw Points, Keep Those Under the Curve
 
-Suppose $X$ has density (pmf) $f$, $Y$ has density $g$, and there is a constant $c$ with
-
+:::: {.columns}
+::: {.column width="53%"}
+We can compute $f$, but not $F^{-1}$. Find a density $g$ that we **can** simulate, and a constant $c$ with
 $$
-\frac{f(t)}{g(t)} \le c\quad\text{for all } t \text{ with } f(t) > 0.
+\frac{f(t)}{g(t)}\le c\quad\text{for all } t \text{ with } f(t)>0 .
 $$
 
 ::: algo
-1. Find $Y\sim g$ (easy to generate) with $f(t)/g(t)\le c$.
-2. For each variate required:
-   a. Generate $y$ from $g$.
-   b. Generate $u$ from Uniform(0,1).
-   c. If $u < f(y)/(c\,g(y))$, accept $y$ and deliver $x = y$; otherwise reject $y$ and repeat from 2a.
+For each random variate required:
+
+1. Generate a proposal $y$ from $g$.
+2. Generate $u$ from Uniform(0,1).
+3. If $u<\dfrac{f(y)}{c\,g(y)}$, **accept**: deliver $x=y$.<br>Otherwise reject $y$ and go back to 1.
+:::
+:::
+::: {.column width="47%"}
+```{r}
+#| label: ar-idea
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.82
+f <- function(x) 6 * x * (1 - x)
+par(mar = c(5, 1, 1, 1))
+plot(NULL, xlim = c(0, 1), ylim = c(0, 1.75), xlab = "t", ylab = "", yaxt = "n", cex.lab = 1.6, cex.axis = 1.4)
+tt <- seq(0, 1, .01); polygon(tt, f(tt), col = "#A7D5E888", border = NA)
+curve(f(x), add = TRUE, lwd = 5, col = navy); segments(0, 1.5, 1, 1.5, lwd = 5, lty = 2, col = orange)
+segments(.12, 0, .12, 1.5, lwd = 3, col = "grey50"); points(c(.12, .12), c(.4, 1.3), pch = c(19, 4), cex = 2.6, lwd = 4, col = c(navy, orange))
+text(.145, .4, "accept", adj = 0, cex = 1.9, col = navy); text(.105, 1.3, "reject", adj = 1, cex = 1.9, col = orange)
+text(.98, 1.63, "c g(t)", adj = 1, cex = 1.9, col = orange); text(.9, .85, "f(t)", adj = 0, cex = 1.9, col = navy); text(.125, .07, "y", cex = 1.9, adj = 0)
+```
+:::
+::::
+
+- The height $u\,c\,g(y)$ is uniform between 0 and $c\,g(y)$. Accept if the point is **below** $f$.
+
+::: notes
+- Two random numbers per try: where (y) and how high (u).
+- Ask: for which y is a proposal always accepted? Where f touches c g, here at t = 0.5.
 :::
 
-## Why It Works, and How Efficient It Is
-
-- $P(\text{accept}\mid Y) = P\big(U < \tfrac{f(Y)}{cg(Y)}\mid Y\big) = \dfrac{f(Y)}{cg(Y)}$
-- Overall acceptance probability: $\displaystyle\sum_y \frac{f(y)}{cg(y)}g(y) = \frac1c$
-- Number of iterations until acceptance $\sim$ Geometric with mean $c$ $\Rightarrow$ want $c$ **small**.
-- **Bayes:** $P(k\mid\text{accepted}) = \dfrac{P(\text{accepted}\mid k)g(k)}{P(\text{accepted})} = \dfrac{[f(k)/(cg(k))]g(k)}{1/c} = f(k)$.
+## Acceptance-Rejection, Step by Step
 
 ```{r}
-#| fig-asp: 0.33
-#| echo: false
-par(mar = c(4, 4, 1, 1))
-curve(6 * x * (1 - x), 0, 1, lwd = 3, col = "#003366", ylim = c(0, 1.6), ylab = "", xlab = "t")
-curve(1.5 + 0 * x, add = TRUE, lwd = 3, col = "red", lty = 2)
-legend("topright", c("f(t) = 6t(1-t)", "c g(t) = 1.5"), col = c("#003366", "red"), lty = 1:2, lwd = 3, bty = "n")
+#| label: ar-anim
+#| opts.label: anim
+#| interval: 1.3
+#| fig-asp: 0.43
+#| fig-alt: Random points under the line c g are accepted below the Beta(2,2) density and rejected above it, and the accepted values fill the density
+set.seed(4752); m <- 3000; y <- runif(m); u <- runif(m); f <- function(x) 6 * x * (1 - x); cc <- 1.5
+ok <- u < f(y) / cc; tt <- seq(0, 1, .01)
+draw <- function(k, main1, main2, slice = FALSE) {
+  i <- seq_len(k); par(mfrow = c(1, 2), mar = c(5, 1, 3.5, 1))
+  plot(NULL, xlim = c(0, 1), ylim = c(0, 1.6), xlab = "proposal y", ylab = "", yaxt = "n", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5, main = main1)
+  if (slice) { rect(.1, 0, .2, 1.5, border = gold, lwd = 6); rect(.45, 0, .55, 1.5, border = gold, lwd = 6) }
+  points(y[i], u[i] * cc, pch = ifelse(ok[i], 16, 4), col = ifelse(ok[i], "#00336699", "#e3641499"), cex = if (k < 30) 2.2 else if (k < 400) 1.3 else .8, lwd = 2)
+  if (k < 30) points(y[k], u[k] * cc, cex = 4, lwd = 3)
+  lines(tt, f(tt), lwd = 5, col = navy); segments(0, cc, 1, cc, lwd = 4, lty = 2, col = orange)
+  a <- y[i][ok[i]]; h <- hist(a, breaks = seq(0, 1, .1), plot = FALSE); d <- h$counts / max(1, length(a)) / .1
+  plot(NULL, xlim = c(0, 1), ylim = c(0, if (k < 100) max(2.1, max(d)) else 2.1), xlab = "accepted values x", ylab = "", yaxt = "n", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5, main = main2)
+  rect(seq(0, .9, .1), 0, seq(.1, 1, .1), d, col = sky, border = "white"); if (k >= 100) lines(tt, f(tt), lwd = 5, col = navy)
+}
+rate <- function(k) sprintf("accepted %d of %d: rate %.2f", sum(ok[1:k]), k, mean(ok[1:k]))
+for (k in 1:8) draw(k, if (ok[k]) sprintf("y = %.2f is below f: accept", y[k]) else sprintf("y = %.2f is above f: REJECT", y[k]), rate(k))
+for (k in c(20, 50, 100, 300, 1000, 3000)) draw(k, sprintf("%d points, uniform under the line c g", k), if (k < 3000) rate(k) else sprintf("rate %.3f, and 1/c = %.3f", mean(ok), 1 / cc))
+sl <- function(a, b) 100 * mean(ok[y > a & y < b])
+draw(3000, "Both strips receive about the same number of points", sprintf("kept: %.0f%% of the left strip, %.0f%% of the right one", sl(.1, .2), sl(.45, .55)), slice = TRUE)
 ```
+
+- At each $y$ the share $f(y)/\{c\,g(y)\}$ of the proposals is kept. This turns the shape of $g$ into the shape of $f$.
+
+::: notes
+- Step through the first eight points by hand. Before each step ask "accept or reject?"
+- The rate settles near 2/3 = 1/c: the area under f is 1, the area of the box is c = 1.5.
+- Last frame: the proposals are uniform, so both strips receive about the same number of points. In the middle nearly all are kept, at the side about half.
+:::
+
+## Why It Works
+
+Take the discrete case; for densities replace sums by integrals.
+
+**1. One proposal.** Given $Y=y$, we accept with probability $\P\Big(U<\dfrac{f(y)}{c\,g(y)}\Big)=\dfrac{f(y)}{c\,g(y)}$.
+
+**2. Any proposal.** Average over $y$:
+$$\P(\text{accept})=\sum_y \frac{f(y)}{c\,g(y)}\;g(y)=\frac1c\sum_y f(y)=\frac1c .$$
+
+**3. Bayes' theorem.** The distribution of an **accepted** value is
+$$
+\P(Y=k\mid\text{accept})=\frac{\P(\text{accept}\mid Y=k)\,g(k)}{\P(\text{accept})}=\frac{\dfrac{f(k)}{c\,g(k)}\,g(k)}{1/c}=f(k).
+$$
+
+::: question
+Where did we use the condition $f(t)\le c\,g(t)$?
+:::
+
+::: notes
+- In step 1: P(U < a) = a only for a between 0 and 1.
+- Bayes' theorem was reviewed in Lectures 2 and 3.
+- Exercise 3.6 asks for the proof in the continuous case. It is a good exercise for MSSC 5750 students.
+:::
+
+## The Cost: On Average $c$ Tries per Value
+
+Each try succeeds with probability $1/c$. The number of tries per value is geometric with mean $c$.
+
+```{r}
+#| label: ar-cost
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.26
+#| out-width: 92%
+par(mfrow = c(1, 3), mar = c(4.5, 1, 3, 1))
+for (cc in c(6, 1.5, 1.2)) {
+  plot(NULL, xlim = c(0, 1), ylim = c(0, if (cc == 6) 6.4 else 1.75), xlab = "t", ylab = "", yaxt = "n", cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.9,
+       main = c("6" = "c = 6: works, but wasteful", "1.5" = "c = 1.5: the best choice", "1.2" = "c = 1.2: WRONG")[as.character(cc)])
+  rect(0, 0, 1, cc, col = "#e3641433", border = NA); polygon(tt, f(tt), col = sky, border = NA); lines(tt, f(tt), lwd = 5, col = navy)
+  segments(0, cc, 1, cc, lwd = 5, lty = 2, col = orange)
+  text(.5, if (cc == 6) 4 else .5, if (cc == 6) "5 of 6 points are wasted" else if (cc == 1.5) "1 of 3 is wasted" else "the top of f is cut off", cex = 1.8)
+}
+```
+
+- Area under $f$: 1. Area under $c\,g$: $c$. The best constant is $c=\max_t f(t)/g(t)$, and $n$ values need about $c\,n$ tries.
+
+::: danger
+If $c$ is too small, R gives no error message. The sample just comes from a wrong distribution.
+:::
+
+::: notes
+- Here the geometric distribution counts all tries, including the last one, which is accepted. R's rgeom() counts only the failures, with mean c - 1.
+- f(t) = 6t(1 - t) has its maximum 1.5 at t = 1/2.
+- Ask: can c be smaller than 1? No, because both f and g have area 1. c = 1 means g = f.
+- In high dimensions the best c is often huge, and the method becomes useless. That is one reason for the methods in later courses.
+:::
 
 ## Example 3.7: Beta(2, 2) by Acceptance-Rejection
 
-$f(x) = 6x(1-x)$, $0<x<1$. Take $g = $ Uniform(0,1); then $f(x)/g(x)\le 6$, so $c = 6$ works (the optimal $c$ is $1.5$). Accept $x$ if
-
-$$
-\frac{f(x)}{cg(x)} = \frac{6x(1-x)}{6(1)} = x(1-x) > u.
-$$
+$f(x)=6x(1-x)$ on $(0,1)$ and $g(x)=1$, the Uniform(0,1) density. The textbook takes $c=6$, so $f(x)/\{c\,g(x)\}=x(1-x)$. We accept $x$ if $x(1-x)>u$.
 
 ```{r}
+n <- 1000
+k <- 0; j <- 0                 # k counts accepted values, j counts iterations
+y <- numeric(n)
 set.seed(4750)
-n <- 1000; k <- 0; j <- 0; y <- numeric(n)
 while (k < n) {
   u <- runif(1)
   j <- j + 1
-  x <- runif(1)                 # random variate from g
-  if (x * (1 - x) > u) {        # we accept x
-    k <- k + 1
-    y[k] <- x
-  }
+  x <- runif(1)                # random variate from g
+  if (x * (1 - x) > u) { k <- k + 1; y[k] <- x }       # we accept x
 }
-j                               # iterations: expect about c * n = 6000
+c(iterations = j, expected = 6 * n)
 ```
 
-## Checking the Sample
+::: question
+How does the `if` line change for the best constant $c=1.5$? How many iterations do you expect then?
+:::
+
+::: notes
+- With c = 1.5: 6x(1 - x)/1.5 = 4x(1 - x) > u. Expected iterations 1500, one quarter of the work.
+- Each iteration needs two uniform numbers, so c = 6 costs about 12000 random numbers for 1000 values.
+:::
+
+## Example 3.7: Check the Sample
 
 ```{r}
-#| fig-asp: 0.38
 p <- seq(.1, .9, .1)
-Qhat <- quantile(y, p)                 # quantiles of the sample
-Q <- qbeta(p, 2, 2)                    # theoretical quantiles
-se <- sqrt(p * (1 - p) / (n * dbeta(Q, 2, 2)^2))
+Qhat <- quantile(y, p)                                # quantiles of sample
+Q <- qbeta(p, 2, 2)                                   # theoretical quantiles
+se <- sqrt(p * (1 - p) / (n * dbeta(Q, 2, 2)^2))      # se of a sample quantile
 round(rbind(Qhat, Q, se), 3)
-hist(y, prob = TRUE, breaks = 30, col = "#FFCC00", main = "Beta(2,2) by acceptance-rejection")
-curve(dbeta(x, 2, 2), add = TRUE, lwd = 3, col = "#003366")
 ```
 
-## A Vectorized Acceptance-Rejection
-
 ```{r}
-rAR <- function(n, f, rg, dg, c) {
-  out <- numeric(0); tries <- 0
-  while (length(out) < n) {
-    m <- ceiling(1.2 * c * (n - length(out)))      # propose in batches
-    y <- rg(m); u <- runif(m); tries <- tries + m
-    out <- c(out, y[u < f(y) / (c * dg(y))])
-  }
-  structure(out[1:n], acceptance = n / tries)
-}
-set.seed(4750)
-z <- rAR(1e4, f = function(x) 6 * x * (1 - x), rg = runif, dg = dunif, c = 1.5)
-attr(z, "acceptance")             # close to 1/c = 0.667
-```
-
-::: your-turn
-Use acceptance-rejection with a **Cauchy** proposal to generate standard normal variates. What is the smallest valid $c$?
-:::
-
-# Lecture B: Transformations, Mixtures, Multivariate {#part-b}
-
-## Transformation Methods
-
-Many distributions are related by transformations:
-
-1. $Z\sim N(0,1)\Rightarrow V = Z^2\sim\chi^2(1)$.
-2. $U\sim\chi^2(m)$, $V\sim\chi^2(n)$ independent $\Rightarrow F = \dfrac{U/m}{V/n}\sim F(m,n)$.
-3. $Z\sim N(0,1)$, $V\sim\chi^2(n)$ independent $\Rightarrow T = \dfrac{Z}{\sqrt{V/n}}\sim t(n)$.
-4. $U, V\iid$ Uniform(0,1) $\Rightarrow$ (**Box-Muller**)
-$$
-Z_1 = \sqrt{-2\log U}\cos(2\pi V),\quad Z_2 = \sqrt{-2\log U}\sin(2\pi V)\ \ \iid N(0,1).
-$$
-5. $U\sim\text{Gamma}(r,\lambda)$, $V\sim\text{Gamma}(s,\lambda)$ independent $\Rightarrow X = \dfrac{U}{U+V}\sim\text{Beta}(r,s)$.
-
-## Box-Muller
-
-```{r}
-#| fig-asp: 0.38
-set.seed(4750); n <- 5000
-u <- runif(n); v <- runif(n)
-z1 <- sqrt(-2 * log(u)) * cos(2 * pi * v)
-z2 <- sqrt(-2 * log(u)) * sin(2 * pi * v)
-c(mean(z1), sd(z1), cor(z1, z2))
-par(mfrow = c(1, 2))
-qqnorm(z1, pch = "."); qqline(z1, col = 2, lwd = 2)
-plot(z1, z2, pch = 20, col = "#00336640", asp = 1)
-```
-
-## Example 3.8: Beta from Gammas
-
-```{r}
-#| fig-asp: 0.35
-set.seed(4750); n <- 1000; a <- 3; b <- 2
-u <- rgamma(n, shape = a, rate = 1)
-v <- rgamma(n, shape = b, rate = 1)
-x <- u / (u + v)
-q <- qbeta(ppoints(n), a, b)
-qqplot(q, x, cex = 0.5, xlab = "Beta(3, 2)", ylab = "Sample", main = "QQ plot: U/(U+V)")
-abline(0, 1, col = "red", lwd = 2)
-```
-
-## Example 3.9: Logarithmic Distribution, Version 2
-
-If $U, V\iid$ Uniform(0,1), then $X = \left\lfloor 1 + \dfrac{\log V}{\log\big(1-(1-\theta)^U\big)}\right\rfloor\sim$ Logarithmic($\theta$).
-
-```{r}
-set.seed(4750); n <- 1000; theta <- 0.5
-u <- runif(n); v <- runif(n)
-x <- floor(1 + log(v) / log(1 - (1 - theta)^u))
-k <- 1:max(x)
-p <- -1 / log(1 - theta) * theta^k / k
-round(rbind(observed = table(factor(x, levels = k)) / n, theory = p), 3)
-```
-
-- Fully vectorized: no loops, no stored cdf. Much faster than Example 3.6.
-
-## Example 3.10: Chi-square as a Sum of Squares
-
-$\chi^2(\nu)$ = sum of $\nu$ squared iid $N(0,1)$. Fill an $n\times\nu$ matrix with $n\nu$ normals and take row sums of squares.
-
-```{r}
-set.seed(4750); n <- 1000; nu <- 2
-X <- matrix(rnorm(n * nu), n, nu)^2       # matrix of squared normals
-y <- rowSums(X)                           # sum the squared normals across each row
-c(mean = mean(y), mean_theory = nu, E_y2 = mean(y^2), E_y2_theory = 2 * nu + nu^2)
-```
-
-::: tip
-`rowSums()` and `colSums()` are much faster than `apply(X, 1, sum)` (we benchmark this in Ch 15).
-:::
-
-## Sums (Convolutions) and Mixtures
-
-- **Convolution:** $S = X_1 + \cdots + X_n$ for independent $X_j$; e.g. $\chi^2(\nu)$, Gamma$(n,\lambda)$ = sum of exponentials, NegBin$(r,p)$ = sum of geometrics.
-- **Mixture:** $F_X(x) = \sum_i \theta_i F_{X_i}(x)$ with $\theta_i > 0$, $\sum\theta_i = 1$ (discrete mixture), or $F_X(x) = \int F_{X\mid Y=y}(x) f_Y(y)\,dy$ (continuous mixture).
-
-::: alert
-A convolution adds the **random variables**; a mixture averages the **distributions**. To generate a mixture: first draw the component label, then draw from that component.
-:::
-
-## Example 3.11: Convolution vs. Mixture
-
-$X_1\sim\text{Gamma}(2,2)$, $X_2\sim\text{Gamma}(2,4)$; compare $S = X_1 + X_2$ with $F_X = 0.5F_{X_1} + 0.5F_{X_2}$.
-
-```{r}
-#| fig-asp: 0.36
-set.seed(4750); n <- 1000
-x1 <- rgamma(n, 2, 2); x2 <- rgamma(n, 2, 4)
-s <- x1 + x2                                  # the convolution
-u <- runif(n); k <- as.integer(u > 0.5)       # vector of 0's and 1's
-x <- k * x1 + (1 - k) * x2                    # the mixture
-par(mfrow = c(1, 2))
-hist(s, prob = TRUE, breaks = 30, col = "#88A0C8", main = "Convolution")
-hist(x, prob = TRUE, breaks = 30, col = "#FFCC00", main = "Mixture")
-curve(0.5 * dgamma(x, 2, 2) + 0.5 * dgamma(x, 2, 4), add = TRUE, lwd = 3)
-```
-
-## Examples 3.12 - 3.14: Mixture of Several Gammas
-
-$F_X = \sum_{j=1}^5\theta_jF_{X_j}$, $X_j\sim\text{Gamma}(r = 3, \lambda_j = 1/j)$, $\theta_j = j/15$.
-
-```{r}
-#| fig-asp: 0.36
-set.seed(4750); n <- 5000
-k <- sample(1:5, size = n, replace = TRUE, prob = (1:5) / 15)   # component labels
-rate <- 1 / k
-x <- rgamma(n, shape = 3, rate = rate)
-f <- function(x) sapply(x, function(xi) sum((1:5) / 15 * dgamma(xi, 3, 1 / (1:5))))
-hist(x, prob = TRUE, breaks = 60, col = "#FFCC00", main = "Mixture of 5 gammas", xlim = c(0, 40))
-for (j in 1:5) curve(dgamma(x, 3, 1 / j), add = TRUE, col = "gray50", lty = 2)
-curve(f(x), add = TRUE, lwd = 3, col = "#003366")
-```
-
-## Example 3.15: Poisson-Gamma Mixture
-
-If $X\mid\Lambda = \lambda\sim\text{Poisson}(\lambda)$ and $\Lambda\sim\text{Gamma}(r,\beta)$, then $X\sim\text{NegBin}(r, p = \beta/(1+\beta))$.
-
-```{r}
-set.seed(4750); n <- 1000; r <- 4; beta <- 3
-lambda <- rgamma(n, r, beta)          # lambda is random
-x <- rpois(n, lambda)                 # the mixture
-mix <- tabulate(x + 1) / n
-negbin <- round(dnbinom(0:max(x), r, beta / (1 + beta)), 3)
-se <- sqrt(negbin * (1 - negbin) / n)
-round(rbind(mix, negbin, se), 3)
-```
-
-# Multivariate Distributions
-
-## Generating Multivariate Normal Vectors
-
-If $\bZ\sim N_d(\mathbf 0,\bI_d)$ and $\bSigma = \mathbf C\mathbf C^\T$, then $\bX = \mathbf C\bZ + \bmu\sim N_d(\bmu,\bSigma)$. For a matrix of $n$ rows:
-
-$$
-\bX = \bZ\,\mathbf Q + \mathbf J\bmu^\T,\qquad \mathbf Q^\T\mathbf Q = \bSigma.
-$$
-
-Three factorizations of $\bSigma$:
-
-```{r}
+#| label: ex37-hist
 #| echo: false
-fac <- data.frame(Method = c("Spectral (Ex 3.16)", "SVD (Ex 3.17)", "Choleski (Ex 3.18)"),
-                  Factorization = c("Σ = P Λ Pᵀ,  Q = P Λ^½ Pᵀ", "Σ = U D Vᵀ,  Q = U D^½ Vᵀ", "Σ = Qᵀ Q,  Q upper triangular"),
-                  R = c("`eigen()`", "`svd()`", "`chol()`"))
-knitr::kable(fac)
-```
-
-## Examples 3.16 - 3.18: Three Generators
-
-```{r}
-rmvn.eigen <- function(n, mu, Sigma) {
-  d <- length(mu); ev <- eigen(Sigma, symmetric = TRUE)
-  Q <- ev$vectors %*% diag(sqrt(ev$values)) %*% t(ev$vectors)
-  Z <- matrix(rnorm(n * d), nrow = n, ncol = d)
-  Z %*% Q + matrix(mu, n, d, byrow = TRUE)
-}
-rmvn.svd <- function(n, mu, Sigma) {
-  d <- length(mu); S <- svd(Sigma)
-  Q <- S$u %*% diag(sqrt(S$d)) %*% t(S$v)
-  Z <- matrix(rnorm(n * d), nrow = n, ncol = d)
-  Z %*% Q + matrix(mu, n, d, byrow = TRUE)
-}
-rmvn.Choleski <- function(n, mu, Sigma) {
-  d <- length(mu); Q <- chol(Sigma)       # Choleski factorization of Sigma
-  Z <- matrix(rnorm(n * d), nrow = n, ncol = d)
-  Z %*% Q + matrix(mu, n, d, byrow = TRUE)
-}
-mu <- c(0, 1, 2); Sigma <- matrix(c(1, -.5, .5, -.5, 1, -.5, .5, -.5, 1), 3)
-set.seed(4750); X <- rmvn.Choleski(5000, mu, Sigma)
-round(colMeans(X), 2); round(cor(X), 2)
-```
-
-## Example 3.19: Comparing Performance
-
-```{r}
-set.seed(100); n <- 100; d <- 30; N <- 2000
-mu <- numeric(d); Sigma <- cov(matrix(rnorm(n * d), n, d))   # a 30 x 30 covariance
-timing <- rbind(
-  eigen    = system.time(for (i in 1:N) rmvn.eigen(n, mu, Sigma))[1:3],
-  svd      = system.time(for (i in 1:N) rmvn.svd(n, mu, Sigma))[1:3],
-  Choleski = system.time(for (i in 1:N) rmvn.Choleski(n, mu, Sigma))[1:3],
-  MASS     = system.time(for (i in 1:N) MASS::mvrnorm(n, mu, Sigma))[1:3])
-timing
+#| fig-width: 14
+#| fig-asp: 0.27
+#| out-width: 76%
+par(mar = c(4.5, 1, 2.6, 1), mfrow = c(1, 2)); xx <- seq(0, 1, .01)
+hist(y, prob = TRUE, breaks = 25, col = sky, border = "white", main = "Histogram and Beta(2, 2) density", xlab = "y", ylab = "", yaxt = "n", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6); lines(xx, dbeta(xx, 2, 2), lwd = 5, col = navy)
+qqplot(qbeta(ppoints(n), 2, 2), y, xlab = "Beta(2, 2) quantiles", ylab = "", pch = 16, col = "#00336688", main = "QQ plot: sample against theory", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6); abline(0, 1, lwd = 4, col = orange)
 ```
 
 ::: notes
-- Choleski is usually fastest. MASS::mvrnorm uses the eigen decomposition (and handles positive semi-definite Sigma). mvtnorm::rmvnorm offers all three.
+- Read one column: at 50% the theory says 0.5, and the sample quantile should be within about 0.02 (two standard errors).
+- The formula for the standard error of a sample quantile is from Chapter 2 of the textbook. It is large where the density is small.
+- Neighboring quantiles move together, so several of them can be off in the same direction.
+- The QQ plot should follow the line. With 1000 values the ends are a little rough.
 :::
 
-## Example 3.20: Multivariate Normal Location Mixture
+## Group Activity: One Distribution, Two Generators
 
-$p N_d(\bmu_1,\bSigma) + (1-p)N_d(\bmu_2,\bSigma)$ with $\bmu_1 = \mathbf 0$, $\bmu_2 = (2,\dots,2)$, $\bSigma = \bI$, $p = 0.5$.
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: a **die roller**, a **digit reader**, a **recorder**. Party size $y$ at a pizza place:
+
+:::: {.columns}
+::: {.column width="55%"}
+::: midi
+| Party size $y$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| Probability $f(y)$ | .10 | .25 | .20 | .25 | .15 | .05 |
+| **Inverse:** two digits | 00-09 | 10-34 | ? | ? | ? | ? |
+| **Accept** if digit < | 4 | ? | ? | ? | ? | ? |
+:::
+
+No die? Use `sample(1:6, 1)`.
+:::
+::: {.column width="45%"}
+::: midi
+```{r}
+#| label: digits
+#| echo: false
+#| comment: ""
+set.seed(4756)
+dg <- matrix(sample(0:9, 300, replace = TRUE), 10)
+five <- function(v) paste(tapply(v, rep(1:6, each = 5), paste, collapse = ""), collapse = " ")
+cat(sprintf("%2d  %s", 1:10, apply(dg, 1, five)), sep = "\n")
+```
+:::
+:::
+::::
+
+1. **Inverse transform.** Fill in its row. Read **two digits** per value from your group's line: **10** values.
+2. **Acceptance-rejection.** Roll the die for a proposal $y$, so $g(y)=\frac16$. Find $c$ and complete the "Accept" row: accept $y$ if the next **single digit** is below $10\,f(y)/(c\,g(y))$.
+3. Continue with the next digits (then the next line) until **10** values are accepted. Count the **tries**.
+4. On the board: your 20 party sizes and your number of tries.
+:::
+
+::: notes
+- Give each group a number from 1 to 10 before the timer starts. The group begins in the digit line with this number.
+- Minute 0 to 3: the table. Minute 3 to 5: ten values by inverse transform (20 digits). Minute 5 to 9: acceptance-rejection. Minute 9: board.
+- c = max f/g = 0.25 / (1/6) = 1.5. The acceptance probability is f(y)/0.25.
+- Inverse row: 00-09, 10-34, 35-54, 55-79, 80-94, 95-99. Accept row: 4, 10, 8, 10, 6, 2. A 10 means always accept.
+- Common mistakes: rolling again but keeping the old digit; counting only the accepted tries; using "digit <= 4" (that is five digits, not four).
+- Expected number of tries for ten values: 15. Between 11 and 20 is common.
+- Works for pairs: one person rolls and reads, one records.
+:::
+
+## Checking the Activity
 
 ```{r}
-#| fig-asp: 0.45
-loc.mix <- function(n, p, mu1, mu2, Sigma) {
-  n1 <- rbinom(1, size = n, prob = p); n2 <- n - n1
-  x <- rbind(MASS::mvrnorm(n1, mu1, Sigma), MASS::mvrnorm(n2, mu2, Sigma))
-  x[sample(1:n), ]                 # mix them
-}
+f <- c(.10, .25, .20, .25, .15, .05); n <- 10000
 set.seed(4750)
-x <- loc.mix(1000, .5, rep(0, 4), rep(2, 4), diag(4))
-par(mfrow = c(1, 4))
-for (i in 1:4) hist(x[, i], prob = TRUE, breaks = 30, main = paste0("X", i), col = "#FFCC00", xlab = "")
+u <- runif(n)
+inverse <- sapply(u, function(ui) sum(ui > cumsum(f)) + 1)   # inverse transform
+y <- sample(1:6, 1.5 * n, replace = TRUE)                    # rolls of the die
+u <- runif(1.5 * n)
+accepted <- y[u < f[y] / (1.5 / 6)]                          # accept or reject
+round(rbind(f, inverse = tabulate(inverse) / n,
+            accept.reject = tabulate(accepted) / length(accepted)), 3)
 ```
 
-## Example 3.21: Uniform on the Sphere
+- Same distribution, different cost. The inverse transform uses **one** random number per value. Acceptance-rejection uses two per **try**, and it accepted `r round(100 * length(accepted) / length(y), 1)`% of the tries ($1/c=66.7\%$).
 
-If $\bZ\sim N_d(\mathbf 0,\bI_d)$, then $\bZ/\|\bZ\|$ is uniformly distributed on the unit sphere $S^{d-1}$.
+::: question
+A pizza place in another city has $f(1)=0.60$ and the rest spread out. Is the die still a good proposal?
+:::
+
+::: notes
+- Pool the values from the board: 20 values per group. The pooled frequencies are close to f, but with an se of about 0.04 for 100 values.
+- Compare the class average of the tries with 15.
+- Answer: then c = 0.6 * 6 = 3.6, so on average 3.6 tries per value. A good proposal has the shape of the target.
+:::
+
+## Acceptance-Rejection as a Function
 
 ```{r}
-#| fig-asp: 0.45
-runif.sphere <- function(n, d) {
-  M <- matrix(rnorm(n * d), nrow = n, ncol = d)
-  L <- function(x) sqrt(sum(x * x))      # length of a vector
-  M / apply(M, 1, L)
+accept.reject <- function(n, f, rg, dg, c) {
+  x <- numeric(0); tried <- 0; m <- ceiling(c * n)
+  while (length(x) < n) {
+    y <- rg(m); u <- runif(m)                 # propose many values at once
+    x <- c(x, y[u < f(y) / (c * dg(y))])
+    tried <- tried + m
+  }
+  list(x = x[1:n], rate = length(x) / tried)
 }
-set.seed(4750)
-par(mfrow = c(1, 2))
-X <- runif.sphere(200, 2); plot(X, asp = 1, pch = 19, cex = .6, col = "#003366", main = "d = 2")
-X <- runif.sphere(2000, 3)
-scatterplot <- function(X) {                     # a rotated 2-d view of the 3-d points
-  R <- qr.Q(qr(matrix(c(1, 2, 3, 0, 1, -1, 1, 0, 0), 3)))
-  P <- X %*% R; plot(P[, 1:2], asp = 1, pch = 20, cex = .5, col = ifelse(P[, 3] > 0, "#C2185B", "gray70"),
-                     main = "d = 3 (front hemisphere in pink)")
-}
-scatterplot(X)
+set.seed(4750); beta22 <- function(x) 6 * x * (1 - x)
+sapply(c(6, 1.5), function(cc) accept.reject(1e4, beta22, runif, dunif, cc)$rate)
 ```
 
-## Python Supplement: Generators in `numpy`
+- **No loop over single values**: R works on whole vectors, so this is much faster than Example 3.7.
+- The arguments are functions: the density `f`, a generator `rg` and a density `dg` for the proposal.
 
-```{.python}
+::: notes
+- To read at home. The two rates should be close to 1/6 and 2/3.
+- Inside the function, c is a number and c(x, ...) is still the function that combines vectors. R looks for a function when a name is followed by parentheses.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. $X$ has cdf $F(x)=x^2/4$ for $0<x<2$. Which $x$ belongs to $u=0.36$? Write one line of R that generates 100 values.
+2. $X$ is 1, 2, 3 with probabilities 0.2, 0.5, 0.3. Which values do $u=0.05$, $u=0.71$ and $u=0.20$ give with the inverse transform?
+3. Target $f(x)=2x$ on $(0,1)$, proposal Uniform(0,1). What is the best $c$, when do you accept, and how many tries do you expect for 500 values?
+:::
+
+::: grad
+4. Target $N(0,1)$, proposal standard Cauchy with $g(x)=\dfrac{1}{\pi(1+x^2)}$. Find the best $c$. Why does it not work the other way around, with a Cauchy target and a normal proposal?
+:::
+
+::: notes
+- 1: u = x^2/4 gives x = 2 sqrt(u) = 1.2; 2 * sqrt(runif(100)).
+- 2: F is 0.2, 0.7, 1. So 1, 3 and 1 (u = 0.20 is not larger than F(1) = 0.20).
+- 3: c = 2; accept if u < 2x/2 = x; 1000 tries.
+- 4: f/g = sqrt(pi/2) (1 + x^2) exp(-x^2/2). The derivative is zero at x = 0, 1, -1; the maximum is at 1 and -1: c = sqrt(2 pi / e), about 1.52. The other way around, g/f is unbounded because the normal tails are too light, so no c exists.
+:::
+
+## Into the Package: `CompStat` 0.0.6
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `r_inverse(n, qf, ...)`: inverse transform for any quantile function
+- `r_discrete(n, x, p)`: inverse transform for a finite distribution
+- `r_logarithmic(n, theta)`: the fast version from Lecture 7
+- `accept_reject(n, target, r_prop, d_prop, c)`: values, number of tries and acceptance rate
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+set.seed(4750)
+b <- accept_reject(1000, target = function(x) 6 * x * (1 - x),
+                   r_prop = runif, d_prop = dunif, c = 1.5)
+c(b$tried, b$rate)
+```
+
+- `accept_reject()` stops with an error if a proposal shows that $c$ is too small. Our own version did not notice.
+
+## The Same Idea in Python
+
+::: midi
+```python
 import numpy as np
-rng = np.random.default_rng(4750)
-u = rng.uniform(size=5000)
-x = -np.log(u) / 2                                   # inverse transform: Exp(rate = 2)
-Sigma = np.array([[1, .8], [.8, 1]])
-Z = rng.standard_normal((5000, 2))
-X = Z @ np.linalg.cholesky(Sigma).T                   # Choleski: rows ~ N(0, Sigma)
-print(x.mean(), np.cov(X, rowvar=False))
+
+rng = np.random.default_rng(4750)               # the generator is an object
+# inverse transform, continuous: exponential with mean 5
+x = -5 * np.log(1 - rng.uniform(size=10_000))
+# inverse transform, discrete: index of the first F(x_i) >= u
+f = np.array([.10, .25, .20, .25, .15, .05])
+party = np.searchsorted(np.cumsum(f), rng.uniform(size=10_000)) + 1
+# acceptance-rejection: Beta(2, 2) with uniform proposals and c = 1.5
+y, u = rng.uniform(size=15_000), rng.uniform(size=15_000)
+beta22 = y[u < 6 * y * (1 - y) / 1.5]
+
+print(x.mean(), np.bincount(party)[1:] / 10_000, len(beta22) / 15_000)
 ```
+:::
+
+- NumPy uses a different generator (PCG64), so the same seed gives different numbers than R. Full script: `python/06-rv-gen.py`.
 
 ## Summary
 
-::: instructions
-- **Inverse transform:** $X = F^{-1}(U)$; discrete: $x_i$ with $F(x_{i-1}) < u\le F(x_i)$.
-- **Acceptance-rejection:** propose from $g$, accept with probability $f/(cg)$; expected $c$ proposals per variate.
-- **Transformations:** Box-Muller, $\chi^2$, $t$, $F$, beta from gammas.
-- **Sums vs. mixtures:** add random variables vs. average distributions.
-- **Multivariate normal:** $\bZ\mathbf Q + \bmu$ with spectral, SVD, or Choleski factor; normalize normals for the sphere.
-- Always **validate** a generator: histogram + density, QQ-plot, moments, frequency tables with SEs.
+- **Pseudo-random numbers** are computed. Fix the seed once, before you see the results.
+- **Inverse transform:** $x=F^{-1}(u)$. In the discrete case, count the steps of $F$ below $u$.
+- **Acceptance-rejection:** propose from $g$, accept with probability $f/(c\,g)$. It costs $c$ tries per value, so choose $g$ close to $f$ and $c$ as small as possible.
+- **Always check:** histogram and density, quantiles, or a table of $\hat p$, $p$ and se.
+
+::: prep
+**Transformations, mixtures and multivariate generators (Lecture 7).** Read Rizzo, Sections 3.4 and 3.5 up to Example 3.11, and the algorithm in Section 3.6.1. Be ready to answer (details on the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html)):
+
+1. $X_1\sim N(0,1)$ and $X_2\sim N(3,1)$ are independent. What is the distribution of $X_1+X_2$? Is the 50% **mixture** of the two also normal?
+2. You can generate only $N(0,1)$ values. How do you get one value from a $\chi^2$ distribution with 2 degrees of freedom?
 :::

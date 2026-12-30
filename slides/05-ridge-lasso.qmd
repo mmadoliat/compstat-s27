@@ -1,0 +1,830 @@
+---
+title: "Ridge Regression and the Lasso 🪢"
+subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/compstat-s27](https://mmadoliat.github.io/compstat-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/05-ridge-lasso/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 5: Ridge Regression and the Lasso
+
+<h2> Why a biased estimate can predict better </h2>
+<h2> Ridge regression: a formula with one extra term </h2>
+<h2> The lasso: coefficients that become exactly zero </h2>
+<h2> Choosing $\lambda$ by cross-validation </h2>
+
+::: midi
+Source: Section 6.2 of [*An Introduction to Statistical Learning*](https://www.statlearning.com/)
+:::
+
+::: notes
+- Source: our 2025 slides, which follow Section 6.2 of *An Introduction to Statistical Learning*, free PDF at <https://www.statlearning.com/>. The code from scratch (ridge in one line, the lasso by coordinate descent) is ours.
+- Pacing (75 min, Tuesday): **Quiz 2 ~10** | opening and goals ~5 | why biased can be better ~4 | ridge: definition, code, paths, scaling ~10 | lasso and the geometry animation ~8 | soft-thresholding ~4 | group activity and check ~14 | coordinate descent with animation ~6 | paths and `glmnet` ~4 | cross-validation and chosen models ~6 | loss + penalty, wrap-up ~4.
+- To read at home, not in the plan: "Bias and Variance for the Cars", "What the Lasso Does Not Promise", "Quiz Practice".
+- If time is short, also skip the coordinate descent animation. Do not skip the activity.
+- Data: the 2025 slides used the Credit data of the `ISLR2` package. Here we use `mtcars`, which every R installation has. For Credit, replace the first line of "Ridge Regression From Scratch" by `X <- model.matrix(Balance ~ ., ISLR2::Credit)[, -1]; y <- ISLR2::Credit$Balance; n <- nrow(X)`, and use the names Income, Limit, Rating and StudentYes for the colored curves (`hl`).
+:::
+
+```{r}
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
+```
+
+## Ten Predictors, Not One Significant
+
+Fuel economy (`mpg`) of 32 cars and ten other measurements (`mtcars`, comes with R).
+
+```{r}
+fit <- summary(lm(mpg ~ ., data = mtcars))
+round(t(fit$coefficients[-1, c("Estimate", "Pr(>|t|)")]), 2)
+c(R2 = fit$r.squared, fit$fstatistic)
+```
+
+- Together the ten predictors explain `r round(100 * fit$r.squared)`% of the variation ($F$ test: $p<0.0001$). But **no** single $p$-value is below 0.05.
+- The estimate for `disp` says: more displacement, better mileage, all else equal. With $p=$ `r round(fit$coefficients["disp", 4], 2)` this may be nothing but noise.
+
+::: question
+Which of the ten predictors would **you** keep? Write down your list, and the number of predictors in it.
+:::
+
+::: notes
+- Units: wt in 1000 lb, disp in cubic inches, hp horsepower, qsec quarter mile time, am = 1 manual, vs = 1 straight engine.
+- The reason is collinearity: weight, displacement, horsepower and cylinders all say "big car". The variance inflation factor of disp is 21.6 (last lecture).
+- Collect the lists. Most have 2 to 4 predictors, nearly always wt. At the end we compare them with the list of the lasso.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. explain with **bias and variance** why shrinking coefficients can help;
+2. compute **ridge** estimates from a formula, and say why we **standardize** first;
+3. explain with a **picture** why the lasso sets coefficients to exactly zero;
+4. do **soft-thresholding** by hand, and program the **lasso** with it;
+5. choose $\lambda$ by **cross-validation**.
+
+::: alert
+Last time: keep a predictor or drop it. Today: keep them all, but put a **price** on large coefficients.
+:::
+
+## Why Could a Biased Estimate Be Better?
+
+:::: {.columns}
+::: {.column width="50%"}
+An unbiased estimate $\hat\theta$ has variance $\sigma^2$. **Shrink** it: use $c\,\hat\theta$ with $0\le c\le1$. Then (Lecture 3)
+
+$$\mse(c\,\hat\theta)=\underbrace{c^2\sigma^2}_{\text{variance}}+\underbrace{(1-c)^2\theta^2}_{\text{bias}^2}.$$
+
+- Move left from $c=1$: the variance falls **fast**, the squared bias starts **flat**.
+- So a little shrinkage always helps.
+- Best: $c=\dfrac{\theta^2}{\theta^2+\sigma^2}$. It depends on the unknown $\theta$.
+
+::: question
+When does shrinking help a lot: for precise or for noisy estimates?
+:::
+:::
+::: {.column width="50%"}
+```{r}
+#| label: shrink-mse
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.8
+par(mar = c(5, 5, 3, 1)); cc <- seq(0, 1, .01); th <- 1; s2 <- 1
+plot(cc, cc^2 * s2 + (1 - cc)^2 * th^2, type = "l", lwd = 7, col = navy, ylim = c(0, 1.05), xlab = "c", ylab = "", main = expression(paste("Example: ", theta == 1, ", ", sigma == 1)), cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.7)
+lines(cc, cc^2 * s2, lwd = 5, col = orange); lines(cc, (1 - cc)^2 * th^2, lwd = 5, col = gold); points(.5, .5, pch = 19, cex = 3, col = navy)
+legend(.28, 1.06, c("MSE", expression(bias^2), "variance"), col = c(navy, gold, orange), lwd = 6, cex = 1.6, bty = "n")
+```
+:::
+::::
+
+::: notes
+- Answer: for noisy estimates. If sigma^2 is large compared with theta^2, the best c is close to 0. The coefficients of mtcars are such noisy estimates.
+- The derivative at c = 1 is 2 sigma^2 > 0, so moving left from 1 lowers the MSE. This argument needs no normal distribution.
+- Ridge regression does this for all coefficients at the same time.
+:::
+
+## Ridge Regression
+
+Least squares minimizes the RSS. Ridge regression adds a **shrinkage penalty**:
+
+$$
+\hat{\bbeta}^R_\lambda=\argmin_{\bbeta}\ \sum_{i=1}^n\Big(y_i-\beta_0-\sum_{j=1}^p\beta_jx_{ij}\Big)^2+\lambda\sum_{j=1}^p\beta_j^2=\text{RSS}+\lambda\,\|\bbeta\|_2^2 .
+$$
+
+- $\lambda\ge0$ is the **tuning parameter**. $\lambda=0$: least squares. $\lambda\to\infty$: all slopes go to 0.
+- The intercept is **not** penalized. With centered predictors $\hat\beta_0=\bar y$, so we center $\by$ and forget it.
+
+The gradient $-2\bX^\T(\by-\bX\bbeta)+2\lambda\bbeta$ is zero if
+
+$$
+(\bX^\T\bX+\lambda\bI)\,\hat{\bbeta}=\bX^\T\by .
+$$
+
+::: fact
+For $\lambda>0$ the matrix $\bX^\T\bX+\lambda\bI$ is **always** invertible, even with collinear predictors or $p>n$.
+:::
+
+::: notes
+- Derive the normal equations of last time on the board and add the penalty term in a second color.
+- Why invertible: v'(X'X + lambda I)v = |Xv|^2 + lambda |v|^2 > 0 for every v that is not zero.
+- The name: the matrix gets a "ridge" on its diagonal (Hoerl and Kennard, 1970).
+:::
+
+## Ridge Regression From Scratch
+
+```{r}
+X <- as.matrix(mtcars[, -1]); y <- mtcars$mpg; n <- nrow(X)
+sd.n <- function(x) sqrt(mean((x - mean(x))^2))        # divisor n, as in our formulas
+Xs <- scale(X, scale = apply(X, 2, sd.n))              # mean 0, standard deviation 1
+yc <- y - mean(y)
+ridge <- function(X, y, lambda)
+  drop(solve(crossprod(X) + lambda * diag(ncol(X)), crossprod(X, y)))
+B <- sapply(c(0, 10, 100, 1000), function(l) ridge(Xs, yc, l))
+dimnames(B) <- list(colnames(X), paste0("lambda=", c(0, 10, 100, 1000)))
+round(t(B), 2)
+```
+
+- `disp` starts with a positive sign that was hardly more than noise. With a small penalty it becomes **negative**, like its correlation with `mpg`.
+
+::: question
+Do the coefficients become **exactly** zero for some large $\lambda$?
+:::
+
+::: notes
+- Standardized coefficients: the change in mpg when the predictor goes up by one standard deviation.
+- Answer: no. They approach zero but, apart from a possible crossing, no ridge coefficient is exactly zero. Let them look at the row for 1000.
+- We solve a linear system and do not invert. The matrix is well conditioned because of lambda, so the normal equations are fine here.
+:::
+
+## Ridge Coefficient Paths
+
+```{r}
+#| label: ridge-paths
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.36
+#| out-width: 94%
+lams <- 10^seq(-2, 4, length = 100); BR <- sapply(lams, function(l) ridge(Xs, yc, l))
+hl <- c(cyl = orange, disp = "#7A3E9D", hp = "#2E8B57", wt = navy); cols <- ifelse(colnames(X) %in% names(hl), hl[colnames(X)], "grey75"); lw <- ifelse(colnames(X) %in% names(hl), 6, 3)
+par(mfrow = c(1, 2), mar = c(5.5, 5.5, 1, 1))
+matplot(lams, t(BR), type = "l", lty = 1, lwd = lw, col = cols, log = "x", xlab = expression(lambda), ylab = "standardized coefficients", cex.lab = 1.7, cex.axis = 1.4); abline(h = 0)
+legend("bottomright", names(hl), col = hl, lwd = 6, bty = "n", cex = 1.6)
+ratio <- sqrt(colSums(BR^2)) / sqrt(sum(ridge(Xs, yc, 0)^2))
+matplot(ratio, t(BR), type = "l", lty = 1, lwd = lw, col = cols, xlab = "size relative to least squares", ylab = "", cex.lab = 1.7, cex.axis = 1.4, xlim = c(0, 1)); abline(h = 0)
+```
+
+- Each curve is one predictor. Left: against $\lambda$. Right: against $\|\hat{\bbeta}^R_\lambda\|_2\,/\,\|\hat{\bbeta}\|_2$, with $\|\bbeta\|_2^2=\sum_j\beta_j^2$.
+- A coefficient may **grow** or change its sign on the way. The **sum of squares** always goes down.
+
+::: notes
+- Read the left panel from left to right: least squares at the left end, all zero at the right end. In the right panel it is the other way round.
+- cyl grows in absolute value before it shrinks: ridge spreads the effect of "big car" more evenly over cyl, disp, hp and wt.
+- Same figure as in the 2025 slides, there for the Credit data.
+:::
+
+## Scaling of the Predictors
+
+- **Least squares does not care about units.** Measure $X_j$ in other units ($c\,X_j$), and $\hat\beta_j$ becomes $\hat\beta_j/c$. The fit $X_j\hat\beta_j$ stays the same.
+- **Ridge does care**, because the penalty adds up the squared coefficients. Weight in 1000 lb, or in lb:
+
+```{r}
+Xc <- scale(X, scale = FALSE)                       # centered only, original units
+X.lb <- Xc;  X.lb[, "wt"] <- 1000 * Xc[, "wt"]      # weight in lb
+c(least.squares   = unname(coef(lm(mpg ~ ., mtcars))["wt"]),
+  ridge.in.1000lb = ridge(Xc, yc, 10)[["wt"]],
+  ridge.in.lb     = 1000 * ridge(X.lb, yc, 10)[["wt"]])      # all per 1000 lb
+```
+
+- In lb the coefficient is a tiny number, so its penalty is nearly free.
+
+::: alert
+**Standardize first:** $\ \tilde x_{ij}=\dfrac{x_{ij}-\bar x_j}{\sqrt{\frac1n\sum_{i=1}^n(x_{ij}-\bar x_j)^2}}$. Then every predictor pays the same price.
+:::
+
+::: notes
+- Prep question 2. Ask for the answer before you show the code.
+- The three numbers are all effects of 1000 lb. Two ridge fits with the same lambda and the same information, and very different answers.
+- If x_ij is not centered in the numerator, only the intercept changes.
+:::
+
+## Bias and Variance for the Cars
+
+```{r}
+#| label: ridge-bias-variance
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.36
+#| out-width: 86%
+set.seed(4750); beta <- ridge(Xs, yc, 12); mu <- drop(Xs %*% beta); lam <- 10^seq(-1, 3.5, length = 40)
+H <- lapply(lam, function(l) Xs %*% solve(crossprod(Xs) + l * diag(10), t(Xs)))
+Y <- mu + matrix(rnorm(n * 1000, sd = 2.65), n)
+r <- sapply(H, function(h) { f <- h %*% Y; c(mean((rowMeans(f) - mu)^2), mean(apply(f, 1, var))) })
+par(mar = c(5, 5, .5, 1)); matplot(lam, cbind(r[1, ], r[2, ], colSums(r)), type = "l", lty = 1, lwd = c(5, 5, 7), col = c(gold, orange, navy), log = "x", ylim = c(0, 4), xlab = expression(lambda), ylab = "average over the 32 cars", cex.lab = 1.6, cex.axis = 1.4)
+b <- which.min(colSums(r)); points(lam[b], colSums(r)[b], pch = 19, cex = 3, col = navy)
+legend("topleft", c("MSE of the fit", expression(bias^2), "variance"), col = c(navy, gold, orange), lwd = 6, bty = "n", cex = 1.6)
+```
+
+- A simulation: the 32 cars and their predictors stay the same, we invent true coefficients and draw 1000 new sets of `mpg` values ($\sigma=2.65$).
+- From left to right the **variance** falls quickly and the **bias** starts slowly. The best $\lambda$ (dot) has an MSE of `r round(min(colSums(r)), 2)`, against `r round(colSums(r)[1], 2)` close to least squares.
+
+::: notes
+- Not in the plan, but one minute is well spent here: it is the picture of "Why Could a Biased Estimate Be Better?" for ten coefficients at once.
+- The true coefficients are the ridge estimates for lambda = 12, the residual standard deviation is that of the least squares fit.
+- In real life we cannot draw this figure, because we do not know the true mean. We need cross-validation.
+:::
+
+# The Lasso
+
+## The Lasso: Another Price
+
+Ridge has a disadvantage: the final model always contains **all** $p$ predictors. The **lasso** (Tibshirani, 1996) minimizes
+
+$$
+\sum_{i=1}^n\Big(y_i-\beta_0-\sum_{j=1}^p\beta_jx_{ij}\Big)^2+\lambda\sum_{j=1}^p|\beta_j|=\text{RSS}+\lambda\,\|\bbeta\|_1 .
+$$
+
+- Squares are replaced by absolute values: an $\ell_1$ penalty instead of an $\ell_2$ penalty.
+- If $\lambda$ is large enough, some coefficients are **exactly zero**. The lasso does **variable selection**.
+- A model with few nonzero coefficients is called **sparse**. It is easier to explain, and we have fewer things to measure.
+
+:::: {.columns}
+::: {.column width="50%"}
+**Lasso, equivalent form:** minimize the RSS subject to $\sum_j|\beta_j|\le s$.
+:::
+::: {.column width="50%"}
+**Ridge, equivalent form:** minimize the RSS subject to $\sum_j\beta_j^2\le s$.
+:::
+::::
+
+::: question
+Two coefficients: which **shape** in the plane has each budget region?
+:::
+
+::: notes
+- Answer: |b1| + |b2| <= s is a diamond with corners on the axes; b1^2 + b2^2 <= s is a disk.
+- For every lambda there is an s that gives the same solution. A large penalty is a small budget.
+- LASSO = least absolute shrinkage and selection operator.
+:::
+
+## Why Exactly Zero? The Budget Region Grows
+
+```{r}
+#| label: geometry-anim
+#| opts.label: anim
+#| interval: 1.3
+#| fig-asp: 0.44
+#| fig-alt: The lasso diamond and the ridge disk grow until they reach the least squares solution; the lasso solution sits in a corner of the diamond for small budgets
+A <- matrix(c(1, -.6, -.6, 1), 2); bh <- c(0.8, 2.4); q <- function(b) drop(t(b - bh) %*% A %*% (b - bh))
+soft <- function(z, g) sign(z) * pmax(abs(z) - g, 0)
+las <- function(l) { b <- c(0, 0); g <- drop(A %*% bh); for (i in 1:300) for (j in 1:2) b[j] <- soft(g[j] - A[j, 3 - j] * b[3 - j], l / 2); b }
+rid <- function(l) drop(solve(A + l * diag(2), A %*% bh))
+at <- function(f, norm, t) if (t >= 1) bh else f(uniroot(function(l) norm(f(l)) - t * norm(bh), c(0, 500), tol = 1e-9)$root)
+L1 <- function(b) sum(abs(b)); L2 <- function(b) sqrt(sum(b^2)); gx <- seq(-2.2, 3.6, length = 150); Q <- outer(gx, gx, Vectorize(function(a, b) q(c(a, b))))
+trace <- list(NULL, NULL); par(mfrow = c(1, 2))
+for (t in c(seq(.1, 1, by = .1))) {
+  for (m in 1:2) {
+    b <- if (m == 1) at(las, L1, t) else at(rid, L2, t); trace[[m]] <- rbind(trace[[m]], b); par(mar = c(4.5, 4.5, 3.5, .5))
+    plot(NULL, xlim = c(-2.6, 3), ylim = c(-1.4, 3.2), asp = 1, xlab = expression(beta[1]), ylab = expression(beta[2]), cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.5,
+         main = sprintf("%s: solution (%.2f, %.2f)%s", c("Lasso", "Ridge")[m], b[1] + 0, b[2], if (m == 1 && abs(b[1]) < 1e-6) ", a corner!" else if (t == 1) " = least squares" else ""))
+    if (m == 1) { s <- L1(b); polygon(c(s, 0, -s, 0), c(0, s, 0, -s), col = sky, border = navy) } else { a <- seq(0, 2 * pi, length = 200); polygon(L2(b) * cos(a), L2(b) * sin(a), col = sky, border = navy) }
+    abline(h = 0, v = 0, col = "grey40"); contour(gx, gx, Q, levels = unique(c(.15, .6, 1.5, if (t < 1) q(b))), add = TRUE, drawlabels = FALSE, col = orange, lwd = 2)
+    if (t < 1) contour(gx, gx, Q, levels = q(b), add = TRUE, drawlabels = FALSE, col = orange, lwd = 5)
+    lines(trace[[m]], lwd = 4, col = navy, lty = 3); points(t(bh), pch = 4, cex = 2, lwd = 4); points(t(b), pch = 19, cex = 2.8, col = navy)
+  }
+}
+```
+
+- Orange: equal RSS, growing away from least squares ($\times$). The thick ellipse is the first one that touches the budget region. With a small budget it touches the **diamond** at a **corner**: $\beta_1=0$. The disk has no corners.
+
+::: notes
+- Step by hand. In each frame ask: where does the ellipse touch?
+- Up to half of the full budget the lasso keeps beta1 = 0 and spends everything on beta2. Then beta1 enters.
+- The ridge path goes through beta1 < 0 for small budgets: no zero, and even the wrong sign for a while. It crosses zero once, by accident.
+- The dotted line collects the solutions. It is the coefficient path of the previous slides, drawn in the plane.
+- In p dimensions the diamond has many corners and edges, and touching one of them is the normal case.
+:::
+
+## One Coefficient: Soft-Thresholding
+
+:::: {.columns}
+::: {.column width="50%"}
+One predictor, $\sum x_i^2=1$. Least squares: $z=\sum x_iy_i$. RSS is $(z-\beta)^2$ plus a constant. Minimize
+$$(z-\beta)^2+\lambda|\beta| .$$
+
+- If $\beta>0$: $-2(z-\beta)+\lambda=0$, so $\beta=z-\lambda/2$, valid if $z>\lambda/2$.
+- If $z<-\lambda/2$: $\beta=z+\lambda/2$. Otherwise: **zero**.
+
+$$S(z,\gamma)=\text{sign}(z)\,(|z|-\gamma)_+$$
+
+```{r}
+soft_threshold <- function(z, g)
+  sign(z) * pmax(abs(z) - g, 0)
+soft_threshold(c(-5, -1, 0.5, 3), 2)
+```
+:::
+::: {.column width="50%"}
+```{r}
+#| label: soft
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.85
+par(mar = c(5, 5, 1, 1)); z <- seq(-4, 4, .01)
+plot(z, z, type = "l", lty = 2, lwd = 4, col = "grey50", xlab = "z (least squares)", ylab = "estimate", cex.lab = 1.7, cex.axis = 1.4); abline(h = 0, v = 0, col = "grey80")
+lines(z, z / 2, lwd = 6, col = gold); lines(z, soft_threshold(z, 1), lwd = 6, col = navy)
+legend("topleft", c("least squares", expression(paste("ridge, ", lambda == 1)), expression(paste("lasso, ", lambda == 2))), col = c("grey50", gold, navy), lty = c(2, 1, 1), lwd = 6, bty = "n", cex = 1.6)
+```
+:::
+::::
+
+::: notes
+- Why RSS = (z - beta)^2 + constant: sum (y_i - x_i beta)^2 = sum y_i^2 - 2 beta z + beta^2, and we complete the square.
+- Ridge multiplies: z/(1 + lambda). Large estimates lose more in absolute value. Lasso subtracts the same amount lambda/2 from every estimate and stops at zero.
+- (a)_+ means max(a, 0).
+- If the sum of squares of x is not 1: beta = S(sum x_i y_i, lambda/2) / sum x_i^2. They need this formula in the activity. Write it on the board.
+:::
+
+## Group Activity: Which Coefficient Dies First?
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: one does the **lasso**, one does **ridge**, one **draws**.
+
+Four predictors, uncorrelated with each other, with $\sum_ix_{ij}^2=10$. Then every coefficient can be computed alone:
+$$\text{lasso: }\ \hat\beta_j=\frac{S(z_j,\lambda/2)}{10},\qquad \text{ridge: }\ \hat\beta_j=\frac{z_j}{10+\lambda},\qquad z_j=\sum_ix_{ij}y_i:\quad 24,\ -15,\ 9,\ -4 .$$
+
+1. Before you calculate: in which order will the lasso set the coefficients to zero?
+2. Compute both estimates for $\lambda=0, 10, 20, 40$, and draw both paths into one figure.
+3. For which $\lambda$ is each lasso coefficient exactly zero for the first time? And for ridge?
+4. Somebody measures $X_4$ in units that make its numbers **10 times larger**, and does not standardize. When does its lasso coefficient die now?
+:::
+
+::: notes
+- Put the formula S(z, g) = sign(z) max(|z| - g, 0) on the board. Start with lambda = 10 and coefficient 1 together: S(24, 5)/10 = 1.9.
+- Order of dying: 4, 3, 2, 1. The coefficient j dies at lambda = 2 |z_j|: 48, 30, 18, 8. Ridge: never.
+- Task 4 is the one worth discussing. z4 becomes -40 and the sum of squares 1000. It dies at lambda = 80, after all the others. Units decided which predictor is "important". This is the slide on scaling again.
+- Typical mistakes: they subtract lambda and not lambda/2; they divide by 10 first and then threshold; they forget the sign of negative coefficients.
+:::
+
+## Checking the Activity
+
+```{r}
+z <- c(b1 = 24, b2 = -15, b3 = 9, b4 = -4)
+lambda <- c(L0 = 0, L10 = 10, L20 = 20, L40 = 40)
+lasso.tab <- sapply(lambda, function(l) soft_threshold(z, l / 2) / 10)
+ridge.tab <- sapply(lambda, function(l) z / (10 + l))
+cbind(lasso.tab, NA, round(ridge.tab, 2))
+```
+
+```{r}
+#| label: activity-check
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.2
+#| out-width: 74%
+par(mfrow = c(1, 2), mar = c(4.5, 5, 2.2, 1)); l <- seq(0, 60, .1); co <- c(navy, orange, "#2E8B57", "#7A3E9D")
+for (m in 1:2) { matplot(l, t(sapply(l, function(l) if (m == 1) soft_threshold(z, l / 2) / 10 else z / (10 + l))), type = "l", lty = 1, lwd = 5, col = co, xlab = expression(lambda), ylab = "", main = c("Lasso: straight lines that end", "Ridge: curves that never end")[m], cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6); abline(h = 0)
+  if (m == 1) points(2 * abs(z), rep(0, 4), pch = 19, cex = 2.2, col = co, xpd = NA) }
+```
+
+- Lasso coefficient $j$ dies at $\lambda=2|z_j|$: `r paste(2 * abs(z), collapse = ", ")`. In task 4, $z_4=-40$ and it dies **last**, at 80.
+
+::: notes
+- For lambda = 20 the largest coefficient is 1.4 with the lasso and 0.8 with ridge. The lasso removes small coefficients and is kinder to the large ones.
+- With correlated predictors the coefficients influence each other and we cannot compute them one at a time. But we can go around in circles. Next slide.
+:::
+
+## The Lasso by Coordinate Descent
+
+::: algo
+Start with $\bbeta=\mathbf 0$. For $j=1,\dots,p$, and again from the start until nothing changes: keep all other coefficients fixed, let $r_i=y_i-\sum_{k\ne j}x_{ik}\beta_k$, and set $\ \beta_j\leftarrow S\big(\sum_ix_{ij}r_i,\ \lambda/2\big)\big/\sum_ix_{ij}^2$.
+:::
+
+::: midi
+```{r}
+lasso_cd <- function(X, y, lambda, tol = 1e-6) {
+  beta <- rep(0, ncol(X));  xx <- colSums(X^2);  r <- y
+  repeat {
+    old <- beta
+    for (j in seq_along(beta)) {
+      z <- sum(X[, j] * r) + xx[j] * beta[j]             # predictor j taken out
+      beta[j] <- soft_threshold(z, lambda / 2) / xx[j]
+      r <- r - X[, j] * (beta[j] - old[j])               # new residuals
+    }
+    if (max(abs(beta - old)) < tol) return(beta)
+  }
+}
+```
+:::
+
+- `r` always holds the residuals of the **current** coefficients, so one update costs only $O(n)$.
+
+::: notes
+- Each update is the one-coefficient problem of the soft-thresholding slide, with y replaced by the partial residual. In the code r are the full residuals, so we add xx[j] * beta[j] to get the sum for the partial residuals.
+- There is no closed formula for the lasso, but each small step has one. The objective goes down in every step, and because it is convex we end at the minimum.
+- With lambda = 0 this is a way to compute least squares (Gauss-Seidel for the normal equations).
+:::
+
+## Coordinate Descent in the Plane
+
+```{r}
+#| label: cd-anim
+#| opts.label: anim
+#| interval: 1.4
+#| fig-asp: 0.42
+#| fig-alt: Coordinate descent moves parallel to the axes on the contours of the lasso objective and stops in a point where the first coefficient is zero or positive
+g0 <- drop(A %*% bh); obj <- function(b, l) q(b) + l * sum(abs(b)); gx <- seq(-.5, 3, length = 180); par(mfrow = c(1, 2))
+run <- function(l, start, m) { b <- start; P <- rbind(b); for (s in 1:m) { j <- (s - 1) %% 2 + 1; b[j] <- soft(g0[j] - A[j, 3 - j] * b[3 - j], l / 2); P <- rbind(P, b) }; P }
+lv <- c(.2, 1.6); PP <- lapply(lv, run, start = c(2.6, 0), m = 10); ZZ <- lapply(lv, function(l) outer(gx, gx, Vectorize(function(a, b) obj(c(a, b), l))))
+for (s in 0:10) for (m in 1:2) {
+  P <- PP[[m]][1:(s + 1), , drop = FALSE]; b <- P[s + 1, ]; j <- (s - 1) %% 2 + 1; par(mar = c(4.5, 4.5, 3.5, .5))
+  contour(gx, gx, ZZ[[m]], nlevels = 22, drawlabels = FALSE, col = "grey70", xlab = expression(beta[1]), ylab = expression(beta[2]), cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.5,
+          main = if (s == 0) sprintf("lambda = %.1f: start at (2.6, 0)", lv[m]) else if (s > 2 && max(abs(b - P[s - 1, ])) < 1e-6) sprintf("lambda = %.1f, step %d: at the minimum", lv[m], s) else
+                 sprintf("lambda = %.1f, step %d: beta%d = %.2f%s", lv[m], s, j, b[j] + 0, if (b[j] == 0) " (zero)" else ""))
+  abline(h = 0, v = 0, lwd = 2); lines(P, lwd = 5, col = orange); points(P, pch = 19, cex = 1.3, col = orange); points(t(b), pch = 19, cex = 2.8, col = navy)
+}
+```
+
+- Each step moves along **one axis** to the lowest point. With the larger $\lambda$ (right) the path runs into the axis and stays there: $\beta_1=0$.
+
+::: notes
+- Grey: lines of equal value of RSS + lambda |beta|_1. They have a kink on the axes.
+- On the left the solution has two nonzero coefficients; the zigzag comes from the correlation of the two predictors. With uncorrelated predictors one round is enough.
+- Coordinate descent is also the algorithm inside glmnet. We come back to optimization in Lecture 24.
+:::
+
+## Lasso Coefficient Paths for the Cars
+
+```{r}
+#| label: lasso-paths
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.31
+#| out-width: 94%
+lamL <- 10^seq(-0.5, 2.6, length = 60); BL <- sapply(lamL, function(l) lasso_cd(Xs, yc, l)); rownames(BL) <- colnames(X)
+par(mfrow = c(1, 2), mar = c(5.5, 5.5, 3, 1)); at <- c(1, 5, 20, 50, 100, 200)
+matplot(lamL, t(BL), type = "l", lty = 1, lwd = lw, col = cols, log = "x", xlab = expression(lambda), ylab = "standardized coefficients", cex.lab = 1.7, cex.axis = 1.4); abline(h = 0)
+axis(3, at = at, labels = sapply(at, function(a) sum(BL[, which.min(abs(lamL - a))] != 0)), cex.axis = 1.4); mtext("number of nonzero coefficients", 3, line = 2, cex = 1.4)
+r1 <- colSums(abs(BL)) / sum(abs(ridge(Xs, yc, 0)))
+matplot(r1, t(BL), type = "l", lty = 1, lwd = lw, col = cols, xlab = "sum of |beta|, relative to least squares", ylab = "", cex.lab = 1.7, cex.axis = 1.4, xlim = c(0, 1)); abline(h = 0)
+legend("topleft", names(hl), col = hl, lwd = 6, bty = "n", cex = 1.4, ncol = 2)
+```
+
+```{r}
+for (l in c(150, 100, 20)) cat(l, ":", colnames(X)[lasso_cd(Xs, yc, l) != 0], "\n")
+```
+
+- The first predictor enters at $\lambda=2\max_j|\sum_ix_{ij}y_i|=$ `r round(2 * max(abs(crossprod(Xs, yc))))`. (Why? See the activity.)
+
+::: notes
+- Why this lambda: at beta = 0 the update gives S(z_j, lambda/2) = 0 for all j as soon as lambda/2 is at least the largest |z_j|. Same as in the activity.
+- Weight and cylinders enter first, then horsepower. disp stays out for a long time although its correlation with mpg is about -0.85: it brings nothing new.
+:::
+
+## The Same Lasso With `glmnet`
+
+`glmnet` minimizes $\ \dfrac1{2n}\text{RSS}+\lambda_g\|\bbeta\|_1$. Our criterion divided by $2n$ gives $\lambda_g=\dfrac{\lambda}{2n}$.
+
+```{r}
+library(glmnet)                                 # not part of base R: install it once
+lambda <- 50
+g <- glmnet(X, y, alpha = 1, lambda = lambda / (2 * n))      # standardizes X itself
+ours <- lasso_cd(Xs, yc, lambda) / apply(X, 2, sd.n)         # back to original units
+round(rbind(ours = ours, glmnet = as.vector(coef(g))[-1]), 3)
+```
+
+- `alpha = 1` is the lasso, `alpha = 0` is ridge, values between are the **elastic net**.
+- `glmnet()` standardizes the predictors by default, and it reports coefficients in the **original units**.
+
+::: danger
+"The best $\lambda$ is 0.8" means nothing without the criterion. Other programs use $\text{RSS}$, $\text{RSS}/n$ or $\text{RSS}/(2n)$, and they standardize or they do not.
+:::
+
+::: notes
+- The third decimal can differ by 1 because glmnet stops its iterations a little earlier than we do.
+- For ridge the comparison has one more trap: glmnet scales y to standard deviation 1 internally, so our lambda corresponds to lambda * sd(y) / n there (sd with divisor n). For the lasso this factor cancels.
+- sklearn.linear_model.Lasso also uses RSS/(2n), but Ridge uses RSS + alpha * sum(beta^2), and neither of them standardizes.
+:::
+
+## Choosing $\lambda$ by Cross-Validation
+
+::: algo
+Split the rows into $K$ folds. For each fold: fit on the **other** folds for every $\lambda$, and predict the fold that was left out. Average the $K$ mean squared errors. Take the $\lambda$ with the smallest average.
+:::
+
+```{r}
+cv_error <- function(X, y, lambdas, fit, K = 8) {
+  fold <- sample(rep(1:K, length.out = nrow(X)))
+  E <- sapply(1:K, function(k) {
+    tr <- fold != k;  m <- colMeans(X[tr, ]);  s <- apply(X[tr, ], 2, sd.n)
+    Z <- scale(X[tr, ], m, s);  Z.new <- scale(X[!tr, ], m, s)
+    y.tr <- y[tr] - mean(y[tr]);  y.new <- y[!tr] - mean(y[tr])
+    sapply(lambdas, function(l) mean((y.new - Z.new %*% fit(Z, y.tr, l))^2))
+  })                                                       # one column per fold
+  cbind(cv = rowMeans(E), se = apply(E, 1, sd) / sqrt(K))
+}
+```
+
+- The mean and the standard deviation come from the **training** part only. The left-out fold must not influence anything.
+
+::: notes
+- Same idea as the "new students" of last lecture: errors on data that the fit has not seen. We come back to cross-validation in Lecture 16.
+- K = 5 or 10 is usual. With 32 cars, K = 8 leaves out 4 cars at a time.
+- Ask what is wrong with choosing lambda by the RSS on all data. Answer: RSS is smallest for lambda = 0, always.
+:::
+
+## Cross-Validation for the Cars
+
+```{r}
+#| label: cv-run
+lr <- c(0, 10^seq(-1, 3.5, length = 37))                 # ridge, starts with 0
+ll <- 10^seq(-0.5, 2.6, length = 32)                     # lasso
+set.seed(4750); cv.r <- cv_error(X, y, lr, ridge)
+set.seed(4750); cv.l <- cv_error(X, y, ll, lasso_cd)
+```
+
+```{r}
+#| label: cv-plot
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.27
+#| out-width: 86%
+pick <- function(l, e) { i <- which.min(e[, 1]); c(best = l[i], cv = unname(e[i, 1]), one.se = max(l[e[, 1] <= sum(e[i, ])])) }
+pr <- pick(lr, cv.r); pl <- pick(ll, cv.l); par(mfrow = c(1, 2), mar = c(5, 5, 2.5, 1))
+for (m in 1:2) { l <- if (m == 1) lr[-1] else ll; e <- if (m == 1) cv.r[-1, ] else cv.l; p <- if (m == 1) pr else pl
+  plot(l, e[, 1], log = "x", ylim = c(0, 24), type = "n", xlab = expression(lambda), ylab = "CV error", main = c("Ridge", "Lasso")[m], cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7)
+  segments(l, e[, 1] - e[, 2], l, e[, 1] + e[, 2], col = sky, lwd = 5); points(l, e[, 1], pch = 19, cex = 1.5, col = navy)
+  abline(h = cv.r[1, 1], lty = 2, lwd = 3, col = "grey50"); abline(v = p[c(1, 3)], lwd = 4, lty = c(1, 3), col = orange); legend("topleft", "least squares", lty = 2, lwd = 3, col = "grey50", bty = "n", cex = 1.5) }
+```
+
+- CV error: least squares `r sprintf("%.1f", cv.r[1, 1])`, lasso `r sprintf("%.1f", pl[["cv"]])`, ridge `r sprintf("%.1f", pr[["cv"]])`. **Both penalties predict better.**
+- Orange line: the best $\lambda$ (ridge `r round(pr[["best"]])`, lasso `r round(pl[["best"]])`). Dotted: **one-standard-error rule**, the simplest model within one standard error of the best.
+
+::: notes
+- Vertical bars are plus/minus one standard error over the 8 folds. They are wide, because we have only 32 cars. Another seed moves the best lambda a little. In 40 other random splits ridge was better than least squares every time.
+- cv.glmnet(X, y) does all of this and reports lambda.min and lambda.1se.
+:::
+
+## The Chosen Models
+
+```{r}
+tab <- rbind(least.squares = ridge(Xs, yc, 0),
+             ridge         = ridge(Xs, yc, pr[["best"]]),
+             lasso         = lasso_cd(Xs, yc, pl[["best"]]),
+             lasso.1se     = lasso_cd(Xs, yc, pl[["one.se"]]))
+round(tab, 2)
+```
+
+- All coefficients are for standardized predictors, so we can compare them within a row.
+- The one-standard-error lasso keeps `r sum(tab[4, ] != 0)` of the ten predictors: `r paste(colnames(tab)[tab[4, ] != 0], collapse = ", ")`.
+
+::: question
+Compare with the list you wrote at the beginning. Why do you think `disp` was never chosen?
+:::
+
+::: notes
+- disp has a strong correlation with mpg (about -0.85) but brings nothing that weight and cylinders have not said already.
+- Ask who had exactly this list. Usually a few students do. Their knowledge of cars worked like a penalty: "prefer a short list".
+- Look at am: it has the third largest effect with ridge, and nearly disappears with the lasso.
+:::
+
+## What the Lasso Does Not Promise
+
+Leave out one car, run the lasso again with the best $\lambda$, and count how often each predictor is selected:
+
+```{r}
+S <- sapply(1:n, function(i) {
+  Z <- scale(X[-i, ], scale = apply(X[-i, ], 2, sd.n))
+  lasso_cd(Z, y[-i] - mean(y[-i]), pl[["best"]]) != 0
+})
+setNames(rowSums(S), colnames(X))          # out of 32
+```
+
+- Weight, cylinders and horsepower are always there. Others come and go with a **single** car.
+
+::: danger
+"Not selected" does not mean "no effect". Of two strongly correlated predictors the lasso often takes one and drops the other. And $p$-values computed after the selection, as if the model had been fixed before, are too small.
+:::
+
+- For **prediction** this does not matter much. For **explanation** it does.
+
+::: notes
+- Not in the plan.
+- disp is the example: strongly correlated with mpg, never selected, because weight and cylinders already carry its information.
+- This is a jackknife. We study it in Lecture 20.
+:::
+
+## Loss + Penalty: One Recipe, Many Methods
+
+$$\text{minimize}\quad \text{Loss}+\lambda\cdot\text{Penalty}$$
+
+::: midi
+| Loss | Penalty | Method |
+|:-----|:----|:-----|
+| Squared error $\ \sum_i\big(y_i-f(\bx_i)\big)^2$ | $\lambda\,\|\bw\|_2^2$ | Ridge regression |
+| Squared error | $\lambda\,\|\bw\|_1$ | Lasso |
+| Squared error | $\lambda_1\|\bw\|_1+\lambda_2\|\bw\|_2^2$ | Elastic net |
+| Hinge loss $\ \sum_i\big[1-y_if(\bx_i)\big]_+$ | $\lambda\,\|\bw\|_2^2$ | Support vector machine (SVM) |
+| Hinge loss | $\lambda\,\|\bw\|_1$ | 1-norm SVM |
+| Negative log-likelihood | $\lambda\,\|\bw\|_1$ | Penalized logistic regression |
+:::
+
+- $\bw$ are the coefficients of $f(\bx)=w_0+\bw^\T\bx$. For the hinge loss, $y_i=\pm1$ is the class.
+- The loss says what a **good fit** is. The penalty says what a **simple model** is.
+- Neural networks use the same recipe: a ridge penalty on the weights is called **weight decay** (Lecture 28).
+
+::: notes
+- The table is from the 2025 slides, plus the last row.
+- Ask: which penalty would you take if you must explain the model to a customer? An l1 penalty, because of the zeros.
+:::
+
+## Quiz Practice (On Paper)
+
+About 8 minutes, no computer.
+
+::: question
+1. One predictor with $\sum x_i^2=5$ and $\sum x_iy_i=20$ (both centered). Compute the least squares, the ridge and the lasso estimate for $\lambda=5$. What is the smallest $\lambda$ for which the lasso estimate is 0?
+2. A figure shows coefficients against $\lambda$. Some curves hit zero at different points and stay there. Ridge or lasso? How do you know?
+3. A student standardizes all $n$ rows, then splits them into folds for cross-validation. Which rule is broken?
+:::
+
+::: grad
+4. Show that the ridge estimate is the **least squares** estimate for an enlarged data set: add the $p$ rows $\sqrt\lambda\,\bI$ to $\bX$ and $p$ zeros to $\by$.
+:::
+
+::: notes
+- 1: 20/5 = 4; ridge 20/10 = 2; lasso S(20, 2.5)/5 = 3.5. Zero from lambda = 40 on.
+- 2: Lasso. Ridge curves approach zero but do not stay at zero.
+- 3: the fold that is left out has already influenced the mean and the standard deviation used in the fit. Here the effect is small, but with variable selection before the split it is a disaster.
+- 4: for the enlarged data X*'X* = X'X + lambda I and X*'y* = X'y. So lm() can compute ridge regression.
+:::
+
+## Into the Package: `CompStat` 0.0.5
+
+::: checkpoint
+Today's functions, with input checks, help pages and tests:
+
+- `soft_threshold(z, g)`
+- `ridge(X, y, lambda)` and `lasso_cd(X, y, lambda)`: standardize inside, return the intercept and the coefficients in the original units
+- `cv_lambda(X, y, lambdas, method, K)`: CV errors, the best $\lambda$ and the one-standard-error $\lambda$
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+X <- as.matrix(mtcars[, -1])
+set.seed(4750)
+cv <- cv_lambda(X, mtcars$mpg, lambdas = 10^seq(-0.5, 2.5, length = 30),
+                method = "lasso", K = 8)
+lasso_cd(X, mtcars$mpg, lambda = cv$best)
+```
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+def soft(z, g):
+    return np.sign(z) * np.maximum(np.abs(z) - g, 0)
+
+def lasso_cd(X, y, lam, tol=1e-8):
+    beta, xx, r = np.zeros(X.shape[1]), np.sum(X**2, axis=0), y.copy()
+    while True:
+        old = beta.copy()
+        for j in range(X.shape[1]):
+            z = X[:, j] @ r + xx[j] * beta[j]            # predictor j taken out
+            beta[j] = soft(z, lam / 2) / xx[j]
+            r -= X[:, j] * (beta[j] - old[j])            # new residuals
+        if np.max(np.abs(beta - old)) < tol:
+            return beta
+```
+:::
+
+- The full script `python/05-ridge-lasso.py` compares it with `Lasso(alpha=lam / (2 * n))` of scikit-learn.
+
+## Summary
+
+- **Shrinking** trades a little bias for less variance. It helps most when predictors are many, noisy or collinear.
+- **Ridge:** $\ell_2$ penalty, $(\bX^\T\bX+\lambda\bI)^{-1}\bX^\T\by$, keeps all predictors.
+- **Lasso:** $\ell_1$ penalty, soft-thresholding one coordinate at a time, some coefficients are exactly zero.
+- **Standardize** first, choose $\lambda$ by **cross-validation**, and report which criterion you used.
+
+::: prep
+**Generating random variables (Lecture 6).** Read Section 3.1 and Section 3.2 up to Example 3.3 of the textbook (Rizzo, about 20 minutes), see also the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html), and be ready to answer:
+
+1. How do you toss a coin ten times with `sample()`? Why is `replace = TRUE` needed?
+2. $U\sim$ Uniform$(0,1)$ and $F(x)=x^2$ for $0<x<1$. Which formula turns $U$ into a value with cdf $F$?
+:::

@@ -1,5 +1,5 @@
 ---
-title: "Probability and Statistics Review 📊"
+title: "Probability and<br>Statistics Review 📊"
 subtitle: "MATH 4750 / MSSC 5750 Computational Statistics"
 format: 
   revealjs:
@@ -117,271 +117,812 @@ knitr::knit_hooks$set(output = function(x, options) {
   hook_output(x, options)
 })
 ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ```
 
-# Probability and Statistics Review
+# Lecture 2: Probability and Statistics Review
 
-<h2> Random variables, moments, and conditional expectation </h2>
-<h2> Discrete and continuous families in R </h2>
-<h2> Multivariate normal and limit theorems </h2>
-<h2> Statistics: ecdf, quantiles, bias, MSE, MLE </h2>
+<h2> Moments, conditional expectation and conditional variance </h2>
+<h2> The distribution families and their four R functions </h2>
+<h2> Limit theorems, and when they fail </h2>
+<h2> Bias, standard error, MSE </h2>
 <h2> Bayes' theorem and Markov chains </h2>
 
 ::: notes
-- Rizzo Chapter 2. Throughout the semester we will verify every theoretical statement by simulation; this chapter is the first place we start doing that.
+- Textbook: Rizzo, Chapter 2 (all sections, same order). Every statement comes with a simulation that checks it.
+- Pacing (75 min, Thursday, no quiz): opening and goals ~5 | moments ~4 | conditional mean and variance with check ~9 | animation ~5 | group activity and check ~15 | four letters and families ~8 | memoryless ~3 | multivariate normal ~3 | limit theorems and animation ~8 | bias, se, MSE ~5 | Bayes ~4 | Markov chain (two slides) ~5 | wrap-up ~1.
+- This is a review, so choose. Not in the plan, for reading at home: "A Model to Copy", "Where the Negative Binomial Comes From", "The Empirical CDF and Quantiles", "Maximum Likelihood in One Slide" (Lecture 3 treats it fully), "Example 2.8". If time is short, skip the two Markov chain slides first (no later lecture needs them), then the multivariate normal (it returns in Lecture 7).
+- Students who miss the basics (counting, conditional probability, expectation) should work through the supplementary deck "Probability Review" (00-review).
 :::
-
-## Random Variables and Moments (Rizzo 2.1)
-
-- cdf $F_X(x) = P(X\le x)$: non-decreasing, right-continuous, $\lim_{x\to-\infty}F = 0$, $\lim_{x\to\infty}F=1$
-- Discrete: pmf $f_X(x) = P(X=x)$; continuous: pdf $f_X(x) = F_X'(x)$
-- $\E[X] = \int x\, dF(x)$, $\var(X) = \E[(X-\mu)^2] = \E[X^2] - \mu^2$
-- $\cov(X,Y) = \E[(X-\mu_X)(Y-\mu_Y)]$, $\rho(X,Y) = \dfrac{\cov(X,Y)}{\sigma_X\sigma_Y}$
-
-::: alert
-Uncorrelated does **not** imply independent, except when $(X, Y)$ is jointly normal.
-:::
-
-- For iid $X_1,\dots,X_n$: $\E[\bar X] = \mu$, $\var(\bar X) = \sigma^2/n$.
-
-## Conditional Expectation Rule and Conditional Variance Formula
-
-$$
-\E[X] = \E\big[\E[X\mid Y]\big] \qquad (2.1)
-$$
-$$
-\var(X) = \E\big[\var(X\mid Y)\big] + \var\big(\E[X\mid Y]\big) \qquad (2.2)
-$$
-
-**Example (Poisson-Gamma mixture).** $X\mid \Lambda \sim\text{Poisson}(\Lambda)$, $\Lambda\sim\text{Gamma}(r, \beta)$.
-
-- (2.1): $\E[X] = \E[\Lambda] = r/\beta$
-- (2.2): $\var(X) = \E[\Lambda] + \var(\Lambda) = r/\beta + r/\beta^2$
-
-. . .
 
 ```{r}
-set.seed(4750)
-r <- 4; beta <- 2; n <- 1e5
-lambda <- rgamma(n, shape = r, rate = beta)
-x <- rpois(n, lambda)
-rbind(simulation = c(mean = mean(x), var = var(x)),
-      formulas   = c(r / beta, r / beta + r / beta^2))
+#| include: false
+navy <- "#003366"; gold <- "#FFCC00"; sky <- "#A7D5E8"; orange <- "#e36414"; pink <- "#F26BAA"
 ```
 
-::: notes
-- This mixture is the negative binomial distribution: X ~ NegBin(r, p = beta/(1+beta)). Check with dnbinom.
-- HW 1 asks you to do exactly this for two other hierarchical models.
-:::
-
-## The Mixture Is Negative Binomial
-
-```{r}
-#| fig-asp: 0.4
-k <- 0:12
-obs <- as.numeric(table(factor(x, levels = k))) / n
-barplot(rbind(obs, dnbinom(k, size = r, prob = beta / (1 + beta))), beside = TRUE,
-        names.arg = k, col = c("#FFCC00", "#003366"), legend.text = c("simulated", "NegBin(4, 2/3)"),
-        main = "Poisson-Gamma mixture")
-```
-
-## Some Discrete Distributions (Rizzo 2.2)
+## Same Average, Same Risk?
 
 :::: {.columns}
-::: {.column width="50%"}
-- **Binomial** $X\sim\text{Bin}(n,p)$: number of successes in $n$ Bernoulli trials; $np$, $np(1-p)$
-- **Multinomial**: counts in $k$ categories
-- **Geometric**: $P(X = x) = p q^x$, $x=0,1,\dots$ (failures before first success); cdf $1-q^{x+1}$ (Example 2.1)
-- **Negative binomial** $(r,p)$: failures before $r$th success; $\binom{x+r-1}{r-1}p^rq^x$  (2.6)
-- **Poisson$(\lambda)$**: $e^{-\lambda}\lambda^x/x!$; mean = variance = $\lambda$ (Example 2.2)
+::: {.column width="52%"}
+Two players toss fair coins and get **1 dollar per head**.
+
+- **Player A** rolls two dice and tosses as many coins as the dice show (2 to 12).
+- **Player B** always tosses 7 coins.
+
+::: question
+Who earns more on average? Whose earnings **vary** more?
+
+The variance of player B is $7\cdot\frac14=1.75$. Write down your guess for the variance of player A.
 :::
-::: {.column width="50%"}
+
+- The number of coins of player A is random, and then the coins are random. How do the two sources add up?
+:::
+::: {.column width="48%"}
 ```{r}
-#| fig-asp: 0.9
-par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
-k <- 0:15
-plot(k, dbinom(k, 15, .4), type = "h", lwd = 5, main = "Bin(15, .4)", ylab = "")
-plot(k, dgeom(k, .25), type = "h", lwd = 5, main = "Geom(.25)", ylab = "")
-plot(k, dnbinom(k, 3, .4), type = "h", lwd = 5, main = "NegBin(3, .4)", ylab = "")
-plot(k, dpois(k, 4), type = "h", lwd = 5, main = "Poisson(4)", ylab = "")
+#| label: two-players
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.72
+set.seed(4752); k <- 20
+A <- rbinom(k, sample(1:6, k, TRUE) + sample(1:6, k, TRUE), .5); B <- rbinom(k, 7, .5)
+stack <- function(x) ave(x, x, FUN = seq_along) - 1
+par(mar = c(5, 2, 3, 1))
+plot(NULL, xlim = c(-.5, 8.5), ylim = c(-.5, 17.5), yaxt = "n", ylab = "", xlab = "dollars in one round", main = "20 rounds of each player", cex.lab = 1.6, cex.axis = 1.5, cex.main = 1.7)
+points(B, stack(B), pch = 21, bg = sky, col = navy, cex = 3, lwd = 2); points(A, 9.5 + stack(A), pch = 21, bg = gold, col = navy, cex = 3, lwd = 2)
+abline(h = 8.7, lty = 2, col = "grey60"); text(8.4, c(7.6, 16.6), c("Player B", "Player A"), cex = 1.7, font = 2, col = navy, adj = 1)
 ```
 :::
 ::::
 
-## Some Continuous Distributions (Rizzo 2.3)
+::: notes
+- The averages are equal: 3.5 dollars. Nearly everybody sees this. For the variance, collect guesses on the board.
+- Common answers: "the same, because the average number of coins is the same", or "much larger". The answer comes in two slides: 3.21, so 1.83 times the variance of B.
+- Keep this structure in mind. A store has a random number of customers and each one buys with some probability; an insurance company has a random number of claims with random sizes.
+:::
 
-- **Normal** $N(\mu,\sigma^2)$: $Z = (X-\mu)/\sigma\sim N(0,1)$
-- **Gamma$(r,\lambda)$**: $f(x) = \frac{\lambda^r}{\Gamma(r)} x^{r-1}e^{-\lambda x}$; Exponential = Gamma$(1,\lambda)$; $\chi^2(\nu)$ = Gamma$(\nu/2, 1/2)$
-- **Beta$(\alpha,\beta)$** on $(0,1)$; Uniform(0,1) = Beta(1,1)
-- **Lognormal**: $\log X\sim N(\mu,\sigma^2)$
-- **Student $t(\nu)$** $= Z/\sqrt{V/\nu}$, **$F(\nu_1,\nu_2)$** $= (U/\nu_1)/(V/\nu_2)$
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. compute a mean and a variance by **conditioning**, and check both by simulation;
+2. use the four functions `d`, `p`, `q`, `r` for any distribution family;
+3. say what the law of large numbers and the **central limit theorem** promise, and when they do not apply;
+4. estimate **bias**, **standard error** and **MSE** of an estimator by simulation;
+5. invert a conditional probability with **Bayes' theorem**, and simulate a **Markov chain**.
+
+::: alert
+The rule for the whole semester: every probability statement can be **checked by simulation**. If the formula and the simulation disagree, one of them has an error, and finding it is how we learn.
+:::
+
+## Moments (Rizzo 2.1)
+
+::: midi
+| Quantity | Definition | Facts we use all the time | In R |
+|:--|:--|:--|:--|
+| Mean $\mu$ | $\E[X]=\int x f(x)\,dx$ or $\sum_x x f(x)$ | $\E[aX+b]=a\E[X]+b$, $\;\E[X+Y]=\E[X]+\E[Y]$ | `mean(x)` |
+| Variance $\sigma^2$ | $\var(X)=\E[(X-\mu)^2]$ | $=\E[X^2]-\mu^2$, $\;\var(aX+b)=a^2\var(X)$ | `var(x)` |
+| Covariance | $\cov(X,Y)=\E[(X-\mu_X)(Y-\mu_Y)]$ | $\var(X+Y)=\var(X)+\var(Y)+2\cov(X,Y)$ | `cov(x, y)` |
+| Correlation | $\rho=\cov(X,Y)/(\sigma_X\sigma_Y)$ | between $-1$ and $1$ | `cor(x, y)` |
+| Sample mean | $\bar X=\frac1n\sum_{i=1}^n X_i$, iid | $\E[\bar X]=\mu$, $\;\var(\bar X)=\sigma^2/n$ | |
+:::
 
 ```{r}
-set.seed(4750); z <- rnorm(1e5); v <- rchisq(1e5, df = 5)
-tt <- z / sqrt(v / 5)
-rbind(quantile(tt, c(.9, .95, .99)), qt(c(.9, .95, .99), df = 5))
+set.seed(4750)
+x <- rnorm(100000); y <- x^2                       # y is a function of x
+c(cor = cor(x, y), P.y.over.4 = mean(y > 4), given.big.x = mean(y[abs(x) > 2] > 4))
 ```
 
-## Memoryless Exponential (Examples 2.3 - 2.4)
+::: danger
+Independent variables are uncorrelated. The converse is **false**, except when $(X,Y)$ is **jointly** normal.
+:::
 
-$$
-P(X > s + t \mid X > s) = \frac{e^{-\lambda(s+t)}}{e^{-\lambda s}} = e^{-\lambda t} = P(X>t).
-$$
+::: notes
+- This answers the second preparation question. Here Y is completely determined by X, and the correlation is still about 0, because the relation is symmetric and not linear.
+- The book's wording is that X and Y are normally distributed. Each of them being normal is not enough, the pair must be bivariate normal. Quiz practice question 4 has a counterexample.
+- The last row of the table is the reason why Monte Carlo works: the variance of an average goes down like 1/n.
+:::
+
+## Conditional Expectation and Conditional Variance
+
+$$\E[X]=\E\big[\E[X\mid Y]\big]\qquad(2.1)\qquad\qquad \var(X)=\E\big[\var(X\mid Y)\big]+\var\big(\E[X\mid Y]\big)\qquad(2.2)$$
+
+- (2.1) The mean is the **average of the group averages**, weighted by how often each group occurs.
+- (2.2) The variance is the average variance **within** the groups plus the variance **between** the group averages.
+
+**Player A:** $X\mid N\sim\text{Bin}(N,\frac12)$ with $N$ = sum of two dice, $\E[N]=7$, $\var(N)=2\cdot\frac{35}{12}=\frac{35}{6}$.
+
+$$\begin{aligned}
+\E[X\mid N]&=\tfrac12N, & \E[X]&=\tfrac12\E[N]=3.5\\
+\var(X\mid N)&=\tfrac14N, & \var(X)&=\underbrace{\tfrac14\E[N]}_{\text{coins: }1.75}+\underbrace{\tfrac14\var(N)}_{\text{dice: }1.46}=3.21
+\end{aligned}$$
+
+::: question
+Which of the two terms does player B have?
+:::
+
+::: notes
+- Go back to the preparation question with two sections: (10 * 80 + 30 * 90) / 40 = 87.5. That is (2.1) with Y = section.
+- Given N, everything is a plain binomial: mean n p, variance n p (1 - p) with n = N. Then N becomes random again.
+- The factor in the last term is (1/2)^2 because Var(N/2) = Var(N)/4. Forgetting the square is the most common error in this kind of homework problem.
+- Player B has only the first term. N = 7 is constant, so E[X | N] does not vary.
+:::
+
+## Check It by Simulation
 
 ```{r}
-set.seed(2027); x <- rexp(1e6, rate = 0.5); s <- 2; t <- 3
-c(conditional = mean(x[x > s] > s + t), unconditional = mean(x > t), exact = exp(-0.5 * t))
+m <- 100000
+set.seed(4750)
+N <- sample(1:6, m, replace = TRUE) + sample(1:6, m, replace = TRUE)     # stage 1
+X <- rbinom(m, size = N, prob = 1/2)                                     # stage 2
+c(mean = mean(X), var = var(X))
 ```
 
-- **Two-parameter exponential** with location $\eta$: $F(x) = 1 - e^{-\lambda(x-\eta)}$, $x\ge\eta$ (shift a standard exponential).
+The two parts of (2.2) are visible in the same simulated data. Group the rounds by the value of $N$:
+
+```{r}
+w       <- table(N) / m                  # how often each N occurs
+within  <- tapply(X, N, var)             # Var(X | N = n) for n = 2, ..., 12
+between <- tapply(X, N, mean)            # E[X | N = n]
+c(within = sum(w * within), between = sum(w * (between - mean(X))^2))
+```
+
+- `rbinom()` accepts a **vector** of sizes: every round has its own $N$. No loop is needed.
+
+- **Simulate in the order of the model:** first $N$, then $X$ given $N$. The `X` values then have the correct **marginal** distribution, even if we cannot write it down.
+
+::: notes
+- Expected: mean 3.5, variance 3.21, within 1.75, between 1.46.
+- Ask: what would be wrong with rbinom(m, size = 7, prob = 1/2), "because the average of N is 7"? That is player B. The mean is right and the variance is too small.
+:::
+
+## Two Stages, Two Sources of Variance
+
+```{r}
+#| label: stages-anim
+#| opts.label: anim
+#| interval: 1.8
+#| fig-asp: 0.44
+#| fig-alt: Rounds of the dice and coins game appear one by one. The final frames split the variance of X into the part within columns and the part between column means
+set.seed(4754); k <- 600
+Nn <- sample(1:6, k, TRUE) + sample(1:6, k, TRUE); Xn <- rbinom(k, Nn, .5); jx <- Nn + runif(k, -.28, .28); jy <- Xn + runif(k, -.25, .25)
+sc <- function(main, grey = FALSE, r = k) {
+  par(mar = c(5, 5, 3.5, 1)); plot(NULL, xlim = c(1.5, 12.5), ylim = c(-.3, 10), xlab = "N, sum of the two dice", ylab = "X, number of heads", main = main, cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5)
+  points(jx[1:r], jy[1:r], pch = 21, bg = if (grey) "grey93" else gold, col = if (grey) "grey75" else navy, cex = 1.4) }
+par(mfrow = c(1, 2))
+for (r in c(1:4, 20, 100, 600)) {
+  sc(if (r < 5) sprintf("Round %d: N = %d, then X = %d", r, Nn[r], Xn[r]) else sprintf("%d rounds", r), r = r)
+  if (r < 5) points(jx[r], jy[r], pch = 21, bg = orange, col = navy, cex = 3)
+  h <- table(factor(Xn[1:r], levels = 0:10)) / r
+  barplot(h, horiz = TRUE, col = gold, border = "white", xlim = c(0, if (r < 20) 1 else .42), xlab = "proportion", ylab = "X", cex.lab = 1.5, cex.axis = 1.4, cex.names = 1.3, cex.main = 1.5, las = 1,
+          main = if (r < 5) "X alone" else sprintf("X alone: variance %.2f", var(Xn[1:r])))
+}
+v <- rbind(within = c(1.75, 1.75, 1.75), between = c(0, 35 / 24, 0)); n <- 2:12
+bars <- function(show, main) { par(mar = c(5, 5, 3.5, 1)); z <- v[, 1:2]; colnames(z) <- c("player B", "player A"); z <- z[, 2:1]
+  barplot(z * show, col = c(sky, orange), border = NA, ylim = c(0, 4), ylab = "variance", main = main, cex.lab = 1.5, cex.axis = 1.4, cex.names = 1.6, cex.main = 1.5) }
+sc("Inside a column: the coins, variance N/4", TRUE); segments(n, n / 2 - sqrt(n / 4), n, n / 2 + sqrt(n / 4), lwd = 9, col = "#0b76b3", lend = 1)
+bars(c(1, 0), "On average 7/4 = 1.75"); text(.7, .9, "within", cex = 1.6)
+sc("The column means N/2 move with the dice", TRUE); lines(n, n / 2, lwd = 3, col = orange); points(n, n / 2, pch = 19, cex = 1 + 9 * (6 - abs(n - 7)) / 36, col = orange)
+bars(c(0, 1), "Their variance: (35/6)/4 = 1.46"); text(.7, .7, "between", cex = 1.6)
+sc("Both sources together", TRUE); segments(n, n / 2 - sqrt(n / 4), n, n / 2 + sqrt(n / 4), lwd = 9, col = "#0b76b3", lend = 1); points(n, n / 2, pch = 19, cex = 1 + 9 * (6 - abs(n - 7)) / 36, col = orange)
+bars(c(1, 1), "Player A: 1.75 + 1.46 = 3.21. Player B: 1.75"); text(.7, c(.9, 2.45), c("within", "between"), cex = 1.6)
+```
+
+- Formula (2.2) in one picture: the spread **inside** the columns plus the spread **of** the column means.
+
+::: notes
+- Step by hand through the first four rounds: the dice choose the column, the coins choose the height.
+- At 600 rounds ask: where would the points of player B be? All in the column N = 7.
+- In the last three frames, the blue bars show plus and minus one conditional standard deviation, and the size of an orange point is the probability of that column.
+:::
+
+## Group Activity: Roll, Then Toss
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: a **roller**, a **tosser**, a **recorder**. You need **one** die and one coin, or `sample(1:6, 1)` and `rbinom(1, N, 0.5)`.
+
+A new game: roll one die, toss as many coins as it shows, and count the heads $X$.
+
+1. **On paper first (4 min).** For one die, $\E[N]=3.5$ and $\var(N)=35/12$. Use (2.1) and (2.2) to find $\E[X]$ and $\var(X)$.
+2. **Play 10 rounds.** Record $N$ and $X$ each time.
+3. Put your ten $X$ values as tally marks on the board.
+4. What is $\P(X=0)$? Give a guess from the tally, then set up the exact calculation: condition on $N=1,2,\dots,6$.
+
+**Deliverable:** $\E[X]$, $\var(X)$, and a formula for $\P(X=0)$.
+:::
+
+::: notes
+- For a pair, one person rolls and tosses. Groups that finish early start HW 1.
+- Answers: E[X] = 1.75, Var(X) = 3.5/4 + (35/12)/4 = 0.875 + 0.729 = 1.604.
+- P(X = 0) = (1/6)(1/2 + 1/4 + ... + 1/64) = (1/6)(63/64) = 0.164. This is the law of total probability.
+- Typical errors: using Var(N)/2 for the second term, or using n = 3.5 coins in a binomial formula.
+- With eight groups the board has 80 values. Compute their mean and variance live and compare.
+:::
+
+## Checking the Activity: Exact and Simulated
+
+```{r}
+cond <- sapply(1:6, function(n) dbinom(0:6, size = n, prob = 1/2))   # one column per n
+p.x <- rowMeans(cond)                    # every N has probability 1/6
+set.seed(4750)
+sim <- rbinom(100000, size = sample(1:6, 100000, replace = TRUE), prob = 1/2)
+round(rbind(exact = p.x, simulated = table(sim) / 100000), 4)
+E <- sum(0:6 * p.x)
+rbind(exact = c(mean = E, var = sum((0:6 - E)^2 * p.x)),
+      simulated = c(mean(sim), var(sim)))
+```
+
+- **Law of total probability:** $\P(X=x)=\sum_{n}\P(X=x\mid N=n)\,\P(N=n)$.
+
+::: question
+Compare with the tally on the board. Is a round with six heads ($\P=$ `r round(1/384, 4)`) there? Should it be?
+:::
+
+::: notes
+- With 80 rounds in the class, the expected number of rounds with six heads is 80/384, about 0.2. So usually it does not appear.
+- The mean and the variance from the exact pmf agree with (2.1) and (2.2): 1.75 and 1.604. We got them without knowing the pmf.
+:::
+
+## A Model to Copy: Normal With Random Mean and Variance
+
+$X\mid Y,Z\sim N(Y,\,Z)$, with random mean $Y\sim N(5,\,2^2)$ and, independently, random variance $Z\sim\chi^2(3)$.
+
+By (2.1) and (2.2), $\E[X]=\E[Y]=5$ and $\var(X)=\E[Z]+\var(Y)=3+4=7$.
+
+```{r}
+mu <- 5; sig <- 2; df <- 3; set.seed(4750)
+sims <- replicate(100, {                         # 100 samples of size 1000
+  Y <- rnorm(1000, mean = mu, sd = sig)
+  Z <- rchisq(1000, df)
+  X <- rnorm(1000, mean = Y, sd = sqrt(Z))       # R wants the standard deviation
+  c(mean = mean(X), var = var(X))
+})
+rbind(theory = c(mu, df + sig^2), average = rowMeans(sims),
+      se = apply(sims, 1, sd) / sqrt(100))
+```
+
+- The theory should be within about 2 standard errors of the average.
+
+::: notes
+- For reading. This is the template for the extra question of HW 1, which has other distributions: write the model as two stages, apply (2.1) and (2.2), simulate in the same order, compare, and report the simulation error.
+- The error bars matter. "The simulation gives 7.02 and the theory 7" is only convincing if we know that the simulation error is about that large.
+:::
+
+## Four Letters for Every Distribution
+
+:::: {.columns}
+::: {.column width="50%"}
+::: midi
+| | gives | example |
+|:--|:----------------|:------------|
+| `d` | density or pmf $f(x)$ | `dnorm(1)` = `r round(dnorm(1), 3)` |
+| `p` | cdf $F(x)=\P(X\le x)$ | `pnorm(1)` = `r round(pnorm(1), 3)` |
+| `q` | quantile: smallest $x$ with $F(x)\ge q$ | `qnorm(0.841)` = `r round(qnorm(0.841), 1)` |
+| `r` | random values | `rnorm(5)` |
+:::
+
+- Also `binom`, `geom`, `nbinom`, `pois`, `exp`, `gamma`, `chisq`, `t`, `beta`, `lnorm`, `unif`, `cauchy`
+:::
+::: {.column width="50%"}
+```{r}
+#| label: four-letters
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.58
+par(mar = c(5, 1, 1, 1)); z <- seq(-3.2, 3.2, .01); set.seed(4750)
+plot(z, dnorm(z), type = "n", xlab = "x", ylab = "", yaxt = "n", ylim = c(-.05, .44), cex.lab = 1.5, cex.axis = 1.4)
+s <- z[z <= 1]; polygon(c(s, 1, -3.2), c(dnorm(s), 0, 0), col = sky, border = NA); lines(z, dnorm(z), lwd = 4, col = navy); abline(h = 0)
+segments(1, 0, 1, dnorm(1), lwd = 5, col = orange); text(1.2, .25, "height: d", adj = 0, cex = 1.7, col = orange, font = 2)
+text(-.5, .12, "area: p", cex = 1.7, col = navy, font = 2); points(1, 0, pch = 17, cex = 2.2); arrows(1.75, .1, 1.08, .012, lwd = 3, length = .12); text(1.8, .11, "location: q", cex = 1.7, font = 2, adj = 0)
+rug(rnorm(40), lwd = 2, col = "grey40", side = 1, ticksize = .06, line = -.2); text(-3.2, .1, "points: r", cex = 1.7, font = 2, col = "grey30", adj = 0); arrows(-2.6, .08, -1.7, -.02, lwd = 3, length = .12, col = "grey30")
+```
+:::
+::::
+
+::: question
+What is `qnorm(pnorm(1.3))`? Is `dnorm(1)` a **probability**?
+:::
+
+::: danger
+`rnorm()` wants $\sigma$, not $\sigma^2$. `rexp()` uses the **rate**, and so does `rgamma(n, shape, rate)`. `rgeom()` counts **failures**.
+:::
+
+::: notes
+- qnorm(pnorm(1.3)) is 1.3: q and p are inverse functions. dnorm(1) is not a probability. A density can be larger than 1, for example dnorm(0, sd = 0.1).
+- The help page ?Distributions lists all families.
+- Students who learned "geometric = number of trials" get answers that are off by one in R. Our textbook uses the same convention as R.
+:::
+
+## Discrete Families (Rizzo 2.2)
+
+::: midi
+| Family | Counts | $\P(X=x)$, $q=1-p$ | Mean | Variance |
+|:-------------|:--------------|:---------|:---:|:---:|
+| Binomial$(n,p)$ | successes in $n$ trials | $\binom nx p^xq^{n-x}$ | $np$ | $npq$ |
+| Geometric$(p)$ | failures before success 1 | $p\,q^x$ | $q/p$ | $q/p^2$ |
+| Neg. binomial$(r,p)$ | failures before success $r$ | $\binom{x+r-1}{r-1}p^rq^x$ | $rq/p$ | $rq/p^2$ |
+| Poisson$(\lambda)$ | events in an interval | $e^{-\lambda}\lambda^x/x!$ | $\lambda$ | $\lambda$ |
+| Multinomial$(n,\mathbf p)$ | counts in $k$ categories | `dmultinom()` | $np_j$ | $np_j(1-p_j)$ |
+:::
+
+**Example 2.1:** the geometric cdf is $1-q^{x+1}$, because $X>x$ means that the first $x+1$ trials fail.
+
+```{r}
+p <- 0.25; x <- 0:4
+set.seed(4750)
+rbind(formula = 1 - (1 - p)^(x + 1), pgeom = pgeom(x, p),
+      simulated = colMeans(outer(rgeom(100000, p), x, "<=")))
+```
+
+::: notes
+- Example 2.2 in the book derives the Poisson mean. Here it is only a line of the table.
+- Do not read the table aloud. Ask for one situation for each family: 10 free throws; free throws until the first hit; e-mails per hour.
+- outer(values, x, "<=") compares each simulated value with each x. The column means are the proportions, one for each x.
+- Variance larger than the mean: negative binomial. Variance equal to the mean: Poisson. This is a quick check for count data.
+:::
+
+## Where the Negative Binomial Comes From
+
+:::: {.columns}
+::: {.column width="50%"}
+Customers per hour are Poisson, but the rate differs from day to day:
+
+$$X\mid\Lambda\sim\text{Poisson}(\Lambda),\quad \Lambda\sim\text{Gamma}(r,\beta).$$
+
+$$\E[X]=\tfrac r\beta,\qquad \var(X)=\tfrac r\beta+\tfrac r{\beta^2}$$
+
+```{r}
+set.seed(4750)
+r <- 4; beta <- 2; n <- 100000
+lambda <- rgamma(n, r, rate = beta)
+x <- rpois(n, lambda)
+c(mean(x), var(x))
+```
+
+- Theory: 2 and 3. A random rate makes counts **more variable** than Poisson.
+:::
+::: {.column width="50%"}
+```{r}
+#| label: negbin
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.8
+k <- 0:9; obs <- as.numeric(table(factor(x, levels = k))) / n; par(mar = c(5, 5, 1, 1))
+barplot(rbind(obs, dnbinom(k, size = r, prob = beta / (1 + beta)), dpois(k, r / beta)), beside = TRUE, names.arg = k, col = c(gold, navy, "grey80"), border = NA,
+        xlab = "x", ylab = "probability", ylim = c(0, .29), cex.lab = 1.5, cex.axis = 1.4, cex.names = 1.4,
+        legend.text = c("simulated", "NegBin(4, 2/3)", "Poisson(2)"), args.legend = list(bty = "n", cex = 1.6, border = NA))
+```
+
+- The mixture is **exactly** NegBin$\big(r,\ p=\frac{\beta}{1+\beta}\big)$.
+:::
+::::
+
+::: notes
+- For reading. It is the same conditioning argument as in the game: E[X | Lambda] = Lambda and Var(X | Lambda) = Lambda.
+- We generate from mixtures like this one in Lecture 7 (Example 3.15 in the book uses the same pair of distributions).
+:::
+
+## Continuous Families (Rizzo 2.3)
+
+::: midi
+| Family | How to get it from others | Mean | Variance |
+|:----------------|:----------------------|:----:|:------:|
+| Normal $N(\mu,\sigma^2)$ | $\mu+\sigma Z$ with $Z\sim N(0,1)$ | $\mu$ | $\sigma^2$ |
+| Gamma$(r,\lambda)$, $\ f(x)=\frac{\lambda^r}{\Gamma(r)}x^{r-1}e^{-\lambda x}$ | sum of $r$ independent Exp$(\lambda)$ | $r/\lambda$ | $r/\lambda^2$ |
+| Chi-square $\chi^2(\nu)$ | $Z_1^2+\dots+Z_\nu^2$, a Gamma$(\frac\nu2,\frac12)$ | $\nu$ | $2\nu$ |
+| Student $t(\nu)$ | $Z/\sqrt{V/\nu}$, $\ V\sim\chi^2(\nu)$; $t(1)$ is Cauchy | $0$ ($\nu>1$) | $\frac{\nu}{\nu-2}$ ($\nu>2$) |
+| Beta$(\alpha,\beta)$ on $(0,1)$ | $\frac U{U+V}$, $\ U\sim$ Gamma$(\alpha,1)$, $\ V\sim$ Gamma$(\beta,1)$ | $\frac{\alpha}{\alpha+\beta}$ | $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ |
+| Lognormal$(\mu,\sigma^2)$ | $e^Y$ with $Y\sim N(\mu,\sigma^2)$ | $e^{\mu+\sigma^2/2}$ | $e^{2\mu+\sigma^2}(e^{\sigma^2}-1)$ |
+:::
+
+```{r}
+set.seed(4750); q <- c(.90, .95, .99)
+z <- rnorm(100000); v <- rchisq(100000, df = 5)
+rbind(simulated = quantile(z / sqrt(v / 5), q), qt = qt(q, df = 5))
+```
+
+- Each line of the second column is a **recipe for generating** random variables (Lecture 7). The variables in a recipe are independent.
+
+::: notes
+- Point at two lines only: chi-square as a sum of squares (needed for the homework) and t as a ratio.
+- Ask: how do you simulate one value from a Gamma(3, 2) distribution if you have only rexp()? sum(rexp(3, rate = 2)).
+:::
+
+## The Exponential Has No Memory (Examples 2.3 - 2.4)
+
+A bus arrives after an Exp$(\lambda)$ waiting time. You have already waited $s$ minutes.
+
+$$\P(X>s+t\mid X>s)=\frac{\P(X>s+t)}{\P(X>s)}=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=\P(X>t)$$
+
+```{r}
+set.seed(4750)
+x <- rexp(1000000, rate = 0.5); s <- 2; t <- 3
+c(given.s = mean(x[x > s] > s + t), from.start = mean(x > t), exact = exp(-0.5 * 3))
+```
+
+- `x[x > s]` keeps the rounds in which we are still waiting. **Conditioning = keeping a subset** of the simulated values.
+- The **two-parameter exponential** Exp$(\lambda,\eta)$ is the same distribution shifted by $\eta$: $F(x)=1-e^{-\lambda(x-\eta)}$ for $x\ge\eta$.
+
+::: question
+Is Exp$(\lambda,\eta)$ with $\eta>0$ also memoryless?
+:::
+
+::: notes
+- No. If nothing can happen before eta, then having waited s < eta minutes does tell us something. Once we are past eta, it behaves like the ordinary exponential.
+- The sentence in the first bullet is worth repeating. It is how we check every conditional probability by simulation, and we use it again for Bayes' theorem.
+:::
 
 ## Multivariate Normal (Rizzo 2.4)
 
-$$
-f(\bx) = \frac{1}{(2\pi)^{d/2}|\bSigma|^{1/2}}\exp\left\{-\tfrac12(\bx-\bmu)^\T\bSigma^{-1}(\bx-\bmu)\right\}
-$$
+$$f(\bx)=(2\pi)^{-d/2}|\bSigma|^{-1/2}\exp\big\{-\tfrac12(\bx-\bmu)^{\T}\bSigma^{-1}(\bx-\bmu)\big\}\qquad(2.13)$$
 
-- Marginals and conditionals of a MVN are normal; linear transformations $\mathbf{A}\bX+\mathbf{b}\sim N(\mathbf{A}\bmu+\mathbf{b}, \mathbf{A}\bSigma\mathbf{A}^\T)$
-- If $\bZ\sim N_d(\mathbf 0, \bI)$ and $\bSigma = \mathbf{C}\mathbf{C}^\T$, then $\bX = \bmu + \mathbf{C}\bZ \sim N_d(\bmu,\bSigma)$ (**Ch 3!**)
+:::: {.columns}
+::: {.column width="54%"}
+- Marginals, conditionals, and linear combinations are normal again.
+- For two variables with means 0, variances 1, correlation $\rho$: $\;Y\mid X=x\sim N(\rho x,\ 1-\rho^2)$.
 
 ```{r}
-#| fig-asp: 0.4
-Sigma <- matrix(c(1, .8, .8, 1), 2); C <- t(chol(Sigma))
-set.seed(4750); Z <- matrix(rnorm(2 * 2000), nrow = 2)
-X <- t(c(1, 2) + C %*% Z)
-round(cov(X), 2)
-plot(X, pch = 20, col = adjustcolor("#003366", .4), asp = 1, xlab = "x1", ylab = "x2")
+rho <- 0.8; set.seed(4750)
+x <- rnorm(5000)
+y <- rho * x + sqrt(1 - rho^2) * rnorm(5000)
+slice <- abs(x - 1) < 0.1        # x near 1
+c(mean = mean(y[slice]), sd = sd(y[slice]))
 ```
+
+- Theory: 0.8 and 0.6. Gold: the **regression line** $\rho x$.
+:::
+::: {.column width="46%"}
+```{r}
+#| label: bvn
+#| echo: false
+#| fig-width: 7.5
+#| fig-asp: 0.8
+par(mar = c(5, 5, 1, 1))
+plot(x, y, pch = 16, col = ifelse(slice, orange, "#00336630"), cex = ifelse(slice, 1.2, .8), xlab = "x", ylab = "y", xlim = c(-3.5, 3.5), ylim = c(-3.5, 3.5), cex.lab = 1.5, cex.axis = 1.4)
+abline(0, rho, lwd = 4, col = gold)
+```
+:::
+::::
+
+::: notes
+- The gold line is E[Y | X = x] = rho x. More on regression in Lecture 4.
+- The two lines that build x and y are our first generator for a multivariate distribution. Lecture 7 does it for any dimension with a matrix square root of Sigma.
+- Check with (2.2): Var(Y) = E[1 - rho^2] + Var(rho X) = 1 - rho^2 + rho^2 = 1.
+:::
 
 ## Limit Theorems (Rizzo 2.5)
 
-- **WLLN:** $\bar X_n \xrightarrow{P}\mu$; **SLLN:** $\bar X_n \xrightarrow{a.s.}\mu$
-- **CLT:** $\dfrac{\bar X_n-\mu}{\sigma/\sqrt n}\xrightarrow{D} N(0,1)$ when $\sigma^2<\infty$
+For iid $X_1,X_2,\dots$ with mean $\mu$ and variance $\sigma^2$:
+
+- **Law of large numbers:** $\bar X_n\to\mu$ if $\E|X|<\infty$. This is why simulation works.
+- **Central limit theorem:** $Z_n=\sqrt n(\bar X_n-\mu)/\sigma\to N(0,1)$ in distribution if $\sigma^2<\infty$. This gives the error bars.
 
 ```{r}
-#| fig-asp: 0.35
-set.seed(4750)
-par(mfrow = c(1, 4))
-for (n in c(1, 5, 30, 100)) {
-  xbar <- colMeans(matrix(rexp(n * 5000), nrow = n))
-  hist((xbar - 1) / (1 / sqrt(n)), prob = TRUE, breaks = 40, main = paste("n =", n),
-       xlab = "", col = "#FFCC00", xlim = c(-4, 4))
-  curve(dnorm(x), add = TRUE, lwd = 2, col = "#003366")
-}
+#| label: lln
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.26
+#| out-width: 90%
+set.seed(4755); n <- 10000; cl <- c(navy, orange, pink, "#0b76b3", "#6a4c93"); run <- function(f) apply(replicate(5, f(n)), 2, cumsum) / 1:n
+par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1))
+matplot(run(rexp), type = "l", lty = 1, lwd = 2.5, log = "x", col = cl, ylim = c(-1, 3), xlab = "n", ylab = "mean of n values", main = "Exponential(1): five running means settle at 1", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6); abline(h = 1, lty = 2, lwd = 2)
+matplot(run(rcauchy), type = "l", lty = 1, lwd = 2.5, log = "x", col = cl, ylim = c(-8, 8), xlab = "n", ylab = "", main = "Cauchy: they never settle", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6); abline(h = 0, lty = 2, lwd = 2)
 ```
 
 ::: question
-Repeat with Cauchy data. What breaks, and why?
+The Cauchy density is symmetric around 0. Why does its sample mean not go to 0?
 :::
 
-## Statistics (Rizzo 2.6): ecdf and Quantiles
+::: notes
+- The Cauchy distribution has no mean: the integral of |x| f(x) is infinite. One huge value can move the average at any time. Look for the jumps in the right plot.
+- Surprising fact: the mean of n Cauchy values has the same Cauchy distribution as one single value. Averaging does not help at all.
+- The median of a Cauchy sample works well. In Lecture 14 we use this to compare estimators.
+:::
 
-- **ecdf** $F_n(x) = \frac1n\#\{i: x_i\le x\}$
-- $q$-quantile: $X_q = \inf\{x: F(x)\ge q\}$; R's default `quantile(type = 7)` assigns $(k-1)/(n-1)$ to $x_{(k)}$
+## The Central Limit Theorem at Work
 
 ```{r}
-#| fig-asp: 0.38
+#| label: clt-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.42
+#| fig-alt: Histogram of standardized means of exponential samples approaches the normal curve as n grows, and the tail probabilities approach 5 percent
+set.seed(4750); ns <- c(1, 2, 3, 5, 10, 20, 30, 50, 100, 200)
+up <- pgamma(ns + 1.645 * sqrt(ns), ns, lower.tail = FALSE); lo <- pgamma(pmax(ns - 1.645 * sqrt(ns), 0), ns)
+par(mfrow = c(1, 2))
+for (i in seq_along(ns)) {
+  n <- ns[i]; Z <- (rgamma(40000, n) - n) / sqrt(n); par(mar = c(5, 1, 3.5, 1))
+  hist(Z[abs(Z) < 4], breaks = seq(-4, 4, .2), freq = FALSE, col = gold, border = "white", xlim = c(-4, 4), ylim = c(0, 1), xlab = expression(Z[n]), ylab = "", yaxt = "n", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6,
+       main = sprintf("Means of n = %d exponential values", n))
+  curve(dnorm(x), add = TRUE, lwd = 4, col = navy)
+  par(mar = c(5, 5, 3.5, 1)); plot(NULL, xlim = c(1, 200), ylim = c(0, .1), log = "x", xlab = "n (log scale)", ylab = "tail probability", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6,
+       main = sprintf("Right tail %.3f, left tail %.3f", up[i], lo[i]))
+  abline(h = .05, lty = 2, lwd = 3, col = "grey50"); lines(ns[1:i], up[1:i], type = "b", pch = 19, cex = 1.8, lwd = 3, col = orange); lines(ns[1:i], lo[1:i], type = "b", pch = 15, cex = 1.8, lwd = 3, col = "#0b76b3")
+  text(c(1, 14), c(.084, .012), c("right tail, above 1.645", "left tail, below -1.645"), adj = 0, cex = 1.5, col = c(orange, "#0b76b3"))
+}
+```
+
+- The histogram looks normal soon. The **tails** need much longer: both should be 0.05.
+
+::: notes
+- For n = 1 the left tail is exactly 0: an exponential value is never more than one standard deviation below its mean.
+- "n = 30 is enough" is a rule of thumb. For a skewed distribution the two tails are still 0.059 and 0.037 at n = 30. This matters for tests and confidence intervals (Lectures 14 and 15).
+- Skewness of the mean of n exponential values is 2 / sqrt(n). It goes to zero, but slowly.
+:::
+
+## The Empirical CDF and Quantiles (Rizzo 2.6)
+
+:::: {.columns}
+::: {.column width="48%"}
+- $F_n(x)$ is the **proportion** of values $x_i\le x$. It is unbiased for $F(x)$, with standard error at most $0.5/\sqrt n$.
+- $q$ **quantile**: smallest $x$ with $F(x)\ge q$.
+
+```{r}
 set.seed(4750); x <- rnorm(25)
-plot(ecdf(x), main = "ecdf of 25 N(0,1) draws vs true cdf", col = "#003366", lwd = 2)
-curve(pnorm(x), add = TRUE, col = "red", lwd = 2)
-quantile(x, c(.25, .5, .75)); quantile(x, .5, type = 1)
+c(Fn = mean(x <= 1), F = pnorm(1))
+q <- c(.1, .5)
+rbind(type7 = quantile(x, q),
+      type1 = quantile(x, q, type = 1))
 ```
-
-## Bias, Standard Error, and MSE
-
-- $\bias(\hat\theta) = \E[\hat\theta] - \theta$; unbiased if bias $=0$
-- $\se(\hat\theta) = \sqrt{\var(\hat\theta)}$
-- $\mse(\hat\theta) = \E[(\hat\theta-\theta)^2] = \var(\hat\theta) + \bias^2(\hat\theta)$
-
-**Example.** For $N(\mu,\sigma^2)$, compare $S^2$ (divisor $n-1$) with $\hat\sigma^2$ (divisor $n$):
-
+:::
+::: {.column width="52%"}
 ```{r}
-set.seed(4750); n <- 10; sigma2 <- 4
-sims <- replicate(1e5, { x <- rnorm(n, sd = 2); c(S2 = var(x), mle = var(x) * (n - 1) / n) })
-rbind(bias = rowMeans(sims) - sigma2, MSE = rowMeans((sims - sigma2)^2))
+#| label: ecdf
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.74
+par(mar = c(5, 5, 3, 1)); plot(ecdf(x), main = "25 normal values", xlab = "x", ylab = "proportion at or below x", col = navy, lwd = 4, cex = 1.2, xlim = c(-3, 3), cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+curve(pnorm(x), add = TRUE, lwd = 4, col = orange); legend("topleft", c("ecdf", "true cdf"), col = c(navy, orange), lwd = 4, bty = "n", cex = 1.5)
 ```
+:::
+::::
 
-::: tip
-The biased estimator has the **smaller MSE**: the bias-variance trade-off we will see again in ridge regression and Bayes estimators.
+- Type 1 inverts $F_n$. The default, type 7, gives the $k$th smallest value the probability $(k-1)/(n-1)$.
+
+::: notes
+- For reading. Fn is the central object of the bootstrap (Lecture 16).
+- Which quantile type matters only for small samples.
 :::
 
-## Maximum Likelihood (Examples 2.5 - 2.6)
+## Three Numbers for Every Estimator: Bias, se, MSE
 
-- $L(\theta) = \prod_{i=1}^n f(x_i\mid\theta)$, $\hat\theta = \argmax_\theta \log L(\theta)$
-- **Example 2.5:** for $N(\mu,\sigma^2)$, $\hat\mu = \bar x$, $\hat\sigma^2 = \frac1n\sum(x_i-\bar x)^2$
-- **Invariance (Example 2.6):** if $\hat\theta$ is the MLE of $\theta$, then $g(\hat\theta)$ is the MLE of $g(\theta)$ (e.g. $\hat\sigma = \sqrt{\hat\sigma^2}$)
+$$\bias(\hat\theta)=\E[\hat\theta]-\theta,\qquad \se(\hat\theta)=\sqrt{\var(\hat\theta)},\qquad \mse(\hat\theta)=\E[(\hat\theta-\theta)^2]=\var(\hat\theta)+\bias(\hat\theta)^2$$
 
 ```{r}
-set.seed(4750); x <- rnorm(50, mean = 5, sd = 2)
-negll <- function(par) -sum(dnorm(x, par[1], exp(par[2]), log = TRUE))
-fit <- optim(c(0, 0), negll)
-c(mu_hat = fit$par[1], sigma_hat = exp(fit$par[2]),
-  closed_form_mu = mean(x), closed_form_sigma = sqrt(mean((x - mean(x))^2)))
+mc_summary <- function(estimates, truth) {
+  c(mean = mean(estimates), bias = mean(estimates) - truth,
+    se = sd(estimates), mse = mean((estimates - truth)^2))
+}
+set.seed(4750); n <- 10; sigma2 <- 4
+S2 <- replicate(50000, var(rnorm(n, sd = 2)))                      # divisor n - 1
+rbind(S2 = mc_summary(S2, sigma2), sigma2.hat = mc_summary((n - 1) / n * S2, sigma2))
+```
+
+- $S^2$ is unbiased. The MLE $\hat\sigma^2$ divides by $n$ and has bias $-\sigma^2/n=-0.4$, but the **smaller MSE**.
+- A little bias can buy a larger reduction of the variance. More on Tuesday (Bayes) and in Lecture 5.
+
+::: question
+Which of the two estimators would you use?
+:::
+
+::: notes
+- There is no single right answer. For one number that should be close to the truth, the smaller MSE wins. If you average many such estimates, bias stays and variance disappears, so unbiased is better.
+- Prove the decomposition on the board if there is time: add and subtract E[theta-hat] inside the square.
+- Every simulation study in this course ends with these columns.
+:::
+
+## Maximum Likelihood in One Slide (Examples 2.5 - 2.6)
+
+$L(\theta)=\prod_{i=1}^n f(x_i\mid\theta)$ is the density of the observed data as a function of $\theta$. The **MLE** maximizes it, or its logarithm $l(\theta)$.
+
+**Example 2.5:** Exp$(\lambda,\eta)$. $\;l(\lambda,\eta)=n\log\lambda-\lambda\sum(x_i-\eta)$ for $\eta\le x_{(1)}$ increases in $\eta$, so
+
+$$\hat\eta=x_{(1)}\ (\text{the minimum}),\qquad \hat\lambda=\frac{1}{\bar x-x_{(1)}} .$$
+
+**Example 2.6 (invariance):** the MLE of a function $\tau(\theta)$ is $\tau(\hat\theta)$. The $\alpha$ quantile $x_\alpha=\eta-\frac1\lambda\log(1-\alpha)$ has the MLE $\hat x_\alpha=x_{(1)}-(\bar x-x_{(1)})\log(1-\alpha)$.
+
+```{r}
+lambda <- 0.5; eta <- 3
+set.seed(4750)
+x <- eta + rexp(50, rate = lambda)
+rbind(truth = c(eta = eta, lambda = lambda, median = eta + log(2) / lambda),
+      MLE = c(min(x), 1 / (mean(x) - min(x)), min(x) + (mean(x) - min(x)) * log(2)))
 ```
 
 ::: notes
-- We parametrize log(sigma) so the optimizer is unconstrained. More on optim in Chapter 14, and on MOM/MLE/Bayes in deck 05.
+- For reading, because Lecture 3 is about estimation. Students read the matching pages of Section 2.6 as preparation.
+- Calculus alone does not find eta-hat. The derivative in eta is n lambda > 0, never zero. The maximum is at the edge of the allowed region.
 :::
 
-## Bayes' Theorem and Bayesian Statistics (Rizzo 2.7)
+## Bayes' Theorem in One Slide (Rizzo 2.7)
 
-$$
-\pi(\theta\mid x) = \frac{f(x\mid\theta)\pi(\theta)}{\int f(x\mid\theta)\pi(\theta)\,d\theta} \;\propto\; \text{likelihood}\times\text{prior}
-$$
+One percent of your messages are phishing. The filter flags 95% of the phishing messages and 4% of the good ones.
 
-**Beta-Binomial:** $X\mid p\sim\text{Bin}(n,p)$, $p\sim\text{Beta}(a,b)$ $\Rightarrow$ $p\mid x\sim\text{Beta}(a+x,\, b+n-x)$.
+::: question
+A message is **flagged**. How likely is it that it is phishing? More than 90%, about 50%, or about 20%?
+:::
+
+$$\P(A\mid B)=\frac{\P(B\mid A)\P(A)}{\P(B\mid A)\P(A)+\P(B\mid A^c)\P(A^c)}=\frac{0.95\cdot0.01}{0.95\cdot0.01+0.04\cdot0.99}= `r round(.0095 / (.0095 + .0396), 3)`$$
 
 ```{r}
-#| fig-asp: 0.35
-a <- 2; b <- 2; n <- 20; xobs <- 14
-curve(dbeta(x, a, b), 0, 1, lwd = 3, lty = 2, ylim = c(0, 4.5), ylab = "density", xlab = "p")
-curve(dbeta(x, a + xobs, b + n - xobs), add = TRUE, lwd = 3, col = "#003366")
-abline(v = xobs / n, col = "red", lwd = 2)
-legend("topleft", c("prior Beta(2,2)", "posterior Beta(16,8)", "MLE 14/20"), lty = c(2, 1, 1),
-       col = c(1, "#003366", "red"), lwd = 3, bty = "n")
+set.seed(4750); m <- 1000000
+phishing <- runif(m) < 0.01
+flagged <- runif(m) < ifelse(phishing, 0.95, 0.04)
+mean(phishing[flagged])                         # conditioning = keep the flagged ones
 ```
 
-## Markov Chains (Rizzo 2.8)
+- For a parameter $\theta$ the same theorem reads **posterior $\propto$ prior $\times$ likelihood**. On Tuesday we use it to estimate $\theta$.
 
-- $\{X_t\}$ with $P(X_{t+1}=j\mid X_t = i, X_{t-1},\dots) = p_{ij}$; transition matrix $\mathbf P = (p_{ij})$, rows sum to 1
-- $n$-step transitions: $\mathbf P^n$; stationary distribution $\boldsymbol\pi^\T = \boldsymbol\pi^\T\mathbf P$
+::: notes
+- Most people answer 90% or more. They confuse P(flagged | phishing) with P(phishing | flagged).
+- Explain with counts: of 10,000 messages 100 are phishing and 95 of them are flagged; 9,900 are good and 396 of them are flagged. So 95 of 491.
+- The denominator is the law of total probability from the activity.
+:::
 
-**Example 2.7 (DNA mutation).** $p_{ii} = 1-3\alpha$, $p_{ij} = \alpha$, $\alpha = 0.1$.
+## Markov Chains: Example 2.7
+
+A DNA letter changes in each step with probability $3\alpha$, to each of the other three letters with the same probability. The next state depends only on the **current** state: $p_{ij}=\P(X_{t+1}=j\mid X_t=i)$.
 
 ```{r}
 alpha <- 0.1
-P <- matrix(alpha, 4, 4); diag(P) <- 1 - 3 * alpha
-matpow <- function(M, k) Reduce(`%*%`, replicate(k, M, simplify = FALSE))
-round(matpow(P, 2), 4); round(matpow(P, 16), 4)
+P <- matrix(alpha, 4, 4); diag(P) <- 1 - 3 * alpha       # rows sum to 1
+P2 <- P %*% P; P4 <- P2 %*% P2; P8 <- P4 %*% P4; P16 <- P8 %*% P8
+round(rbind(step.1 = P[1, ], step.2 = P2[1, ], step.8 = P8[1, ], step.16 = P16[1, ]), 4)
 ```
+
+- Row 1 of $P^k$ answers: the chain starts in state 1, where is it after $k$ steps?
+- The chain **forgets** its start. The limit $\pi=(\frac14,\frac14,\frac14,\frac14)$ is the **stationary distribution**, the solution of $\pi=\pi P$ with $\sum_j\pi_j=1$.
+
+::: question
+For which $\alpha$ does the chain forget its start in **one** step? For which $\alpha$ does it never move?
+:::
+
+::: notes
+- alpha = 1/4: all entries of P are 1/4, so the next state does not depend on the current one. alpha = 0: P is the identity matrix.
+- The matrix that the book prints as the 16-step matrix (0.2626 on the diagonal) is the 8-step matrix. The formula at the end of the example, 1/4 + 3/4 (1 - 4 alpha)^n, gives 0.2502 for n = 16.
+:::
+
+## Simulate the Chain
+
+```{r}
+markov_chain <- function(n, P, init = 1) {
+  x <- numeric(n); x[1] <- init
+  for (t in 2:n) x[t] <- sample(nrow(P), 1, prob = P[x[t - 1], ])    # row x[t-1] of P
+  x
+}
+set.seed(4750); chain <- markov_chain(20000, P)
+table(chain) / 20000
+```
+
+```{r}
+#| label: chain-path
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.16
+#| out-width: 86%
+par(mar = c(4, 6, 2.2, 1)); k <- 1:80
+plot(k, chain[k], type = "s", lwd = 3, col = navy, ylim = c(.7, 4.3), yaxt = "n", ylab = "", xlab = "step t", main = "The first 80 steps", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.5)
+points(k, chain[k], pch = 21, bg = gold, cex = 1.4); axis(2, 1:4, c("A", "C", "G", "T"), las = 1, cex.axis = 1.5)
+```
+
+- In the long run the chain spends the fraction $\pi_j$ of its time in state $j$.
+
+::: notes
+- The names A, C, G, T for the states 1 to 4 are only for the picture.
+- The values are not independent: the chain often stays where it is (probability 0.7). So 20,000 steps contain less information than 20,000 independent draws.
+- The long-run fractions are the basis of Markov chain Monte Carlo (Chapter 11 of the book).
+:::
 
 ## Example 2.8: Random Walk
 
-$X_{t+1} = X_t + \epsilon_t$, $\epsilon_t = \pm 1$ with probability $1/2$ each.
+The chain of a gambler who wins or loses 1 dollar with probability $\frac12$: $\;X_t=\sum_{i=1}^t\epsilon_i$, $\;\epsilon_i=\pm1$.
 
 ```{r}
-#| fig-asp: 0.35
-set.seed(4750)
-walks <- replicate(5, cumsum(sample(c(-1, 1), 1000, replace = TRUE)))
-matplot(walks, type = "l", lty = 1, lwd = 2, xlab = "t", ylab = expression(X[t]),
-        main = "Five symmetric random walks")
-abline(h = 0, lty = 2)
+#| label: walk
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.24
+#| out-width: 86%
+set.seed(4750); w <- apply(matrix(sample(c(-1, 1), 1000 * 30, TRUE), 1000), 2, cumsum); t <- 1:1000
+par(mar = c(4.5, 4.5, 1, 1)); matplot(w, type = "l", lty = 1, lwd = 1.5, col = c(navy, "#0b76b3", sky, "grey60", gold), xlab = "t", ylab = "position", ylim = c(-75, 90), cex.lab = 1.5, cex.axis = 1.4)
+lines(t, 2 * sqrt(t), lwd = 5, col = orange); lines(t, -2 * sqrt(t), lwd = 5, col = orange)
 ```
 
+```{r}
+set.seed(4750)                       # 100,000 walks with 20 steps
+S <- colSums(matrix(sample(c(-1, 1), 20 * 100000, replace = TRUE), nrow = 20))
+c(P.at.0 = mean(S == 0), formula = choose(20, 10) / 2^20, sd = sd(S), sqrt.t = sqrt(20))
+```
+
+- $\E[X_t]=0$ and $\var(X_t)=t$: a typical distance from 0 grows like $\sqrt t$ (orange: $\pm2\sqrt t$).
+
 ::: notes
-- Markov chains return in MCMC. Random walks return in Chapter 4 (random processes, Brownian motion).
+- For reading. The variance grows without limit, so this chain has no stationary distribution.
+- choose(2n, n) (p(1-p))^n is the probability to be at 0 at time 2n. It is not the probability of the first return at that time, which is smaller.
+- In a symmetric walk the gambler returns to 0 with probability 1, but the expected waiting time is infinite.
 :::
+
+## Quiz Practice (On Paper)
+
+About 10 minutes, no computer. The first quiz is on Tuesday.
+
+::: question
+1. A call center gets $N\sim\text{Poisson}(10)$ calls per hour. The length of each call has mean 4 and variance 9 (minutes), independent of $N$. Let $T$ be the total talking time. Find $\E[T]$ and $\var(T)$. (*Hint:* given $N=n$, $T$ is a sum of $n$ terms.)
+2. An estimator has $\E[\hat\theta]=4.8$ and $\se(\hat\theta)=0.5$, and $\theta=5$. Compute the bias and the MSE. Another estimator is unbiased with standard error $0.6$. Which one has the smaller MSE?
+3. What do `ppois(2, 3)`, `qexp(0.5, rate = 2)` and `mean(rnorm(1e6) > 1.96)` compute?
+:::
+
+::: grad
+4. $X\sim N(0,1)$, and $S=\pm1$ with probability $\frac12$ each, independent of $X$. Let $Y=SX$. Show that $Y\sim N(0,1)$ and $\cov(X,Y)=0$, but $X$ and $Y$ are not independent.
+:::
+
+::: notes
+- 1: E[T | N] = 4N, Var(T | N) = 9N. E[T] = 40, Var(T) = 9 * 10 + 16 * 10 = 250.
+- 2: bias -0.2, MSE 0.04 + 0.25 = 0.29. The unbiased one has MSE 0.36, so the first is better.
+- 3: P(X <= 2) for a Poisson(3) variable; the median of an exponential with rate 2, log(2)/2 = 0.347; a simulation estimate of 1 - Phi(1.96), about 0.025.
+- 4: P(Y <= y) = 0.5 P(X <= y) + 0.5 P(-X <= y) = Phi(y). Cov = E[S X^2] = E[S] E[X^2] = 0. But |Y| = |X| always, so they are dependent. The pair is not bivariate normal, because X + Y is 0 with probability 1/2.
+:::
+
+## Into the Package: `CompStat` 0.0.2
+
+::: checkpoint
+Three functions from today:
+
+- `mc_summary(estimates, truth)`: mean, bias, standard error and MSE from simulated estimates
+- `markov_chain(n, P, init)`: simulate a finite Markov chain with transition matrix `P`
+- `stationary(P)`: solve $\pi=\pi P$, $\sum_j\pi_j=1$
+:::
+
+```{r}
+#| eval: false
+# remotes::install_github("mmadoliat/CompStat@main")
+library(CompStat)
+P <- rbind(sunny = c(0.8, 0.2), rainy = c(0.4, 0.6))
+stationary(P)
+set.seed(4750)
+table(markov_chain(10000, P, init = 2)) / 10000
+```
+
+::: question
+Solve $\pi=\pi P$ for this weather chain by hand. How many days of a year are sunny in the long run?
+:::
+
+::: notes
+- pi_1 = 0.8 pi_1 + 0.4 pi_2 and pi_1 + pi_2 = 1 give pi = (2/3, 1/3), so about 243 sunny days.
+:::
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+rng = np.random.default_rng(4750)
+m = 100_000
+
+N = rng.integers(1, 7, size=m) + rng.integers(1, 7, size=m)   # two dice (7 is excluded)
+X = rng.binomial(N, 0.5)                                      # one N for every round
+print("mean", X.mean(), " var", X.var())
+
+groups = [X[N == n] for n in range(2, 13)]
+w = np.array([len(g) for g in groups]) / m
+within = np.sum(w * [g.var() for g in groups])
+between = np.sum(w * (np.array([g.mean() for g in groups]) - X.mean()) ** 2)
+print("within", within, " between", between)
+```
+:::
+
+- `scipy.stats` has the four letters under other names: `norm.pdf`, `norm.cdf`, `norm.ppf`, `norm.rvs`.
+- `python/02-prob-stat.py` also has the Markov chain and the mixture example.
 
 ## Summary
 
-::: instructions
-- Conditional expectation / variance formulas: verify hierarchical models by simulation.
-- The `d/p/q/r` functions and the relationships between families.
-- MVN via Cholesky: our first *generator* recipe (Ch 3).
-- LLN and CLT explain why Monte Carlo works (Ch 6-7).
-- Bias / SE / MSE are the yardsticks for every estimator this semester.
-:::
+- **Condition, then average:** $\E[X]=\E[\E[X\mid Y]]$. The variance has two parts, within and between.
+- **Four letters:** `d` height, `p` area, `q` location, `r` random values. Check the parametrization.
+- **LLN** makes simulation work, **CLT** gives its error bars. Tails converge slowly, and very heavy tails (Cauchy) break both.
+- **MSE = variance + bias²**. Conditioning in a simulation means keeping a subset.
 
-::: your-turn
-**HW 1, Extra Question:** For $X\sim\chi^2(\nu = N+1)$ with $N\sim\text{Poisson}(\lambda)$, find $\E[X]$ and $\var(X)$ using (2.1)-(2.2) *and* by simulation.
+::: prep
+**Point estimation (Lecture 3, Tuesday). Quiz 1 at the start of class.** Read Rizzo, Section 2.6 from "Bias and Mean Squared Error" to Example 2.5 (pages 52-55), and the two pages on Bayesian statistics in Section 2.7. See the [prep page](https://mmadoliat.github.io/compstat-s27/prep.html). Be ready to answer:
+
+1. The density $f(x\mid\theta)$ and the likelihood $L(\theta)$ have the same formula. What is the difference?
+2. The data are 2, 4, 6 from an exponential distribution with mean $1/\lambda$. What is the method of moments estimate of $\lambda$?
 :::
