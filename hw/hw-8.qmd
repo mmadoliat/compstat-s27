@@ -1,0 +1,74 @@
+---
+title: "Computational Statistics - HW 8"
+subtitle: "Due Friday, April 30, 11:50 pm on D2L"
+editor: visual
+---
+
+**Covers** Lectures 24 and 25 (optimization, EM algorithm). **Total:** 100 points. **Time:** a short set, 2 to 3 hours for MATH 4750, about 45 minutes more for MSSC 5750.
+
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures. Set a seed, and label every axis.
+
+**Rules:** Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty). You may use our package [CompStat](../compstat-package.html) (version 0.0.25 or later) to **check** your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.
+
+| | MATH 4750 | MSSC 5750 |
+|:-----------------|:-----------------------------|:-----------------------------|
+| From the textbook | 1 exercise: **20** | 2 exercises, 5 points each: **10** |
+| Our own problems | **80** | **80** |
+| MSSC 5750 only |  | **10** |
+| **Total** | **100** | **100** |
+
+## From the Textbook
+
+-   **14.1** (a linear program), for everybody. Solve it as it is printed, and explain **without** a computer why the answer is no surprise. Then **maximize** the same function under the same constraints.
+-   **14.2** (the Morra game with other payoffs), for MSSC 5750 only.
+
+## Our Own Problems
+
+### Problem 1. Should They Have Launched? (40 points)
+
+On January 28, 1986, the space shuttle Challenger broke apart after the launch, and seven astronauts died. The cause was a rubber seal (O-ring) that failed in the cold. The forecast for the launch was about 31 °F. Data from 23 earlier flights were available the evening before: the temperature at the launch, and whether at least one O-ring was damaged (Dalal, Fowlkes and Hoadley, *Journal of the American Statistical Association*, 1989).
+
+```r
+temp   <- c(66, 70, 69, 68, 67, 72, 73, 70, 57, 63, 70, 78,
+            67, 53, 67, 75, 70, 81, 76, 79, 75, 76, 58)
+damage <- c( 0,  1,  0,  0,  0,  0,  0,  0,  1,  1,  1,  0,
+             0,  1,  0,  0,  0,  0,  0,  0,  1,  0,  1)
+```
+
+Model: flight $i$ has damage with probability $p_i=1/(1+e^{-\eta_i})$, where $\eta_i=\beta_0+\beta_1x_i$ and $x_i$ is the temperature. The log-likelihood, its gradient, and its matrix of second derivatives are
+
+$$\ell(\beta)=\sum_i\{y_i\eta_i-\log(1+e^{\eta_i})\},\qquad \nabla\ell=X^T(y-p),\qquad \nabla^2\ell=-X^TWX,$$
+
+where $X$ has a column of ones and a column with the temperatures, and $W$ is diagonal with the entries $p_i(1-p_i)$.
+
+a.  (6 points) The engineers looked at a plot of the flights **with** damage only. Draw this plot (temperature against damage), and next to it the plot of all 23 flights. What do you see in the second plot that you cannot see in the first?
+
+b.  (14 points) Write your own Newton iteration for $\beta$, starting at $(0,0)$, with a stopping rule. Print the iterates, and compare the result with `glm(damage ~ temp, family = binomial)`.
+
+c.  (8 points) Find the same maximum with `optim()` from $(0,0)$, with two different methods. Compare the estimates and the work with (b), and compute the standard errors from the Hessian matrix.
+
+d.  (12 points) Estimate the probability of damage at 70 °F and at 31 °F, with 95% confidence intervals. *Hint:* first make an interval for $\eta=\beta_0+\beta_1x$ with $\text{se}(\hat\eta)=\sqrt{v^TVv}$, where $v=(1,x)$ and $V$ is the inverse of $X^TWX$; then transform both ends into probabilities. It is the evening before the launch, and you have one minute to speak. What do you say? Mention what the interval includes and what it does **not** include (four to six sentences).
+
+### Problem 2. Machines That Still Run (40 points)
+
+Ten new machines were watched for 60 days. Seven of them failed, after
+
+$$12,\ 35,\ 7,\ 48,\ 21,\ 15,\ 33\ \text{ days.}$$
+
+The other three were still running when the study ended: we only know that their lifetimes are longer than 60. Model: lifetimes are exponential with mean $\mu$.
+
+a.  (8 points) Treat the lifetimes of the three running machines as missing data. The current guess for the mean is $\mu_0$. Which value does the E step fill in for a running machine? Use a property of the exponential distribution from Lecture 2. What is the M step?
+
+b.  (10 points) Program the EM algorithm. Start with the average of the ten recorded numbers (60 for a running machine). Print the first six iterates and the log-likelihood of the observed data, $\ell(\mu)=-7\log\mu-351/\mu$, where 351 is the total running time of all ten machines. Which general property of EM can you check with it?
+
+c.  (7 points) Your iterates converge to a simple formula. Find it: set the new value equal to the old value and solve for $\mu$. Describe the formula in words.
+
+d.  (15 points) How good is this estimator? Simulate 5000 studies with $n=10$ machines and true mean 50 that end after 60 days, and compare three rules: (1) use only the machines that failed, (2) pretend that the running machines failed on day 60, (3) the EM estimate. Report bias and RMSE. Repeat with $n=100$ machines. Which rule would you use for ten machines, which one for a hundred, and why? You may use your formula of (c).
+
+::: {.callout-note icon="false"}
+## MSSC 5750 only (10 points): how much is missing?
+
+i.  (4 points) Show that in Problem 2 the distance to the limit is multiplied by the same number in every EM step, and find this number. Relate it to the fraction of missing information (Lecture 25).
+ii. (3 points) Compute the standard error of $\hat\mu$ from the second derivative of $\ell(\mu)$.
+iii. (3 points) Suppose that all ten machines had failed and the estimate were the same. What would the standard error be? How much information was lost because the study ended early?
+:::

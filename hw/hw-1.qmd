@@ -1,21 +1,75 @@
 ---
 title: "Computational Statistics - HW 1"
-format: pdf
+subtitle: "Due Friday, February 5, 11:50 pm on D2L"
 editor: visual
 ---
 
+**Covers** Lectures 1 to 4 (introduction, probability review, estimation, regression). **Total:** 100 points. **Time:** 3 to 4 hours for MATH 4750, about one hour more for MSSC 5750.
+
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures. Set a seed, and label every axis.
+
+**Rules:** Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty). You may use our package [CompStat](../compstat-package.html) (version 0.0.4 or later) to **check** your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.
+
+| | MATH 4750 | MSSC 5750 |
+|:-----------------|:-----------------------------|:-----------------------------|
+| From the textbook | 6 of 7 exercises, 5 points each: **30** | all 7, 3 points each: **21** |
+| Extra question | part (a): **20** | parts (a) and (b): **29** |
+| Our own problems | **50** | **50** |
+| **Total** | **100** | **100** |
+
 ## From the Textbook
 
-Questions 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, and 1.8
+Exercises **1.1, 1.2, 1.3** (histogram and density curves), **1.4, 1.5, 1.6** (a function for scaling data), and **1.7** (colors in `ggplot2`).
 
--   7 out of 8 Question (for Undergraduates)
+-   6 out of 7 questions for MATH 4750
+-   All questions for MSSC 5750
 
--   All Questions (for Graduates)
+Exercises 1.1 to 1.3 build one figure, and 1.4 to 1.6 use one function, so they go quickly. For more practice (not graded): 1.8, if you have never written a Quarto or R Markdown report.
 
 ## Extra Question
 
-Follow the example we had in the classroom, find the $E(X)$ and $Var(X)$ based on (i) equations (2.1) and (2.2), and (ii) simulation for the following cases. Does (i) and (ii) give you the same result?
+*(Part (a): 20 points. Part (b), MSSC 5750 only: 9 points.)*
+
+Follow the example we had in the classroom and find $E(X)$ and $Var(X)$ based on (i) equations (2.1) and (2.2), and (ii) simulation for the following cases. For the simulation, choose your own values of the parameters. Do (i) and (ii) give you the same result?
 
 \(a\) $X\sim\chi^2(\nu=N+1)$, where $N\sim Poisson(\lambda)$.
 
-\(b\) (Only for Graduate Students) $X\sim Binomial(n=Y, p=P)$, where $Y\sim Poisson(\lambda)$ and $P\sim Beta(\alpha, \beta)$.
+\(b\) (Only for MSSC 5750) $X\sim Binomial(n=Y, p=P)$, where $Y\sim Poisson(\lambda)$ and $P\sim Beta(\alpha, \beta)$.
+
+## Our Own Problems
+
+### Problem 1. Will the Ferry Run? (25 points)
+
+`airquality$Wind` contains the average morning wind speed (miles per hour) at LaGuardia Airport in New York for 153 days, May to September 1973. A ferry company cancels all trips of a day if this number is above 15. It wants to know how often this will happen.
+
+a.  (5 points) Assume a gamma distribution with shape $r$ and rate $\lambda$. Compute the method of moments estimates from the mean and the variance of the data.
+
+b.  (6 points) Compute the maximum likelihood estimates with `optim()`. Start at your estimates from (a). Report the estimates, their standard errors, and the maximized log-likelihood. Which single number shows that the MLE is "better" than the MOM estimate, and in what sense?
+
+c.  (5 points) Fit a Weibull distribution (`dweibull`, parameters `shape` and `scale`) in the same way. How did you choose the starting values? Which of the two models has the larger maximized log-likelihood, and why is it fair to compare the two numbers here?
+
+d.  (4 points) Draw **one** figure with the histogram of the data on the density scale and both fitted densities.
+
+e.  (5 points) Compute $P(\text{wind}>15)$ under both models, and the observed proportion of such days with its standard error. Which number do you give to the company, and what do you tell them about its reliability? Write three to five sentences. There is more than one good answer, but every good answer uses your numbers.
+
+### Problem 2. When Is 95% Not 95%? (25 points)
+
+The usual 95% confidence interval for a slope assumes that all errors have the same variance. What happens if they do not? Simulate from
+
+$$Y=2+3x+\varepsilon,\qquad \varepsilon\sim N\big(0,\ \sigma(x)^2\big),$$
+
+where $x$ takes $n$ equally spaced values from $-2$ to $2$, `seq(-2, 2, length.out = n)`. Use three different functions for the standard deviation of the errors:
+
+| Case | $\sigma(x)$ |
+|:--|:--|
+| constant | $1$ |
+| edges | $0.2+x^2$ |
+| middle | $2.2-\lvert x\rvert$ |
+
+a.  (4 points) **Before** you simulate, for $n=40$: do you expect that the interval contains the true slope 3 in about 95%, in less than 95%, or in more than 95% of the samples? Give a guess and a reason for each case. The reason counts, not the guess.
+
+b.  (9 points) Write a function `coverage(sd_fun, n, m)` that simulates $m$ data sets, computes the 95% interval for the slope with `lm()` for each of them, and returns the proportion of intervals that contain 3. Report the three coverages for $n=40$ and $m=2000$ with their standard errors.
+
+c.  (6 points) The slope estimate is a weighted sum of the $Y_i$: $\hat\beta_1=\sum(x_i-\bar x)Y_i\big/\sum(x_i-\bar x)^2$. Find its variance when $Y_i$ has the variance $\sigma(x_i)^2$. What does `lm()` use in place of the 40 different variances? Explain the results of (b) with these two formulas.
+
+d.  (6 points) A colleague says: "With more data the problem will disappear." Check this with $n=160$. Then explain in two or three sentences how you would notice the problem in a **real** data set, where you do not know $\sigma(x)$.

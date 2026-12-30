@@ -1,13 +1,59 @@
 ---
 title: "Computational Statistics - HW 6"
-format: pdf
+subtitle: "Due Friday, April 9, 11:50 pm on D2L"
 editor: visual
 ---
 
-## From Textbook
+**Covers** Lectures 17 to 19 (Shiny, object-oriented programming, R packages). **Total:** 100 points. **Time:** a practical set, about 3 hours for MATH 4750, about 30 minutes more for MSSC 5750.
 
-Questions 8.1, 8.4, 8.5, 8.6, 8.7, 8.8 and 8.9 from the Textbook.
+**Submit on D2L:** (1) your package folder as a zip file `cicover-lastname.zip`, and (2) one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with the answers, the output that is asked for, and a screenshot of your app.
 
--   5 out of 7 Questions (for Undergraduate students)
+**Rules:** Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty). You may use our package [CompStat](../compstat-package.html) (version 0.0.19 or later) to **check** your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.
 
--   6 out of 7 Questions (for Graduate students)
+| | MATH 4750 | MSSC 5750 |
+|:-----------------|:-----------------------------|:-----------------------------|
+| Problems 1 and 2 | **70** | **70** |
+| Problem 3 | **30** | **20** |
+| MSSC 5750 only |  | **10** |
+| **Total** | **100** | **100** |
+
+In this homework you build one small product in three steps: an R class, a package that contains it, and an app that uses the package. There are no textbook exercises. The topic is the question of Lecture 14: do 95% confidence intervals keep their promise?
+
+## Our Own Problems
+
+### Problem 1. A Class for Simulated Intervals (35 points)
+
+a.  (12 points) Write the function
+    ```r
+    ci_sim(n = 10, dist = c("normal", "exponential"), level = 0.95, M = 100)
+    ```
+    It draws `M` samples of size `n` from a population with mean 1 (`rnorm(n, mean = 1)` or `rexp(n)`), computes the $t$ interval for the mean from each sample, and returns an object of the S3 class `"ci_sim"`: a list with at least the elements `lower`, `upper`, `hit` (does the interval contain 1?), and the settings. Values of `n` below 2 and levels outside of $(0,1)$ must stop with a helpful message.
+
+b.  (8 points) Write a `print()` method with at most three lines of output: the settings, how many intervals contain the true mean, and the estimated coverage with its standard error.
+
+c.  (9 points) Write a `plot()` method: one horizontal segment for each interval, the misses in another color, and a vertical line at the true mean.
+
+d.  (6 points) Show the printed output and the plot for 100 samples of 10 normal values. Then run both populations with `n = 10` and `M = 20000`. What do the two coverages mean for somebody who computes a $t$ interval from ten waiting times? Is this acceptable?
+
+### Problem 2. The Package `cicover` (35 points)
+
+a.  (12 points) Put your code into a package `cicover` (for example with `usethis::create_package("cicover")`). Fill in title, author, description, and license in `DESCRIPTION`. Write `roxygen2` comments for `ci_sim()`: title, all arguments, the returned value, an example that runs, and `@export`. Do not forget the methods. Include the final `NAMESPACE` in your report.
+
+b.  (14 points) Write at least three tests with `testthat`: one for wrong input, one for the returned object, and one with a **known answer**. For the last one use a very small sample size, and explain which value you expect. Then sabotage your function: replace the $t$ quantile by the normal quantile (`qnorm()`, without degrees of freedom) and run the tests again. At least one test must fail. Show both results. (If no test fails, improve your tests, not the sabotage.)
+
+c.  (9 points) Run `devtools::check()` and include the last lines of the output. The goal is 0 errors and 0 warnings. Explain every note that is left.
+
+### Problem 3. The App (30 points; MSSC 5750: 20 points)
+
+a.  (15 points; MSSC 10) Write a Shiny app that uses your package. Inputs: sample size (a slider), population, level, and a button "Draw 100 new samples". Outputs: the plot and the printed text for the **same** samples. New samples are drawn only when the button is clicked.
+
+b.  (8 points; MSSC 5) Use `testServer()` to check two things: moving the slider for the sample size without a click changes nothing, and a click changes the output.
+
+c.  (7 points; MSSC 5) Waiting times are often exponential. From which sample size on would you trust the 95% interval for their mean? Play with the app first. Then support your answer with `ci_sim()` and a large `M`, and explain why the app alone is not enough. Three or four sentences.
+
+::: {.callout-note icon="false"}
+## MSSC 5750 only (10 points): a summary with its own class
+
+i.  (7 points) Add a method `summary.ci_sim()` that counts the misses on each side (intervals completely below the mean, intervals completely above it) and computes the average length. It returns an object of the class `"summary.ci_sim"` with its own `print()` method. Add documentation or an `@export` tag where it is needed, and one test.
+ii. (3 points) For exponential data nearly all misses are on the same side. On which side, and why? *Hint:* what do the mean and the standard deviation of a sample without large values look like?
+:::

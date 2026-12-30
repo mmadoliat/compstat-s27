@@ -1,0 +1,128 @@
+---
+title: "Final Project Guidelines"
+subtitle: "MATH 4750 / MSSC 5750 - Computational Statistics, Spring 2027"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: false
+---
+
+```{=html}
+<style>
+.red   { color: #b22222; }
+.blue  { color: #1f4e9c; }
+</style>
+```
+
+[**This is the current version of the project guidelines. It may be revised; any changes will be announced in class and on D2L.**]{.red}
+
+# Overview
+
+The goal of the project is to use the computational methods of this course to answer **one statistical question**, and to show that your answer can be trusted. The project is worth **30%** of your course grade. Choose one option:
+
+- **[Option A - Study a Method]{.red}:** Compare two or more methods by a simulation study. When does each one work, and when does it fail?
+- **[Option B - Analyze Data]{.red}:** Answer a question about a real data set with computational methods, and quantify the uncertainty of your answer.
+- **[Option C - Build a Tool]{.red}:** Write an R package or a Shiny app that makes a statistical method easy to use or easy to understand.
+
+No option is easier or worth more points. You are evaluated on the quality of your reasoning, code, and evidence, not on the size of the project.
+
+# Format and Timeline
+
+- Teams of **2 to 4** students. All members are responsible for understanding the entire project.
+
+| Item | What to submit or do | Deadline |
+|:--|:--|:--|
+| Team | Send Dr. Maadooliat your **team name and member list**. | **[Friday, Feb 26, 11:50 PM]{.red}** |
+| Proposal | Submit a **one-page PDF** on D2L. | **[Friday, Apr 16, 11:50 PM]{.red}** |
+| Presentation | Present in **Cudahy Hall 118**; every member speaks. Submit your slides on D2L before the session. | **[Friday, May 14, 3:30 - 5:30 PM]{.red}** |
+| Report and code | Submit the report and the code on D2L. | **[Friday, May 14, 11:50 PM]{.red}** |
+
+The time for each presentation depends on the number of teams. It will be announced after the teams are formed. Plan for about **20 minutes including questions**.
+
+If you anticipate a problem meeting a deadline, contact Dr. Maadooliat **before the deadline**.
+
+## One-Page Proposal
+
+1. **Title and members**, and your option (A, B, or C).
+2. **Question:** what do you want to find out, or what should the tool do?
+3. **Methods:** at least two methods from the course that you plan to use, and the data source or the simulation design.
+4. **Check:** how will you know that your results are right? Name at least one case with a known answer.
+
+You will receive brief feedback before you start the main work.
+
+# Project Requirements
+
+All options must include the following.
+
+1. **At least two methods from the course**, for example a bootstrap interval and a Monte Carlo coverage study, or a kernel density estimate and an EM mixture model.
+2. **Your own code for the core of one method.** Packages are welcome for everything else and for comparison.
+3. **Uncertainty.** Report standard errors, intervals, or Monte Carlo errors with your estimates.
+4. **A check** against a known answer, an exact small case, or an independent method. Say clearly what you did **not** verify.
+5. **Reproducibility.** Set seeds, and submit code that rebuilds every number and figure with one command or one click.
+6. **MSSC 5750:** a team that includes a graduate student also covers one method or extension that we did **not** treat in class, with a short explanation of why it works.
+
+You may use Python for all or part of the project if the same standards are met.
+
+## Possible Topics
+
+- Which bootstrap interval should one use for a median, a ratio, or a correlation with a small sample?
+- The power of several tests of normality, or of equal variances, for realistic alternatives.
+- Variance reduction for the price of an option or for the reliability of a system.
+- Clusters in sports, music, or health data: how many are there, and are they stable under resampling?
+- Bandwidth selection for density estimates near a boundary.
+- An EM algorithm for zero-inflated counts or censored lifetimes.
+- A Shiny app that explains sampling distributions, regularization, or kernel density estimation.
+- Ridge, lasso, and a small neural network on the same prediction problem.
+
+You may propose another topic. Choose a scope that is manageable in the time available.
+
+# Presentation
+
+A clear presentation usually follows this sequence:
+
+1. **Question:** what do you want to know, and why does it matter?
+2. **Method:** the idea, on a small example that the audience can follow.
+3. **Evidence:** results with their uncertainty, and the check.
+4. **Conclusion:** what works, what does not, and what you would do next.
+
+Focus on **explaining ideas and evidence**, not on showing large blocks of code. Each team asks at least one question about another team's project, and every student completes a **peer evaluation form** for each other team.
+
+# Report and Code
+
+- **Length:** **6-10 pages** including figures and tables, excluding references and an optional appendix; 11- or 12-point font.
+- **Sections:** Question; Methods; Data or simulation design; Results; Check and limitations; References; Contributions of each member.
+- **Code:** a Quarto document, a small package, or a Shiny app with a short README.
+- **Citations:** cite papers, books, packages, data, code, and AI tools that you used, following the course policy in the [syllabus](course-syllabus.html).
+
+# Evaluation
+
+| Part | Weight |
+|:--|--:|
+| Presentation | **40%** |
+| Written report | **35%** |
+| Code: correctness, readability, reproducibility | **25%** |
+
+## Presentation (100 Points)
+
+$$\text{Presentation score} = 0.6 \times \text{instructor score} + 0.4 \times \text{average peer score}$$
+
+| Category | Criterion | Points |
+|:--|:--|--:|
+| **Organization (15)** | The topics follow a logical sequence that fits the audience. | 10 |
+| | Data sources, methods, and references are properly cited. | 5 |
+| **Content (45)** | The introduction states the question and why it matters. | 10 |
+| | The statistical and computational content is accurate. | 15 |
+| | The evidence supports the claims, and the uncertainty is reported. | 15 |
+| | The conclusion summarizes the findings and the limitations. | 5 |
+| **Presentation (40)** | Every member presents a meaningful part, clearly and audibly. | 15 |
+| | The slides are readable and informative (no excessive code or raw output). | 10 |
+| | The presentation stays within the time limit. | 5 |
+| | Questions are answered accurately and thoughtfully. | 10 |
+| **Total** | | **100** |
+
+## Individual Contributions
+
+Team members ordinarily receive the same score, but individual grades may be adjusted when contributions differ substantially. The contribution statement in the report and the peer evaluation forms inform this decision.
+
+[Dr. Maadooliat may clarify or revise project procedures; any changes will be announced to the class.]{.blue}

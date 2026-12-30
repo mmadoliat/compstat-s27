@@ -1,13 +1,75 @@
 ---
 title: "Computational Statistics - HW 2"
-format: pdf
+subtitle: "Due Friday, February 19, 11:50 pm on D2L"
 editor: visual
 ---
 
-## From Textbook
+**Covers** Lectures 5 to 8 (ridge and lasso, random number generation, K-means). **Total:** 100 points. **Time:** 3 to 4 hours for MATH 4750, about one hour more for MSSC 5750.
 
-Questions 3.2, 3.3, 3.7, 3.8, 3.11, 3.12, 3.13, and 3.14
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures. Set a seed, and label every axis.
 
--   6 out of 8 Questions (for Undergraduate students)
+**Rules:** Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty). You may use our package [CompStat](../compstat-package.html) (version 0.0.8 or later) to **check** your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.
 
--   All Questions (for Graduate students)
+| | MATH 4750 | MSSC 5750 |
+|:-----------------|:-----------------------------|:-----------------------------|
+| From the textbook | 4 of 6 exercises, 10 points each: **40** | all 6, 5 points each: **30** |
+| Our own problems | **60** | **60** |
+| MSSC 5750 only |  | **10** |
+| **Total** | **100** | **100** |
+
+## From the Textbook
+
+Exercises **3.2** (Laplace distribution), **3.3** (Pareto distribution), **3.7** (beta by acceptance-rejection), **3.11** (normal location mixture), **3.12 and 3.13** (exponential-gamma mixture, the two count as one question), and **3.14** (multivariate normal, Choleski).
+
+-   4 out of 6 questions for MATH 4750
+-   All questions for MSSC 5750
+
+For more practice (not graded): 3.8.
+
+## Our Own Problems
+
+### Problem 1. A Few Strong Predictors or Many Weak Ones? (30 points)
+
+You have $n=40$ observations and $p=20$ predictors. The predictors are independent $N(0,1)$ variables, and $Y=\sum_jX_j\beta_j+\varepsilon$ with $\varepsilon\sim N(0,3^2)$ and no intercept. The true coefficients come from one of two worlds:
+
+-   **sparse:** $\beta=(3,\,-3,\,3,\,0,\,0,\dots,0)$, three strong predictors and 17 useless ones;
+-   **dense:** $\beta=(0.6,\,-0.6,\,0.6,\,-0.6,\dots)$, twenty weak predictors.
+
+We measure the error of an estimate by $\sum_j(\hat\beta_j-\beta_j)^2$. For new data from the same population this is exactly the part of the mean squared prediction error that comes from not knowing $\beta$.
+
+a.  (6 points) Write your own functions `ridge(X, y, lambda)` and `lasso(X, y, lambda)` for the criterion $\text{RSS}+\lambda\cdot\text{penalty}$ of Lecture 5. Check on one simulated data set that both agree with `lm(y ~ 0 + X)` for $\lambda=0$.
+
+b.  (12 points) For each world, simulate 100 data sets. For every data set and every $\lambda\in\{0,1,3,10,30,100,300,1000\}$ compute the error of ridge regression and of the lasso. Show the **average** errors in one figure with two panels, one for each world ($\lambda$ on a log axis, the error of least squares as a horizontal line).
+
+c.  (6 points) Which method wins in which world? By which factor does the best $\lambda$ reduce the error of least squares? Explain the shape of the curves with the words *bias* and *variance*.
+
+d.  (6 points) In real life you do not know in which world you live. A hospital wants to predict the length of stay from 20 lab values and has data on 40 patients. How do you choose the method and $\lambda$? The doctors also ask: "And which lab values matter?" What do you answer? Write four or five sentences.
+
+### Problem 2. Sixteen Warehouses (30 points)
+
+A company has 320 customers in 16 towns and wants to build 16 warehouses close to them. K-means should find the 16 towns.
+
+```r
+set.seed(4750)
+towns <- as.matrix(expand.grid(1:4, 1:4))
+X <- towns[rep(1:16, each = 20), ] + matrix(rnorm(640, sd = 0.12), ncol = 2)
+plot(X, asp = 1)
+```
+
+a.  (9 points) **K-means++** chooses better starting centers. The first center is a random data point. Every following center is also a data point, chosen at random with a probability proportional to the **squared distance to the closest center so far**. Write a function `start_pp(X, K)` that returns the $K$ starting centers as a matrix.
+
+b.  (8 points) Run K-means once from each of 200 random starts (16 random data points) and once from each of 200 K-means++ starts. For each kind of start report the share of runs that reach the smallest $W$ of all 400 runs (up to 0.01) and the median of $W$. Show the final centers of one typical bad run on the map, and explain in one or two sentences what went wrong and why the algorithm cannot repair it. *Hint:* `kmeans(X, centers = C, algorithm = "Lloyd", iter.max = 100)`. A warning about an empty cluster is part of the story.
+
+c.  (6 points) One run finds the best solution with probability $p$. How many runs do you need so that at least one of them finds it with probability 95% or more? Derive a formula and use it for both kinds of starts. (If no run of one kind was successful, what can you still say about its $p$?) Is the extra work of K-means++ worth it?
+
+d.  (7 points) Now the towns are less compact: make new data with `sd = 0.35` and repeat the runs of (b). Compare the smallest $W$ that you found with the $W$ of the **true** towns: the 20 customers of one town are a group, and the center of the group is their mean. Which one is smaller? What does this say about "the best solution" of K-means?
+
+::: {.callout-note icon="false"}
+## MSSC 5750 only (10 points): between ridge and lasso
+
+The **elastic net** minimizes RSS $+\ \lambda\big[\alpha\sum_j|\beta_j|+(1-\alpha)\sum_j\beta_j^2\big]$ with $0\le\alpha\le1$.
+
+i.  (4 points) All coefficients except $\beta_j$ are fixed, and $z_j=\sum_ix_{ij}r_i$ with the partial residuals $r_i$. Derive the update of $\beta_j$ for coordinate descent.
+ii. (4 points) Change your lasso function accordingly. Check that $\alpha=1$ gives the lasso and $\alpha=0$ gives ridge regression.
+iii. (2 points) Add $\alpha=0.5$ to the simulation of Problem 1. When would you recommend it?
+:::

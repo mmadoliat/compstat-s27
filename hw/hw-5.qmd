@@ -1,13 +1,72 @@
 ---
 title: "Computational Statistics - HW 5"
-format: pdf
+subtitle: "Due Friday, April 2, 11:50 pm on D2L"
 editor: visual
 ---
 
-## From Textbook
+**Covers** Lectures 15 and 16 (Monte Carlo tests and power, bootstrap). **Total:** 100 points. **Time:** 3 to 4 hours for MATH 4750, about one hour more for MSSC 5750.
 
-Questions 7.1, 7.2, 7.3, 7.5, 7.6, 7.7, and 7.8 from the Textbook.
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures. Set a seed, and label every axis.
 
--   5 out of 7 Questions (for Undergraduate students)
+**Rules:** Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty). You may use our package [CompStat](../compstat-package.html) (version 0.0.16 or later) to **check** your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.
 
--   6 out of 7 Questions (for Graduate students)
+| | MATH 4750 | MSSC 5750 |
+|:-----------------|:-----------------------------|:-----------------------------|
+| From the textbook | 5 of 7 exercises, 8 points each: **40** | all 7, 4 points each: **28** |
+| Our own problems | **60** | **60** |
+| MSSC 5750 only |  | **12** |
+| **Total** | **100** | **100** |
+
+## From the Textbook
+
+Exercises **7.3** (power curves and sample size), **7.7** (quantiles of the skewness), **7.8** (power of the skewness test), **8.4** (bootstrap of a hazard rate), **8.5** (four bootstrap intervals), **8.7** (share of the first principal component), and **8.10** (cross-validation with a cubic model).
+
+-   5 out of 7 questions for MATH 4750
+-   All questions for MSSC 5750
+
+*Data:* `aircondit` is in the package `boot`, and `scor` in the package `bootstrap`. The iron data for 8.10 are in our package as `CompStat::iron`. For more practice (not graded): 7.2, 7.5, 8.6, 8.9, 8.11.
+
+## Our Own Problems
+
+### Problem 1. *t* Test or Wilcoxon Test? (30 points)
+
+The Wilcoxon signed rank test, `wilcox.test(x)`, is an alternative to the one-sample $t$ test, `t.test(x)`. It uses only the signs and the ranks of the values $|x_i|$, so a single extreme value cannot do much harm. Many textbooks recommend it for small samples. Is this good advice?
+
+Take samples of size $n=20$ from three populations. All of them have mean 0:
+
+| Population | R |
+|:--|:--|
+| normal | `rnorm(n)` |
+| heavy tails | `rt(n, df = 3)` |
+| skewed | `rexp(n) - 1` |
+
+To get a sample with mean $\mu$, add $\mu$ to all values. Both tests use $\alpha=0.05$ and two-sided alternatives.
+
+a.  (7 points) Write a function that generates $m$ samples from a given population with a given shift $\mu$, applies **both** tests to the **same** samples, and returns the two rejection rates. Why is it a good idea to use the same samples?
+
+b.  (7 points) Estimate the Type I error rates ($\mu=0$) of both tests for the three populations with $m=2000$, and give standard errors. Where do the tests keep their promise?
+
+c.  (8 points) Estimate the power for $\mu=0.25,\,0.5,\,0.75,\,1$ for the normal and for the heavy-tailed population. Show the results in one figure with two panels. What do you lose with the Wilcoxon test if the data are normal, and what do you gain if they have heavy tails?
+
+d.  (8 points) For the skewed population with $\mu=0$, repeat the simulation with $n=50$ and $n=100$. One of the two tests gets **worse** with more data. Which hypothesis does this test really check? Then write a recommendation for somebody who has 20 measurements and does not know the population: which test, and what should they look at first?
+
+### Problem 2. How Much Worse Is the Air in July? (30 points)
+
+`airquality$Ozone` contains the ozone concentration (parts per billion) in New York for the days from May to September 1973. After removing the missing values there are 26 days in May and 26 days in July. We want the ratio
+
+$$\theta=\frac{\text{median ozone in July}}{\text{median ozone in May}} .$$
+
+a.  (10 points) Write your own bootstrap (do not use the package `boot`) with $B=4000$ replicates. Explain how you resample when there are **two** independent samples. Report $\hat\theta$, its standard error, and the 95% percentile and basic intervals.
+
+b.  (7 points) Do the same for the ratio of the **means**. Draw the histograms of both sets of replicates next to each other, with at least 50 bars. Why does one of them look so rough? Which ratio is estimated more precisely?
+
+c.  (6 points) The percentile and the basic interval for the ratio of medians do not agree. Where does the difference come from? Which one would you report, and why?
+
+d.  (7 points) Our bootstrap treats the 26 days of a month like 26 independent observations. Is this realistic? Is your interval probably too short or too long, and how could you check it? Finish with one sentence about the result for a newspaper.
+
+::: {.callout-note icon="false"}
+## MSSC 5750 only (12 points): days with a memory
+
+i.  (7 points) Simulate 1000 series of $n=30$ days with $X_t=0.5\,X_{t-1}+\varepsilon_t$, $\varepsilon_t\sim N(0,1)$ (use `arima.sim(list(ar = 0.5), n = 30)`). Compare the true standard error of $\bar X$ (the standard deviation of the 1000 means) with the average of the bootstrap standard errors ($B=200$).
+ii. (5 points) The correlation of $X_s$ and $X_t$ is $\phi^{|s-t|}$, here with $\phi=0.5$. Show that for large $n$ the variance of $\bar X$ is about $\frac{1+\phi}{1-\phi}$ times the variance that we get for independent days with the same $Var(X_t)$. Does this agree with (i)? The ozone values of neighboring days in Problem 2 have a correlation of 0.2 to 0.35. What does this mean for your interval?
+:::

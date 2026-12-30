@@ -1,13 +1,71 @@
 ---
 title: "Computational Statistics - HW 7"
-format: pdf
+subtitle: "Due Friday, April 23, 11:50 pm on D2L"
 editor: visual
 ---
 
-## From Textbook
+**Covers** Lectures 20 to 23 (jackknife, density estimation, computer arithmetic, roots and integrals). **Total:** 100 points. **Time:** 3 to 4 hours for MATH 4750, about one hour more for MSSC 5750.
 
-Questions 8.2, 8.10, 8.11, 9.1, 9.4 from the Textbook, and "Course Evaluation".
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures. Set a seed, and label every axis.
 
--   4 out of 6 Questions (for Undergraduate students)
+**Rules:** Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty). You may use our package [CompStat](../compstat-package.html) (version 0.0.23 or later) to **check** your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.
 
--   5 out of 6 Questions (for Graduate students)
+| | MATH 4750 | MSSC 5750 |
+|:-----------------|:-----------------------------|:-----------------------------|
+| From the textbook | 5 of 7 exercises, 8 points each: **40** | all 7, 4 points each: **28** |
+| Our own problems | **60** | **60** |
+| MSSC 5750 only |  | **12** |
+| **Total** | **100** | **100** |
+
+## From the Textbook
+
+Exercises **8.1 and 8.8** (jackknife estimates of bias and standard error, the two count as one question), **8.2** (jackknife-after-bootstrap), **9.4** (resampling cases in a regression), **12.9** (bandwidth for a normal mixture), **12.10** (reflection at a boundary), **13.2** (a sum with large binomial coefficients), and **13.6** (cdf of the Cauchy distribution by integration).
+
+-   5 out of 7 questions for MATH 4750
+-   All questions for MSSC 5750
+
+*Hints:* the data sets `law` and `scor` are in the package `bootstrap`. In 9.4 use the model with the logarithms of both variables. In 13.2 the printed formula needs whole numbers $a,b,r,s$; do the arithmetic so that it also works for parameters in the thousands. For more practice (not graded): 9.1, 12.8, 13.1.
+
+## Our Own Problems
+
+### Problem 1. Two Kinds of Deliveries (30 points)
+
+A restaurant delivers 60% of its orders by bike and 40% by truck. The delivery times (in minutes) have the density
+
+$$f(x)=0.6\,\phi(x;\,30,\,3^2)+0.4\,\phi(x;\,60,\,10^2),$$
+
+where $\phi(x;\mu,\sigma^2)$ is the normal density. We estimate $f$ from $n=100$ delivery times with `density()`. The bandwidth comes from one of three rules: `"nrd0"` (the default), `"SJ"`, and `"ucv"` (cross-validation). The error of an estimate is the integrated squared error $\text{ISE}=\int(\hat f(x)-f(x))^2dx$.
+
+a.  (10 points) Simulate 200 samples. For each sample compute the ISE for all three rules, with a sum over a fine grid (use the arguments `from`, `to`, and `n` of `density()`). Report the average ISE with a standard error for each rule. *Hint:* multiply by 1000. `bw.ucv()` sometimes warns that the minimum is at the end of the range; this is not a problem here.
+
+b.  (6 points) Repeat (a) for a **single** normal density with the same mean and the same standard deviation as $f$. Compute these two numbers first.
+
+c.  (7 points) Draw one sample with the three estimates and the true density. Explain the results of (a) and (b). What does the default rule assume? Which of the words *bias* and *variance* describes its problem in (a), and which one describes the problem of `"ucv"` in (b)?
+
+d.  (7 points) A friend uses `plot(density(x))` for every data set and never thinks about the bandwidth. What do you tell them? Is there one bandwidth that is right for both kinds of deliveries? If not, what could you do instead?
+
+### Problem 2. Seven Breakdowns in Ten Months (30 points)
+
+A machine had $s=7$ breakdowns in 10 months. Model: $S\sim\text{Poisson}(10\lambda)$, where $\lambda$ is the number of breakdowns per month. The **exact** 95% interval $(\lambda_L,\lambda_U)$ is defined by two equations:
+
+$$P(S\le7\mid\lambda_U)=0.025\qquad\text{and}\qquad P(S\ge7\mid\lambda_L)=0.025 .$$
+
+In words: a rate above $\lambda_U$ would make so few breakdowns very unlikely, and a rate below $\lambda_L$ would make so many breakdowns very unlikely.
+
+a.  (10 points) Write both equations as root problems and solve them with your own bisection function (check the sign change) and with `uniroot()`. Compare with `poisson.test(7, 10)$conf.int`.
+
+b.  (5 points) You start with the interval $[0,5]$ and stop when the interval is shorter than $10^{-6}$. How many bisection steps do you need? Compute it first, then count.
+
+c.  (9 points) Estimate the coverage of the exact interval and of the usual interval $\hat\lambda\pm1.96\sqrt{\hat\lambda/10}$ with $\hat\lambda=s/10$ for the true rates $\lambda=0.7$ and $\lambda=0.1$, from 10,000 simulated counts each. Take care of the case $s=0$: what is $\lambda_L$ then? *Hint:* compute the interval once for every possible count, not 10,000 times.
+
+d.  (6 points) The coverage of the exact interval is larger than 95%. Why can it not be exactly 95% for every $\lambda$? What is the price? Another machine had only **one** breakdown in 10 months. Which interval do you report for it, and why?
+
+::: {.callout-note icon="false"}
+## MSSC 5750 only (12 points): a log-likelihood that survives
+
+The log-likelihood of a logistic regression with $\eta_i=\beta_0+\beta_1x_i$ is $\sum_i\{y_i\eta_i-\log(1+e^{\eta_i})\}$.
+
+i.  (3 points) What does R return for `log(1 + exp(eta))` with $\eta=800$ and $\eta=-40$? Name the problem in each case.
+ii. (4 points) Derive a formula for $\log(1+e^\eta)$ that works for all $\eta$ and write it as a function that accepts vectors. Compare it with the direct formula for $\eta=-800,-40,-1,1,40,800$. *Hint:* `log1p()`.
+iii. (5 points) Compute the log-likelihood at $(\beta_0,\beta_1)=(1,2)$ with both versions for `x <- rnorm(200, sd = 300)` and `y <- rbinom(200, 1, plogis(1 + 2 * x))`. What would `optim()` do with the direct version?
+:::

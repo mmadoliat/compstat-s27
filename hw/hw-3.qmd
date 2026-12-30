@@ -1,13 +1,69 @@
 ---
 title: "Computational Statistics - HW 3"
-format: pdf
+subtitle: "Due Friday, March 5, 11:50 pm on D2L"
 editor: visual
 ---
 
-## From Textbook
+**Covers** Lectures 9 to 12 (hierarchical clustering, visualization, Monte Carlo integration, variance reduction). **Total:** 100 points. **Time:** 3 to 4 hours for MATH 4750, about one hour more for MSSC 5750.
 
-Questions 5.1, 5.2, 5.3, 5.4, 5.5, 5.6 from the Textbook.
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures. Set a seed, and label every axis.
 
--   5 out of 6 Questions (for Undergraduate students)
+**Rules:** Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty). You may use our package [CompStat](../compstat-package.html) (version 0.0.12 or later) to **check** your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.
 
--   All Questions (for Graduate students)
+| | MATH 4750 | MSSC 5750 |
+|:-----------------|:-----------------------------|:-----------------------------|
+| From the textbook | 4 of 6 exercises, 10 points each: **40** | all 6, 5 points each: **30** |
+| Our own problems | **60** | **60** |
+| MSSC 5750 only |  | **10** |
+| **Total** | **100** | **100** |
+
+## From the Textbook
+
+Exercises **5.2** (smooth curves in a scatterplot matrix), **5.3 and 5.5** (contour and surface plot of a bivariate mixture, the two count as one question), **6.2** (normal cdf from uniform numbers), **6.3** (two estimators, two variances), **6.6 and 6.7** (antithetic variables, the two count as one question), and **6.9** (Rayleigh distribution with antithetic variables).
+
+-   4 out of 6 questions for MATH 4750
+-   All questions for MSSC 5750
+
+*Hint for 5.3 and 5.5:* use $p_1=0.75$. `MASS::kde2d(x, y)` estimates a density on a grid, and `contour()` and `persp()` accept its result. For more practice (not graded): 5.4, 5.6, 6.1.
+
+## Our Own Problems
+
+### Problem 1. Six Types of Cars? (30 points)
+
+`Cars93` in the package `MASS` describes 93 cars that were sold in the United States in 1993. The variable `Type` has six values, from Small to Van. Forget the type for a moment and use only these ten measurements, **standardized**:
+
+```r
+library(MASS)
+v <- c("MPG.city", "EngineSize", "Horsepower", "RPM", "Length", "Wheelbase",
+       "Width", "Weight", "Turn.circle", "Fuel.tank.capacity")
+Z <- scale(Cars93[, v])
+```
+
+a.  (8 points) Compute the trees of `dist(Z)` for single, complete, and average linkage and cut each of them into four clusters. Report the cluster sizes. One linkage is useless here. Which one, and what is this behavior called?
+
+b.  (6 points) Compare the four clusters of **complete** linkage with `Type` in a table. Which types are mixed, and why can the ten measurements not separate them? Which cars are in the smallest cluster?
+
+c.  (6 points) Compute the CH index for $K=2,\dots,8$ clusters with complete and with average linkage. Which $K$ does it choose? Does it support six types?
+
+d.  (10 points) Compute the principal components of `Z`. Plot the first two, with colors for the clusters of (b) and symbols for `Type`. Give each of the two components a name, based on its loadings. Then comment on the headline "Computer finds four types of cars": is it wrong, and what would you write? Three to five sentences.
+
+### Problem 2. The Price of Reinsurance (30 points)
+
+An insurance company gets $N\sim\text{Poisson}(10)$ claims in a year. The sizes of the claims are independent of $N$ and of each other, exponential with mean 5 (thousand dollars). $S$ is the total of the year. The company buys protection: a reinsurance company pays the part of $S$ above a limit $d$, so it pays
+
+$$Y_d=\max(S-d,\,0),\qquad\text{and the fair price is}\qquad \theta_d=E[Y_d].$$
+
+a.  (8 points) Write a function that simulates $m$ years. Estimate $\theta_{75}$ from $m=10{,}000$ years, with a standard error and a 95% confidence interval. Compute $E[S]$ and $Var(S)$ with equations (2.1) and (2.2), and use them to check your simulation.
+
+b.  (9 points) You know $E[S]$ exactly, so $S$ can be a **control variate**. Estimate the best constant $c^*$. Then report the corrected estimate of $\theta_{75}$, its standard error, and the percent reduction in variance.
+
+c.  (8 points) Use the same simulated years for the limits $d=0,25,50,75,100,125$. Plot the percent reduction against $d$. Why is it exactly 100% for $d=0$, and why is the control variate nearly useless for large $d$?
+
+d.  (5 points) For which limit is your estimate the least precise **compared with its size**? The reinsurance company wants the price for this limit. What do you tell them about your number, and what kind of method would you look for?
+
+::: {.callout-note icon="false"}
+## MSSC 5750 only (10 points): a second control variate
+
+i.  (6 points) You also know $E[S^2]$ from part (a). Use $S$ **and** $S^2$ as control variates (Example 6.10 shows how to do this with `lm()`), and compare the percent reduction with part (c) for all six limits.
+ii. (4 points) $E[N]$ is known, too. Does $N$ help as much as $S^2$? Check it, and explain the difference with the shape of $\max(s-d,0)$ as a function of $s$.
+:::

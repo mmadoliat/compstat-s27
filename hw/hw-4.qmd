@@ -1,13 +1,64 @@
 ---
 title: "Computational Statistics - HW 4"
-format: pdf
+subtitle: "Due Friday, March 12, 11:50 pm on D2L"
 editor: visual
 ---
 
-## From Textbook
+**Covers** Lectures 13 and 14 (importance sampling, Monte Carlo methods in inference). **Total:** 100 points. **Time:** a short set, 2 to 3 hours for MATH 4750, about 45 minutes more for MSSC 5750.
 
-Questions 6.1, 6.2, 6.3, 6.6, 6.7, 6.9, and 6.12 from the Textbook.
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures. Set a seed, and label every axis.
 
--   5 out of 7 Questions (for Undergraduate students)
+**Rules:** Homework is individual work. Discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty). You may use our package [CompStat](../compstat-package.html) (version 0.0.14 or later) to **check** your code, not to replace it. Code from our slides is welcome if you say from which slide it comes.
 
--   6 out of 7 Questions (for Graduate students)
+| | MATH 4750 | MSSC 5750 |
+|:-----------------|:-----------------------------|:-----------------------------|
+| From the textbook | 3 of 4 exercises, 14 points each: **42** | all 4, 8 points each: **32** |
+| Our own problems | **58** | **58** |
+| MSSC 5750 only |  | **10** |
+| **Total** | **100** | **100** |
+
+## From the Textbook
+
+Exercises **6.12** (a proof about the variance in importance sampling), **6.14** (importance sampling on an infinite interval), **7.1** (trimmed means of Cauchy data), and **7.6** (coverage of the $t$ interval).
+
+-   3 out of 4 questions for MATH 4750
+-   All questions for MSSC 5750
+
+*Hint for 6.14:* read Exercise 6.13 first. It tells you what a good importance function needs.
+
+## Our Own Problems
+
+### Problem 1. Ten Parcels on One Shelf (30 points)
+
+A shelf in a post office can hold 30 kg. Ten parcels are put on it. Their weights $X_1,\dots,X_{10}$ are independent and exponential with mean 1 kg, and $S=X_1+\dots+X_{10}$. How large is $p=P(S>30)$?
+
+a.  (6 points) $S$ has a gamma distribution, so you can compute the exact value of $p$ with `pgamma()`. Do it. How many shelves must you simulate with **simple** Monte Carlo so that the standard error is 10% of $p$? What do you expect to see with only 10,000 shelves?
+
+b.  (7 points) Importance sampling: draw all ten weights from an exponential distribution with mean $\tau$ instead of 1. Show that one simulated shelf then contributes
+    $$\frac{g(x)}{f(x)}=\tau^{10}\,e^{-(1-1/\tau)\,S}\,I(S>30).$$
+
+c.  (9 points) Estimate $p$ with $\tau=1,2,3,4,6$ and $m=10{,}000$ shelves each. Make a table with the estimate, its standard error, the **relative** standard error (standard error divided by estimate), and the share of simulated shelves that are overloaded.
+
+d.  (8 points) Which $\tau$ is best, and where is $S$ then centered? With $\tau=6$ almost every simulated shelf is overloaded, but the result is worse. Why? Now suppose that you did not know the exact value: which numbers in your table would warn you of a poor choice of $\tau$?
+
+### Problem 2. No Side Effects in 50 Patients (28 points)
+
+A proportion $p$ is estimated from $y$ successes in $n$ trials. Two 95% confidence intervals:
+
+-   **usual:** $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$ with $\hat p=y/n$;
+-   **plus four:** the same formula with $\tilde p=(y+2)/(n+4)$ in place of $\hat p$ and $n+4$ in place of $n$.
+
+a.  (3 points) A new drug was given to 50 patients, and none of them had a certain side effect. Compute both intervals by hand. What does the usual interval claim?
+
+b.  (10 points) Estimate the coverage of both intervals for $n=20,50,200$ and $p=0.02,\,0.1,\,0.5$ with $m=10{,}000$ samples each. Report the results in one table, with standard errors.
+
+c.  (7 points) When is the usual interval not acceptable, and where do its misses come from? How large must $n$ be for $p=0.02$, so that you would accept it? Say what "accept" means for you.
+
+d.  (8 points) A medical journal writes: "None of the 50 patients had the side effect (0%, 95% confidence interval 0% to 0%)." Write a letter to the editor with at most 100 words. Explain to a reader without a statistics degree what is wrong, and say what the journal should print.
+
+::: {.callout-note icon="false"}
+## MSSC 5750 only (10 points): coverage without simulation
+
+i.  (7 points) For given $n$ and $p$ the coverage is a finite sum of binomial probabilities. Compute the **exact** coverage of both intervals for $n=50$ and $p=0.010,0.011,\dots,0.500$ and plot it. Explain why the curves have jumps.
+ii. (3 points) Report the smallest and the average coverage of both intervals on this grid. Which of them deserves the name "95% interval"?
+:::

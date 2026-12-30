@@ -1,0 +1,479 @@
+---
+title: "Weekly preparation"
+toc: true
+toc-depth: 2
+editor: visual
+---
+
+Prepare each lecture **before** class: read what is listed (about 30 to 60 minutes per week in total) and answer the questions in your own words, on paper. The first two questions are the ones on the last slide of the previous lecture. You do not have to understand everything in the reading. If a question stays open, bring it to class.
+
+**Quizzes.** Class starts on Tuesdays with a **10-minute quiz** on paper. It asks about the lectures of the previous week and about the preparation for the day. The questions on this page are the best practice for it: a quiz uses the same ideas, usually with other numbers. There are 12 quizzes, and the two lowest are dropped (see the [syllabus](course-syllabus.qmd)). There is **no quiz** on the first day, on March 16, and on March 30. There is never a quiz on a Thursday, but the Thursday lecture counts for the next quiz.
+
+**Readings.** "Rizzo" is our textbook, *Statistical Computing with R*, second edition; the page numbers are those printed in the book. "ISLR" is *An Introduction to Statistical Learning*, second edition, a free PDF at [statlearning.com](https://www.statlearning.com/). All other readings are free online. The times are estimates for a first, attentive reading. When you meet R code in the book, read it slowly, but do not type everything. The [R scripts of the book](https://github.com/mmadoliat/CompStat/tree/master/R) are online.
+
+## Week 1: January 19 and 21
+
+*Reading time: about 30 minutes.*
+
+### Lecture 1 (Tuesday): [Introduction to Statistical Computing](slides/01-intro.qmd)
+
+No preparation for the first class. Bring a laptop, paper, and a pen. If you want to start early:
+
+-   Install R and RStudio.
+-   Rizzo, Sections 1.1 and 1.4 (pages 1-3 and 7-9, 15 min).
+
+**Check yourself:**
+
+1.  Which of these is a numerical task inside the software, and which is a statistical method that needs a computer: finding the maximum of a function; estimating the standard error of a median by simulation?
+2.  What does `x <- seq(0, 3, 0.5)` store, and why does R print nothing?
+3.  What is the difference between `x * y` and `x %*% y` for two matrices?
+
+### Lecture 2 (Thursday): [Probability and Statistics Review](slides/02-prob-stat.qmd)
+
+**Read:**
+
+-   Rizzo, Section 2.1 (pages 37-41, 20 min), in particular equations (2.1) and (2.2).
+-   If probability is far away: our [review slides](slides/00-review.qmd), the sections "Random Variables" and "Expectation" (10 min).
+
+**Be ready to answer:**
+
+1.  In a class, 10 students of section A have average 80 and 30 students of section B have average 90. What is the overall average, and which formula of Section 2.1 did you use?
+2.  If $X$ and $Y$ are uncorrelated, are they independent?
+3.  $X_1,\dots,X_{25}$ are independent with variance 100. What is the variance of their mean?
+
+## Week 2: January 26 and 28
+
+*Reading time: about 55 minutes.*
+
+### Lecture 3 (Tuesday): [Methods of Estimation](slides/03-estimation.qmd)
+
+**Quiz 1** covers Lectures 1 and 2 and the preparation for Lecture 3.
+
+**Read:**
+
+-   Rizzo, Section 2.6, from "Bias and Mean Squared Error" to Example 2.5 (pages 52-55, 20 min).
+-   Rizzo, Section 2.7, the part "Bayesian Statistics" (pages 56-57, 10 min).
+
+**Be ready to answer:**
+
+1.  The density $f(x\mid\theta)$ and the likelihood $L(\theta)$ have the same formula. What is the difference?
+2.  The data are 2, 4, 6 from an exponential distribution with mean $1/\lambda$. What is the method of moments estimate of $\lambda$?
+3.  In "posterior is proportional to prior times likelihood", which of the three do you know before you see the data?
+
+### Lecture 4 (Thursday): [Linear Regression](slides/04-regression.qmd)
+
+**Read:**
+
+-   ISLR, Section 3.1 "Simple Linear Regression" (25 min).
+
+**Be ready to answer:**
+
+1.  Which sum does the least squares line make as small as possible? Write it with $y_i$, $\beta_0$, $\beta_1$, $x_i$.
+2.  What does the standard error of the slope $\hat\beta_1$ tell us? Name one thing that makes it smaller.
+3.  The model for sales uses the TV budget in thousands of dollars. What happens to the slope if we measure the budget in dollars?
+
+## Week 3: February 2 and 4
+
+*Reading time: about 40 minutes.*
+
+### Lecture 5 (Tuesday): [Ridge Regression and the Lasso](slides/05-ridge-lasso.qmd)
+
+**Quiz 2** covers Lectures 3 and 4 and the preparation for Lecture 5.
+
+**Read:**
+
+-   ISLR, Sections 6.2.1 "Ridge Regression" and 6.2.2 "The Lasso", without the part on the Bayesian interpretation (20 min).
+
+**Be ready to answer:**
+
+1.  What happens to the ridge coefficients when $\lambda\to0$, and when $\lambda\to\infty$?
+2.  Why do we put the predictors on the same scale before we use ridge regression?
+3.  Name one thing that the lasso can do and ridge regression cannot.
+
+### Lecture 6 (Thursday): [Generating Random Variables](slides/06-rv-gen.qmd)
+
+**Read:**
+
+-   Rizzo, Section 3.1 and Section 3.2 up to Example 3.3 (pages 61-65, 20 min).
+
+**Be ready to answer:**
+
+1.  How do you toss a coin ten times with `sample()`? Why is `replace = TRUE` needed?
+2.  $U\sim$ Uniform$(0,1)$ and $F(x)=x^2$ for $0<x<1$. Which formula turns $U$ into a value with cdf $F$?
+3.  R has four functions for the exponential distribution: `dexp`, `pexp`, `qexp`, `rexp`. Which one is $F^{-1}$?
+
+## Week 4: February 9 and 11
+
+*Reading time: about 45 minutes.*
+
+### Lecture 7 (Tuesday): [Transformations, Mixtures and Multivariate Generators](slides/07-rv-mixtures.qmd)
+
+**Quiz 3** covers Lectures 5 and 6 and the preparation for Lecture 7.
+
+**Read:**
+
+-   Rizzo, Section 3.4, the list of transformations and Example 3.8 (pages 71-73, 10 min).
+-   Rizzo, Section 3.5 up to Example 3.11 (pages 75-78, 15 min).
+-   Rizzo, Section 3.6.1, only the steps "to generate a random sample" (page 84, 5 min).
+
+**Be ready to answer:**
+
+1.  $X_1\sim N(0,1)$ and $X_2\sim N(3,1)$ are independent. What is the distribution of $X_1+X_2$? Is the 50% **mixture** of the two also normal?
+2.  You can generate only $N(0,1)$ values. How do you get one value from a $\chi^2$ distribution with 2 degrees of freedom?
+3.  $\mathbf Z$ is a matrix of independent $N(0,1)$ numbers. What do we multiply it with to get the covariance matrix $\Sigma$?
+
+### Lecture 8 (Thursday): [K-means Clustering](slides/08-kmeans.qmd)
+
+**Read:**
+
+-   ISLR, Section 12.4.1 "K-Means Clustering" (15 min).
+
+**Be ready to answer:**
+
+1.  A cluster contains the numbers 1, 2 and 6. What is its center, and what is the sum of the squared distances to the center?
+2.  Why do we run K-means several times, with different random starts?
+3.  What is the difference between clustering and classification?
+
+## Week 5: February 16 and 18
+
+*Reading time: about 45 minutes.*
+
+### Lecture 9 (Tuesday): [Hierarchical Clustering](slides/09-hclust.qmd)
+
+**Quiz 4** covers Lectures 7 and 8 and the preparation for Lecture 9.
+
+**Read:**
+
+-   ISLR, Section 12.4.2 "Hierarchical Clustering" (20 min).
+
+**Be ready to answer:**
+
+1.  What does the **height** at which two branches of a dendrogram join tell you?
+2.  How do **single** and **complete** linkage measure the dissimilarity between two groups?
+3.  How do you get exactly three clusters from a dendrogram?
+
+### Lecture 10 (Thursday): [Visualization of Multivariate Data](slides/10-visualization.qmd)
+
+**Read:**
+
+-   Rizzo, Sections 5.1 and 5.2 with Example 5.1 (pages 115-117, 10 min).
+-   Rizzo, Section 5.7 up to the table in Example 5.13 (pages 135-138, 15 min).
+
+**Be ready to answer:**
+
+1.  A data set has 5 variables. How many different scatterplots does `pairs()` show, and which kind of structure can it miss?
+2.  What does the first **principal component** maximize?
+3.  When must you standardize the variables before a principal components analysis?
+
+## Week 6: February 23 and 25
+
+*Reading time: about 55 minutes.*
+
+### Lecture 11 (Tuesday): [Monte Carlo Integration](slides/11-mc-integration.qmd)
+
+**Quiz 5** covers Lectures 9 and 10 and the preparation for Lecture 11.
+
+**Read:**
+
+-   Rizzo, Section 6.1 and Section 6.2.1 up to Example 6.4 (pages 147-151, 25 min).
+
+**Be ready to answer:**
+
+1.  The $X_i$ are Uniform(0,1). Why does the average of $e^{-X_1},\dots,e^{-X_m}$ estimate the area under $e^{-x}$ between 0 and 1?
+2.  In Example 6.2 the average is multiplied by 2. Where does the 2 come from?
+3.  The normal cdf $\Phi(x)$ is an integral that starts at $-\infty$, so there is no uniform distribution on its interval. How does Example 6.3 avoid the problem, and how does Example 6.4 do it in a completely different way?
+
+### Lecture 12 (Thursday): [Variance Reduction](slides/12-variance-reduction.qmd)
+
+**Read:**
+
+-   Rizzo, Sections 6.3 and 6.4 (pages 154-158, 15 min). You may skip the proof of Proposition 6.1.
+-   Rizzo, Section 6.5 up to Example 6.7 (pages 159-161, 15 min).
+
+**Be ready to answer:**
+
+1.  $U_1$ and $U_2$ have the same variance. When is $\text{Var}\big(\frac{U_1+U_2}2\big)$ **smaller** than for independent variables?
+2.  What do we have to **know** about $f(X)$ before we can use it as a control variate?
+3.  Your 100 uniform numbers have mean 0.53. Should the estimate of $E[e^U]$ be corrected up or down, and why?
+
+## Week 7: March 2 and 4
+
+*Reading time: about 60 minutes.*
+
+### Lecture 13 (Tuesday): [Importance and Stratified Sampling](slides/13-importance-sampling.qmd)
+
+**Quiz 6** covers Lectures 11 and 12 and the preparation for Lecture 13.
+
+**Read:**
+
+-   Rizzo, Section 6.6 with Example 6.11 (pages 168-172, 20 min).
+-   Rizzo, Section 6.7 up to Example 6.12 (pages 173-175, 10 min).
+
+**Be ready to answer:**
+
+1.  Importance sampling averages the values $g(X_i)/f(X_i)$. From which distribution do the $X_i$ come?
+2.  What should the **ratio** $g(x)/f(x)$ look like so that the variance is small?
+3.  Two of the five importance functions in Example 6.11 waste many draws. Which ones, and what happens to those draws?
+
+### Lecture 14 (Thursday): [Monte Carlo Methods in Inference](slides/14-mc-inference.qmd)
+
+**Read:**
+
+-   Rizzo, Section 7.1 and Section 7.2 up to Example 7.2 (pages 183-187, 20 min).
+-   Rizzo, Example 7.4, the confidence interval for a variance (pages 189-190, 10 min).
+
+**Be ready to answer:**
+
+1.  In Example 7.1, what is **one replicate**, and how many replicates does the book use?
+2.  What is the **mean squared error** of an estimator, and which value must we know to estimate it by simulation?
+3.  Which assumption about the data does the confidence interval for a variance in Example 7.4 need?
+
+## Week 8: March 9 and 11
+
+*Reading time: about 45 minutes.*
+
+### Lecture 15 (Tuesday): [Monte Carlo Methods for Hypothesis Tests](slides/15-mc-tests.qmd)
+
+**Quiz 7** covers Lectures 13 and 14 and the preparation for Lecture 15.
+
+**Read:**
+
+-   Rizzo, Section 7.3 up to Example 7.7 (pages 192-194, 12 min).
+-   Rizzo, Section 7.3.2 "Power of a Test", only the first page (page 197, 8 min).
+
+**Be ready to answer:**
+
+1.  What is a **Type I error**, and from which distribution do we simulate to estimate its rate?
+2.  What is the **power** of a test, and from which distribution do we simulate to estimate it?
+3.  In the simulation of Example 7.7, what is stored in `p[j]`, and how do we get the Type I error rate from the vector `p`?
+
+### Lecture 16 (Thursday): [The Bootstrap](slides/16-bootstrap.qmd)
+
+**Read:**
+
+-   Rizzo, Section 8.1, bootstrap standard error and bias (pages 212-219, 20 min).
+-   Rizzo, Section 8.3, only the first page (page 223, 5 min).
+
+**Be ready to answer:**
+
+1.  In a bootstrap sample of size $n$, can one observation appear twice? Can it be missing?
+2.  You have 200 bootstrap replicates of a statistic. How do you get the estimated standard error from them?
+3.  Why do we resample from the data and not from a normal distribution with the same mean and variance?
+
+## Week 9: March 16
+
+*Preparation time: about 25 minutes.*
+
+### Lecture 17 (Tuesday): [Interactive Apps with Shiny](slides/17-shiny.qmd)
+
+**No quiz.** Bring a charged laptop: we build an app together.
+
+**Do and read:**
+
+-   Run `install.packages("shiny")` and then `shiny::runExample("01_hello")` (5 min).
+-   [*Mastering Shiny*](https://mastering-shiny.org/), Chapter 1 "Your first Shiny app" (20 min).
+
+**Be ready to answer:**
+
+1.  Which part of an app describes what the user **sees**, and which part **computes**?
+2.  What happens in the "hello" app when you move the slider? Which code runs again?
+3.  In the user interface you write `plotOutput("p")`. What must be in the server so that a figure appears?
+
+*March 18 to 29: Spring Break and Easter Break, no classes.*
+
+## Week 10: March 30 and April 1
+
+*Preparation time: about 55 minutes.*
+
+### Lecture 18 (Tuesday): [Object-Oriented Programming in R](slides/18-oop.qmd)
+
+**No quiz.** Bring a charged laptop.
+
+**Read:**
+
+-   [*Advanced R*, Chapter 13 "S3"](https://adv-r.hadley.nz/s3.html), Section 13.2 "Basics" and Section 13.3 "Classes" (25 min).
+
+**Be ready to answer:**
+
+1.  What turns an ordinary list into an S3 object?
+2.  You type `print(fit)`. How does R decide which function does the work?
+3.  What is the job of a validator, and why is it separate from the constructor?
+
+### Lecture 19 (Thursday): [Developing an R Package](slides/19-rpkg.qmd)
+
+**Do and read:**
+
+-   Run `install.packages(c("devtools", "testthat"))` (5 min).
+-   [*R Packages*](https://r-pkgs.org/), Chapter 1 "The Whole Game" (25 min). You may skip the parts about Git and GitHub.
+
+**Be ready to answer:**
+
+1.  What does `devtools::document()` read, and which files does it write?
+2.  What is the difference between `load_all()` and `library()`?
+3.  Which three items does every package need?
+
+## Week 11: April 6 and 8
+
+*Reading time: about 55 minutes.*
+
+### Lecture 20 (Tuesday): [The Jackknife and Resampling Applications](slides/20-jackknife.qmd)
+
+**Quiz 8** covers Lectures 15 to 19, mainly 17 to 19, and the preparation for Lecture 20.
+
+**Read:**
+
+-   Our [Lecture 16](slides/16-bootstrap.qmd), from the beginning to "Bootstrap Estimate of Bias" (10 min).
+-   Rizzo, Section 8.2 "The Jackknife" (pages 219-223, 20 min).
+
+**Be ready to answer:**
+
+1.  A sample has $n$ observations. How many **jackknife samples** are there, and how many observations does each of them contain?
+2.  Which factor do the jackknife formulas for bias and standard error contain that the bootstrap formulas do not have?
+3.  For which kind of statistic does the jackknife fail? Give one example.
+
+### Lecture 21 (Thursday): [Density Estimation](slides/21-density.qmd)
+
+**Read:**
+
+-   Rizzo, Section 12.1.1 up to Example 12.3 (pages 338-344, 12 min). Read the rules for the bin width; skip the code.
+-   Rizzo, Section 12.2, up to Figure 12.6 (pages 351-354, 13 min).
+
+**Be ready to answer:**
+
+1.  A histogram and a kernel density estimate both have one number that controls the smoothness. What is it called in each case, and what does the estimate look like if this number is too small?
+2.  A kernel density estimate puts one bump on every observation. Where is the bump of $x_i$ centered, and what is the area under one bump?
+3.  A bin of width $h$ contains $\nu_k$ of the $n$ observations. How high is the histogram **density** estimate in this bin?
+
+## Week 12: April 13 and 15
+
+*Reading time: about 45 minutes.*
+
+### Lecture 22 (Tuesday): [Computer Arithmetic](slides/22-numerical.qmd)
+
+**Quiz 9** covers Lectures 20 and 21 and the preparation for Lecture 22.
+
+**Read:**
+
+-   Rizzo, Section 13.1 up to Example 13.2 (pages 375-379, 20 min). Skip the paragraph on power series and the zeta function.
+
+**Be ready to answer:**
+
+1.  Why is `.3 - .1 == .2` FALSE in R, and what should you write instead?
+2.  $\Gamma(199.5)/\Gamma(199)$ is about 14. Why does `gamma(199.5) / gamma(199)` give `NaN`, and how do you compute the ratio?
+3.  What is the difference between overflow and underflow? Which of the two is easier to overlook?
+
+### Lecture 23 (Thursday): [Roots, Integrals and MLE](slides/23-root-integration.qmd)
+
+**Read:**
+
+-   Rizzo, Section 13.2 with Examples 13.6 and 13.7 (pages 383-386, 15 min). The exact solution that is printed in Example 13.6 has a misprint: under the root it must be $-a^2$, not $+a^2$.
+-   Rizzo, Section 13.3 up to the paragraph on adaptive methods (pages 386-387, 10 min). Skip the Gaussian quadrature theorem.
+
+**Be ready to answer:**
+
+1.  What must be true for $f(a)$ and $f(b)$ before you can start the bisection method on $[a,b]$? Why does it then never fail?
+2.  The trapezoidal rule replaces the function on each small interval by something simpler. By what?
+3.  What does Brent's method add to bisection?
+
+## Week 13: April 20 and 22
+
+*Reading time: about 45 minutes.*
+
+### Lecture 24 (Tuesday): [Optimization in R](slides/24-optimization.qmd)
+
+**Quiz 10** covers Lectures 22 and 23 and the preparation for Lecture 24.
+
+**Read:**
+
+-   Rizzo, Sections 14.1 and 14.2 (pages 401-403, 8 min).
+-   Rizzo, Section 14.3 up to equation (14.4) (pages 403-404, 8 min).
+-   Rizzo, Section 14.4 up to the first `optim()` output in Example 14.3 (pages 405-407, 7 min).
+
+**Be ready to answer:**
+
+1.  `optimize()` and `optim()` both search for an optimum. Which one is for a single parameter, and does each of them minimize or maximize by default?
+2.  You want the maximum likelihood estimate of a parameter with `optim()`. Which function do you pass to it, and what else must you provide?
+3.  How does Example 14.2 turn a problem with two unknown parameters into an equation with one unknown?
+
+### Lecture 25 (Thursday): [The EM Algorithm](slides/25-em.qmd)
+
+**Read:**
+
+-   Rizzo, Section 14.5, without the code (pages 409-411, 8 min).
+-   Our [Lecture 25](slides/25-em.qmd), from "One Empty Cell" to "The EM Algorithm" (15 min).
+
+**Be ready to answer:**
+
+1.  A two-way table has one empty cell. Which number would you write there, and how do the row and column means help you?
+2.  Which quantity does the EM algorithm compute in the E step, and what does it do in the M step?
+3.  In a mixture of two groups nothing was lost. What do we treat as "missing"?
+
+## Week 14: April 27 and 29
+
+*Preparation time: about 55 minutes.*
+
+### Lecture 26 (Tuesday): [Programming Topics](slides/26-programming.qmd)
+
+**Quiz 11** covers Lectures 24 and 25 and the preparation for Lecture 26.
+
+**Do and read:**
+
+-   Run `install.packages(c("microbenchmark", "Rcpp"))`. On Windows also install [Rtools](https://cran.r-project.org/bin/windows/Rtools/); on a Mac run `xcode-select --install` in the terminal (10 min, mostly waiting).
+-   Rizzo, Section 15.1 and Section 15.2 up to the end of Example 15.1 (pages 419-422, 12 min).
+-   Rizzo, Section 15.3 "Profiling" (pages 425-427, 6 min).
+
+**Be ready to answer:**
+
+1.  Why does a benchmark run the same expression 100 times and not once?
+2.  What does a profiler (`Rprof`) tell you that `system.time()` does not?
+3.  In Example 15.1, which of the three ways to make the sequence 1, ..., 1000 is the fastest, and how is its result stored?
+
+### Lecture 27 (Thursday): [Neural Network Fundamentals](slides/27-nn.qmd)
+
+**Read:**
+
+-   Michael Nielsen, [*Neural Networks and Deep Learning*](http://neuralnetworksanddeeplearning.com/), Chapter 1, the sections "Perceptrons", "Sigmoid neurons" and "The architecture of neural networks" (25 min).
+-   Look again at gradient descent in [Lecture 24](slides/24-optimization.qmd) (2 min).
+
+**Be ready to answer:**
+
+1.  What does a sigmoid neuron compute from its inputs? Which part is linear, and which part is not?
+2.  A network reads a gray image of $28\times28$ pixels and decides which of the 10 digits it shows. How many units do the input layer and the output layer have?
+3.  Why is a smooth activation function more convenient for learning than a step function?
+
+## Week 15: May 4 and 6
+
+*Reading time: about 50 minutes.*
+
+### Lecture 28 (Tuesday): [Fully Connected Networks](slides/28-fcn.qmd)
+
+**Quiz 12** covers Lectures 26 and 27 and the preparation for Lecture 28. It is the last quiz.
+
+**Read:**
+
+-   [keras3.posit.co](https://keras3.posit.co/), the article "Getting Started", the MNIST example: data, model, compile, fit, evaluate (20 min). You do not need to install anything; read the code only.
+
+**Be ready to answer:**
+
+1.  Which four steps lead from the data to a trained model? Name the R function for steps 3 and 4.
+2.  The label of an image is the digit 3. How does it look after `to_categorical(y, 10)`?
+3.  Why are the pixel values divided by 255 before training?
+
+### Lecture 29 (Thursday): [Convolutional Networks](slides/29-cnn.qmd)
+
+**Read:**
+
+-   [CS231n notes on convolutional networks](https://cs231n.github.io/convolutional-networks/): the architecture overview, the convolutional layer (up to the example with stride and zero padding), and the pooling layer (30 min).
+
+**Be ready to answer:**
+
+1.  An image is $7\times7$ and a filter is $3\times3$. How many positions does the filter have (stride 1, no padding)?
+2.  What does a max-pooling layer do, and how many parameters does it have?
+3.  What does "parameter sharing" mean, and why does it make sense for images?
+
+## Final session: Friday, May 14, 3:30 - 5:30 pm
+
+Project presentations in Cudahy Hall 118. There is no reading. See the [project guidelines](project-description.qmd). Before that day:
+
+1.  Run your code once from an **empty** R session. Does it rebuild every number and figure?
+2.  Practice the talk **with a clock**, all members together. Can you explain your check in two sentences?
