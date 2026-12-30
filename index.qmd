@@ -50,16 +50,20 @@ d[d$date < max(today()+21, as.Date("2028-02-02")),] |>
       columns = c(date, topic, materials, code)
     )
   ) |>
+  tab_style(                                   # keep dates and code links on one line
+    style = cell_text(whitespace = "nowrap"),
+    locations = cells_body(columns = c(date, code))
+  ) |>
   fmt_markdown(
     columns = c(topic, materials, code, due)
   ) |>
   cols_width(
     week ~ px(45),
     date ~ px(100), 
-    topic ~ px(300),
-    materials ~ px(160),
-    code ~ px(60),
-    due ~ px(300)
+    topic ~ px(240),
+    materials ~ px(165),
+    code ~ px(65),
+    due ~ px(185)
   ) |>
   cols_label_with(fn = function(x) {
       janitor::make_clean_names(x, case = "title") |>
