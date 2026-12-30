@@ -8,21 +8,21 @@ format:
 ## Course Information
 
 **Course Title:** MATH 4750/MSSC 5750: Computational Statistics\
-**Meeting Time:** TuTh 2:00pm - 3:15pm\
-**Location:** TBA\
+**Meeting Time:** TuTh 11:00am - 12:15pm\
+**Location:** Cudahy Hall 118\
 **Website:** <https://mmadoliat.github.io/compstat-s27/>
 
 ## Instructor Details
 
 -   **Name:** Mehdi Maadooliat, Ph.D.
 -   **Office:** CU 351
--   **Office Hours:** TuTh 12:25 - 1:55pm in CU 351 or by e-mail
+-   **Office Hours:** Tu 12:20 - 1:50pm and Th 9:30 - 11:00am in CU 351 or by e-mail
 
 ## Course Description
 
 Computational statistics and statistical computing are two areas that employ computational, graphical, and numerical approaches to solve statistical problems. Competent statisticians must not just run existing programs but understand the principles behind them. This class introduces statistically-oriented programming targeted at statistics majors, with no extensive programming background assumed.
 
-This course covers traditional core material of computational statistics with an emphasis on using R through an example-based approach.
+This course covers traditional core material of computational statistics with an emphasis on using R through an example-based approach. Every lecture also comes with a short **Python** script that implements the same methods; Python is optional and is not tested.
 
 ## Learning Outcomes
 
@@ -51,12 +51,21 @@ By the end of the course, students will:
 -   **Main:** *Statistical Computing with R*, 2nd edition by Maria L. Rizzo. Chapman and Hall/CRC, 2019. ISBN: 1466553324.
 -   **Supplementary:** *Computational Statistics*, 2nd Edition by Geof H. Givens and Jennifer A. Hoeting. Wiley, 2012. ISBN: 9780470533314.
 
+## How the Course Runs
+
+-   **Before class:** complete the short reading on the [prep page](prep.html).
+-   **Tuesdays:** class starts with a 10-minute quiz on the previous lectures and on the preparation for the day.
+-   **In class:** lectures include a group activity (groups of three), a step-by-step animation of the main idea, and live R code. Bring a laptop, paper, and a pen.
+-   **After class:** the functions of the day, with documentation and tests, are in our R package [**CompStat**](compstat-package.html).
+
 ## Grading Breakdown
 
--   **Class Participation:** 10%
--   **Homework:** 30%
+-   **Quizzes:** 30% (12 quizzes; the lowest two are dropped)
+-   **Homework:** 30% (eight assignments)
 -   **Team Project:** 30%
--   **Final Exam or HW/Project (Instructor will decide):** 30%
+-   **Class Participation:** 10%
+
+There is no midterm and no final exam. The teams present their projects during the final exam period: **Friday, May 14, 3:30pm - 5:30pm, in Cudahy Hall 118**.
 
 ### Grading Scale
 
@@ -76,13 +85,21 @@ By the end of the course, students will:
 
 **Notes:**
 
--   For students in MSSC 5750, there will be extra questions in Homework, and higher expectation for Project.
+-   For students in MSSC 5750, there will be extra questions in Homework and in some of the quizzes, and higher expectation for Project.
+
+-   Quizzes are given at the beginning of class on Tuesdays, starting January 26. They are written on paper, without a computer. There is no quiz on March 16 and March 30. There are no make-up quizzes; the two dropped quizzes cover illness, travel, and late arrivals.
+
+-   Homework is due on Fridays at 11:50pm on D2L, see the [schedule](index.html). You have at least eight days after the last topic of an assignment is finished in class.
+
+-   Participation means that you attend, contribute to the group activities, and take part in the peer evaluation of the projects.
+
+-   The project is described in the [project guidelines](project-description.html).
 
 -   No late homework will be accepted, and no make-up work will be allowed unless in the case of an emergency. Submit incomplete work if necessary, but ensure scanned PDFs are legible before submission.
 
 ## Make-up Policy
 
-No make-up exams or homework unless there is an emergency.
+No make-up homework unless there is an emergency. Missed quizzes are covered by the two dropped quizzes; in a longer emergency, contact the instructor.
 
 ## Attendance
 
@@ -123,6 +140,9 @@ If you are unsure if the use of a particular resource complies with the academic
 -   Data transformations: strings, factors, dates
 -   Statistical summaries and basic tests in R
 -   Graphics in R
+-   Point Estimation (MOM, MLE, Bayes) and Linear Regression
+-   Methods for Generating Random Variables
+-   Visualization of Multivariate Data
 -   Monte Carlo Integration & Variance Reduction
 -   Bootstrap and Jackknife
 -   Density Estimation
@@ -152,11 +172,11 @@ If you are unsure if the use of a particular resource complies with the academic
 -   **Monday, January 18:** Martin Luther King Jr. Day (no classes)
 -   **Tuesday, January 19:** Classes begin
 -   **Wednesday, January 27:** Add/drop ends
--   **Monday - Saturday, March 8 - 13:** Midterm exam week
 -   **Thursday - Monday, March 18 - 29:** Spring/Easter Break
 -   **Friday, April 16:** Last day to withdraw with W
 -   **Saturday, May 8:** Classes end
--   **Monday - Saturday, May 10 - 15:** Final exams (final project presentations; time TBA)
+-   **Monday - Saturday, May 10 - 15:** Final exams
+-   **Friday, May 14, 3:30pm - 5:30pm:** Final project presentations, Cudahy Hall 118
 
 For more important dates, see the full [MU Academic Calendar](https://www.marquette.edu/central/registrar/2027-spring-academic-calendar.php).
 

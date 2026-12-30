@@ -42,10 +42,21 @@ jobs:
             libgeos-dev \
             libproj-dev \
             libmagick++-dev \
-            libnode-dev
+            libnode-dev \
+            libharfbuzz-dev \
+            libfribidi-dev \
+            libfreetype6-dev \
+            libfontconfig1-dev \
+            libpng-dev \
+            libtiff-dev \
+            libjpeg-dev \
+            libwebp-dev
 
       - name: Install Quarto CLI
         uses: quarto-dev/quarto-actions/setup@v2
+        env:
+          # avoids GitHub's limit for anonymous downloads (TinyTeX)
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tinytex: true
           version: 1.10.18

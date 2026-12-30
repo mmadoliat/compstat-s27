@@ -57,8 +57,8 @@ d[d$date < max(today()+21, as.Date("2028-02-02")),] |>
     week ~ px(45),
     date ~ px(100), 
     topic ~ px(300),
-    materials ~ px(150),
-    code ~ px(40),
+    materials ~ px(160),
+    code ~ px(60),
     due ~ px(300)
   ) |>
   cols_label_with(fn = function(x) {

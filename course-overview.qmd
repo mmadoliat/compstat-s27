@@ -2,15 +2,34 @@
 title: "Course overview"
 ---
 
-This is the homepage for MATH 4750 (MSSC 5750) - Computational Statistics by [Dr. Mehdi Maadooliat](www.mssc.mu.edu/~mehdi) in Spring 2027 at Marquette University. All course materials will be posted on this site.
+This is the homepage for MATH 4750 (MSSC 5750) - Computational Statistics by [Dr. Mehdi Maadooliat](http://www.mssc.mu.edu/~mehdi) in Spring 2027 at Marquette University. All course materials will be posted on this site.
 
 You can find the course syllabus [here](/course-syllabus.html) (course flyer [here](images/flyer.pdf)) and the course schedule [here](/).
 
 ## Class meetings
 
-| Meeting      | Location                | Time                       |
-|--------------|-------------------------|----------------------------|
-| Lecture      | TBA                     | Tue & Thur 2:00 - 3:15 pm  |
-| Office Hours | CU 351                  | Tue & Thur 12:25 - 1:55 pm |
+| Meeting               | Location | Time                                         |
+|-----------------------|----------|----------------------------------------------|
+| Lecture               | CU 118   | Tue & Thur 11:00 am - 12:15 pm               |
+| Project Presentations | CU 118   | Fri, May 14, 3:30 - 5:30 pm                  |
+| Office Hours          | CU 351   | Tue 12:20 - 1:50 pm and Thur 9:30 - 11:00 am |
 
-![](images/flyer.png)
+## The course in one table
+
+| Part | Lectures | Question |
+|:-----|:--------:|:---------|
+| I. Estimation and Regression | 1 - 5 | How do we estimate, and how can a simulation tell us whether the estimate is good? |
+| II. Generating Data and Finding Structure | 6 - 10 | How does a computer draw from any distribution, and how do we see groups in data? |
+| III. Monte Carlo and the Bootstrap | 11 - 16 | How do we replace a formula by a simulation, and how precise is the answer? |
+| IV. Statistical Software | 17 - 19 | How do we turn code into an app, an object, and a package? |
+| V. Resampling, Density Estimation and Numerical Methods | 20 - 25 | What happens inside `density()`, `uniroot()`, `integrate()` and `optim()`? |
+| VI. Speed and Deep Learning | 26 - 29 | How do we make code fast, and what does a neural network compute? |
+
+## What to do every week
+
+1.  Read what the [prep page](prep.html) lists before class.
+2.  Take the 10-minute quiz at the beginning of class on Tuesday.
+3.  Work with your group on the in-class activity.
+4.  Finish the homework, which is due on Fridays (see the [schedule](/)).
+
+![](images/flyer.png){width=60% fig-alt="Course flyer: MATH 4750/MSSC 5750, Spring 2027, TuTh 11:00 am - 12:15 pm, Cudahy Hall 118, with the list of topics"}
